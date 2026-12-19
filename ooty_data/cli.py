@@ -76,6 +76,9 @@ def main(argv: list[str] | None = None) -> int:
         _add_common_flags(sp)
         if nm == "animalclap":
             sp.add_argument("--max-seconds", type=int, default=60)
+        if nm == "insectset":
+            sp.add_argument("--from-shard-plan", action="store_true")
+            sp.add_argument("--max-seconds", type=int, default=60)
 
     p_bc = sub.add_parser("birdclef")
     _add_common_flags(p_bc)
@@ -196,6 +199,17 @@ def main(argv: list[str] | None = None) -> int:
         out = build_health(cfg)
         print(f"Wrote {out}")
         return 0
+
+    if args.cmd == "insectset" and getattr(args, "from_shard_plan", False):
+        r = insectset.extract_from_shard_plan(
+            cfg,
+            max_seconds=int(getattr(args, "max_seconds", 60) or 60),
+            dry_run=bool(args.dry_run),
+            limit_shards=args.limit,
+        )
+        write_run_record(cfg, "insectset_shards", started_at=started, args=vars(args), counts=r.to_counts(), bytes_downloaded=r.bytes_downloaded)
+        print(f"insectset_shards: ok={r.ok} skipped={r.skipped} failed={r.failed} bytes={r.bytes_downloaded}")
+        return r.exit_code()
 
     # Source fetch dispatch
     dispatch = {

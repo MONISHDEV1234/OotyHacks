@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -98,14 +97,19 @@ def match_row_from_payload(
         "species_key": species_key,
         "usage_key": int(usage_key) if usage_key is not None else None,
         "accepted_key": int(accepted_key) if accepted_key is not None else None,
+        "gbif_accepted_key": int(accepted_key) if accepted_key is not None else None,
         "rank": str(p.get("rank") or ""),
         "status": str(p.get("status") or ""),
         "match_type": str(p.get("matchType") or "NONE"),
+        "resolution_status": f"{str(p.get('matchType') or 'NONE').upper()}:{str(p.get('status') or 'UNKNOWN').upper()}",
         "confidence": int(p.get("confidence") or 0),
+        "kingdom": str(p.get("kingdom") or ""),
+        "phylum": str(p.get("phylum") or ""),
         "class": str(p.get("class") or ""),
         "order": str(p.get("order") or ""),
         "family": str(p.get("family") or ""),
         "genus": str(p.get("genus") or ""),
+        "species": str(p.get("species") or (canon if str(p.get("rank") or "").upper() == "SPECIES" else "")),
         "flagged": flagged,
         "flag_reasons": ";".join(reasons),
     }

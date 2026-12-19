@@ -14,6 +14,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from ooty_data.build.taxonomy import sort_taxonomic
 from ooty_data.core.config import Config, sanitize_slug
 from ooty_data.core.log import JsonlLogger, utc_now_iso
 from ooty_data.core.manifest import write_plan
@@ -289,9 +290,10 @@ def build_audio_species_splits(
     _pick_unknowns("near", tu_near_target, "test_unknown", exclude_genera=set(), non_indian=False)
     _pick_unknowns("far", tu_far_target, "test_unknown", exclude_genera=set(), non_indian=False)
 
-    # Step 6: Fill val_unknowns (genus-disjoint from test_unknown, non-Indian, optional class quotas & max_clips)
+    # Step 6: Fill val_unknowns (genus-disjoint from test_unknown, non-Indian, 2 near + 2 far covering required classes)
     vu_cfg = aud.get("val_unknown", {})
     vu_quotas: dict[str, int] = dict(vu_cfg.get("quotas") or {})
+    vu_req_classes: list[str] = list(vu_cfg.get("require_classes") or [])
     vu_min_clips = int(vu_cfg.get("min_clips", unk_min_clips))
     vu_select_max = str(vu_cfg.get("select_by", "")).lower() == "max_clips"
     tu_genera = {r["genus"] for _, r in df.iterrows() if roles[r["species_key"]] == "test_unknown" and r["genus"]}
@@ -300,7 +302,71 @@ def build_audio_species_splits(
         if roles[sk] == "val_unknown" and not unk_kind[sk]:
             is_near = (r["genus"] and r["genus"] in known_genera) or (r["family"] and r["family"] in known_families)
             unk_kind[sk] = "near" if is_near else "far"
-    if vu_quotas:
+    if vu_req_classes:
+        from itertools import combinations
+
+        cands_vu: list[dict[str, Any]] = []
+        for _, r in df.iterrows():
+            sk = r["species_key"]
+            if roles[sk] != "none" or r["class"] not in target_classes:
+                continue
+            if _is_img_role(r) is not None:
+                continue
+            if int(r["n_clips"]) < vu_min_clips:
+                continue
+            if int(r["n_india"]) > 0:
+                continue
+            gen = r["genus"]
+            if gen and gen in tu_genera:
+                continue
+            is_near = (gen and gen in known_genera) or (r["family"] and r["family"] in known_families)
+            cands_vu.append(
+                {
+                    "sk": sk,
+                    "cls": r["class"],
+                    "fam": r["family"],
+                    "gen": gen,
+                    "n": int(r["n_clips"]),
+                    "kind": "near" if is_near else "far",
+                }
+            )
+        # Keep top candidates per (cls, kind) for exact combinatorial search
+        shortlist: list[dict[str, Any]] = []
+        for cls in sorted(target_classes):
+            for kind in ("near", "far"):
+                grp = [c for c in cands_vu if c["cls"] == cls and c["kind"] == kind]
+                grp.sort(key=lambda c: (-c["n"], c["sk"]))
+                shortlist.extend(grp[:8])
+        need_total = vu_near_target + vu_far_target
+        req_set = set(vu_req_classes)
+        best_combo = None
+        best_score = None
+        for combo in combinations(shortlist, need_total):
+            n_near = sum(1 for c in combo if c["kind"] == "near")
+            n_far = sum(1 for c in combo if c["kind"] == "far")
+            if n_near != vu_near_target or n_far != vu_far_target:
+                continue
+            if not req_set.issubset({c["cls"] for c in combo}):
+                continue
+            # Prefer distinct genera (required) and distinct families, then max total clips (and min clips balanced)
+            gens = [c["gen"] for c in combo if c["gen"]]
+            if len(gens) != len(set(gens)):
+                continue
+            n_fams = len({c["fam"] for c in combo if c["fam"]})
+            min_n = min(c["n"] for c in combo)
+            sum_n = sum(c["n"] for c in combo)
+            score = (n_fams, sum_n, min_n, tuple(sorted(c["sk"] for c in combo)))
+            if best_score is None or score > best_score:
+                best_score = score
+                best_combo = combo
+        if best_combo:
+            for c in best_combo:
+                roles[c["sk"]] = "val_unknown"
+                unk_kind[c["sk"]] = c["kind"]
+        else:
+            _pick_unknowns("near", vu_near_target, "val_unknown", exclude_genera=tu_genera, non_indian=True)
+            _pick_unknowns("far", vu_far_target, "val_unknown", exclude_genera=tu_genera, non_indian=True)
+    elif vu_quotas:
         for cls, quota in vu_quotas.items():
             already = sum(1 for _, r in df.iterrows() if r["class"] == cls and roles[r["species_key"]] == "val_unknown")
             need = max(0, int(quota) - already)
@@ -355,6 +421,7 @@ def build_audio_species_splits(
         _pick_unknowns("far", vu_far_target, "val_unknown", exclude_genera=tu_genera, non_indian=True)
 
     # Step 7: Auxiliary outliers (genus-disjoint from val_unknown U test_unknown)
+    aux_exclude_sp = {s.strip().lower() for s in aud.get("aux", {}).get("exclude_species", []) or []}
     unk_genera = {
         r["genus"].strip().lower()
         for _, r in df.iterrows()
@@ -365,6 +432,8 @@ def build_audio_species_splits(
     for _, r in df.iterrows():
         sk = r["species_key"]
         if roles[sk] != "none":
+            continue
+        if sk.strip().lower() in aux_exclude_sp or r["scientific_name"].strip().lower() in aux_exclude_sp:
             continue
         if _is_img_role(r) is not None:
             continue
@@ -1155,19 +1224,20 @@ def write_splits_review(
         "",
     ]
     if not sp_splits.empty:
-        active = sp_splits[sp_splits["role"] != "none"].copy()
+        active = sort_taxonomic(sp_splits[sp_splits["role"] != "none"].copy())
         summary = active.groupby(["role", "class"]).size().reset_index(name="species_count")
         lines.append("| role | class | species |")
         lines.append("|---|---|---:|")
         for _, r in summary.iterrows():
             lines.append(f"| {r['role']} | {r['class']} | {int(r['species_count'])} |")
         lines.append("")
-        lines.append("### Selected audio species")
-        lines.append("| species_key | scientific_name | class | family | role | kind | n_clips | n_groups | n_india |")
-        lines.append("|---|---|---|---|---|---|---:|---:|---:|")
-        for _, r in active.sort_values(["role", "class", "species_key"]).iterrows():
+        lines.append("### Selected audio species (taxonomic order: class → order → family → genus → species)")
+        lines.append("| class | order | family | genus | species | scientific_name | gbif_accepted_key | resolution_status | role | kind | n_clips | n_groups | n_india |")
+        lines.append("|---|---|---|---|---|---|---:|---|---|---|---:|---:|---:|")
+        for _, r in active.iterrows():
+            ak = "" if pd.isna(r.get("gbif_accepted_key")) else str(int(r["gbif_accepted_key"]))
             lines.append(
-                f"| {r['species_key']} | {r['scientific_name']} | {r['class']} | {r['family']} | {r['role']} | {r['unknown_kind']} | {int(r['n_clips'])} | {int(r['n_groups'])} | {int(r['n_india'])} |"
+                f"| {r.get('class', '')} | {r.get('order', '')} | {r.get('family', '')} | {r.get('genus', '')} | {r.get('species', '')} | {r.get('scientific_name', '')} | {ak} | {r.get('resolution_status', '')} | {r['role']} | {r['unknown_kind']} | {int(r['n_clips'])} | {int(r['n_groups'])} | {int(r['n_india'])} |"
             )
     else:
         lines.append("_No audio species table built yet (run E1 metadata first)._")
@@ -1203,18 +1273,56 @@ def write_splits_review(
         for _, r in pi_sum.iterrows():
             lines.append(f"| {r['source']} | {r['role']} | {r['split']} | {int(r['items'])} |")
         lines.append("")
-        lines.append("### Image per-species counts")
-        lines.append("| source | species_key | scientific_name | role | kind | split | count |")
-        lines.append("|---|---|---|---|---|---|---:|")
+        lines.append("### Image per-species counts (taxonomic order: class → order → family → genus → species)")
+        lines.append("| source | class | order | family | genus | species | scientific_name | gbif_accepted_key | role | kind | split | count |")
+        lines.append("|---|---|---|---|---|---|---|---:|---|---|---|---:|")
+        img_rows_md: list[dict[str, Any]] = []
         wcs_sub = plan_images[plan_images["source"] == "wcs"]
         if not wcs_sub.empty:
-            for (src, sk, sci, role, kind, sp), cnt in wcs_sub.groupby(["source", "species_key", "scientific_name", "role", "unknown_kind", "split"]).size().items():
-                lines.append(f"| {src} | {sk} | {sci} | {role} | {kind} | {sp} | {int(cnt)} |")
+            for (src, sk, role, kind, sp), grp in wcs_sub.groupby(["source", "species_key", "role", "unknown_kind", "split"]):
+                r0 = grp.iloc[0]
+                img_rows_md.append(
+                    {
+                        "source": src,
+                        "class": r0.get("class", ""),
+                        "order": r0.get("order", ""),
+                        "family": r0.get("family", ""),
+                        "genus": r0.get("genus", ""),
+                        "species": r0.get("species", ""),
+                        "scientific_name": r0.get("scientific_name", ""),
+                        "gbif_accepted_key": "" if pd.isna(r0.get("gbif_accepted_key")) else str(int(r0["gbif_accepted_key"])),
+                        "role": role,
+                        "kind": kind,
+                        "split": sp,
+                        "count": str(len(grp)),
+                    }
+                )
         inat_sub = plan_images[plan_images["source"] == "inat"]
         if not inat_sub.empty:
-            for _, r in inat_sub.sort_values(["role", "species_key"]).iterrows():
+            for _, r in inat_sub.iterrows():
                 cap = int(r["cap"]) if pd.notna(r.get("cap")) else 200
-                lines.append(f"| inat | {r['species_key']} | {r['scientific_name']} | {r['role']} | {r['unknown_kind']} | {r['split']} | cap {cap} |")
+                img_rows_md.append(
+                    {
+                        "source": "inat",
+                        "class": r.get("class", ""),
+                        "order": r.get("order", ""),
+                        "family": r.get("family", ""),
+                        "genus": r.get("genus", ""),
+                        "species": r.get("species", ""),
+                        "scientific_name": r.get("scientific_name", ""),
+                        "gbif_accepted_key": "" if pd.isna(r.get("gbif_accepted_key")) else str(int(r["gbif_accepted_key"])),
+                        "role": r["role"],
+                        "kind": r["unknown_kind"],
+                        "split": r["split"],
+                        "count": f"cap {cap}",
+                    }
+                )
+        if img_rows_md:
+            mdf = sort_taxonomic(pd.DataFrame(img_rows_md))
+            for _, r in mdf.iterrows():
+                lines.append(
+                    f"| {r['source']} | {r['class']} | {r['order']} | {r['family']} | {r['genus']} | {r['species']} | {r['scientific_name']} | {r['gbif_accepted_key']} | {r['role']} | {r['kind']} | {r['split']} | {r['count']} |"
+                )
     else:
         lines.append("_None planned yet._")
 
@@ -1231,6 +1339,7 @@ def run_splits(
 ) -> tuple[bool, str, str | None]:
     """Build splits, check name flags gate, optionally freeze and write split hash."""
     from ooty_data.build.names import load_name_lookup
+    from ooty_data.build.taxonomy import enrich_dataframe_taxonomy
 
     log = JsonlLogger(cfg.logs_dir / "splits.jsonl", cfg.secret_values())
     flags_path = cfg.review_dir / "name_flags.csv"
@@ -1246,6 +1355,14 @@ def run_splits(
     name_lookup = load_name_lookup(cfg)
     sp_splits, plan_audio, plan_sc = _build_audio_plan(cfg, name_lookup, seed=use_seed)
     plan_images = _build_image_plan(cfg, seed=use_seed)
+
+    # Enrich all tables with full 15 taxonomy/provenance columns and sort taxonomically
+    if not sp_splits.empty:
+        sp_splits = sort_taxonomic(enrich_dataframe_taxonomy(sp_splits, name_lookup, sci_col="scientific_name", src_col="source", id_col="species_key"))
+    if not plan_audio.empty:
+        plan_audio = sort_taxonomic(enrich_dataframe_taxonomy(plan_audio, name_lookup, sci_col="scientific_name", src_col="source", id_col="item_id"))
+    if not plan_images.empty:
+        plan_images = sort_taxonomic(enrich_dataframe_taxonomy(plan_images, name_lookup, sci_col="scientific_name", src_col="source", id_col="item_id"))
 
     # Save species table & draft plans
     if not sp_splits.empty:

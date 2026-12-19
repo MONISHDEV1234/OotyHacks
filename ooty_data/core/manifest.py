@@ -44,7 +44,21 @@ MANIFEST_SCHEMA = pa.schema(
         ("species_raw", pa.string()),
         ("species_key", pa.string()),
         ("scientific_name", pa.string()),
+        ("common_name", pa.string()),
+        ("kingdom", pa.string()),
+        ("phylum", pa.string()),
+        ("class", pa.string()),
+        ("order", pa.string()),
+        ("family", pa.string()),
+        ("genus", pa.string()),
+        ("species", pa.string()),
         ("gbif_key", pa.int64()),
+        ("gbif_accepted_key", pa.int64()),
+        ("resolution_status", pa.string()),
+        ("source_dataset", pa.string()),
+        ("source_id", pa.string()),
+        ("publisher", pa.string()),
+        ("basisOfRecord", pa.string()),
         ("url", pa.string()),
         ("local_path", pa.string()),
         ("bytes", pa.int64()),
@@ -69,6 +83,8 @@ MANIFEST_SCHEMA = pa.schema(
         ("extra_json", pa.string()),
     ]
 )
+
+TAXONOMY_SORT_COLS = ("class", "order", "family", "genus", "species")
 
 REQUIRED_COLUMNS = (
     "source",
@@ -116,10 +132,16 @@ def normalize_row(row: dict[str, Any]) -> dict[str, Any]:
     if out["status"] not in VALID_STATUSES:
         raise ValueError(f"Invalid manifest status '{out['status']}' for {out['source']}/{out['item_id']}")
 
-    for int_col in ("gbif_key", "bytes", "sample_rate", "width", "height"):
+    for int_col in ("gbif_key", "gbif_accepted_key", "bytes", "sample_rate", "width", "height"):
         val = out[int_col]
         if val is not None:
             out[int_col] = int(val)
+    if out["gbif_accepted_key"] is None and out["gbif_key"] is not None:
+        out["gbif_accepted_key"] = out["gbif_key"]
+    if out["source_dataset"] is None:
+        out["source_dataset"] = out["source"]
+    if out["source_id"] is None:
+        out["source_id"] = out["item_id"]
     for flt_col in ("lat", "lon", "elevation_m", "duration_s"):
         val = out[flt_col]
         if val is not None:
@@ -132,6 +154,19 @@ def normalize_row(row: dict[str, Any]) -> dict[str, Any]:
         "species_raw",
         "species_key",
         "scientific_name",
+        "common_name",
+        "kingdom",
+        "phylum",
+        "class",
+        "order",
+        "family",
+        "genus",
+        "species",
+        "resolution_status",
+        "source_dataset",
+        "source_id",
+        "publisher",
+        "basisOfRecord",
         "url",
         "local_path",
         "sha256",

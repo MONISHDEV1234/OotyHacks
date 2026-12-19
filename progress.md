@@ -61,3 +61,12 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
   - All matching shards: **111 / 142** (`215` row groups) = **28.80 GB** (vs `92.1 GB` full repo).
   - Minimal greedy subset hitting all caps (`80` known / `50` unknown / `10` aux): **32 shards** (`64` row groups) = **3.10 GB** (17/18 species matched; `Megatibicen dealbatus` has 38 total rows, `Neoconocephalus exiliscanorus` absent).
 - Held `--freeze` awaiting BirdCLEF 2024 rules acceptance.
+
+## 2026-12-20 — Val-unknowns 2 near + 2 far, full taxonomy schema, InsectSet459 32-shard extract started
+- Rebalanced `val_unknowns` to 2 `near` + 2 `far` covering Amphibia/Mammalia/Insecta (each >= 77 clips, genus-disjoint from `test_unknown` and `aux`): `pseudacris_crucifer` (far, 6,245), `crinia_signifera` (far, 1,165), `neotibicen_pruinosus` (near, 336), `glaucomys_volans` (near, 77).
+- Removed `magicicada_tredecassini` from `aux` (`role=none`).
+- Verified `Imageomics/emb-explorer` Parquet input format (`uuid`, `emb` as `fixed_size_list<float>[N]`, `identifier`, `source_dataset`, `source_id`, `kingdom`..`common_name`, `publisher`, `basisOfRecord`, `img_type`, taxonomically sorted).
+- Added all 15 taxonomy/provenance columns and strict taxonomic sorting (`class -> order -> family -> genus -> species`) to `ooty_data/core/manifest.py`, `ooty_data/build/taxonomy.py`, `ooty_data/build/names.py`, and `ooty_data/build/splits.py`. Added `tests/test_taxonomy.py`.
+- Re-ran `names` (from local cache, approved 2 new genus-level `Muntiacus` flag rows -> 44 accept / 1 drop) and rebuilt draft (unfrozen) `splits.md`. `pytest` 14/14 passed, `ruff check` 0 errors.
+- Started background extraction of the 32-shard (`3.10 GB`) `InsectSet459` subset to FLAC with immediate shard deletion and `obs_id` + `sha256` deduplication (`python -m ooty_data insectset --from-shard-plan`).
+- Holding `--freeze` until BirdCLEF 2024 rules are accepted.
