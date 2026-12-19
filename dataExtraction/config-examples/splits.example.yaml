@@ -5,6 +5,7 @@ seed: 2026
 audio:
   classes: [Amphibia, Mammalia, Insecta]       # reptiles are image-only; birds are auxiliary
   exclude_orders: [Chiroptera]                 # bats: ultrasonic echolocation
+  reserved_only_classes: [Reptilia]            # kept only for reserved_test_unknown (gecko calls); never known, val or aux
   prefer_source: inat                          # AnimalCLAP rows with direct iNaturalist URLs
   known: { count: 30, quotas: { Amphibia: 12, Mammalia: 10, Insecta: 8 }, min_clips: 25, min_groups: 3, cap: 40, split: [0.6, 0.2, 0.2] }
   unknown_candidate: { min_clips: 5, cap: 25 }
@@ -22,8 +23,6 @@ audio:
     - Raorchestes                              # bush frogs (genus level)
     - Nyctibatrachus                           # night frogs (endemic family, genus level)
     - Uperodon
-    - Ratufa indica                            # Indian giant squirrel
-    - Semnopithecus johnii                     # Nilgiri langur
     - Hemidactylus                             # gecko calls (reptile, far)
   wg_families: [Bufonidae, Dicroglossidae, Rhacophoridae, Nyctibatrachidae, Micrixalidae, Microhylidae, Ranidae,
                 Sciuridae, Cervidae, Suidae, Canidae, Cercopithecidae, Gryllidae, Tettigoniidae, Cicadidae]
