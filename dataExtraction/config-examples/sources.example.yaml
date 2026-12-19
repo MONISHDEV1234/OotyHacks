@@ -8,6 +8,7 @@ animalclap:                                               # main audio source: f
   metadata_file: all_metadata.csv                         # 298,798,842 bytes; has download_url per recording
   traits_file: species_traits.csv
   classes: [Amphibia, Mammalia, Insecta]
+  reserved_only_classes: [Reptilia]                       # only the reserved test-unknowns in splits.yaml (gecko calls)
   exclude_orders: [Chiroptera]
   prefer_source: inat
   max_seconds: 60
