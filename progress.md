@@ -77,3 +77,13 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
 - Cross-source deduplication caught and removed **846 `obs_id` duplicates** (overlap with AnimalCLAP/GBIF iNaturalist recordings) and **0 SHA-256 duplicates**. (Embedding cosine `> 0.98` dedup will run after T2.)
 - Report saved to `/mnt/data/neo/hachathon/ooty-cache/state/insectset_dedup_report.json`.
 - Still holding `--freeze` awaiting BirdCLEF 2024 rules acceptance.
+
+## 2026-12-20 — Pre-freeze fixes applied (observers, herp VU/OE/trap-test, concrete iNat splits) + non-Kaggle downloads started
+- **AnimalCLAP real recordist grouping:** fetched `2,892 / 2,895` iNat observer logins (`1,269` unique recordists) via `/v1/observations` (15 batches, generic UA, `<=1 req/s`, cached in `bronze/animalclap/meta/inat_observers.json`). Rebuilt grouped 60/20/20 splits: **0 cross-split recordist leaks** (scarce shared spp real `n_groups`: `duttaphrynus_melanostictus` 75/64, `muntiacus` 69/47, `funambulus_palmarum` 31/29, `sus_scrofa` 26/22).
+- **Image `val_unknowns` (422 total):** `mainland_serow` 100 (WCS), `malayan_porcupine` 100 (WCS), `gartersnake` `Thamnophis` 120 (Small Animals), `mole_salamander` `Ambystoma` 2 (Small Animals — only 2 public seq-capped frames available).
+- **Image `outlier_exposure` (600 train-only, AGENTS fix 5):** 300 non-WG WCS (10 spp × 30, genus-disjoint from all known/unknown genera) + 300 US herp frames (Small Animals, 0 overlap with `herp_trap_test`).
+- **Image `herp_trap_test`:** 300 US herp frames (`split=test`, Small Animals).
+- **iNat concrete metadata:** fixed `gaur` filter in `ooty_data/sources/inat.py` (GBIF search JSON populates `scientificName`, not `verbatimScientificName`). Saved `3,654` concrete photo rows (`3,200` known across all 16 spp incl. `gaur` 200 · `400` test_unknown · `54` discovery_demo) with photographer-grouped splits (**0 `"auto"` splits**, **0 cross-split photographer leaks**).
+- Added display-only `"Reptilia (Squamata)"` / `"Reptilia (Testudines)"` labels in `splits.md` (raw GBIF values kept in Parquet).
+- Stopped retrying BirdCLEF 429; scheduled 1-hour timer to retry with `--workers 1`. Started non-Kaggle downloads in parallel (`esc50`, `iucn`, `dem`, `smartwilds`, `weights`).
+- **Still holding `--freeze`** awaiting user OK.

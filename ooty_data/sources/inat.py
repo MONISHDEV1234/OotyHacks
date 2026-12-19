@@ -90,7 +90,7 @@ def plan(cfg: Config, manifest: Manifest) -> list[Item]:
             gid = str(occ.get("gbifID") or "")
             if not gid or gid in seen_ids:
                 continue
-            verb = str(occ.get("verbatimScientificName") or "")
+            verb = str(occ.get("verbatimScientificName") or occ.get("scientificName") or "")
             if verb_filter and not verb.lower().startswith(verb_filter):
                 continue
             media = occ.get("media", []) or []

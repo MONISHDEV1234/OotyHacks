@@ -751,6 +751,13 @@ def _build_audio_plan(
 
     clip_rows: list[dict[str, Any]] = []
     seen_inat_obs: set[str] = set()
+    obs_login_map: dict[str, str] = {}
+    obs_cache = cfg.bronze_dir / "animalclap" / "meta" / "inat_observers.json"
+    if obs_cache.exists():
+        try:
+            obs_login_map = json.loads(obs_cache.read_text(encoding="utf-8"))
+        except Exception:
+            obs_login_map = {}
 
     # 1. AnimalCLAP metadata
     ac_meta = cfg.bronze_dir / "animalclap" / "meta" / "all_metadata.csv"
@@ -817,7 +824,7 @@ def _build_audio_plan(
                 if obs_id.isdigit():
                     seen_inat_obs.add(obs_id)
             rec_id = str(r.get("recording_id") or "")
-            gid = obs_id if obs_id else rec_id
+            gid = obs_login_map.get(obs_id, obs_id) if obs_id else rec_id
             country_in = 0
             clip_rows.append(
                 {
@@ -1150,55 +1157,144 @@ def _build_image_plan(cfg: Config, *, seed: int) -> pd.DataFrame:
             elif sci in tu_wcs_by_sci:
                 e = tu_wcs_by_sci[sci]
                 wcs_map[cl] = {**e, "role": "test_unknown", "kind": e.get("kind", "")}
-        all_rows.extend(
-            select_coco_frames(
-                images,
-                annotations,
-                categories,
-                wcs_map,
-                max_per_seq=max_per_seq,
-                seed=seed,
-                source_name="wcs",
-                night_hours=night_hours,
-                empty_day_cap=empty_day_cap,
-                empty_night_cap=empty_night_cap,
-                location_split=loc_split,
-            )
+
+        # AGENTS fix 5: up to 300 non-Western-Ghats WCS frames for image outlier_exposure
+        # Strictly genus-disjoint from ALL known, val_unknown, and test_unknown genera
+        oe_wcs_exclude_genera = set()
+        for grp_k in ("known_wcs", "known_inat", "val_unknown", "test_unknown", "discovery_demo"):
+            for entry in img_cfg.get(grp_k, []) or []:
+                sci_tok = str(entry.get("scientific", "")).strip().split()
+                if sci_tok:
+                    oe_wcs_exclude_genera.add(sci_tok[0].lower())
+        oe_skip_cats = {"empty", "human", "person", "people", "unknown", "unidentified", "blank", "vehicle", "car", "bicycle", "motorcycle", "dog", "cat", "cattle", "domestic"}
+        oe_wcs_candidates = []
+        # Count per category so we pick diverse well-represented non-WG mammals
+        cat_counts: dict[str, int] = defaultdict(int)
+        for ann in annotations:
+            cn = categories.get(int(ann.get("category_id", -1)), "").lower().strip()
+            if cn:
+                cat_counts[cn] += 1
+        for cname, cnt in sorted(cat_counts.items(), key=lambda kv: (-kv[1], kv[0])):
+            if cname in wcs_map or cname in oe_skip_cats or " " not in cname:
+                continue
+            if "tahr" in cname or "bos " in cname or "human" in cname or "unknown" in cname or "sp" == cname.split()[-1]:
+                continue
+            gen = cname.split()[0].lower()
+            if gen in oe_wcs_exclude_genera:
+                continue
+            if cnt >= 50:
+                oe_wcs_candidates.append(cname)
+            if len(oe_wcs_candidates) >= 10:
+                break
+        for cname in oe_wcs_candidates:
+            wcs_map[cname] = {"key": sanitize_slug(cname), "scientific": cname.capitalize(), "role": "outlier_exposure", "kind": "non_wg_wcs", "cap": 30}
+
+        wcs_planned = select_coco_frames(
+            images,
+            annotations,
+            categories,
+            wcs_map,
+            max_per_seq=max_per_seq,
+            seed=seed,
+            source_name="wcs",
+            night_hours=night_hours,
+            empty_day_cap=empty_day_cap,
+            empty_night_cap=empty_night_cap,
+            location_split=loc_split,
+        )
+        # Ensure WCS outlier_exposure rows are strictly train-only and <= 300
+        oe_seen = 0
+        for row in wcs_planned:
+            if row["role"] == "outlier_exposure":
+                if oe_seen >= 300:
+                    continue
+                row["split"] = "train"
+                oe_seen += 1
+            all_rows.append(row)
+
+    # Fold LILA Small Animals (herp val_unknowns, <=300 herp_trap_test, <=300 separate outlier_exposure)
+    from ooty_data.core.manifest import Manifest
+    from ooty_data.sources import lila as lila_src
+
+    lila_items = lila_src.plan(cfg, Manifest(cfg.manifests_dir / "lila_extra.parquet"), datasets="small_animals")
+    # Partition herp items into herp_trap_test (<=300, split=test) and separate outlier_exposure (<=300, split=train)
+    # Never touch val_unknowns (Thamnophis / Ambystoma)
+    lila_rng = np.random.default_rng(seed)
+    herp_pool = [it for it in lila_items if it.role == "herp_trap_test"]
+    lila_vu = [it for it in lila_items if it.role == "val_unknown"]
+    perm = lila_rng.permutation(len(herp_pool)) if herp_pool else []
+    trap_test_sel = [herp_pool[int(i)] for i in perm[:300]]
+    oe_herp_sel = [herp_pool[int(i)] for i in perm[300:600]]
+    for it, role_override, split_override, kind_override in (
+        [(x, "val_unknown", "val", "herp_trap_vu") for x in lila_vu]
+        + [(x, "herp_trap_test", "test", "trap_test") for x in trap_test_sel]
+        + [(x, "outlier_exposure", "train", "us_herp_oe") for x in oe_herp_sel]
+    ):
+        all_rows.append(
+            {
+                "source": it.source,
+                "item_id": it.item_id,
+                "file_name": it.local_path,
+                "url": it.url,
+                "species_raw": it.species_raw,
+                "species_key": it.species_key,
+                "scientific_name": it.scientific_name,
+                "role": role_override,
+                "split": split_override,
+                "unknown_kind": kind_override,
+                "location_id": it.location_id or "",
+                "group_id": it.group_id or "",
+                "recorded_at": it.recorded_at or "",
+                "seq_id": str(it.extra.get("seq_id") or ""),
+                "frame_num": None,
+                "bbox_json": "",
+                "is_night_empty": False,
+            }
         )
 
-    # Plan iNat photo targets (actual URLs resolved during E5 from GBIF search)
-    for role, group_key in (
-        ("known", "known_inat"),
-        ("test_unknown", "test_unknown"),
-        ("discovery_demo", "discovery_demo"),
-    ):
-        for e in img_cfg.get(group_key, []) or []:
-            if group_key in ("test_unknown", "discovery_demo") and e.get("source") != "inat":
-                continue
-            cap = int(e.get("cap", cfg.sources.get("inat", {}).get("per_species", 120)))
-            all_rows.append(
-                {
-                    "source": "inat",
-                    "item_id": f"inat_target_{e['key']}",
-                    "file_name": "",
-                    "species_raw": str(e["scientific"]),
-                    "species_key": str(e["key"]),
-                    "scientific_name": str(e["scientific"]),
-                    "role": role,
-                    "split": "test" if role == "test_unknown" else ("none" if role == "discovery_demo" else "auto"),
-                    "unknown_kind": str(e.get("kind", "")),
-                    "location_id": "",
-                    "group_id": "",
-                    "recorded_at": "",
-                    "seq_id": "",
-                    "frame_num": None,
-                    "bbox_json": "",
-                    "is_night_empty": False,
-                    "cap": cap,
-                    "verbatim_filter": str(e.get("verbatim_filter", "")),
-                    "widen_country": bool(e.get("widen_country", True)),
-                }
-            )
+    # Concrete iNat photo rows with photographer-grouped splits (NO "auto"!)
+    inat_plan_pq = cfg.bronze_dir / "inat" / "meta" / "plan_photos.parquet"
+    if inat_plan_pq.exists():
+        idf = pd.read_parquet(inat_plan_pq)
+        tu_kind = {e["key"]: e.get("kind", "") for e in (img_cfg.get("test_unknown") or []) if e.get("source") == "inat"}
+        for _, r in idf.iterrows():
+            row_d = r.to_dict()
+            if row_d.get("role") == "test_unknown":
+                row_d["unknown_kind"] = tu_kind.get(str(row_d.get("species_key")), "")
+            all_rows.append(row_d)
+    else:
+        for role, group_key in (
+            ("known", "known_inat"),
+            ("test_unknown", "test_unknown"),
+            ("discovery_demo", "discovery_demo"),
+        ):
+            for e in img_cfg.get(group_key, []) or []:
+                if group_key in ("test_unknown", "discovery_demo") and e.get("source") != "inat":
+                    continue
+                cap = int(e.get("cap", cfg.sources.get("inat", {}).get("per_species", 120)))
+                all_rows.append(
+                    {
+                        "source": "inat",
+                        "item_id": f"inat_target_{e['key']}",
+                        "file_name": "",
+                        "species_raw": str(e["scientific"]),
+                        "species_key": str(e["key"]),
+                        "scientific_name": str(e["scientific"]),
+                        "role": role,
+                        "split": "test" if role == "test_unknown" else ("none" if role == "discovery_demo" else "auto"),
+                        "unknown_kind": str(e.get("kind", "")),
+                        "location_id": "",
+                        "group_id": "",
+                        "recorded_at": "",
+                        "seq_id": "",
+                        "frame_num": None,
+                        "bbox_json": "",
+                        "is_night_empty": False,
+                        "cap": cap,
+                        "verbatim_filter": str(e.get("verbatim_filter", "")),
+                        "widen_country": bool(e.get("widen_country", True)),
+                    }
+                )
 
     return pd.DataFrame(all_rows)
 
@@ -1223,13 +1319,21 @@ def write_splits_review(
         "## Audio species roles",
         "",
     ]
+    def _disp_cls(c: Any) -> str:
+        s = str(c or "").strip()
+        if s == "Squamata":
+            return "Reptilia (Squamata)"
+        if s == "Testudines":
+            return "Reptilia (Testudines)"
+        return s
+
     if not sp_splits.empty:
         active = sort_taxonomic(sp_splits[sp_splits["role"] != "none"].copy())
         summary = active.groupby(["role", "class"]).size().reset_index(name="species_count")
         lines.append("| role | class | species |")
         lines.append("|---|---|---:|")
         for _, r in summary.iterrows():
-            lines.append(f"| {r['role']} | {r['class']} | {int(r['species_count'])} |")
+            lines.append(f"| {r['role']} | {_disp_cls(r['class'])} | {int(r['species_count'])} |")
         lines.append("")
         lines.append("### Selected audio species (taxonomic order: class → order → family → genus → species)")
         lines.append("| class | order | family | genus | species | scientific_name | gbif_accepted_key | resolution_status | role | kind | n_clips | n_groups | n_india |")
@@ -1237,7 +1341,7 @@ def write_splits_review(
         for _, r in active.iterrows():
             ak = "" if pd.isna(r.get("gbif_accepted_key")) else str(int(r["gbif_accepted_key"]))
             lines.append(
-                f"| {r.get('class', '')} | {r.get('order', '')} | {r.get('family', '')} | {r.get('genus', '')} | {r.get('species', '')} | {r.get('scientific_name', '')} | {ak} | {r.get('resolution_status', '')} | {r['role']} | {r['unknown_kind']} | {int(r['n_clips'])} | {int(r['n_groups'])} | {int(r['n_india'])} |"
+                f"| {_disp_cls(r.get('class', ''))} | {r.get('order', '')} | {r.get('family', '')} | {r.get('genus', '')} | {r.get('species', '')} | {r.get('scientific_name', '')} | {ak} | {r.get('resolution_status', '')} | {r['role']} | {r['unknown_kind']} | {int(r['n_clips'])} | {int(r['n_groups'])} | {int(r['n_india'])} |"
             )
     else:
         lines.append("_No audio species table built yet (run E1 metadata first)._")
@@ -1277,14 +1381,14 @@ def write_splits_review(
         lines.append("| source | class | order | family | genus | species | scientific_name | gbif_accepted_key | role | kind | split | count |")
         lines.append("|---|---|---|---|---|---|---|---:|---|---|---|---:|")
         img_rows_md: list[dict[str, Any]] = []
-        wcs_sub = plan_images[plan_images["source"] == "wcs"]
-        if not wcs_sub.empty:
-            for (src, sk, role, kind, sp), grp in wcs_sub.groupby(["source", "species_key", "role", "unknown_kind", "split"]):
+        grp_src = plan_images.copy()
+        if not grp_src.empty:
+            for (src, sk, role, kind, sp), grp in grp_src.groupby(["source", "species_key", "role", "unknown_kind", "split"]):
                 r0 = grp.iloc[0]
                 img_rows_md.append(
                     {
                         "source": src,
-                        "class": r0.get("class", ""),
+                        "class": _disp_cls(r0.get("class", "")),
                         "order": r0.get("order", ""),
                         "family": r0.get("family", ""),
                         "genus": r0.get("genus", ""),
@@ -1295,26 +1399,6 @@ def write_splits_review(
                         "kind": kind,
                         "split": sp,
                         "count": str(len(grp)),
-                    }
-                )
-        inat_sub = plan_images[plan_images["source"] == "inat"]
-        if not inat_sub.empty:
-            for _, r in inat_sub.iterrows():
-                cap = int(r["cap"]) if pd.notna(r.get("cap")) else 200
-                img_rows_md.append(
-                    {
-                        "source": "inat",
-                        "class": r.get("class", ""),
-                        "order": r.get("order", ""),
-                        "family": r.get("family", ""),
-                        "genus": r.get("genus", ""),
-                        "species": r.get("species", ""),
-                        "scientific_name": r.get("scientific_name", ""),
-                        "gbif_accepted_key": "" if pd.isna(r.get("gbif_accepted_key")) else str(int(r["gbif_accepted_key"])),
-                        "role": r["role"],
-                        "kind": r["unknown_kind"],
-                        "split": r["split"],
-                        "count": f"cap {cap}",
                     }
                 )
         if img_rows_md:
