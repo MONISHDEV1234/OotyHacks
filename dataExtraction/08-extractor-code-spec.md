@@ -61,7 +61,7 @@ def fetch(cfg: Config, items: list[Item], opts: RunOptions) -> RunResult: ...  #
 ## 4. Tests (no network in tests; responses come from `tests/fixtures`)
 | Test | Proves |
 |---|---|
-| `test_splits.py` | Same seed → identical output; known/unknown/aux disjoint; aux genus-disjoint from unknowns; near/far rule; recordist grouping; caps respected; reserved Indian unknowns kept; one role per species across modalities; no Chiroptera in audio; birds only as auxiliary |
+| `test_splits.py` | Same seed → identical output; known/unknown/aux disjoint; aux genus-disjoint from unknowns; near/far rule; recordist grouping; caps respected; reserved Indian unknowns kept; one role per species across modalities; no Chiroptera in audio; reserved gecko calls survive the class filter and no other reptile audio does; image roles are never overridden in audio; birds only as auxiliary |
 | `test_names.py` | Every flag rule in `04` § 1 fires on fixture responses; the trap list is applied |
 | `test_manifest.py` | Upsert never duplicates; schema enforced; required columns non-null |
 | `test_http.py` | Resume from `.part`; retry on 429 with `Retry-After`; per-host concurrency cap (local test server) |
