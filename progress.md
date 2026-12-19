@@ -70,3 +70,10 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
 - Re-ran `names` (from local cache, approved 2 new genus-level `Muntiacus` flag rows -> 44 accept / 1 drop) and rebuilt draft (unfrozen) `splits.md`. `pytest` 14/14 passed, `ruff check` 0 errors.
 - Started background extraction of the 32-shard (`3.10 GB`) `InsectSet459` subset to FLAC with immediate shard deletion and `obs_id` + `sha256` deduplication (`python -m ooty_data insectset --from-shard-plan`).
 - Holding `--freeze` until BirdCLEF 2024 rules are accepted.
+
+## 2026-12-20 — InsectSet459 32-shard extraction & cross-source dedup complete
+- Processed 32 minimal Parquet shards (`3.10 GB`); **0 failures**, **0 leftover `.parquet` shards** (`138G` free on `/mnt/data`).
+- Extracted **491 unique FLAC clips** (`745.7 MB`) into `bronze/insectset/audio/`, all tagged `is_insect_chorus: true` for T6 noise gate.
+- Cross-source deduplication caught and removed **846 `obs_id` duplicates** (overlap with AnimalCLAP/GBIF iNaturalist recordings) and **0 SHA-256 duplicates**. (Embedding cosine `> 0.98` dedup will run after T2.)
+- Report saved to `/mnt/data/neo/hachathon/ooty-cache/state/insectset_dedup_report.json`.
+- Still holding `--freeze` awaiting BirdCLEF 2024 rules acceptance.
