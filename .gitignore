@@ -1,0 +1,10 @@
+# secrets
+.env
+kaggle.json
+# data and model caches
+data/
+models/
+# python
+.venv/
+__pycache__/
+*.pyc
