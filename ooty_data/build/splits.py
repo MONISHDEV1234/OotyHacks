@@ -289,15 +289,70 @@ def build_audio_species_splits(
     _pick_unknowns("near", tu_near_target, "test_unknown", exclude_genera=set(), non_indian=False)
     _pick_unknowns("far", tu_far_target, "test_unknown", exclude_genera=set(), non_indian=False)
 
-    # Step 6: Fill val_unknowns (genus-disjoint from test_unknown, non-Indian)
+    # Step 6: Fill val_unknowns (genus-disjoint from test_unknown, non-Indian, optional class quotas & max_clips)
+    vu_cfg = aud.get("val_unknown", {})
+    vu_quotas: dict[str, int] = dict(vu_cfg.get("quotas") or {})
+    vu_min_clips = int(vu_cfg.get("min_clips", unk_min_clips))
+    vu_select_max = str(vu_cfg.get("select_by", "")).lower() == "max_clips"
     tu_genera = {r["genus"] for _, r in df.iterrows() if roles[r["species_key"]] == "test_unknown" and r["genus"]}
     for _, r in df.iterrows():
         sk = r["species_key"]
         if roles[sk] == "val_unknown" and not unk_kind[sk]:
             is_near = (r["genus"] and r["genus"] in known_genera) or (r["family"] and r["family"] in known_families)
             unk_kind[sk] = "near" if is_near else "far"
-    _pick_unknowns("near", vu_near_target, "val_unknown", exclude_genera=tu_genera, non_indian=True)
-    _pick_unknowns("far", vu_far_target, "val_unknown", exclude_genera=tu_genera, non_indian=True)
+    if vu_quotas:
+        for cls, quota in vu_quotas.items():
+            already = sum(1 for _, r in df.iterrows() if r["class"] == cls and roles[r["species_key"]] == "val_unknown")
+            need = max(0, int(quota) - already)
+            if need <= 0:
+                continue
+            pool = []
+            for _, r in df.iterrows():
+                sk = r["species_key"]
+                if roles[sk] != "none" or r["class"] != cls:
+                    continue
+                if _is_img_role(r) is not None:
+                    continue
+                if int(r["n_clips"]) < vu_min_clips:
+                    continue
+                if int(r["n_india"]) > 0:
+                    continue
+                gen = r["genus"]
+                if gen and gen in tu_genera:
+                    continue
+                is_near = (gen and gen in known_genera) or (r["family"] and r["family"] in known_families)
+                pool.append((sk, r["family"], int(r["n_clips"]), "near" if is_near else "far"))
+            if not pool:
+                continue
+            if vu_select_max:
+                pool.sort(key=lambda t: (-t[2], t[0]))
+            else:
+                order = rng.permutation(len(pool))
+                pool = [pool[int(i)] for i in order]
+            used_fams = {df.loc[df["species_key"] == sk, "family"].iloc[0] for sk, rn in roles.items() if rn == "val_unknown"}
+            chosen_vu: list[tuple[str, str]] = []
+            for sk, fam, _, kind in pool:
+                if len(chosen_vu) >= need:
+                    break
+                if fam and fam in used_fams:
+                    continue
+                chosen_vu.append((sk, kind))
+                if fam:
+                    used_fams.add(fam)
+            if len(chosen_vu) < need:
+                seen_sk = {sk for sk, _ in chosen_vu}
+                for sk, _, _, kind in pool:
+                    if len(chosen_vu) >= need:
+                        break
+                    if sk not in seen_sk:
+                        chosen_vu.append((sk, kind))
+                        seen_sk.add(sk)
+            for sk, kind in chosen_vu:
+                roles[sk] = "val_unknown"
+                unk_kind[sk] = kind
+    else:
+        _pick_unknowns("near", vu_near_target, "val_unknown", exclude_genera=tu_genera, non_indian=True)
+        _pick_unknowns("far", vu_far_target, "val_unknown", exclude_genera=tu_genera, non_indian=True)
 
     # Step 7: Auxiliary outliers (genus-disjoint from val_unknown U test_unknown)
     unk_genera = {
@@ -679,7 +734,7 @@ def _build_audio_plan(
             sp_key = str(nm.get("species_key") or sanitize_slug(canon))
             disp_sci = sci
             sci_l = sci.lower()
-            if sci_l in ("muntiacus vaginalis", "muntiacus muntjak", "muntiacus"):
+            if sci_l in ("muntiacus vaginalis", "muntiacus muntjak", "muntiacus reevesi", "muntiacus"):
                 sp_key, disp_sci = "muntiacus", "Muntiacus"
             elif sci_l == "raorchestes" or sci_l.startswith("raorchestes "):
                 sp_key, disp_sci = "raorchestes", "Raorchestes"
@@ -732,7 +787,7 @@ def _build_audio_plan(
             sp_key = str(nm.get("species_key") or r.get("species_key") or sanitize_slug(sci))
             disp_sci = sci
             sci_l = sci.lower()
-            if sci_l in ("muntiacus vaginalis", "muntiacus muntjak", "muntiacus"):
+            if sci_l in ("muntiacus vaginalis", "muntiacus muntjak", "muntiacus reevesi", "muntiacus"):
                 sp_key, disp_sci = "muntiacus", "Muntiacus"
             elif sci_l == "raorchestes" or sci_l.startswith("raorchestes "):
                 sp_key, disp_sci = "raorchestes", "Raorchestes"

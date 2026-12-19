@@ -10,7 +10,8 @@ audio:
   known: { count: 30, quotas: { Amphibia: 12, Mammalia: 10, Insecta: 8 }, min_clips: 25, min_groups: 3, cap: 80, split: [0.6, 0.2, 0.2] }
   unknown_candidate: { min_clips: 5, cap: 50 }
   test_unknown: { near: 6, far: 6 }
-  val_unknown: { near: 2, far: 2, genus_disjoint_from_test: true, non_indian: true }
+  val_unknown: { near: 2, far: 2, quotas: { Amphibia: 2, Mammalia: 1, Insecta: 1 }, min_clips: 20, select_by: max_clips, genus_disjoint_from_test: true, non_indian: true }
+  eval_min_unknown_clips_per_species: 20
   aux: { birds_max_species: 60, other_max_species: 20, cap: 10, exclude_unknown_genera: true }
   max_duration_s: 60
   shared_known:                                # known in BOTH modalities -> real fusion pairs
