@@ -396,7 +396,7 @@ Three layers, every step scripted and re-runnable. **Bronze** = raw files exactl
 |---|---|---|
 | Known | ≈ 30 | Class quotas ≈ 12 Amphibia, 10 Mammalia, 8 Insecta; ≥ 25 clips and ≥ 3 recordists; cap 40 clips each; split 60/20/20 **grouped by recordist**. Shared cross-modal species (Asian common toad, wild boar, muntjac, sambar, palm squirrel) first |
 | Validation-unknown | 4 | 2 near + 2 far, non-Indian, genus-disjoint from the test unknowns |
-| Test-unknown | 12 | 6 **near** + 6 **far**; reserved Indian/Western Ghats species with few clips (bush frogs *Raorchestes*, night frogs *Nyctibatrachus*, *Uperodon*, Indian giant squirrel, Nilgiri langur, gecko calls) — so the demo's "discovery" is a real local animal |
+| Test-unknown | 12 | 6 **near** + 6 **far**; reserved Indian/Western Ghats species with few clips (bush frogs *Raorchestes*, night frogs *Nyctibatrachus*, *Uperodon*, gecko calls) — so the demo's "discovery" is a real local animal |
 | Auxiliary outliers | ≤ 80 | ≤ 60 BirdCLEF bird species + ≤ 20 non-target insects/frogs, minus every genus in either unknown set; 10 clips each; outlier exposure only |
 | Probes | — | ESC-50 animals (frog, insects), crickets; chirping birds as non-target biological |
 | Soundscapes | 150 | BirdCLEF Western Ghats: 120 for self-training and clustering; 30 held back for the demo |
