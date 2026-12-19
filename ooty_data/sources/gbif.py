@@ -154,7 +154,7 @@ def fallback(cfg: Config, *, max_per_class: int = 30000, limit: int | None = Non
     rows: list[dict[str, Any]] = []
     query_urls: list[str] = []
 
-    for cls_name in ("Mammalia", "Amphibia", "Reptilia"):
+    for cls_name in ("Mammalia", "Amphibia", "Reptilia", "Squamata", "Testudines"):
         # Resolve classKey dynamically
         code, match = client.get_json(f"{api}/species/match", step="gbif_fallback", params={"name": cls_name, "rank": "CLASS", "kingdom": "Animalia"})
         if code != 200 or not isinstance(match, dict) or not match.get("usageKey"):

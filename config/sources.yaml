@@ -72,7 +72,7 @@ lila_extra:                                               # v5: herps and Asian 
 
 inat:
   photo_size: large            # iNat static size variant used instead of original (verify URL pattern)
-  per_species: 120
+  per_species: 200
   classes: [Mammalia, Reptilia, Amphibia]
   never_widen: [Nilgiritragus hylocrius, Semnopithecus johnii, Martes gwatkinsii, Salea horsfieldii, Draco dussumieri, Rhacophorus malabaricus, Nyctibatrachus, Micrixalus]
   licences: [CC0_1_0, CC_BY_4_0, CC_BY_NC_4_0]

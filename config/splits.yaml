@@ -5,10 +5,10 @@ seed: 2026
 audio:
   classes: [Amphibia, Mammalia, Insecta]       # reptiles are image-only; birds are auxiliary
   exclude_orders: [Chiroptera]                 # bats: ultrasonic echolocation
-  reserved_only_classes: [Reptilia]            # kept only for reserved_test_unknown (gecko calls); never known, val or aux
+  reserved_only_classes: [Reptilia, Squamata]  # kept only for reserved_test_unknown (gecko calls); never known, val or aux
   prefer_source: inat                          # AnimalCLAP rows with direct iNaturalist URLs
-  known: { count: 30, quotas: { Amphibia: 12, Mammalia: 10, Insecta: 8 }, min_clips: 25, min_groups: 3, cap: 40, split: [0.6, 0.2, 0.2] }
-  unknown_candidate: { min_clips: 5, cap: 25 }
+  known: { count: 30, quotas: { Amphibia: 12, Mammalia: 10, Insecta: 8 }, min_clips: 25, min_groups: 3, cap: 80, split: [0.6, 0.2, 0.2] }
+  unknown_candidate: { min_clips: 5, cap: 50 }
   test_unknown: { near: 6, far: 6 }
   val_unknown: { near: 2, far: 2, genus_disjoint_from_test: true, non_indian: true }
   aux: { birds_max_species: 60, other_max_species: 20, cap: 10, exclude_unknown_genera: true }
@@ -16,8 +16,8 @@ audio:
   shared_known:                                # known in BOTH modalities -> real fusion pairs
     - Duttaphrynus melanostictus               # Asian common toad
     - Sus scrofa                               # wild boar
-    - Muntiacus muntjak                        # Indian muntjac (iNat: M. vaginalis; joined on accepted key)
-    - Rusa unicolor                            # sambar
+    - Muntiacus                                # muntjac genus (M. muntjak + M. vaginalis merged)
+    - Rusa unicolor                            # sambar (stays discovery_demo if < 25 clips)
     - Funambulus palmarum                      # three-striped palm squirrel
   reserved_test_unknown:                       # Indian / Western Ghats species with few clips (edit freely)
     - Raorchestes                              # bush frogs (genus level)
@@ -29,32 +29,32 @@ audio:
 
 images:
   known_wcs:
-    - { key: sambar, scientific: Rusa unicolor, cap: 150 }
-    - { key: wild_boar, scientific: Sus scrofa, cap: 150 }
-    - { key: indian_muntjac, scientific: Muntiacus muntjak, cap: 150 }
-    - { key: asian_elephant, scientific: Elephas maximus, cap: 150 }
-    - { key: tiger, scientific: Panthera tigris, cap: 150 }
-    - { key: asian_palm_civet, scientific: Paradoxurus hermaphroditus, cap: 150 }
+    - { key: sambar, scientific: Rusa unicolor, cap: 250 }
+    - { key: wild_boar, scientific: Sus scrofa, cap: 250 }
+    - { key: muntiacus, scientific: Muntiacus, match_scientific: Muntiacus muntjak, cap: 250 }
+    - { key: asian_elephant, scientific: Elephas maximus, cap: 250 }
+    - { key: tiger, scientific: Panthera tigris, cap: 250 }
+    - { key: asian_palm_civet, scientific: Paradoxurus hermaphroditus, cap: 250 }
   known_inat:
     # mammals
-    - { key: nilgiri_tahr, scientific: Nilgiritragus hylocrius, cap: 120, widen_country: false }
-    - { key: nilgiri_langur, scientific: Semnopithecus johnii, cap: 120 }
-    - { key: indian_giant_squirrel, scientific: Ratufa indica, cap: 120 }
-    - { key: gaur, scientific: Bos gaurus, cap: 120, verbatim_filter: "Bos gaurus" }
-    - { key: bonnet_macaque, scientific: Macaca radiata, cap: 120 }
-    - { key: palm_squirrel, scientific: Funambulus palmarum, cap: 120 }
+    - { key: nilgiri_tahr, scientific: Nilgiritragus hylocrius, cap: 200, widen_country: false }
+    - { key: nilgiri_langur, scientific: Semnopithecus johnii, cap: 200 }
+    - { key: indian_giant_squirrel, scientific: Ratufa indica, cap: 200 }
+    - { key: gaur, scientific: Bos gaurus, cap: 200, verbatim_filter: "Bos gaurus" }
+    - { key: bonnet_macaque, scientific: Macaca radiata, cap: 200 }
+    - { key: palm_squirrel, scientific: Funambulus palmarum, cap: 200 }
     # reptiles
-    - { key: bengal_monitor, scientific: Varanus bengalensis, cap: 120, also_swg_traps: true }
-    - { key: garden_lizard, scientific: Calotes versicolor, cap: 120 }
-    - { key: rat_snake, scientific: Ptyas mucosa, cap: 120 }
-    - { key: spectacled_cobra, scientific: Naja naja, cap: 120 }
-    - { key: russells_viper, scientific: Daboia russelii, cap: 120 }
-    - { key: keeled_grass_skink, scientific: Eutropis carinata, cap: 120 }
+    - { key: bengal_monitor, scientific: Varanus bengalensis, cap: 200, also_swg_traps: true }
+    - { key: garden_lizard, scientific: Calotes versicolor, cap: 200 }
+    - { key: rat_snake, scientific: Ptyas mucosa, cap: 200 }
+    - { key: spectacled_cobra, scientific: Naja naja, cap: 200 }
+    - { key: russells_viper, scientific: Daboia russelii, cap: 200 }
+    - { key: keeled_grass_skink, scientific: Eutropis carinata, cap: 200 }
     # amphibians
-    - { key: asian_common_toad, scientific: Duttaphrynus melanostictus, cap: 120 }
-    - { key: indian_bullfrog, scientific: Hoplobatrachus tigerinus, cap: 120 }
-    - { key: common_tree_frog, scientific: Polypedates maculatus, cap: 120 }
-    - { key: skipper_frog, scientific: Euphlyctis cyanophlyctis, cap: 120 }
+    - { key: asian_common_toad, scientific: Duttaphrynus melanostictus, cap: 200 }
+    - { key: indian_bullfrog, scientific: Hoplobatrachus tigerinus, cap: 200 }
+    - { key: common_tree_frog, scientific: Polypedates maculatus, cap: 200 }
+    - { key: skipper_frog, scientific: Euphlyctis cyanophlyctis, cap: 200 }
   val_unknown:
     - { key: malayan_porcupine, scientific: Hystrix brachyura, cap: 100, source: wcs }
     - { key: mainland_serow, scientific: Capricornis sumatraensis, cap: 100, source: wcs }

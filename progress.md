@@ -38,3 +38,17 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
   6. `mainland_serow` planned 200 WCS frames (two category strings mapped to `capricornis sumatraensis`); `small_indian_civet` yielded 65 after `max_per_seq=2`.
   7. `Petaurista grandis` matched `Animalia` (HIGHERRANK/KINGDOM) in `name_flags.csv`.
 - Stopped before `--freeze` and media downloads per AGENTS.md §6/§8.
+
+## 2026-12-20 — Sign-off fixes applied, GBIF fallback complete, awaiting final freeze OK
+- Updated `name_flags.csv`: 44 `accept`, 1 `drop` (`Petaurista grandis` matched `Animalia`).
+- Applied fixes in `config/splits.yaml`, `config/sources.yaml`, and `ooty_data/build/splits.py`:
+  - Merged `Muntiacus vaginalis` + `Muntiacus muntjak` to genus-level `muntiacus` (`Muntiacus`, 27 audio clips — 4th shared known species).
+  - Merged `Raorchestes*` -> `raorchestes` (53 clips, capped 50) and `Nyctibatrachus*` -> `nyctibatrachus` (12 clips).
+  - Kept `Hemidactylus frenatus` (`Squamata`, `Gekkonidae`) as `test_unknown` (`far`, 8 clips).
+  - Kept `Rusa unicolor` audio as `discovery_demo` (20 unique clips < 25 min).
+  - Fixed WCS frame capping per `species_key` (`mainland_serow` = 100).
+  - Raised caps: audio known `80`, unknowns `50`, WCS known `250`, iNat `200`.
+- Re-ran `python -m ooty_data splits` without `--accept-all-flags` (passed cleanly, NOT frozen).
+- Re-ran GBIF paged `occurrence/search` fallback including `Squamata` and `Testudines`: **5,227 rows** (`Mammalia`: 3,940, `Squamata`: 761, `Amphibia`: 491, `Testudines`: 35) + 1,000 Insecta facets (sum 6,826).
+- InsectSet459 HF mirror: 142 Parquet shards (`train`: 106 / 69.73 GB, `validation`: 36 / 22.38 GB, total **92.1 GB**); will stream/extract selected species rows and delete shards immediately after filtering.
+- Offline `pytest`: 13/13 passed.

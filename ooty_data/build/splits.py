@@ -484,10 +484,26 @@ def select_coco_frames(
                 break
         return chosen
 
-    for cname, spec in sorted(species_map.items()):
+    # Group matched frames by target species_key so multiple category strings share ONE cap
+    by_sp_key: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    spec_by_key: dict[str, dict[str, Any]] = {}
+    for cname, spec in species_map.items():
+        skey = str(spec["key"])
+        spec_by_key.setdefault(skey, spec)
+        by_sp_key[skey].extend(by_species.get(cname, []))
+
+    for skey, spec in sorted(spec_by_key.items()):
         cap = int(spec.get("cap", cap_default))
         role = str(spec["role"])
-        picked = _round_robin_seq_capped(by_species.get(cname, []), cap)
+        # Deduplicate frames if an image carried two synonym category tags
+        seen_ids: set[str] = set()
+        deduped: list[dict[str, Any]] = []
+        for row in by_sp_key.get(skey, []):
+            rid = str(row["id"])
+            if rid not in seen_ids:
+                seen_ids.add(rid)
+                deduped.append(row)
+        picked = _round_robin_seq_capped(deduped, cap)
         loc_counts: dict[str, int] = defaultdict(int)
         for p in picked:
             loc_counts[str(p.get("location") or "unknown")] += 1
@@ -512,8 +528,8 @@ def select_coco_frames(
                     "source": source_name,
                     "item_id": str(p["id"]),
                     "file_name": str(p.get("file_name") or ""),
-                    "species_raw": cname,
-                    "species_key": str(spec["key"]),
+                    "species_raw": str(p.get("_cat") or skey),
+                    "species_key": skey,
                     "scientific_name": str(spec["scientific"]),
                     "role": role,
                     "split": loc_split.get(loc, "none"),
@@ -656,9 +672,19 @@ def _build_audio_plan(
 
         for _, r in df.iterrows():
             sci = str(r.get("scientific_name", "")).strip()
+            if sci.lower() == "petaurista grandis":
+                continue  # dropped per name-flag review (GBIF matched Animalia)
             nm = name_lookup.get(sci.lower(), {})
             canon = str(nm.get("canonical_name") or sci)
             sp_key = str(nm.get("species_key") or sanitize_slug(canon))
+            disp_sci = sci
+            sci_l = sci.lower()
+            if sci_l in ("muntiacus vaginalis", "muntiacus muntjak", "muntiacus"):
+                sp_key, disp_sci = "muntiacus", "Muntiacus"
+            elif sci_l == "raorchestes" or sci_l.startswith("raorchestes "):
+                sp_key, disp_sci = "raorchestes", "Raorchestes"
+            elif sci_l == "nyctibatrachus" or sci_l.startswith("nyctibatrachus "):
+                sp_key, disp_sci = "nyctibatrachus", "Nyctibatrachus"
             gbif_key = nm.get("accepted_key")
             src_page = str(r.get("source_page_url") or "")
             obs_id = ""
@@ -675,7 +701,7 @@ def _build_audio_plan(
                     "item_id": rec_id or f"ac_{len(clip_rows)}",
                     "species_raw": sci,
                     "species_key": sp_key,
-                    "scientific_name": sci,
+                    "scientific_name": disp_sci,
                     "gbif_key": int(gbif_key) if gbif_key is not None and not pd.isna(gbif_key) else None,
                     "class": str(nm.get("class") or r.get("class") or ""),
                     "order": str(nm.get("order") or r.get("order") or ""),
@@ -704,13 +730,21 @@ def _build_audio_plan(
             sci = str(r.get("scientific_name") or "").strip()
             nm = name_lookup.get(sci.lower(), {})
             sp_key = str(nm.get("species_key") or r.get("species_key") or sanitize_slug(sci))
+            disp_sci = sci
+            sci_l = sci.lower()
+            if sci_l in ("muntiacus vaginalis", "muntiacus muntjak", "muntiacus"):
+                sp_key, disp_sci = "muntiacus", "Muntiacus"
+            elif sci_l == "raorchestes" or sci_l.startswith("raorchestes "):
+                sp_key, disp_sci = "raorchestes", "Raorchestes"
+            elif sci_l == "nyctibatrachus" or sci_l.startswith("nyctibatrachus "):
+                sp_key, disp_sci = "nyctibatrachus", "Nyctibatrachus"
             clip_rows.append(
                 {
                     "source": "gbif_sound",
                     "item_id": str(r.get("item_id") or ""),
                     "species_raw": str(r.get("species_raw") or sci),
                     "species_key": sp_key,
-                    "scientific_name": sci,
+                    "scientific_name": disp_sci,
                     "gbif_key": int(r["gbif_key"]) if pd.notna(r.get("gbif_key")) else None,
                     "class": str(nm.get("class") or r.get("class") or ""),
                     "order": str(nm.get("order") or r.get("order") or ""),
@@ -939,7 +973,11 @@ def _build_image_plan(cfg: Config, *, seed: int) -> pd.DataFrame:
 
     # Build WCS species map
     wcs_map: dict[str, dict[str, Any]] = {}
-    known_wcs_by_sci = {e["scientific"].lower(): e for e in (img_cfg.get("known_wcs") or [])}
+    known_wcs_by_sci: dict[str, dict[str, Any]] = {}
+    for e in (img_cfg.get("known_wcs") or []):
+        known_wcs_by_sci[e["scientific"].lower()] = e
+        if e.get("match_scientific"):
+            known_wcs_by_sci[str(e["match_scientific"]).lower()] = e
     vu_wcs_by_sci = {e["scientific"].lower(): e for e in (img_cfg.get("val_unknown") or []) if e.get("source") == "wcs"}
     tu_wcs_by_sci = {e["scientific"].lower(): e for e in (img_cfg.get("test_unknown") or []) if e.get("source") == "wcs"}
 
@@ -1109,6 +1147,19 @@ def write_splits_review(
         lines.append("|---|---|---|---:|")
         for _, r in pi_sum.iterrows():
             lines.append(f"| {r['source']} | {r['role']} | {r['split']} | {int(r['items'])} |")
+        lines.append("")
+        lines.append("### Image per-species counts")
+        lines.append("| source | species_key | scientific_name | role | kind | split | count |")
+        lines.append("|---|---|---|---|---|---|---:|")
+        wcs_sub = plan_images[plan_images["source"] == "wcs"]
+        if not wcs_sub.empty:
+            for (src, sk, sci, role, kind, sp), cnt in wcs_sub.groupby(["source", "species_key", "scientific_name", "role", "unknown_kind", "split"]).size().items():
+                lines.append(f"| {src} | {sk} | {sci} | {role} | {kind} | {sp} | {int(cnt)} |")
+        inat_sub = plan_images[plan_images["source"] == "inat"]
+        if not inat_sub.empty:
+            for _, r in inat_sub.sort_values(["role", "species_key"]).iterrows():
+                cap = int(r["cap"]) if pd.notna(r.get("cap")) else 200
+                lines.append(f"| inat | {r['species_key']} | {r['scientific_name']} | {r['role']} | {r['unknown_kind']} | {r['split']} | cap {cap} |")
     else:
         lines.append("_None planned yet._")
 
