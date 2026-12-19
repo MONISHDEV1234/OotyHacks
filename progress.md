@@ -18,3 +18,23 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
 - `python -m ooty_data doctor` passed all required checks (`139.3 GB` free at `/mnt/data/neo/hachathon/ooty-cache`, `ffmpeg` present, GBIF API HTTP 200, HF `whoami` ok, AnimalCLAP metadata HTTP 200).
 - ML/encoder packages (`open_clip_torch`, `transformers`, `onnxruntime`, `cleanlab`, `umap-learn`, `hdbscan`, `timm`, `peft`) installing in background.
 - Next: E1 metadata fetch (incl. E2b GBIF India sounds), E1b name matching & splits, then pause for split sign-off.
+
+## 2026-12-19 — Phase 2 (E1 metadata + E1b draft splits) — STOPPED for sign-off
+- Installed `open_clip_torch`, `transformers`, `onnxruntime`, `cleanlab`, `umap-learn`, `hdbscan`, `timm`, `peft`, `bioacoustics-model-zoo==0.14.2`, `pytorchwildlife==1.3.0` (no torch/numpy/pillow downgrades).
+- Downloaded E1 metadata: `animalclap` (285 MB + 1.1 MB traits), `wcs` (44 MB COCO-CT JSON + species list + `lila_taxonomy.csv`), `swg`, `small_animals_{ca,oh,in}`, `esc50` metadata, `smartwilds` index (15,390 files), and E2b `gbif_sound` India metadata (179 rows, 15 species).
+- Live `(verify)` findings fixed:
+  - `lila_camera_trap_datasets.csv` returned 404; configured direct GCP/Azure URLs for SWG and CA/OH/IN Small Animals in `config/sources.yaml` and `ooty_data/sources/lila.py`.
+  - SWG `file_name` includes `private/` and `public/`; filtered to `public/` and removed duplicate `public/` from `image_base_url`.
+  - WCS uses scientific names directly (`muntiacus muntjak`, `rusa unicolor`, etc.); updated `ooty_data/build/splits.py`.
+  - `academic-datasets/InsectSet459` stores 142 Parquet shards under `data/` rather than top-level CSVs.
+- E1b GBIF name matching: 833 matched, **45 flagged** -> `/mnt/data/neo/hachathon/ooty-cache/review/name_flags.csv`.
+- Draft (unfrozen) splits written to `/mnt/data/neo/hachathon/ooty-cache/review/splits.md`.
+- Issues surfaced for user sign-off before freezing:
+  1. Kaggle `birdclef-2024` returned HTTP 403 (competition rules not yet accepted).
+  2. GBIF login reported rejected (will use paged `occurrence/search` fallback).
+  3. `Rusa unicolor` audio has 20 unique iNat+GBIF clips (< 25 min); currently `discovery_demo` (image-only known).
+  4. `Muntiacus vaginalis` (16 iNat clips) vs `Muntiacus muntjak` (11 GBIF India clips) have different GBIF accepted keys; joining gives ~27 clips.
+  5. `Hemidactylus frenatus` dropped from `plan_audio` because GBIF returned `class=Squamata` instead of `Reptilia`.
+  6. `mainland_serow` planned 200 WCS frames (two category strings mapped to `capricornis sumatraensis`); `small_indian_civet` yielded 65 after `max_per_seq=2`.
+  7. `Petaurista grandis` matched `Animalia` (HIGHERRANK/KINGDOM) in `name_flags.csv`.
+- Stopped before `--freeze` and media downloads per AGENTS.md §6/§8.

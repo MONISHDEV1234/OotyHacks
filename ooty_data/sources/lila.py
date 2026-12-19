@@ -42,9 +42,30 @@ def _find_dataset_rows(cfg: Config, wanted: list[str]) -> list[dict[str, str]]:
 def fetch_metadata(cfg: Config, datasets: list[str] | None = None) -> list[Path]:
     log = JsonlLogger(cfg.logs_dir / "metadata.jsonl", cfg.secret_values())
     client = make_client(cfg, log)
+    out: list[Path] = []
+
+    direct_sources = cfg.sources.get("lila_extra", {}).get("sources", {})
+    if isinstance(direct_sources, dict) and direct_sources:
+        for slug, spec in direct_sources.items():
+            meta_url = str(spec.get("meta_url") or "").strip()
+            base_url = str(spec.get("image_base_url") or "").strip()
+            if not meta_url:
+                continue
+            dest_dir = cfg.bronze_dir / ("swg" if slug == "swg" else f"small_animals/{slug.replace('small_animals_', '')}") / "meta"
+            dest_dir.mkdir(parents=True, exist_ok=True)
+            fname = sanitize_ntfs_component(Path(meta_url.split("?", 1)[0]).name or f"{slug}.json.zip")
+            dest = dest_dir / fname
+            res = client.download_file(meta_url, dest, state_dir=cfg.state_dir, step="metadata", timeout=300)
+            if res.ok:
+                out.append(dest)
+                entry = {"name": slug, "metadata_url_gcp": meta_url, "image_base_url_gcp": base_url}
+                (dest_dir / "index_entry.json").write_text(json.dumps(entry, indent=2) + "\n", encoding="utf-8")
+            else:
+                log.warn("metadata", "lila_meta_failed", dataset=slug, url=meta_url, error=res.error)
+        return out
+
     want = datasets or cfg.sources.get("lila_extra", {}).get("datasets", [])
     rows = _find_dataset_rows(cfg, want)
-    out: list[Path] = []
     for r in rows:
         name = str(r.get("name") or r.get("dataset_name") or "").strip()
         slug = DATASET_SLUGS.get(name.lower(), sanitize_slug(name))
@@ -96,26 +117,31 @@ def _plan_dataset(cfg: Config, slug: str, meta_dir: Path) -> list[Item]:
 
     species_map: dict[str, dict[str, Any]] = {}
     if slug == "swg":
+        # Filter to public/ images only
+        images = [img for img in images if not str(img.get("file_name") or "").startswith("private/")]
         for cid, cname in categories.items():
             cl = cname.lower().strip()
-            if "monitor" in cl or "varanus" in cl:
+            if cl in ("bengal_monitor", "bengal monitor", "varanus bengalensis"):
                 species_map[cl] = {"key": "bengal_monitor", "scientific": "Varanus bengalensis", "role": "known", "cap": 150, "kind": ""}
-            elif "porcupine" in cl:
+            elif cl in ("malayan_porcupine", "malayan porcupine", "hystrix brachyura"):
                 species_map[cl] = {"key": "malayan_porcupine", "scientific": "Hystrix brachyura", "role": "val_unknown", "cap": 100, "kind": ""}
-            elif "serow" in cl:
+            elif cl in ("chinese_serow", "chinese serow", "capricornis sumatraensis"):
                 species_map[cl] = {"key": "mainland_serow", "scientific": "Capricornis sumatraensis", "role": "val_unknown", "cap": 100, "kind": ""}
     else:
         # Small Animals: Thamnophis + Ambystoma val_unknowns, plus genus-disjoint herp_trap_test
-        unk_tokens = ("thamnophis", "gartersnake", "garter snake", "ambystoma", "salamander")
+        unk_tokens = ("thamnophis", "gartersnake", "garter snake", "ribbonsnake", "ambystoma", "salamander")
         herp_tokens = ("snake", "lizard", "skink", "frog", "toad", "turtle", "gecko", "anole", "whiptail", "racer")
+        skip_generic = {"frogs", "lizards and snakes", "turtle order", "lizards", "snakes", "toads", "salamanders"}
         for cid, cname in categories.items():
             cl = cname.lower().strip()
-            if "thamnophis" in cl or "garter" in cl:
-                species_map[cl] = {"key": "gartersnake", "scientific": "Thamnophis", "role": "val_unknown", "cap": 100, "kind": ""}
+            if cl in skip_generic:
+                continue
+            if "thamnophis" in cl or "gartersnake" in cl or "garter snake" in cl:
+                species_map[cl] = {"key": "gartersnake", "scientific": "Thamnophis", "role": "val_unknown", "cap": 40, "kind": ""}
             elif "ambystoma" in cl or "mole salamander" in cl:
                 species_map[cl] = {"key": "mole_salamander", "scientific": "Ambystoma", "role": "val_unknown", "cap": 100, "kind": ""}
-            elif any(h in cl for h in herp_tokens) and not any(u in cl for u in unk_tokens):
-                species_map[cl] = {"key": sanitize_slug(cl), "scientific": cl, "role": "herp_trap_test", "cap": 30, "kind": "trap_test"}
+            elif any(h in cl for h in herp_tokens) and not any(u in cl for u in unk_tokens) and "unidentified" not in cl:
+                species_map[cl] = {"key": sanitize_slug(cl), "scientific": cl, "role": "herp_trap_test", "cap": 15, "kind": "trap_test"}
 
     if not species_map:
         return []

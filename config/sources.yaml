@@ -54,6 +54,19 @@ wcs:
 
 lila_extra:                                               # v5: herps and Asian mammals in real trap frames
   datasets: [SWG Camera Traps, California Small Animals, Ohio Small Animals, Indiana Small Animals]   # names as in the LILA index
+  sources:
+    swg:
+      meta_url: https://storage.googleapis.com/public-datasets-lila/swg-camera-traps/swg_camera_traps.zip
+      image_base_url: https://storage.googleapis.com/public-datasets-lila/swg-camera-traps/
+    small_animals_ca:
+      meta_url: https://lilawildlife.blob.core.windows.net/lila-wildlife/california-small-animals/california_small_animals_with_sequences.zip
+      image_base_url: https://storage.googleapis.com/public-datasets-lila/california-small-animals/
+    small_animals_oh:
+      meta_url: https://storage.googleapis.com/public-datasets-lila/osu-small-animals/osu-small-animals.json.zip
+      image_base_url: https://storage.googleapis.com/public-datasets-lila/osu-small-animals/
+    small_animals_in:
+      meta_url: https://lilawildlife.blob.core.windows.net/lila-wildlife/indiana-small-animals/indiana_small_animals.20261106.zip
+      image_base_url: https://storage.googleapis.com/public-datasets-lila/indiana-small-animals/
   workers: 16
   max_frames_per_sequence: 2
 
