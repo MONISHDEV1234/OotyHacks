@@ -54,10 +54,10 @@ def fetch_metadata(cfg: Config) -> list[Path]:
         if p:
             out.append(p)
 
-    # List unlabeled_soundscapes/ using pagination
+    # List unlabeled_soundscapes/ using pagination (BirdCLEF has ~24.5k train_audio files before unlabeled_soundscapes/)
     sc_names: list[str] = []
     page_token = None
-    for _ in range(100):
+    for page_idx in range(500):
         resp = api.competition_list_files(comp, page_token=page_token, page_size=200)
         files = getattr(resp, "files", None) or []
         for f in files:
@@ -167,11 +167,18 @@ def fetch(cfg: Config, items: list[Item], opts: RunOptions) -> RunResult:
                     sample_rate=info.sample_rate,
                 )
         try:
-            api.competition_download_file(comp, it.url, path=str(dest.parent), quiet=True, force=opts.force)
-            p = _unzip_if_needed(dest.parent, dest.name)
+            dl_root = cfg.state_dir / "birdclef_dl"
+            dl_root.mkdir(parents=True, exist_ok=True)
+            api.competition_download_file(comp, it.url, path=str(dl_root), quiet=True, force=opts.force)
+            nested = dl_root / it.url
+            p = _unzip_if_needed(nested.parent, nested.name)
             if p is None or not p.exists():
-                raise FileNotFoundError(f"Downloaded file missing: {dest}")
-            info = verify_audio(p)
+                # Fallback if SDK placed file directly under dl_root
+                p = _unzip_if_needed(dl_root, dest.name)
+            if p is None or not p.exists():
+                raise FileNotFoundError(f"Downloaded file missing for {it.url}")
+            p.replace(dest)
+            info = verify_audio(dest)
             if not info.ok:
                 raise RuntimeError(info.error)
             return base_manifest_row(
@@ -179,8 +186,8 @@ def fetch(cfg: Config, items: list[Item], opts: RunOptions) -> RunResult:
                 it,
                 ver,
                 status="ok",
-                sha256=sha256_file(p),
-                nbytes=p.stat().st_size,
+                sha256=sha256_file(dest),
+                nbytes=dest.stat().st_size,
                 content_type="audio/ogg",
                 duration_s=info.duration_s,
                 sample_rate=info.sample_rate,
