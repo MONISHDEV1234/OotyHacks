@@ -8,3 +8,6 @@ models/
 .venv/
 __pycache__/
 *.pyc
+
+# documents shared outside git
+*.pdf
