@@ -176,6 +176,31 @@ def deduplicate_phash(
     return clean, quar
 
 
+def assign_esc50_fold_splits(cand: pd.DataFrame, esc_meta: Path) -> pd.DataFrame:
+    """Assign ESC-50 fold-grouped splits (folds 1-3 -> train, 4 -> val, 5 -> test)."""
+    if not esc_meta.exists() or cand.empty:
+        return cand
+    out = cand.copy()
+    edf = pd.read_csv(esc_meta, dtype=str).fillna("")
+    fold_split = {"1": "train", "2": "train", "3": "train", "4": "val", "5": "test"}
+    esc_map = {
+        str(er["filename"]).replace(".wav", ""): (
+            fold_split.get(str(er["fold"]), "train"),
+            str(er.get("src_file") or f"fold_{er['fold']}"),
+        )
+        for _, er in edf.iterrows()
+    }
+    is_esc = out["source"] == "esc50"
+    if is_esc.any():
+        for idx_e in out.index[is_esc]:
+            iid = str(out.at[idx_e, "item_id"])
+            if iid in esc_map:
+                sp_v, grp_v = esc_map[iid]
+                out.at[idx_e, "split"] = sp_v
+                out.at[idx_e, "group_id"] = grp_v
+    return out
+
+
 def build_silver(cfg: Config, *, workers: int = 8) -> dict[str, Any]:
     """Validate bronze manifests with pandera, enrich names/taxonomy, deduplicate, and write silver parquets."""
     log = JsonlLogger(cfg.logs_dir / "silver.jsonl", cfg.secret_values())
@@ -223,22 +248,7 @@ def build_silver(cfg: Config, *, workers: int = 8) -> dict[str, Any]:
     cand = enrich_dataframe_taxonomy(cand, name_lookup, sci_col="scientific_name", src_col="source", id_col="item_id")
 
     # Assign ESC-50 fold-grouped splits (folds 1-3 -> train, 4 -> val, 5 -> test)
-    esc_meta = cfg.bronze_dir / "esc50" / "meta" / "esc50.csv"
-    if esc_meta.exists():
-        edf = pd.read_csv(esc_meta, dtype=str).fillna("")
-        fold_split = {"1": "train", "2": "train", "3": "train", "4": "val", "5": "test"}
-        esc_map = {
-            str(er["filename"]).replace(".wav", ""): (fold_split.get(str(er["fold"]), "train"), str(er.get("src_file") or f"fold_{er['fold']}"))
-            for _, er in edf.iterrows()
-        }
-        is_esc = cand["source"] == "esc50"
-        if is_esc.any():
-            for idx_e in cand.index[is_esc]:
-                iid = str(cand.at[idx_e, "item_id"])
-                if iid in esc_map:
-                    sp_v, grp_v = esc_map[iid]
-                    cand.at[idx_e, "split"] = sp_v
-                    cand.at[idx_e, "group_id"] = grp_v
+    cand = assign_esc50_fold_splits(cand, cfg.bronze_dir / "esc50" / "meta" / "esc50.csv")
 
     # Separate soundscapes from clip/image media
     sc_mask = cand["role"].isin(["soundscape_train", "soundscape_demo"])

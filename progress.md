@@ -118,3 +118,12 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
   - **T1 passed:** frozen `split_hash=b99bce195a40e972993cc1414d0a90fe03654b75af711c1ff26fce7968331a54`.
   - **T2 images (`MegaDetectorV6` + `BioCLIP 2`)** running in background.
 - Rules re-read (`RULES.md`): 0 issues fixed. `20/20` pytest passed, `ruff check` clean.
+- **T2 images complete (`15m26s`):** `7,485` main (`768`-d BioCLIP 2), `8,181` train augmentations (IR/blur/lowres), `13,740` test degraded copies (severity 1–3).
+- **Stage A gates & hand-off modules added (`24/24` pytest passed, `ruff` clean):**
+  - `ooty_data/build/silver.py` + `tests/test_silver.py`: `assign_esc50_fold_splits()` unit-tested.
+  - `ooty_ml/t2_embed.py`: post-T2 cosine > 0.98 dedup (within-split keep 1, across-split quarantine both), `unknown_kind` (`near`/`far`) tagging, and NaN/dim integrity gates.
+  - `ooty_ml/t4_t5_heads.py`: nearest-centroid baseline gate (`top1 >= ncm_top1`).
+  - `ooty_ml/t8_t10_openset.py`: `near` vs `far` AUROC/FPR@95 breakdown on `val_unknown`.
+  - `ooty_ml/t13_t14_discovery.py`: t-SNE 2-D, KMeans cluster IDs, NMI/ARI/AMI, `bucket`, and label-stripped test rows in `emb_explorer_*.parquet`.
+  - Added `t11_fusion.py`, `t12_taxonomy.py`, `t17_export.py`, `predict.py`, `evaluate.py`, `intake.py`, `tests/test_ml.py`.
+- Rules re-read (`RULES.md`): 0 issues fixed.

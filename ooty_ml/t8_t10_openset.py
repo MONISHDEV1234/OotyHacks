@@ -182,6 +182,21 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
     best_a = max(aud_scores.keys(), key=lambda k: aud_scores[k]["auroc"])
     tau_ka, tau_ua = _pick_thresholds(*aud_cands[best_a])
 
+    # Near vs far breakdown for audio val_unknown
+    va_u_kinds_a = np.array([str(va_u_a[va_u_a["item_id"] == iid].get("unknown_kind", pd.Series([""])).iloc[0]) for iid in va_u_a["item_id"].unique()])
+    aud_near_far: dict[str, Any] = {}
+    sk_a_best, su_a_best = aud_cands[best_a]
+    for kind_val in ("near", "far"):
+        km = va_u_kinds_a == kind_val
+        if km.any():
+            yk_nf = np.concatenate([np.ones(len(sk_a_best)), np.zeros(int(km.sum()))])
+            sk_nf = np.concatenate([sk_a_best, su_a_best[km]])
+            aud_near_far[kind_val] = {
+                "n": int(km.sum()),
+                "auroc": round(float(roc_auc_score(yk_nf, sk_nf)), 4),
+                "fpr95": round(_fpr_at_95_tpr(yk_nf, sk_nf), 4),
+            }
+
     # --- Images ---
     img_idx = pd.read_parquet(cfg.gold_labels_dir / "image_labels_clean.parquet")
     X_img = np.load(cfg.emb_dir / "img_bioclip.f16.npy").astype(np.float32)
@@ -219,13 +234,28 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
     best_i = max(img_scores.keys(), key=lambda k: img_scores[k]["auroc"])
     tau_ki, tau_ui = _pick_thresholds(*img_cands[best_i])
 
+    # Near vs far breakdown for image val_unknown
+    va_u_kinds_i = va_u_i["unknown_kind"].astype(str).values if "unknown_kind" in va_u_i.columns else np.array(["far"] * len(va_u_i))
+    img_near_far: dict[str, Any] = {}
+    sk_i_best, su_i_best = img_cands[best_i]
+    for kind_val in ("near", "far"):
+        km = va_u_kinds_i == kind_val
+        if km.any():
+            yk_nf = np.concatenate([np.ones(len(sk_i_best)), np.zeros(int(km.sum()))])
+            sk_nf = np.concatenate([sk_i_best, su_i_best[km]])
+            img_near_far[kind_val] = {
+                "n": int(km.sum()),
+                "auroc": round(float(roc_auc_score(yk_nf, sk_nf)), 4),
+                "fpr95": round(_fpr_at_95_tpr(yk_nf, sk_nf), 4),
+            }
+
     # Save train known banks for cosine_knn at inference
     np.save(os_dir / "audio_train_known_bank.f16.npy", l2_normalize(X_aud[tr_k_a.values]).astype(np.float16))
     np.save(os_dir / "image_train_known_bank.f16.npy", l2_normalize(X_img[tr_k_i.values]).astype(np.float16))
 
     thresh_cfg = {
-        "audio": {"score_type": best_a, "tau_known": tau_ka, "tau_unknown": tau_ua, "candidates": aud_scores},
-        "image": {"score_type": best_i, "tau_known": tau_ki, "tau_unknown": tau_ui, "candidates": img_scores},
+        "audio": {"score_type": best_a, "tau_known": tau_ka, "tau_unknown": tau_ua, "candidates": aud_scores, "near_vs_far": aud_near_far},
+        "image": {"score_type": best_i, "tau_known": tau_ki, "tau_unknown": tau_ui, "candidates": img_scores, "near_vs_far": img_near_far},
     }
     (os_dir / "thresholds.yaml").write_text(yaml.safe_dump(thresh_cfg, sort_keys=False), encoding="utf-8")
     (cfg.val_reports_dir / "t9_openset.json").write_text(json.dumps(thresh_cfg, indent=2) + "\n", encoding="utf-8")

@@ -141,6 +141,12 @@ def train_audio_heads(
     recalls = recall_score(va_clip_y, pred_ens, average=None, labels=list(range(K)), zero_division=0)
     per_class_recall = {classes[i]: round(float(recalls[i]), 4) for i in range(K)}
 
+    # Nearest-centroid baseline on val (T3-T5 gate)
+    ncm_clip = np.stack([((l2_normalize(X_all[g]) @ protos.T).max(axis=0)) for g in va_win_groups])
+    ncm_top1 = float((ncm_clip.argmax(axis=1) == va_clip_y).mean())
+    if top1 < ncm_top1:
+        raise AssertionError(f"T4 gate failed: audio ensemble top1 ({top1:.4f}) < nearest-centroid ({ncm_top1:.4f})")
+
     heads_dir = cfg.ml_models_dir / "heads"
     heads_dir.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": best_state, "classes": classes, "dim": dim}, heads_dir / "audio_logreg.pt")
@@ -149,6 +155,7 @@ def train_audio_heads(
     metrics = {
         "n_classes": K,
         "dim": dim,
+        "val_ncm_top1": round(ncm_top1, 4),
         "val_logreg_macro_f1": round(best_f1, 4),
         "val_ensemble_macro_f1": round(macro_f1, 4),
         "val_ensemble_top1": round(top1, 4),
@@ -270,6 +277,11 @@ def train_image_heads(cfg: MLConfig, *, epochs: int = 35, lr: float = 2e-3) -> d
     recalls = recall_score(y_va, pred_ens, average=None, labels=list(range(K)), zero_division=0)
     per_class_recall = {classes[i]: round(float(recalls[i]), 4) for i in range(K)}
 
+    # Nearest-centroid baseline on val (T3-T5 gate)
+    ncm_top1_i = float((va_proto.argmax(axis=1) == y_va).mean())
+    if top1 < ncm_top1_i:
+        raise AssertionError(f"T5 gate failed: image ensemble top1 ({top1:.4f}) < nearest-centroid ({ncm_top1_i:.4f})")
+
     heads_dir = cfg.ml_models_dir / "heads"
     heads_dir.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": best_state, "classes": classes, "dim": dim}, heads_dir / "image_logreg.pt")
@@ -278,6 +290,7 @@ def train_image_heads(cfg: MLConfig, *, epochs: int = 35, lr: float = 2e-3) -> d
     metrics = {
         "n_classes": K,
         "dim": dim,
+        "val_ncm_top1": round(ncm_top1_i, 4),
         "val_logreg_macro_f1": round(best_f1, 4),
         "val_ensemble_macro_f1": round(macro_f1, 4),
         "val_ensemble_top1": round(top1, 4),

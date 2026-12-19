@@ -505,8 +505,81 @@ def run_t2_audio(cfg: MLConfig, *, batch_size: int = 32) -> dict[str, Any]:
     }
 
 
+def _find_cosine_dups(
+    mat: np.ndarray,
+    splits: list[str],
+    item_ids: list[str],
+    sources: list[str],
+    threshold: float,
+) -> tuple[set[str], list[dict[str, Any]], int, int]:
+    """Find cosine > threshold pairs: within-split keep 1, across-split quarantine BOTH."""
+    n = len(mat)
+    drop_ids: set[str] = set()
+    quar_rows: list[dict[str, Any]] = []
+    n_cross = 0
+    n_within = 0
+    if n < 2:
+        return drop_ids, quar_rows, n_cross, n_within
+
+    chunk = 1024
+    for s in range(0, n, chunk):
+        sim = mat[s : s + chunk] @ mat.T
+        for local_i in range(sim.shape[0]):
+            i = s + local_i
+            if item_ids[i] in drop_ids:
+                continue
+            row = sim[local_i]
+            # Only check j > i to avoid double-counting
+            hits = np.where(row[i + 1 :] > threshold)[0]
+            for off in hits:
+                j = i + 1 + int(off)
+                if splits[i] != splits[j]:
+                    # Across splits: quarantine BOTH copies
+                    n_cross += 1
+                    for k in (i, j):
+                        if item_ids[k] not in drop_ids:
+                            drop_ids.add(item_ids[k])
+                            quar_rows.append({"item_id": item_ids[k], "source": sources[k], "quarantine_reason": f"post_t2_cosine_cross_split_gt_{threshold}"})
+                else:
+                    # Within split: keep first (i), quarantine extra (j)
+                    n_within += 1
+                    if item_ids[j] not in drop_ids:
+                        drop_ids.add(item_ids[j])
+                        quar_rows.append({"item_id": item_ids[j], "source": sources[j], "quarantine_reason": f"post_t2_cosine_same_split_gt_{threshold}"})
+    return drop_ids, quar_rows, n_cross, n_within
+
+
+def _tag_near_far(idx_df: pd.DataFrame, silver_df: pd.DataFrame) -> pd.DataFrame:
+    """Tag val_unknown / test_unknown rows as 'near' (shares genus/family with known) or 'far'."""
+    tax_cols = [c for c in ("item_id", "genus", "family") if c in silver_df.columns]
+    if len(tax_cols) < 3 or idx_df.empty:
+        out = idx_df.copy()
+        if "unknown_kind" not in out.columns:
+            out["unknown_kind"] = ""
+        return out
+    tmap = silver_df[tax_cols].drop_duplicates("item_id").set_index("item_id")
+    known_ids = set(idx_df.loc[idx_df["role"] == "known", "item_id"].astype(str))
+    known_genera = {str(tmap.at[iid, "genus"]).strip().lower() for iid in known_ids if iid in tmap.index and str(tmap.at[iid, "genus"]).strip()}
+    known_families = {str(tmap.at[iid, "family"]).strip().lower() for iid in known_ids if iid in tmap.index and str(tmap.at[iid, "family"]).strip()}
+
+    out = idx_df.copy()
+    kinds: list[str] = []
+    for _, r in out.iterrows():
+        role = str(r.get("role") or "")
+        if role not in ("val_unknown", "test_unknown"):
+            kinds.append("")
+            continue
+        iid = str(r.get("item_id") or "")
+        gen = str(tmap.at[iid, "genus"]).strip().lower() if iid in tmap.index else ""
+        fam = str(tmap.at[iid, "family"]).strip().lower() if iid in tmap.index else ""
+        is_near = (gen and gen in known_genera) or (fam and fam in known_families)
+        kinds.append("near" if is_near else "far")
+    out["unknown_kind"] = kinds
+    return out
+
+
 def run_post_t2_cosine_dedup(cfg: MLConfig, *, threshold: float = 0.98) -> dict[str, Any]:
-    """Phase 3 post-T2 check: quarantine cross-split near-duplicates with embedding cosine > 0.98."""
+    """Phase 3 post-T2 check: cosine > 0.98 dedup, near/far tagging, and NaN/zero/dim integrity gate."""
     quar_path = cfg.silver_dir / "quarantine.parquet"
     quar_df = pd.read_parquet(quar_path) if quar_path.exists() else pd.DataFrame()
     new_quar: list[dict[str, Any]] = []
@@ -516,27 +589,26 @@ def run_post_t2_cosine_dedup(cfg: MLConfig, *, threshold: float = 0.98) -> dict[
     img_emb = np.load(cfg.emb_dir / "img_bioclip.f16.npy").astype(np.float32)
     img_silver = pd.read_parquet(cfg.silver_dir / "media_images.parquet")
 
-    te_mask = img_idx["split"].isin(["test", "val"]).values
-    tr_mask = (img_idx["split"] == "train").values
-    drop_img_ids: set[str] = set()
-    if te_mask.any() and tr_mask.any():
-        te_e = img_emb[te_mask]
-        tr_e = img_emb[tr_mask]
-        sim = tr_e @ te_e.T
-        max_sim = sim.max(axis=1)
-        tr_rows = img_idx[tr_mask]
-        for j, s_val in enumerate(max_sim):
-            if float(s_val) > threshold:
-                iid = str(tr_rows.iloc[j]["item_id"])
-                drop_img_ids.add(iid)
-                new_quar.append({"item_id": iid, "source": tr_rows.iloc[j]["source"], "quarantine_reason": f"post_t2_cosine_gt_{threshold}"})
+    if np.isnan(img_emb).any() or img_emb.shape[1] != 768 or len(img_idx) != len(img_emb):
+        raise AssertionError(f"T2 image embedding gate failed: shape={img_emb.shape}, idx={len(img_idx)}")
+
+    img_norm = l2_normalize(img_emb)
+    split_mask_i = img_idx["split"].isin(["train", "val", "test"]).values
+    sub_i = img_idx[split_mask_i]
+    drop_img_ids, q_img, img_cross, img_within = _find_cosine_dups(
+        img_norm[split_mask_i],
+        sub_i["split"].astype(str).tolist(),
+        sub_i["item_id"].astype(str).tolist(),
+        sub_i["source"].astype(str).tolist(),
+        threshold,
+    )
+    new_quar.extend(q_img)
 
     if drop_img_ids:
         img_silver = img_silver[~img_silver["item_id"].isin(drop_img_ids)].copy()
         img_silver.to_parquet(cfg.silver_dir / "media_images.parquet", index=False)
-        img_idx["dedup_dropped"] = img_idx["item_id"].isin(drop_img_ids)
-    else:
-        img_idx["dedup_dropped"] = False
+    img_idx["dedup_dropped"] = img_idx["item_id"].astype(str).isin(drop_img_ids)
+    img_idx = _tag_near_far(img_idx, img_silver)
     img_idx.to_parquet(cfg.emb_dir / "img_index.parquet", index=False)
 
     # 2. Audio (mean-pooled clip Perch embeddings)
@@ -544,7 +616,10 @@ def run_post_t2_cosine_dedup(cfg: MLConfig, *, threshold: float = 0.98) -> dict[
     aud_emb = np.load(cfg.emb_dir / "audio_perch.f16.npy").astype(np.float32)
     aud_silver = pd.read_parquet(cfg.silver_dir / "media_audio.parquet")
 
-    clip_meta = aud_idx[aud_idx["split"].isin(["train", "val", "test"])].groupby("item_id").first().reset_index()
+    if np.isnan(aud_emb).any() or aud_emb.shape[1] != 1536 or len(aud_idx) != len(aud_emb):
+        raise AssertionError(f"T2 audio embedding gate failed: shape={aud_emb.shape}, idx={len(aud_idx)}")
+
+    clip_meta = aud_idx[aud_idx["split"].isin(["train", "val", "test"]) & (~aud_idx["role"].isin(["soundscape_train", "soundscape_demo"]))].groupby("item_id").first().reset_index()
     clip_vecs = []
     for iid in clip_meta["item_id"]:
         m = (aud_idx["item_id"] == iid).values
@@ -552,31 +627,30 @@ def run_post_t2_cosine_dedup(cfg: MLConfig, *, threshold: float = 0.98) -> dict[
         clip_vecs.append(v / max(np.linalg.norm(v), 1e-12))
     clip_mat = np.stack(clip_vecs) if clip_vecs else np.zeros((0, aud_emb.shape[1]), dtype=np.float32)
 
-    drop_aud_ids: set[str] = set()
-    a_te = clip_meta["split"].isin(["test", "val"]).values
-    a_tr = (clip_meta["split"] == "train").values
-    if a_te.any() and a_tr.any():
-        sim_a = clip_mat[a_tr] @ clip_mat[a_te].T
-        max_sim_a = sim_a.max(axis=1)
-        tr_c = clip_meta[a_tr]
-        for j, s_val in enumerate(max_sim_a):
-            if float(s_val) > threshold:
-                iid = str(tr_c.iloc[j]["item_id"])
-                drop_aud_ids.add(iid)
-                new_quar.append({"item_id": iid, "source": tr_c.iloc[j]["source"], "quarantine_reason": f"post_t2_cosine_gt_{threshold}"})
+    drop_aud_ids, q_aud, aud_cross, aud_within = _find_cosine_dups(
+        clip_mat,
+        clip_meta["split"].astype(str).tolist(),
+        clip_meta["item_id"].astype(str).tolist(),
+        clip_meta["source"].astype(str).tolist(),
+        threshold,
+    )
+    new_quar.extend(q_aud)
 
     if drop_aud_ids:
         aud_silver = aud_silver[~aud_silver["item_id"].isin(drop_aud_ids)].copy()
         aud_silver.to_parquet(cfg.silver_dir / "media_audio.parquet", index=False)
-        aud_idx["dedup_dropped"] = aud_idx["item_id"].isin(drop_aud_ids)
-    else:
-        aud_idx["dedup_dropped"] = False
+    aud_idx["dedup_dropped"] = aud_idx["item_id"].astype(str).isin(drop_aud_ids)
+    aud_idx = _tag_near_far(aud_idx, aud_silver)
     aud_idx.to_parquet(cfg.emb_dir / "audio_index.parquet", index=False)
 
     if new_quar:
         quar_df = pd.concat([quar_df, pd.DataFrame(new_quar)], ignore_index=True)
         quar_df.to_parquet(quar_path, index=False)
 
-    res = {"dropped_images": len(drop_img_ids), "dropped_audio": len(drop_aud_ids), "threshold": threshold}
+    res = {
+        "threshold": threshold,
+        "images": {"dropped_items": len(drop_img_ids), "cross_split_pairs": img_cross, "same_split_pairs": img_within, "dim": 768, "rows": len(img_idx)},
+        "audio": {"dropped_items": len(drop_aud_ids), "cross_split_pairs": aud_cross, "same_split_pairs": aud_within, "dim": 1536, "windows": len(aud_idx)},
+    }
     (cfg.val_reports_dir / "t2_cosine_dedup.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     return res

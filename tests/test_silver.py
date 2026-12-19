@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 
 from ooty_data.build.silver import deduplicate_phash, deduplicate_sha256, resolve_group_leaks
@@ -43,3 +45,26 @@ def test_resolve_group_leaks_quarantines_minority_split() -> None:
     clean, quar = resolve_group_leaks(df)
     assert set(clean["item_id"]) == {"1", "2"}
     assert list(quar["item_id"]) == ["3"]
+
+
+def test_esc50_fold_splits_and_bird_exclusion(tmp_path: Path) -> None:
+    from ooty_data.build.silver import assign_esc50_fold_splits
+
+    esc_csv = tmp_path / "esc50.csv"
+    pd.DataFrame([
+        {"filename": "1-100-A-0.wav", "fold": "1", "category": "rain", "src_file": "100"},
+        {"filename": "4-200-A-0.wav", "fold": "4", "category": "wind", "src_file": "200"},
+        {"filename": "5-300-A-0.wav", "fold": "5", "category": "engine", "src_file": "300"},
+        {"filename": "5-400-A-14.wav", "fold": "5", "category": "chirping_birds", "src_file": "400"},
+    ]).to_csv(esc_csv, index=False)
+
+    cand = pd.DataFrame([
+        {"source": "esc50", "item_id": "1-100-A-0", "role": "noise", "split": "none", "group_id": ""},
+        {"source": "esc50", "item_id": "4-200-A-0", "role": "noise", "split": "none", "group_id": ""},
+        {"source": "esc50", "item_id": "5-300-A-0", "role": "noise", "split": "none", "group_id": ""},
+        {"source": "esc50", "item_id": "5-400-A-14", "role": "probe", "split": "none", "group_id": ""},
+    ])
+    out = assign_esc50_fold_splits(cand, esc_csv)
+    assert list(out["split"]) == ["train", "val", "test", "test"]
+    assert out.loc[3, "role"] == "probe"  # birds stay out of noise
+    assert list(out["group_id"]) == ["100", "200", "300", "400"]
