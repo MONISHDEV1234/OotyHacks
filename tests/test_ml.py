@@ -138,3 +138,59 @@ def test_evaluate_split_synthetic_fixture(tmp_path: Path) -> None:
     assert rep["audio"]["known"]["n"] == 2
     assert rep["image"]["known"]["n"] == 2
     assert (tmp_path / "eval_out" / "metrics.json").exists()
+
+
+def test_emb_explorer_strips_all_test_labels(tmp_path: Path) -> None:
+    from ooty_ml.t13_t14_discovery import _export_emb_explorer
+
+    cfg = MLConfig(
+        data_cfg=Config(
+            repo_root=tmp_path,
+            data_dir=tmp_path / "data",
+            models_dir=tmp_path / "models",
+            seed=2026,
+            user_agent="test/0.1",
+            sources={},
+            splits={},
+        ),
+        reports_dir=tmp_path / "reports",
+        val_reports_dir=tmp_path / "reports" / "val",
+        emb_dir=tmp_path / "emb",
+        quality_dir=tmp_path / "qual",
+        gold_labels_dir=tmp_path / "glab",
+        gold_results_dir=tmp_path / "gres",
+        ml_models_dir=tmp_path / "ml",
+    )
+    meta = pd.DataFrame([
+        {"source": "inat", "item_id": "id_train", "role": "known", "split": "train", "local_path": "bronze/inat/palm_squirrel/1.jpg"},
+        {"source": "inat", "item_id": "palm_squirrel_secret_99", "role": "test_unknown", "split": "test", "local_path": "bronze/inat/palm_squirrel/99.jpg"},
+    ])
+    silver = pd.DataFrame([
+        {
+            "item_id": "id_train", "kingdom": "Animalia", "phylum": "Chordata", "class": "Mammalia",
+            "order": "Rodentia", "family": "Sciuridae", "genus": "Funambulus", "species": "Funambulus palmarum",
+            "common_name": "palm_squirrel", "source_dataset": "inat", "source_id": "1", "publisher": "iNat", "basisOfRecord": "HumanObservation",
+        },
+        {
+            "item_id": "palm_squirrel_secret_99", "kingdom": "Animalia", "phylum": "Chordata", "class": "Reptilia",
+            "order": "Squamata", "family": "Pythonidae", "genus": "Python", "species": "Python molurus",
+            "common_name": "indian_rock_python", "source_dataset": "inat", "source_id": "palm_squirrel_secret_99",
+            "publisher": "iNat", "basisOfRecord": "HumanObservation",
+        },
+    ])
+    emb = np.ones((2, 4), dtype=np.float32)
+    u2 = np.zeros((2, 2), dtype=np.float32)
+    t2 = np.zeros((2, 2), dtype=np.float32)
+    km = np.array([0, 1])
+    out_p = tmp_path / "exp.parquet"
+    _export_emb_explorer(cfg, meta, emb, u2, t2, km, silver, out_p)
+
+    df = pd.read_parquet(out_p)
+    te_row = df[df["split"] == "test"].iloc[0]
+    forbidden = ("palm_squirrel", "indian_rock_python", "test_unknown", "python", "reptilia", "unfamiliar")
+    for col in df.columns:
+        if col == "emb":
+            continue
+        val = str(te_row[col]).lower()
+        for tok in forbidden:
+            assert tok not in val, f"Leak '{tok}' found in column '{col}': {val}"

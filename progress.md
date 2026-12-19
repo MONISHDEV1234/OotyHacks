@@ -127,3 +127,5 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
   - `ooty_ml/t13_t14_discovery.py`: t-SNE 2-D, KMeans cluster IDs, NMI/ARI/AMI, `bucket`, and label-stripped test rows in `emb_explorer_*.parquet`.
   - Added `t11_fusion.py`, `t12_taxonomy.py`, `t17_export.py`, `predict.py`, `evaluate.py`, `intake.py`, `tests/test_ml.py`.
 - Rules re-read (`RULES.md`): 0 issues fixed.
+- **Emb-explorer test-label leak fix:** updated `_export_emb_explorer()` in `ooty_ml/t13_t14_discovery.py` so `split == "test"` rows have `img_type`, `identifier`, `source_dataset`, `publisher`, `basisOfRecord`, `bucket`, and all taxonomy columns set to `""`, and `uuid`/`source_id` replaced with an opaque 16-char SHA-256 hash of `item_id`. Added `test_emb_explorer_strips_all_test_labels` in `tests/test_ml.py` (`25/25` pytest passed, `ruff` clean).
+- Confirmed `predict.py` never reads labels from file paths or folder names (only file bytes).

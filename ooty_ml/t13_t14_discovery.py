@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import pickle
 from pathlib import Path
@@ -182,16 +183,17 @@ def _export_emb_explorer(
     is_test = m["split"] == "test"
     rows = []
     for idx_i, r in m.iterrows():
-        # Strip test labels so emb-explorer never leaks test ground truth
+        # Strip ALL label-bearing fields for test rows so emb-explorer never leaks test ground truth
         hide = bool(is_test.iloc[idx_i])
         role = str(r["role"])
         bucket = "noise" if role == "noise" else ("unfamiliar_biological" if role in ("val_unknown", "test_unknown") else "known")
+        opaque_id = hashlib.sha256(str(r["item_id"]).encode("utf-8")).hexdigest()[:16] if hide else ""
         rows.append(
             {
-                "uuid": f"{r['source']}_{r['item_id']}",
-                "identifier": str(r.get("local_path") or ""),
-                "source_dataset": str(r.get("source_dataset") or r["source"]),
-                "source_id": str(r.get("source_id") or r["item_id"]),
+                "uuid": f"test_{opaque_id}" if hide else f"{r['source']}_{r['item_id']}",
+                "identifier": "" if hide else str(r.get("local_path") or ""),
+                "source_dataset": "" if hide else str(r.get("source_dataset") or r["source"]),
+                "source_id": opaque_id if hide else str(r.get("source_id") or r["item_id"]),
                 "kingdom": "" if hide else str(r.get("kingdom") or ""),
                 "phylum": "" if hide else str(r.get("phylum") or ""),
                 "class": "" if hide else str(r.get("class") or ""),
@@ -200,9 +202,9 @@ def _export_emb_explorer(
                 "genus": "" if hide else str(r.get("genus") or ""),
                 "species": "" if hide else str(r.get("species") or ""),
                 "common_name": "" if hide else str(r.get("common_name") or ""),
-                "publisher": str(r.get("publisher") or ""),
-                "basisOfRecord": str(r.get("basisOfRecord") or ""),
-                "img_type": role,
+                "publisher": "" if hide else str(r.get("publisher") or ""),
+                "basisOfRecord": "" if hide else str(r.get("basisOfRecord") or ""),
+                "img_type": "" if hide else role,
                 "bucket": "" if hide else bucket,
                 "split": str(r["split"]),
                 "kmeans_cluster": int(km_labels[idx_i]),
