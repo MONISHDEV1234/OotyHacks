@@ -6,6 +6,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
+
 from ooty_data.build.names import gbif_match_cached
 from ooty_data.build.splits import assign_groups_to_splits
 from ooty_data.core.config import Config, sanitize_ntfs_component
@@ -49,6 +51,41 @@ def plan(cfg: Config, manifest: Manifest) -> list[Item]:
 
     items: list[Item] = []
     for _, t in targets.iterrows():
+        concrete_url = str(t.get("url") or "").strip()
+        if concrete_url.startswith("http"):
+            sk = str(t["species_key"]).strip()
+            safe_sk = sanitize_ntfs_component(sk)
+            iid = str(t["item_id"]).strip()
+            ext = Path(concrete_url.split("?", 1)[0]).suffix.lower()
+            if ext not in (".jpg", ".jpeg", ".png"):
+                ext = ".jpg"
+            local_p = str(t.get("file_name") or "").strip() or f"bronze/inat/{safe_sk}/{iid}{ext}"
+            gk = t.get("gbif_accepted_key") if "gbif_accepted_key" in t else t.get("gbif_key")
+            lat_v = t.get("lat")
+            lon_v = t.get("lon")
+            items.append(
+                Item(
+                    source="inat",
+                    item_id=iid,
+                    url=concrete_url,
+                    local_path=local_p,
+                    role=str(t["role"]),
+                    split=str(t.get("split") or "none"),
+                    species_raw=str(t.get("species_raw") or t.get("scientific_name") or sk),
+                    species_key=sk,
+                    scientific_name=str(t.get("scientific_name") or sk),
+                    gbif_key=int(gk) if gk is not None and not pd.isna(gk) else None,
+                    licence=str(t.get("licence") or "CC-BY-4.0"),
+                    attribution=str(t.get("attribution") or f"iNaturalist ({iid})"),
+                    recorded_at=str(t.get("recorded_at") or "") or None,
+                    lat=float(lat_v) if lat_v is not None and not pd.isna(lat_v) else None,
+                    lon=float(lon_v) if lon_v is not None and not pd.isna(lon_v) else None,
+                    group_id=str(t.get("group_id") or "") or None,
+                    extra={"domain": "photo"},
+                )
+            )
+            continue
+
         sci = str(t["scientific_name"]).strip()
         sk = str(t["species_key"]).strip()
         role = str(t["role"])

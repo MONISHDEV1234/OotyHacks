@@ -104,3 +104,17 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
 - **Fix (Item 3):** Added `max_per_group: 10` per `(species, recordist)` in `select_clips_round_robin()` and `_build_audio_plan()` (`16/16` pytest passed, `ruff` clean). All `30` known audio species have `>= 9` recordists in `train` (`0` species with `< 5` recordists in `train`).
 - Rebuilt unfrozen `splits.md`; **0** `(species, group_id)` cross-split leaks in audio and images. Still holding `--freeze` awaiting user OK.
 - Dropped multi-species audio URLs (`sounds/1054818`, `1056097`, `1202397`, `648583`) and intra-species duplicate URLs (`sounds/778532`, `photos/272380016`) in `ooty_data/build/splits.py`; added `find_duplicate_media()` build gate (`17/17` pytest passed, `ruff` clean). Rebuilt `splits.md` with **0** duplicate URLs/hashes and **0** `(species, group_id)` leaks.
+
+## 2026-12-20 — E2–E10 downloads, checks + health, and Phase 3 silver layer complete
+- **Downloads:** `inat` (`3,651` ok, `2` skipped, `0` failed), `lila` (`1,219` ok, `2` skipped, `0` failed), `animalclap` (`2,844` ok, `2` skipped, `7` dead URLs), `birdclef` (`750/750` = `600` aux + `150` soundscapes, `0` failed), `weights` (`6` ok, `1` skipped `sinr`, `0` failed, `4.66 GB`).
+- **Checks & Health:** Fixed `ooty_data/build/checks.py` (`none` role exclusion in `#5` and `(species_key, group_id)` grouping in `#7`); `17/17` pytest passed. Generated `gold/app/data_health.json` via `python -m ooty_data health`.
+- **Phase 3 Silver Layer (`ooty_data/build/silver.py`, `tests/test_silver.py`, `20/20` pytest passed, `ruff` clean):**
+  - Validated bronze with pandera (`SILVER_BRONZE_SCHEMA`), enriched taxonomy, quarantined `306` rows (`224` near-dup pHash same split, `25` cross-split/species SHA-256 dups, `20` cross-split near-dup pHash, `18` bronze failed, `18` same-split SHA-256 dups, `1` `cicada_orni`/`roby` cross-split group leak).
+  - Wrote `silver/media_audio.parquet` (`6,050` rows), `silver/media_images.parquet` (`7,485` rows), `silver/soundscapes.parquet` (`150` rows), `silver/quarantine.parquet` (`306` rows), `silver/silver_summary.json`.
+- **Next:** Stage A T0 (GPU model load + peak VRAM < 7 GB), T1 (split hash), T2 (embeddings + quality + degraded test copies + encoder A/B).
+- **ESC-50 fold splits in silver:** updated `ooty_data/build/silver.py` so ESC-50 `noise` (`912` train / `304` val / `304` test) and `probe` (`288` train / `96` val / `96` test; 12 animal/bird classes kept out of `noise`) are split by ESC-50 folds (`1–3` train, `4` val, `5` test). Rebuilt `silver` (`6,050` audio, `7,485` image, `150` soundscapes, `306` quarantined).
+- **Stage A `ooty_ml/` started:** implemented `config.py`, `encoders.py`, `t0_t1.py`, `t2_embed.py`, `t2_ab.py`, `t3_clean.py`, `t4_t5_heads.py`, `t6_t7_noise_calib.py`, `t8_t10_openset.py`, `cli.py`.
+  - **T0 passed:** RTX 5060 Laptop GPU (`8.15 GB`), peak VRAM `0.882 GB` (`BioCLIP 2`), `0.105 GB` (`MegaDetectorV6`), `0.35 GB` (`AnimalCLAP`/`BioLingual`), `0.0 GB` (`Perch2ONNX`).
+  - **T1 passed:** frozen `split_hash=b99bce195a40e972993cc1414d0a90fe03654b75af711c1ff26fce7968331a54`.
+  - **T2 images (`MegaDetectorV6` + `BioCLIP 2`)** running in background.
+- Rules re-read (`RULES.md`): 0 issues fixed. `20/20` pytest passed, `ruff check` clean.

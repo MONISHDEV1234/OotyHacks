@@ -8,6 +8,7 @@ from pathlib import Path
 from ooty_data.build.checks import run_checks
 from ooty_data.build.health import build_health
 from ooty_data.build.names import run_names
+from ooty_data.build.silver import build_silver
 from ooty_data.build.splits import run_splits
 from ooty_data.core.config import load_config
 from ooty_data.core.log import utc_now_iso
@@ -103,6 +104,8 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("checks")
     sub.add_parser("health")
+    p_silver = sub.add_parser("silver")
+    p_silver.add_argument("--workers", type=int, default=8)
 
     args = parser.parse_args(argv)
     cfg = load_config()
@@ -198,6 +201,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "health":
         out = build_health(cfg)
         print(f"Wrote {out}")
+        return 0
+
+    if args.cmd == "silver":
+        summary = build_silver(cfg, workers=int(args.workers))
+        print(summary)
         return 0
 
     if args.cmd == "insectset" and getattr(args, "from_shard_plan", False):

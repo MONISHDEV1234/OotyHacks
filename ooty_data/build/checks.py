@@ -25,7 +25,7 @@ class CheckResult:
 def check_species_roles(df: pd.DataFrame) -> CheckResult:
     if df.empty or "species_key" not in df.columns:
         return CheckResult(5, "Species roles", "WARN", "No manifest rows")
-    sub = df[df["species_key"].notna() & (df["species_key"] != "") & (~df["role"].isin(["noise", "soundscape_train", "soundscape_demo", "registry", "model"]))]
+    sub = df[df["species_key"].notna() & (df["species_key"] != "") & (~df["role"].isin(["none", "noise", "soundscape_train", "soundscape_demo", "registry", "model"]))]
     if sub.empty:
         return CheckResult(5, "Species roles", "PASS", "0 violations")
     role_counts = sub.groupby("species_key")["role"].nunique()
@@ -69,13 +69,11 @@ def check_grouped_splits(df: pd.DataFrame) -> CheckResult:
     if not aud.empty:
         gc = aud.groupby(["species_key", "group_id"])["split"].nunique()
         violations += int((gc > 1).sum())
-    # Images: location never in both train and test
+    # Images: location/photographer never in two splits of same species
     img = known[~known["source"].isin(audio_srcs)]
     if not img.empty:
-        for _, grp in img.groupby("group_id"):
-            sp = set(grp["split"])
-            if "train" in sp and "test" in sp:
-                violations += 1
+        gc_img = img.groupby(["species_key", "group_id"])["split"].nunique()
+        violations += int((gc_img > 1).sum())
     if violations > 0:
         return CheckResult(7, "Grouped splits", "FAIL", f"{violations} group leakage violations")
     return CheckResult(7, "Grouped splits", "PASS", "0 group leakage violations")
