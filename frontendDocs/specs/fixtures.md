@@ -2,7 +2,7 @@
 
 | Owner | Tier | Wave | Time box | Route | Folder |
 |---|---|---|---|---|---|
-| FE-2 | P0 | 0 | 60 min | — | `api/fixtures/` → writes `web/src/mocks/fixtures/` and `data/mock_media/` |
+| BE (FE-2 reviews) | P0 | 0 | 60 min | — | `api/fixtures/` → writes `web/src/mocks/fixtures/` and `data/mock_media/` |
 
 **Goal** — realistic, internally consistent mock data and media so every screen can be built before the models exist.
 
@@ -21,7 +21,7 @@
 | `fusion-cases.json` | 20 hand-checked cases covering every row of `05` § 6 |
 | `analyze-events.json` | A scripted SSE sequence for the live analysis mock |
 
-**Species** — birds: Malabar Whistling-Thrush (*Myophonus horsfieldii*), Nilgiri Flycatcher (*Eumyias albicaudatus*), Nilgiri Laughingthrush (*Montecincla cachinnans*), Nilgiri Pipit (*Anthus nilghiriensis*), Indian Blackbird (*Turdus simillimus*), Red-whiskered Bulbul (*Pycnonotus jocosus*), Greater Racket-tailed Drongo (*Dicrurus paradiseus*), White-cheeked Barbet (*Psilopogon viridis*), Black-and-orange Flycatcher (*Ochromela nigrorufa*), Nilgiri Wood-Pigeon (*Columba elphinstonii*); mammals: sambar, wild boar, Indian muntjac, Asian elephant, tiger, Asian palm civet, Nilgiri tahr, Nilgiri langur, Indian giant squirrel, gaur. Replace keys with BirdCLEF codes once `train_metadata.csv` is available.
+**Species** — birds: Malabar Whistling-Thrush (*Myophonus horsfieldii*), Nilgiri Flycatcher (*Eumyias albicaudatus*), Nilgiri Laughingthrush (*Montecincla cachinnans*), Nilgiri Pipit (*Anthus nilghiriensis*), Indian Blackbird (*Turdus simillimus*), Red-whiskered Bulbul (*Pycnonotus jocosus*), Greater Racket-tailed Drongo (*Dicrurus paradiseus*), White-cheeked Barbet (*Psilopogon viridis*), Black-and-orange Flycatcher (*Ochromela nigrorufa*), Nilgiri Wood-Pigeon (*Columba elphinstonii*); mammals: sambar, wild boar, Indian muntjac, Asian elephant, tiger, Asian palm civet, Nilgiri tahr, Nilgiri langur, Indian giant squirrel, gaur. **Scope update (Dataset Plan v5):** target taxa are now mammals, reptiles, amphibians and insects; birds are non-target auxiliaries. Generate frogs and insects for audio, mammals and reptiles for images, and use birds only as "non-target" examples. Replace keys with the training registry's keys once it exists. The same generator feeds the ML stub export (`../../backendDocs/03-ml-boundary.md` § 4).
 
 **Media** — per audio observation: a 5 s synthetic call (frequency-modulated chirps + pink noise, rain-like noise for noise items) as `.ogg`, its spectrogram WebP rendered with the exact rules in `04` § 4 (magma, 100 px/s, 256 px, HTK mel), an isolated version (noise removed), an attribution PNG. Per image observation: a 1280×960 placeholder (gradient + silhouette box + "MOCK" watermark), thumbnail, boxes.
 
