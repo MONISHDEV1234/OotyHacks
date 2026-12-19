@@ -52,3 +52,12 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
 - Re-ran GBIF paged `occurrence/search` fallback including `Squamata` and `Testudines`: **5,227 rows** (`Mammalia`: 3,940, `Squamata`: 761, `Amphibia`: 491, `Testudines`: 35) + 1,000 Insecta facets (sum 6,826).
 - InsectSet459 HF mirror: 142 Parquet shards (`train`: 106 / 69.73 GB, `validation`: 36 / 22.38 GB, total **92.1 GB**); will stream/extract selected species rows and delete shards immediately after filtering.
 - Offline `pytest`: 13/13 passed.
+
+## 2026-12-20 — Muntjac merged, val-unknowns rebalanced, InsectSet459 remote scan complete
+- Merged `muntiacus_reevesi` into genus-level `muntiacus` (`Muntiacus`, 81 clips, 76 groups, 11 India); `otospermophilus_beecheyi` filled the 10th Mammalia slot.
+- Rebalanced audio `val_unknowns` to `2 Amphibia + 1 Mammalia (>=20 clips) + 1 Insecta` maximizing clip counts: `crinia_signifera` (1,165), `pseudacris_crucifer` (6,245), `gryllus_campestris` (339), `procyon_lotor` (161) — 0 genus overlap with `test_unknown` or `aux`. (All 4 are `far` under strict max-clip selection.)
+- Recorded `eval_min_unknown_clips_per_species: 20` in `config/splits.yaml`.
+- Remotely scanned only `species_name` across all 142 `InsectSet459` Parquet shards (`HfFileSystem` + `pyarrow`, no shard bodies downloaded); saved plan to `/mnt/data/neo/hachathon/ooty-cache/state/insectset_shard_plan.json`:
+  - All matching shards: **111 / 142** (`215` row groups) = **28.80 GB** (vs `92.1 GB` full repo).
+  - Minimal greedy subset hitting all caps (`80` known / `50` unknown / `10` aux): **32 shards** (`64` row groups) = **3.10 GB** (17/18 species matched; `Megatibicen dealbatus` has 38 total rows, `Neoconocephalus exiliscanorus` absent).
+- Held `--freeze` awaiting BirdCLEF 2024 rules acceptance.
