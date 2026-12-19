@@ -214,9 +214,11 @@ class PoliteClient:
         resp = self.request("GET", url, step=step, params=params, headers=headers, auth=auth, timeout=timeout)
         try:
             code = resp.status_code
-            if code == 404:
-                return 404, None
+            if code in (204, 404):
+                return code, None
             resp.raise_for_status()
+            if not resp.text.strip():
+                return code, None
             return code, resp.json()
         finally:
             resp.close()

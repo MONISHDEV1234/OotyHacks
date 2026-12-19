@@ -167,9 +167,24 @@ def fetch(cfg: Config, items: list[Item], opts: RunOptions) -> RunResult:
                     sample_rate=info.sample_rate,
                 )
         try:
+            import time
+
             dl_root = cfg.state_dir / "birdclef_dl"
             dl_root.mkdir(parents=True, exist_ok=True)
-            api.competition_download_file(comp, it.url, path=str(dl_root), quiet=True, force=opts.force)
+            last_exc: Exception | None = None
+            for attempt in range(5):
+                try:
+                    api.competition_download_file(comp, it.url, path=str(dl_root), quiet=True, force=opts.force)
+                    last_exc = None
+                    break
+                except Exception as exc:
+                    last_exc = exc
+                    if "429" in str(exc) or "50" in str(exc):
+                        time.sleep(2.0 * (2**attempt))
+                        continue
+                    raise
+            if last_exc is not None:
+                raise last_exc
             nested = dl_root / it.url
             p = _unzip_if_needed(nested.parent, nested.name)
             if p is None or not p.exists():
