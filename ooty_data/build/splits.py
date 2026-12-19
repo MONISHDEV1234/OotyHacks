@@ -161,10 +161,40 @@ def build_audio_species_splits(
                 return v
         return None
 
-    # Pre-assign image-defined roles (Image roles come first!)
+    # Step 0: Pinned audio roles (if configured in splits.yaml)
+    pinned_known = [str(s).strip() for s in (aud.get("known", {}).get("pinned") or []) if str(s).strip()]
+    pinned_vu = [str(s).strip() for s in (aud.get("val_unknown", {}).get("pinned") or []) if str(s).strip()]
+    pinned_tu = [str(s).strip() for s in (aud.get("test_unknown", {}).get("pinned") or []) if str(s).strip()]
+    by_sk = {str(r["species_key"]): r for _, r in df.iterrows()}
+
+    for sk in pinned_known:
+        r = by_sk.get(sk)
+        if r is None:
+            raise ValueError(f"Pinned known audio species '{sk}' not found in metadata")
+        if int(r["n_clips"]) < min_clips or int(r["n_groups"]) < min_groups:
+            raise ValueError(
+                f"Pinned known audio species '{sk}' failed minimum (clips={r['n_clips']}<{min_clips} or groups={r['n_groups']}<{min_groups})"
+            )
+        roles[sk] = "known"
+
+    for sk in pinned_tu:
+        r = by_sk.get(sk)
+        if r is None or int(r["n_clips"]) < 1:
+            raise ValueError(f"Pinned test_unknown audio species '{sk}' missing or has 0 clips")
+        roles[sk] = "test_unknown"
+
+    vu_min_clips_cfg = int(aud.get("val_unknown", {}).get("min_clips", unk_min_clips))
+    for sk in pinned_vu:
+        r = by_sk.get(sk)
+        if r is None or int(r["n_clips"]) < vu_min_clips_cfg:
+            n_c = 0 if r is None else int(r["n_clips"])
+            raise ValueError(f"Pinned val_unknown audio species '{sk}' failed minimum (clips={n_c}<{vu_min_clips_cfg})")
+        roles[sk] = "val_unknown"
+
+    # Pre-assign image-defined roles (Image roles come first; never propagate image val_unknown to audio!)
     for _, row in df.iterrows():
         sk = row["species_key"]
-        if row["class"] == "Aves":
+        if roles[sk] != "none" or row["class"] == "Aves":
             continue
         ir = _is_img_role(row)
         if ir == "known":
@@ -172,9 +202,6 @@ def build_audio_species_splits(
                 roles[sk] = "known"
             elif row["n_clips"] > 0:
                 roles[sk] = "discovery_demo"  # few clips, never unknown/aux
-        elif ir == "val_unknown":
-            if row["n_clips"] >= unk_min_clips:
-                roles[sk] = "val_unknown"
         elif ir == "test_unknown":
             if row["n_clips"] >= 1:
                 roles[sk] = "test_unknown"
@@ -287,8 +314,9 @@ def build_audio_species_splits(
             roles[sk] = role_name
             unk_kind[sk] = kind
 
-    _pick_unknowns("near", tu_near_target, "test_unknown", exclude_genera=set(), non_indian=False)
-    _pick_unknowns("far", tu_far_target, "test_unknown", exclude_genera=set(), non_indian=False)
+    if not pinned_tu:
+        _pick_unknowns("near", tu_near_target, "test_unknown", exclude_genera=set(), non_indian=False)
+        _pick_unknowns("far", tu_far_target, "test_unknown", exclude_genera=set(), non_indian=False)
 
     # Step 6: Fill val_unknowns (genus-disjoint from test_unknown, non-Indian, 2 near + 2 far covering required classes)
     vu_cfg = aud.get("val_unknown", {})
@@ -302,7 +330,9 @@ def build_audio_species_splits(
         if roles[sk] == "val_unknown" and not unk_kind[sk]:
             is_near = (r["genus"] and r["genus"] in known_genera) or (r["family"] and r["family"] in known_families)
             unk_kind[sk] = "near" if is_near else "far"
-    if vu_req_classes:
+    if pinned_vu:
+        pass
+    elif vu_req_classes:
         from itertools import combinations
 
         cands_vu: list[dict[str, Any]] = []
@@ -465,6 +495,7 @@ def select_clips_round_robin(
     quality_col: str = "quality_grade",
     duration_col: str = "duration_s",
     max_duration_s: float = 60.0,
+    max_per_group: int | None = None,
 ) -> pd.DataFrame:
     """Order by research-grade first, duration <= max_duration_s, round-robin across groups, up to cap."""
     if clips_df.empty or cap <= 0:
@@ -482,7 +513,8 @@ def select_clips_round_robin(
 
     buckets: dict[str, list[int]] = defaultdict(list)
     for idx, gid in zip(df.index, df["_gid"]):
-        buckets[gid].append(int(idx))
+        if max_per_group is None or len(buckets[gid]) < max_per_group:
+            buckets[gid].append(int(idx))
 
     chosen: list[int] = []
     # Preserve deterministic group order (largest bucket first, then gid)
@@ -744,6 +776,7 @@ def _build_audio_plan(
     prefer_source = str(aud_cfg.get("prefer_source", "inat")).lower()
     max_dur = float(aud_cfg.get("max_duration_s", 60))
     known_cap = int(aud_cfg.get("known", {}).get("cap", 40))
+    known_max_per_group = int(aud_cfg.get("known", {}).get("max_per_group", 10))
     unk_cap = int(aud_cfg.get("unknown_candidate", {}).get("cap", 25))
     aux_cap = int(aud_cfg.get("aux", {}).get("cap", 10))
     ratios_raw = aud_cfg.get("known", {}).get("split", [0.6, 0.2, 0.2])
@@ -824,7 +857,14 @@ def _build_audio_plan(
                 if obs_id.isdigit():
                     seen_inat_obs.add(obs_id)
             rec_id = str(r.get("recording_id") or "")
-            gid = obs_login_map.get(obs_id, obs_id) if obs_id else rec_id
+            login = obs_login_map.get(obs_id, "").strip() if obs_id else ""
+            if login:
+                gid = login
+            elif obs_id:
+                dt = str(r.get("date") or "").strip()[:10]
+                gid = f"{sp_key}__{dt}" if dt else obs_id
+            else:
+                gid = rec_id
             country_in = 0
             clip_rows.append(
                 {
@@ -977,9 +1017,23 @@ def _build_audio_plan(
                 }
             )
 
-    all_clips = pd.DataFrame(clip_rows)
+    all_clips = pd.concat([pd.DataFrame(clip_rows)], ignore_index=True) if clip_rows else pd.DataFrame()
     if all_clips.empty:
         return pd.DataFrame(), pd.DataFrame(), pd.DataFrame()
+
+    # Drop multi-species URLs (e.g. AnimalCLAP/iNat uploads tagged to >1 species) and intra-species URL duplicates
+    non_empty_url = all_clips["url"].fillna("").astype(str) != ""
+    multi_sp_urls = set(
+        all_clips[non_empty_url].groupby("url")["species_key"].nunique().loc[lambda s: s > 1].index
+    )
+    if multi_sp_urls:
+        all_clips = all_clips[~all_clips["url"].isin(multi_sp_urls)].copy()
+    if not all_clips.empty:
+        has_u = all_clips["url"].fillna("").astype(str) != ""
+        all_clips = pd.concat(
+            [all_clips[has_u].drop_duplicates(subset=["url"], keep="first"), all_clips[~has_u]],
+            ignore_index=True,
+        )
 
     # Build species table
     sp_grp = all_clips.groupby("species_key", as_index=False).agg(
@@ -1003,7 +1057,7 @@ def _build_audio_plan(
         sk = sp_row["species_key"]
         sub = all_clips[all_clips["species_key"] == sk].copy()
         if role == "known":
-            picked = select_clips_round_robin(sub, known_cap, max_duration_s=max_dur)
+            picked = select_clips_round_robin(sub, known_cap, max_duration_s=max_dur, max_per_group=known_max_per_group)
             gcounts = picked.groupby("group_id")["item_id"].count().to_dict()
             gsplit = assign_groups_to_splits(gcounts, split_ratios)
             picked["split"] = picked["group_id"].map(gsplit).fillna("train")
@@ -1218,13 +1272,24 @@ def _build_image_plan(cfg: Config, *, seed: int) -> pd.DataFrame:
 
     lila_items = lila_src.plan(cfg, Manifest(cfg.manifests_dir / "lila_extra.parquet"), datasets="small_animals")
     # Partition herp items into herp_trap_test (<=300, split=test) and separate outlier_exposure (<=300, split=train)
-    # Never touch val_unknowns (Thamnophis / Ambystoma)
+    # Never touch val_unknowns (Thamnophis / Sceloporus)
     lila_rng = np.random.default_rng(seed)
     herp_pool = [it for it in lila_items if it.role == "herp_trap_test"]
     lila_vu = [it for it in lila_items if it.role == "val_unknown"]
-    perm = lila_rng.permutation(len(herp_pool)) if herp_pool else []
-    trap_test_sel = [herp_pool[int(i)] for i in perm[:300]]
-    oe_herp_sel = [herp_pool[int(i)] for i in perm[300:600]]
+    # Partition by (species_key, group_id) so no camera location + species spans train OE and test
+    by_grp: dict[tuple[str, str], list[Any]] = defaultdict(list)
+    for it in herp_pool:
+        by_grp[(it.species_key, it.group_id or it.item_id)].append(it)
+    grp_keys = sorted(by_grp.keys())
+    perm = lila_rng.permutation(len(grp_keys)) if grp_keys else []
+    trap_test_sel: list[Any] = []
+    oe_herp_sel: list[Any] = []
+    for idx in perm:
+        grp_items = by_grp[grp_keys[int(idx)]]
+        if len(trap_test_sel) + len(grp_items) <= 300:
+            trap_test_sel.extend(grp_items)
+        elif len(oe_herp_sel) + len(grp_items) <= 300:
+            oe_herp_sel.extend(grp_items)
     for it, role_override, split_override, kind_override in (
         [(x, "val_unknown", "val", "herp_trap_vu") for x in lila_vu]
         + [(x, "herp_trap_test", "test", "trap_test") for x in trap_test_sel]
@@ -1296,7 +1361,22 @@ def _build_image_plan(cfg: Config, *, seed: int) -> pd.DataFrame:
                     }
                 )
 
-    return pd.DataFrame(all_rows)
+    out_df = pd.DataFrame(all_rows)
+    if not out_df.empty and "url" in out_df.columns:
+        has_u = out_df["url"].fillna("").astype(str) != ""
+        if has_u.any():
+            # Drop any URL that appears under >1 species, then deduplicate identical URLs
+            multi_img_urls = set(
+                out_df[has_u].groupby("url")["species_key"].nunique().loc[lambda s: s > 1].index
+            )
+            if multi_img_urls:
+                out_df = out_df[~out_df["url"].isin(multi_img_urls)].copy()
+                has_u = out_df["url"].fillna("").astype(str) != ""
+            out_df = pd.concat(
+                [out_df[has_u].drop_duplicates(subset=["url"], keep="first"), out_df[~has_u]],
+                ignore_index=True,
+            )
+    return out_df
 
 
 def write_splits_review(
@@ -1414,6 +1494,31 @@ def write_splits_review(
     return out
 
 
+def find_duplicate_media(df: pd.DataFrame) -> pd.DataFrame:
+    """Return rows whose non-empty url or sha256 appears in more than one row."""
+    if df.empty:
+        return df.iloc[0:0].copy()
+    dup_mask = pd.Series(False, index=df.index)
+    for col in ("url", "sha256"):
+        if col in df.columns:
+            vals = df[col].fillna("").astype(str).str.strip()
+            non_empty = vals != ""
+            if non_empty.any():
+                dup_mask |= non_empty & vals.duplicated(keep=False)
+    return df[dup_mask].copy()
+
+
+def find_group_leaks(df: pd.DataFrame) -> pd.Series:
+    """Return (species_key, group_id) pairs that span more than one train/val/test split."""
+    if df.empty or not {"species_key", "group_id", "split"}.issubset(df.columns):
+        return pd.Series(dtype="int64")
+    sub = df[df["split"].isin(["train", "val", "test"]) & (df["group_id"].astype(str) != "")]
+    if sub.empty:
+        return pd.Series(dtype="int64")
+    grp_splits = sub.groupby(["species_key", "group_id"])["split"].nunique()
+    return grp_splits[grp_splits > 1]
+
+
 def run_splits(
     cfg: Config,
     *,
@@ -1447,6 +1552,19 @@ def run_splits(
         plan_audio = sort_taxonomic(enrich_dataframe_taxonomy(plan_audio, name_lookup, sci_col="scientific_name", src_col="source", id_col="item_id"))
     if not plan_images.empty:
         plan_images = sort_taxonomic(enrich_dataframe_taxonomy(plan_images, name_lookup, sci_col="scientific_name", src_col="source", id_col="item_id"))
+
+    # Fail the build if any (species, group_id) appears in more than one split, or any URL/SHA-256 is duplicated
+    for tbl_name, df_chk in (("plan_audio", plan_audio), ("plan_images", plan_images)):
+        leaks = find_group_leaks(df_chk)
+        if not leaks.empty:
+            msg = f"Refusing to build splits: {len(leaks)} (species, group_id) pairs span multiple splits in {tbl_name}"
+            log.error("splits", "group_leak", table=tbl_name, leaks=int(len(leaks)))
+            return False, msg, None
+        dups = find_duplicate_media(df_chk)
+        if not dups.empty:
+            msg = f"Refusing to build splits: {len(dups)} duplicate url/sha256 rows in {tbl_name}"
+            log.error("splits", "duplicate_media", table=tbl_name, rows=int(len(dups)))
+            return False, msg, None
 
     # Save species table & draft plans
     if not sp_splits.empty:

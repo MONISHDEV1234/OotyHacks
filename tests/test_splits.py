@@ -151,3 +151,56 @@ def test_split_hash_order_invariant() -> None:
     h1 = compute_split_hash([("a", "known", "audio", "1", "train"), ("b", "aux", "audio", "2", "train")])
     h2 = compute_split_hash([("b", "aux", "audio", "2", "train"), ("a", "known", "audio", "1", "train")])
     assert h1 == h2
+
+
+def test_find_group_leaks() -> None:
+    import pandas as pd
+
+    from ooty_data.build.splits import find_group_leaks
+
+    # Different species sharing a recordist across splits is allowed
+    ok_df = pd.DataFrame([
+        {"species_key": "sp_a", "group_id": "rec1", "split": "train"},
+        {"species_key": "sp_b", "group_id": "rec1", "split": "val"},
+        {"species_key": "sp_a", "group_id": "rec2", "split": "none"},
+        {"species_key": "sp_a", "group_id": "rec2", "split": "train"},
+    ])
+    assert find_group_leaks(ok_df).empty
+
+    # Same (species, group_id) spanning train and val is a leak
+    bad_df = pd.DataFrame([
+        {"species_key": "sp_a", "group_id": "rec1", "split": "train"},
+        {"species_key": "sp_a", "group_id": "rec1", "split": "val"},
+    ])
+    leaks = find_group_leaks(bad_df)
+    assert len(leaks) == 1
+
+
+def test_select_clips_round_robin_max_per_group() -> None:
+    import pandas as pd
+
+    from ooty_data.build.splits import select_clips_round_robin
+
+    rows = [{"item_id": f"a_{i}", "group_id": "rec_big", "quality_grade": "research", "duration_s": 10.0} for i in range(25)]
+    rows += [{"item_id": f"b_{i}", "group_id": "rec_small", "quality_grade": "research", "duration_s": 10.0} for i in range(3)]
+    df = pd.DataFrame(rows)
+    picked = select_clips_round_robin(df, cap=80, max_per_group=10)
+    counts = picked["group_id"].value_counts().to_dict()
+    assert counts["rec_big"] == 10
+    assert counts["rec_small"] == 3
+    assert len(picked) == 13
+
+
+def test_find_duplicate_media() -> None:
+    import pandas as pd
+
+    from ooty_data.build.splits import find_duplicate_media
+
+    df = pd.DataFrame([
+        {"item_id": "1", "url": "https://example.com/a.wav", "sha256": "abc"},
+        {"item_id": "2", "url": "https://example.com/a.wav", "sha256": "def"},
+        {"item_id": "3", "url": "https://example.com/b.wav", "sha256": ""},
+        {"item_id": "4", "url": "", "sha256": ""},
+    ])
+    dups = find_duplicate_media(df)
+    assert list(dups["item_id"]) == ["1", "2"]

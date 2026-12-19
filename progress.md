@@ -87,3 +87,20 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
 - Added display-only `"Reptilia (Squamata)"` / `"Reptilia (Testudines)"` labels in `splits.md` (raw GBIF values kept in Parquet).
 - Stopped retrying BirdCLEF 429; scheduled 1-hour timer to retry with `--workers 1`. Started non-Kaggle downloads in parallel (`esc50`, `iucn`, `dem`, `smartwilds`, `weights`).
 - **Still holding `--freeze`** awaiting user OK.
+
+## 2026-12-20 — Pre-freeze fixes (AnimalCLAP observers, Anaxyrus val-unknown, image OE leak fix, BirdCLEF archive started)
+- Rules re-read (`RULES.md`): 0 issues fixed.
+- Committed uncommitted `ooty_data/core/http.py` and `ooty_data/sources/birdclef.py` fixes (`592e1ae`).
+- **Fix 1 (AnimalCLAP recordist grouping):** fetched iNat observer logins for all candidate AnimalCLAP rows of active species (`36,282` total cached in `bronze/animalclap/meta/inat_observers.json`, `33,326` newly fetched, `61` empty/missing). Added `(species_key, date)` fallback in `ooty_data/build/splits.py` and `find_group_leaks()` build gate (unit-tested in `tests/test_splits.py`, `15/15` pytest passed, `ruff` clean).
+  - In rebuilt `plan_audio.parquet` (`3,320` AnimalCLAP clips): `3,313` have iNat login, `11` use `(species, date)` fallback, `0` have numeric id fallback; `283` recordists appear in >1 split across *different* species (allowed); **0** `(species, group_id)` cross-split leaks.
+- **Fix 2 (Image val-unknown `Ambystoma` → `Anaxyrus`):** replaced `Ambystoma` (2 frames) with `Anaxyrus` (`american_toad`, **96** sequence-capped `val` frames from LILA Small Animals, genus-disjoint from all known/test-unknown/aux/OE/trap-test genera). Also fixed `small_animals` `herp_trap_test` vs `outlier_exposure` partitioning to group by `(species_key, group_id)` (resolved 52 cross-split camera-location leaks caught by `find_group_leaks`).
+- **Fix 3 (BirdCLEF):** retried with `--workers 1`; all `601/600` aux clips downloaded and `41/150` soundscapes before Kaggle 429 throttled to ~30 s/file. Cancelled per-file retry and started full `birdclef-2024` archive download to `state/birdclef_full/` (`task-117`, ~14% downloaded).
+- `smartwilds && weights` (`task-22`) continues downloading in background.
+- Rebuilt unfrozen `splits.md`; **holding `--freeze`** awaiting user sign-off.
+
+## 2026-12-20 — Pinned audio roles restored, 10-clip/recordist cap, Sceloporus image val-unknown
+- **Fix (Item 1):** Replaced `Anaxyrus` with `Sceloporus` (`fence_lizard`, lizard genus with NO audio role, genus-disjoint from all known/unknown/aux/OE/trap-test genera) as the second LILA Small Animals image `val_unknown` (**100** `val` frames; `Thamnophis` 120, `Capricornis sumatraensis` 100, `Hystrix brachyura` 100). Stopped `build_audio_species_splits()` from propagating `images.val_unknown` into audio.
+- **Fix (Item 2):** Pinned the exact signed-off audio roles in `config/splits.yaml` (`30` known incl. `anaxyrus_americanus` and not `fejervarya_multistriata`; `4` val_unknown: `pseudacris_crucifer`, `crinia_signifera`, `neotibicen_pruinosus`, `glaucomys_volans`; `12` test_unknown) and enforced fail-fast validation in `ooty_data/build/splits.py` (no silent replacements).
+- **Fix (Item 3):** Added `max_per_group: 10` per `(species, recordist)` in `select_clips_round_robin()` and `_build_audio_plan()` (`16/16` pytest passed, `ruff` clean). All `30` known audio species have `>= 9` recordists in `train` (`0` species with `< 5` recordists in `train`).
+- Rebuilt unfrozen `splits.md`; **0** `(species, group_id)` cross-split leaks in audio and images. Still holding `--freeze` awaiting user OK.
+- Dropped multi-species audio URLs (`sounds/1054818`, `1056097`, `1202397`, `648583`) and intra-species duplicate URLs (`sounds/778532`, `photos/272380016`) in `ooty_data/build/splits.py`; added `find_duplicate_media()` build gate (`17/17` pytest passed, `ruff` clean). Rebuilt `splits.md` with **0** duplicate URLs/hashes and **0** `(species, group_id)` leaks.

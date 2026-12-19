@@ -127,9 +127,9 @@ def enrich_dataframe_taxonomy(
         # Keep genus-level taxa empty at species rank (do not fabricate species!)
         rank = str(nm.get("rank") or "").upper()
         species = ""
-        if rank == "SPECIES" and sk_val not in ("muntiacus", "raorchestes", "nyctibatrachus", "uperodon", "hemidactylus", "thamnophis", "ambystoma"):
+        if rank == "SPECIES" and sk_val not in ("muntiacus", "raorchestes", "nyctibatrachus", "uperodon", "hemidactylus", "thamnophis", "sceloporus"):
             species = str(nm.get("species") or nm.get("canonical_name") or sci_val or "")
-        elif not rank and " " in sci_val and sk_val not in ("muntiacus", "raorchestes", "nyctibatrachus", "uperodon", "hemidactylus", "thamnophis", "ambystoma"):
+        elif not rank and " " in sci_val and sk_val not in ("muntiacus", "raorchestes", "nyctibatrachus", "uperodon", "hemidactylus", "thamnophis", "sceloporus"):
             species = sci_val
 
         sci_auth = str(nm.get("matched_name") or row.get("scientific_name") or sci_val or "")

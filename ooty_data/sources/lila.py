@@ -128,8 +128,8 @@ def _plan_dataset(cfg: Config, slug: str, meta_dir: Path) -> list[Item]:
             elif cl in ("chinese_serow", "chinese serow", "capricornis sumatraensis"):
                 species_map[cl] = {"key": "mainland_serow", "scientific": "Capricornis sumatraensis", "role": "val_unknown", "cap": 100, "kind": ""}
     else:
-        # Small Animals: Thamnophis + Ambystoma val_unknowns, plus genus-disjoint herp_trap_test
-        unk_tokens = ("thamnophis", "gartersnake", "garter snake", "ribbonsnake", "ambystoma", "salamander")
+        # Small Animals: Thamnophis + Sceloporus val_unknowns, plus genus-disjoint herp_trap_test
+        unk_tokens = ("thamnophis", "gartersnake", "garter snake", "ribbonsnake", "sceloporus", "fence lizard", "spiny lizard", "sagebrush lizard")
         herp_tokens = ("snake", "lizard", "skink", "frog", "toad", "turtle", "gecko", "anole", "whiptail", "racer")
         skip_generic = {"frogs", "lizards and snakes", "turtle order", "lizards", "snakes", "toads", "salamanders"}
         for cid, cname in categories.items():
@@ -138,8 +138,8 @@ def _plan_dataset(cfg: Config, slug: str, meta_dir: Path) -> list[Item]:
                 continue
             if "thamnophis" in cl or "gartersnake" in cl or "garter snake" in cl:
                 species_map[cl] = {"key": "gartersnake", "scientific": "Thamnophis", "role": "val_unknown", "cap": 40, "kind": ""}
-            elif "ambystoma" in cl or "mole salamander" in cl:
-                species_map[cl] = {"key": "mole_salamander", "scientific": "Ambystoma", "role": "val_unknown", "cap": 100, "kind": ""}
+            elif "sceloporus" in cl or "fence lizard" in cl or "spiny lizard" in cl or "sagebrush lizard" in cl:
+                species_map[cl] = {"key": "fence_lizard", "scientific": "Sceloporus", "role": "val_unknown", "cap": 100, "kind": ""}
             elif any(h in cl for h in herp_tokens) and not any(u in cl for u in unk_tokens) and "unidentified" not in cl:
                 species_map[cl] = {"key": sanitize_slug(cl), "scientific": cl, "role": "herp_trap_test", "cap": 15, "kind": "trap_test"}
 
