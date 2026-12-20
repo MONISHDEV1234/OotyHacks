@@ -6,11 +6,11 @@
 
 **Goal**: A static copy of every GET and the media it references, so the demo works with no backend.
 
-**Read first**: `../07-snapshot-and-demo.md`; `../../frontendDocs/specs/snapshot.md`
+**Read first**: `../07-snapshot-and-demo.md`; `../../frontend/frontendDocs/specs/snapshot.md`
 
 **Inputs**: Running app (in-process), `config/demo.yaml`.
 
-**Outputs**: `web/public/snapshot/**` + manifest.
+**Outputs**: `frontend/web/public/snapshot/**` + manifest.
 
 **Steps**
 1. Endpoint list from `07` § 2.

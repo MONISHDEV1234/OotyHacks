@@ -239,7 +239,7 @@ def _git_commit() -> str | None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m api.export_snapshot")
-    ap.add_argument("--out", type=Path, default=Path("web/public/snapshot"))
+    ap.add_argument("--out", type=Path, default=Path("frontend/web/public/snapshot"))
     ap.add_argument("--media", choices=["subset", "all"], default="subset")
     ap.add_argument("--max-obs", type=int, default=2000)
     ap.add_argument("--mode", choices=["gold", "fixtures"], default="gold")

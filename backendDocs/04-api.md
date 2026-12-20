@@ -1,6 +1,6 @@
 # 04 — API
 
-FastAPI app in `api/`. **Types** are the shapes in `../frontendDocs/04-data-contract.md`, implemented as Pydantic v2 models in `api/schemas.py` (BE owns it). This doc defines **server behaviour**: where each response comes from, how it is queried, what is validated, which errors are returned and how fast it must be.
+FastAPI app in `api/`. **Types** are the shapes in `../frontend/frontendDocs/04-data-contract.md`, implemented as Pydantic v2 models in `api/schemas.py` (BE owns it). This doc defines **server behaviour**: where each response comes from, how it is queried, what is validated, which errors are returned and how fast it must be.
 
 ## 1. App structure
 ```python

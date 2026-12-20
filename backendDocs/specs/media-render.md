@@ -6,7 +6,7 @@
 
 **Goal**: Every spectrogram, tile, clip, thumbnail, heatmap and isolated call the UI shows, rendered to the exact spec so overlays line up.
 
-**Read first**: `../05-storage-media-state.md` § 3; `../../frontendDocs/04-data-contract.md` § 4
+**Read first**: `../05-storage-media-state.md` § 3; `../../frontend/frontendDocs/04-data-contract.md` § 4
 
 **Inputs**: Silver media, ML regions/masks/heatmaps.
 

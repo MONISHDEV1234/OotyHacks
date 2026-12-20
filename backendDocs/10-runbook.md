@@ -20,14 +20,14 @@ python -m ooty_data doctor                  # checks Python, disk, GPU driver �
 | `make health` | A's `python -m ooty_data verify` (when built) + `python -m api.demo`: gold manifest, media folder size, models, heroes and their media, snapshot freshness, Chromium (exit 1 on any ✘) |
 | `make demo-check` | Same checklist with `--models real`, without serving |
 | `make test` / `make perf` | `pytest -q -m "not perf"` / `pytest -q -m perf` |
-| `make snapshot` | `python -m api.export_snapshot --out web/public/snapshot` |
+| `make snapshot` | `python -m api.export_snapshot --out frontend/web/public/snapshot` |
 | `make demo` | Build web, then `OOTY_DEMO=1 OOTY_MODELS=real uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1` |
 | `make lint` | `ruff check . && ruff format --check .` |
 
 ## 3. Event-day timeline (backend)
 | When | Backend does | Done when |
 |---|---|---|
-| H0–H1 | Scaffold, `api/schemas.py` from `../frontendDocs/04`, sign `03` with the ML owner, agree `burst_gap_s` | `make api-fixtures` serves every GET; OpenAPI snapshot committed |
+| H0–H1 | Scaffold, `api/schemas.py` from `../frontend/frontendDocs/04`, sign `03` with the ML owner, agree `burst_gap_s` | `make api-fixtures` serves every GET; OpenAPI snapshot committed |
 | H1–H3 | Stub + contract test; DataStore (fixtures + gold); silver `validate`, `names` | `make test` green; silver tables for public data |
 | H3–H6 | `dedup`, `quality`, `context`, `events`, media rendering, read endpoints on gold (stub export) | Dashboard runs on gold from the stub |
 | H6 (as soon as A has public data) | `make rehearse` on the real downloads | Gold from real media, real Data Health; mismatched fields found before 12:00 |
@@ -51,7 +51,7 @@ python -m ooty_data doctor                  # checks Python, disk, GPU driver �
 | Media 404 | Gold rebuilt but media not rendered | `python -m ooty_data gold --only media` |
 | Organiser files in an unexpected layout | — | Extend `config/organiser_map.yaml` (globs, CSV joins); never rename their files |
 | Wi-Fi down | — | Nothing in the backend needs network at runtime; pipeline uses `OOTY_OFFLINE=1` caches |
-| Laptop dies on stage | — | Second laptop: `web/dist` from USB with the snapshot, `python -m http.server -d dist` |
+| Laptop dies on stage | — | Second laptop: `frontend/web/dist` from USB with the snapshot, `python -m http.server -d dist` |
 | SQLite "database is locked" | A second process opened it | Run only one API process; stop the other |
 
 ## 5. Who to call

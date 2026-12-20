@@ -22,7 +22,7 @@ class Paths(BaseModel):
     uploads: Path = Path("data/uploads")
     cache: Path = Path("data/cache")
     logs: Path = Path("data/logs")
-    web_dist: Path = Path("web/dist")
+    web_dist: Path = Path("frontend/web/dist")
     models_dir: Path = Path("models")
     intake_status: Path = Path("data/review/intake_stages.json")
 

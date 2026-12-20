@@ -9,7 +9,7 @@ def tone(f, seconds=3.0):
 
 
 def test_spectrogram_golden_rows_and_size():
-    """frontendDocs/04 § 4: overlays must line up within ±1 px."""
+    """frontend/frontendDocs/04 § 4: overlays must line up within ±1 px."""
     for f in (500, 1000, 4000, 8000):
         img = spectrogram_image(tone(f))
         assert img.size == (300, HEIGHT)

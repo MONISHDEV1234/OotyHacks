@@ -5,7 +5,7 @@
 ## 1. Principles
 - **Files for batch results, functions for interactive work.** Everything the dashboard shows for the archive comes from exported files. Functions are called only for live work (analyze, robustness, Discovery Loop, retrain).
 - **The ML side reads silver, the backend reads ML exports.** Neither writes the other's folders.
-- **Fusion and bucket rules are the ML side's** (owner C, rules in `../frontendDocs/05-fusion-and-buckets.md`). The backend passes their outputs through unchanged.
+- **Fusion and bucket rules are the ML side's** (owner C, rules in `../frontend/frontendDocs/05-fusion-and-buckets.md`). The backend passes their outputs through unchanged.
 - **The stub comes first.** `ooty_models_stub` implements this whole contract with fake but valid outputs, so backend and frontend never wait.
 
 ## 2. Files the ML side exports (`data/gold/ml/`)
@@ -26,7 +26,7 @@ Written by `python -m ooty_models export` (TRAINING_STEPS T17). Atomic writes. E
 | `map.parquet` | point | `obs_id, x, y` (2-D UMAP) + `anchors.json` (`species_key, x, y`) |
 | `soundscape_detections.parquet` | detection | `soundscape_media_id, t0, t1, f0, f1, species_key, bucket, p, obs_id` |
 | `references.parquet` | (obs, ref) | `obs_id, kind, ref_media_id, species_key, similarity` (3 per observation) |
-| `metrics.json` | — | Shape `Metrics` in `../frontendDocs/04` (including `item_scores`) |
+| `metrics.json` | — | Shape `Metrics` in `../frontend/frontendDocs/04` (including `item_scores`) |
 | `label_issues.parquet` | media | `media_id, given, suggested, confidence` (cleanlab, optional — feeds Data Health) |
 | `explanations/` | — | Not ML: written by D's Adaption job (`../dataExtraction/sources/D8`), `<obs_id>.json` `{en, ta, evidence, source}` |
 
@@ -151,7 +151,7 @@ GPU: the ML side keeps peak VRAM < 7 GB, uses `torch.inference_mode()`, and free
 ## 4. The stub (`ooty_models_stub/`, card `specs/ml-stub.md`)
 - Implements every function in § 3 with **deterministic** outputs seeded from the input (path hash / obs_id), valid against the schemas.
 - `analyze` sleeps ~150 ms per stage so the UI's stage timeline is realistic; files whose name contains `rain` come back as `noise`, `unknown` as `unfamiliar`, `blurry` as `ambiguous/low_quality`.
-- `export` writes a full `data/gold/ml/` from the fixture generator (`../frontendDocs/specs/fixtures.md`), so `ooty_data gold` and the API can run end to end before any model exists.
+- `export` writes a full `data/gold/ml/` from the fixture generator (`../frontend/frontendDocs/specs/fixtures.md`), so `ooty_data gold` and the API can run end to end before any model exists.
 - Switched by `OOTY_MODELS=stub|real` (default `stub` until the ML owner says the real package is ready).
 - **Rehearsal export** (`python -m ooty_models_stub rehearse --data data`, `ooty_models_stub/rehearse.py`): writes `data/gold/ml/` in this contract's format for the **real silver media** A downloaded, so silver → gold → API → dashboard is rehearsed on real files before the models exist. It is not a model: buckets come from labels (trained species → Known, labelled but untrained → Unfamiliar, noise role → Noise, unlabelled → hard case), then pass through the stub's fusion rules. Observations pair audio with image sequences inside each silver event. `registry.json` says `rehearsal-stub (labels, not a model)`. Training media are left out unless `--include-train`. Its `metrics.json` is **computed** from the export against its labels (it measures the label-stub, so expect near-perfect scores; never quote them): no near/far split, so both AUROCs are the same; empty robustness and ablation lists.
 - In gold mode the stub also loads the gold export's `results.parquet`, `map.parquet` and silver audio SNR, so the Robustness Lab and the Discovery Loop work on rehearsal or organiser gold.
@@ -185,4 +185,4 @@ The ML owner runs it before every export they hand over; the backend runs it in 
 1. Write the change here first (diff in the PR description), agreed by both owners.
 2. Bump `registry.json → contract_version` (minor: added optional field; major: renamed/removed/retyped).
 3. Update the stub, the pandera schemas and the contract test in the same change.
-4. If it changes an API response, update `api/schemas.py` and `../frontendDocs/04-data-contract.md`, then tell FE-2.
+4. If it changes an API response, update `api/schemas.py` and `../frontend/frontendDocs/04-data-contract.md`, then tell FE-2.

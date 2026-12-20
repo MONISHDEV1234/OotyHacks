@@ -13,7 +13,7 @@ Adaption works on text and tables, so we use it where the system speaks and wher
 
 ## Method (SDK calls are named as in the Adaption docs, docs.adaptionlabs.ai — confirm signatures on first use)
 1. `estimate=True` on each job first; record the credit cost in the run record. The free plan caps Invent at 5k rows per request.
-2. Seeds: 30 hand-written examples built from the frontend fixtures' `Observation` shape (`../../frontendDocs/04-data-contract.md`), covering all four buckets, missing modalities and conflicts.
+2. Seeds: 30 hand-written examples built from the frontend fixtures' `Observation` shape (`../../frontend/frontendDocs/04-data-contract.md`), covering all four buckets, missing modalities and conflicts.
 3. Invent → 1,000 explanation pairs, then 500 preference pairs, in batches of 200 with outputs cached after each batch.
 4. Adaptive Data on a 50,000-row stratified sample of the raw D3 table (as soon as E6b lands).
 5. Translate `en.json` and the cached explanations → `ta.json` and `explanations_ta.jsonl`; a Tamil reader spot-checks the 30 most visible strings.

@@ -34,7 +34,7 @@ rehearse:       ## whole pipeline on the real downloads with stub results (label
 	$(PY) -m ooty_data silver && $(PY) -m ooty_models_stub rehearse && $(PY) -m ooty_data gold
 
 snapshot:
-	$(PY) -m api.export_snapshot --out web/public/snapshot
+	$(PY) -m api.export_snapshot --out frontend/web/public/snapshot
 
 health:         ## backend checklist (gold, media, models, heroes, snapshot); A's `ooty_data verify` once it exists
 	@$(PY) -m ooty_data verify 2>/dev/null || echo "(ooty_data verify: extraction checks not built yet, owner A)"

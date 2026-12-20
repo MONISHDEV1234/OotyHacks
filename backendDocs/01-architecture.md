@@ -10,7 +10,7 @@
 | **ML stub** | `ooty_models_stub/` | Deterministic fake of the ML interface, so everything runs before the models exist |
 | **API** | `api/` | FastAPI: read endpoints, writes to app state, jobs, SSE, media, SPA hosting, snapshot export |
 | App state | `data/app_state.sqlite` | Inbox status, notes, feedback, probes, registered classes, jobs |
-| Frontend | `web/` | React SPA (`../frontendDocs/`); built files served by the API |
+| Frontend | `frontend/web/` | React SPA (`../frontend/frontendDocs/`); built files served by the API |
 
 ## 2. Data flow
 ```
@@ -33,15 +33,15 @@ data/media/**                    spectrograms, tiles, thumbnails, clips, isolate
 ## 3. Process model (demo)
 - **One process:** `uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1`.
 - Inside it: the FastAPI app (async), **one GPU worker thread** that owns `ooty_models` (models loaded once at startup), a DuckDB connection pool (read-only), one SQLite connection (WAL mode).
-- Static: `/media/*` from `data/media/`; `/` and unknown non-`/api` paths serve `web/dist/index.html` (SPA fallback).
+- Static: `/media/*` from `data/media/`; `/` and unknown non-`/api` paths serve `frontend/web/dist/index.html` (SPA fallback).
 - `--workers 1` is deliberate: models live in one process and one GPU (RTX 5050, 8 GB).
 
 ## 4. Modes (`OOTY_API_MODE`)
 | Mode | Data source | Models | Use |
 |---|---|---|---|
-| `fixtures` | `web/src/mocks/fixtures/*.json` + `data/mock_media/` | `ooty_models_stub` | Before real data exists; frontend integration |
+| `fixtures` | `frontend/web/src/mocks/fixtures/*.json` + `data/mock_media/` | `ooty_models_stub` | Before real data exists; frontend integration |
 | `gold` | `data/gold/app/*` + `data/media/` | `ooty_models` (or stub if `OOTY_MODELS=stub`) | Normal and demo |
-| `snapshot` | No API at all: `web/public/snapshot/*` written by `export_snapshot` | none | Fallback if the backend fails on stage (`07`) |
+| `snapshot` | No API at all: `frontend/web/public/snapshot/*` written by `export_snapshot` | none | Fallback if the backend fails on stage (`07`) |
 
 All three implement one `DataStore` interface (`04` § 2), so endpoint code never branches on mode.
 
@@ -67,7 +67,7 @@ All three implement one `DataStore` interface (`04` § 2), so endpoint code neve
 ```
 api/
   main.py              app factory, lifespan (load store, warm models, start worker), routers, static mounts
-  schemas.py           Pydantic models = THE contract (mirrors frontendDocs/04)
+  schemas.py           Pydantic models = THE contract (mirrors frontend/frontendDocs/04)
   deps.py              get_store(), get_state(), get_jobs(), settings
   store/base.py        DataStore protocol
   store/fixtures.py    FixtureStore
@@ -90,4 +90,4 @@ tests/                 see 09
 ```
 
 ## 7. Lanes (RULES.md § 0.5)
-Backend engineers work in `api/`, `ooty_data/`, `ooty_models_stub/`, `config/`, `backendDocs/`, `dataExtraction/`. They never edit `ooty_models/` (ML owner) or `web/` (frontend). Anything needed from those sides goes in `REQUESTS.md`. Only someone assigned to integration may change both.
+Backend engineers work in `api/`, `ooty_data/`, `ooty_models_stub/`, `config/`, `backendDocs/`, `dataExtraction/`. They never edit `ooty_models/` (ML owner) or `frontend/web/` (frontend). Anything needed from those sides goes in `REQUESTS.md`. Only someone assigned to integration may change both.

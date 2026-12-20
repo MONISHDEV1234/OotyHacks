@@ -1,5 +1,5 @@
 """The API surface is the contract: compare OpenAPI with the committed snapshot, and check that every
-endpoint listed in frontendDocs/04-data-contract.md exists. Update after an agreed contract change with:
+endpoint listed in frontend/frontendDocs/04-data-contract.md exists. Update after an agreed contract change with:
     OOTY_UPDATE_OPENAPI=1 pytest tests/contract/test_openapi.py"""
 
 import json
@@ -13,7 +13,7 @@ from api.main import create_app
 from tests.conftest import make_settings
 
 SNAP = Path(__file__).parent / "openapi.json"
-CONTRACT_DOC = Path(__file__).parents[2] / "frontendDocs" / "04-data-contract.md"
+CONTRACT_DOC = Path(__file__).parents[2] / "frontend/frontendDocs" / "04-data-contract.md"
 
 
 def _spec(tmp_path):
@@ -42,4 +42,4 @@ def test_every_documented_endpoint_exists(tmp_path):
     doc = CONTRACT_DOC.read_text()
     listed = {(m, _norm(p)) for m, p in re.findall(r"`(GET|POST|PATCH|DELETE) (/api/[^` ?]*)", doc)}
     missing = sorted(listed - have)
-    assert not missing, f"documented in frontendDocs/04 but not served: {missing}"
+    assert not missing, f"documented in frontend/frontendDocs/04 but not served: {missing}"

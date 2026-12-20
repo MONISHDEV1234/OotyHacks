@@ -1,11 +1,11 @@
 # 07 — Snapshot fallback and demo mode
 
 ## 1. Why
-If the backend, the GPU or the laptop fails on stage, the dashboard must still work. The snapshot is a **static copy of every GET response plus the media**, served by the built SPA with no Python at all. Card `specs/snapshot.md`; frontend side `../frontendDocs/specs/snapshot.md`.
+If the backend, the GPU or the laptop fails on stage, the dashboard must still work. The snapshot is a **static copy of every GET response plus the media**, served by the built SPA with no Python at all. Card `specs/snapshot.md`; frontend side `../frontend/frontendDocs/specs/snapshot.md`.
 
 ## 2. `python -m api.export_snapshot`
 ```
-python -m api.export_snapshot --out web/public/snapshot [--media subset|all] [--max-obs 2000]
+python -m api.export_snapshot --out frontend/web/public/snapshot [--media subset|all] [--max-obs 2000]
 ```
 1. Starts the app in-process (TestClient) in `gold` mode with the stub models (no GPU needed).
 2. Fetches, in this order, and writes each response to `<out>/<path>.json`, where `<path>` is the API path **without** `/api/` and the query keys are sorted and encoded as `__k=v` (e.g. `observations__bucket=unfamiliar__sort=priority.json`, `observations/obs_000123.json`). That way the frontend's snapshot build only swaps the `/api/` prefix for `/snapshot/`. Observation pages use snapshot-local cursors `s2`, `s3` (real cursors are base64url and may contain `__`); the UI sends `next_cursor` back unchanged, so it asks for exactly the right file. Every `/media/…` URL in the JSON and in the dossier HTML is rewritten to `/snapshot/media/…`:
@@ -17,15 +17,15 @@ python -m api.export_snapshot --out web/public/snapshot [--media subset|all] [--
    - `/api/discovery/probes` and `/api/discovery/probes/{id}` for every probe in app state (run the rehearsed probe before exporting). The Robustness Lab is a POST, so it is not in the snapshot: the UI's what-if uses browser maths offline.
    - `/api/dossier/observation/{id}` (HTML) for hero observations and `/api/dossier/cluster/{id}` for every cluster; `--pdf` also pre-renders hero PDFs (needs Chromium).
 3. Copies every `/media/...` URL referenced in those responses into `<out>/media/` (`--media subset`) or the whole media folder (`all`).
-4. Writes `<out>/manifest.json`: `{built_at, gold_version, store, git_commit, files, bytes, endpoints: [...], media_files, missing: [...], errors: [...]}`. `web/public/snapshot/` is git-ignored (it holds dataset media that must not be re-hosted).
+4. Writes `<out>/manifest.json`: `{built_at, gold_version, store, git_commit, files, bytes, endpoints: [...], media_files, missing: [...], errors: [...]}`. `frontend/web/public/snapshot/` is git-ignored (it holds dataset media that must not be re-hosted).
 5. **Fails** (exit 1) if any referenced media file is missing, if total size > 2 GB, or if any request does not return 200. `--mode fixtures` builds a snapshot from fixtures for frontend work; measured: 100 fixture observations → 524 files, 16 MB, 27 s.
 
 POST/PATCH/SSE endpoints don't exist in the snapshot: the UI shows the live-analysis and feedback actions as "available in live mode" (the frontend reads `health.mode`).
 
 ## 3. Checks before H19
-- `make snapshot` then `pnpm build && pnpm preview` with the API stopped → click every route (`../frontendDocs/07-qa-checklist.md`).
+- `make snapshot` then `pnpm build && pnpm preview` with the API stopped → click every route (`../frontend/frontendDocs/07-qa-checklist.md`).
 - Wi-Fi off, Bluetooth off: same test.
-- Copy `web/dist` (with the snapshot) to a USB stick and a second laptop; open with any static server (`python -m http.server -d dist`).
+- Copy `frontend/web/dist` (with the snapshot) to a USB stick and a second laptop; open with any static server (`python -m http.server -d dist`).
 
 ## 4. Demo mode (`config/demo.yaml`)
 ```yaml

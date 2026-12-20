@@ -174,7 +174,7 @@ Runs after ML exports exist (`data/gold/ml/`, defined in `03`). Card `specs/gold
 | embedding de-dup | `gold/ml/emb/*` | dropped observations + `data/review/embedding_duplicates.json` + Data Health count | Mean embedding per media, L2-normalised, cosine > 0.98 within a modality, blockwise; kept item by silver's keep order; an observation is dropped only when **all** its media are duplicates; cross-split pairs → `review/cross_split_duplicates_embedding.json` for A, never auto-fixed |
 | unplaceable results | results + silver sites | dropped, count in `manifest.json` (`dropped_unplaceable`) | A result whose first media has no placed site can't be mapped or checked for ecology |
 | ecology tables | registry, DEM, GBIF density | `gold/app/ecology.parquet` | Non-ML: elevation range check, month prior from GBIF counts (records in month ÷ max month), nearby records within 5 km (haversine on the GBIF table). **Flags only** |
-| priority inputs | ML novelty/cluster/conflict + ecology + IUCN | `priority` JSON per observation and cluster | Formula from research.md § P12 and `../frontendDocs/04` `PriorityBreakdown`; recurrence and IUCN parts are computed here, novelty and cross-modal support come from ML |
+| priority inputs | ML novelty/cluster/conflict + ecology + IUCN | `priority` JSON per observation and cluster | Formula from research.md § P12 and `../frontend/frontendDocs/04` `PriorityBreakdown`; recurrence and IUCN parts are computed here, novelty and cross-modal support come from ML |
 | media | silver media + ML regions/masks | `data/media/**` | `05` § 3 |
 | inbox seed | priorities | `gold/app/inbox.parquet` | Top 50 observations + all clusters ranked by score |
 | map, soundscapes, clusters | `gold/ml/*` | `gold/app/*.parquet` | Typed, IDs checked, media URLs filled |
@@ -193,7 +193,7 @@ Runs after ML exports exist (`data/gold/ml/`, defined in `03`). Card `specs/gold
 | `inbox.parquet` | item | `id, kind, ref_id, rank, priority_json, title, thumb_url, why` |
 | `species.parquet` | species | `key, common, scientific, gbif_key, iucn` |
 | `sites.parquet` | site | `id, name, lat, lon, elevation_m` |
-| `trends.json`, `data_health.json`, `metrics.json`, `overview_static.json` | — | Shapes = `Trends`, `DataHealth`, `Metrics` in `../frontendDocs/04` |
+| `trends.json`, `data_health.json`, `metrics.json`, `overview_static.json` | — | Shapes = `Trends`, `DataHealth`, `Metrics` in `../frontend/frontendDocs/04` |
 
 Every gold write is atomic (write `*.tmp`, then rename) and the builder writes `gold/app/manifest.json` (`built_at, git_commit, ml_registry_hash, split_hash, row_counts`). The API reloads when this file changes (`04` § 2).
 

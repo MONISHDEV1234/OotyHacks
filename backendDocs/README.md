@@ -8,7 +8,7 @@ Ooty Hacks 2026 · Mission 02 "Beyond the Canopy". These docs specify the backen
  bronze ───► │ ooty_data silver/gold pipeline ──► gold Parquet + media   │
  (dataExtr.) │        ▲                                   │              │
              │        │ ML exports (files)                ▼              │
-             │  ┌─────┴──────────┐   Python calls   api/ (FastAPI)  ────┼──► web/ (React, frontendDocs)
+             │  ┌─────┴──────────┐   Python calls   api/ (FastAPI)  ────┼──► frontend/web/ (React, frontend/frontendDocs)
              │  │ ooty_models    │◄─────────────────  jobs · SSE · state  │
              │  │ (ML owner)     │                    media · snapshot    │
              └──┴────────────────┴──────────────────────────────────────┘
@@ -20,9 +20,9 @@ Ooty Hacks 2026 · Mission 02 "Beyond the Canopy". These docs specify the backen
 | **ML boundary** (what ML must deliver and how the backend calls it) | BE + ML owner (both sign) | `03-ml-boundary.md` |
 | **API, jobs, storage, media, snapshot, ops** | BE | `04`–`10` |
 | ML models themselves | ML owner (B/C) | `../docs/TRAINING_STEPS.md` |
-| Data contract types | BE owns `api/schemas.py`; shapes documented in `../frontendDocs/04-data-contract.md` | — |
-| Fusion and bucket rules | C | `../frontendDocs/05-fusion-and-buckets.md` |
-| Dashboard | FE-1, FE-2 | `../frontendDocs/` |
+| Data contract types | BE owns `api/schemas.py`; shapes documented in `../frontend/frontendDocs/04-data-contract.md` | — |
+| Fusion and bucket rules | C | `../frontend/frontendDocs/05-fusion-and-buckets.md` |
+| Dashboard | FE-1, FE-2 | `../frontend/frontendDocs/` |
 
 ## Read in this order
 | # | File | What it answers |
@@ -72,5 +72,5 @@ Ooty Hacks 2026 · Mission 02 "Beyond the Canopy". These docs specify the backen
 ## Rules that matter most here
 1. The backend **never** contains model code and **never** re-implements fusion rules: it calls `ooty_models` and reads its exports.
 2. The backend **never writes into gold files produced by ML**; app state lives in SQLite.
-3. Every response matches `api/schemas.py`; every change follows `../frontendDocs/04-data-contract.md` § 6.
+3. Every response matches `api/schemas.py`; every change follows `../frontend/frontendDocs/04-data-contract.md` § 6.
 4. Repo-wide rules: `../RULES.md` (lanes, logbook, no AI attribution, no bad-practice files).

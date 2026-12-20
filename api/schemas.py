@@ -1,7 +1,7 @@
 """The data contract (Pydantic v2).
 
-Mirrors frontendDocs/04-data-contract.md field for field. Server behaviour is in
-backendDocs/04-api.md. Change only through the process in frontendDocs/04 § 6.
+Mirrors frontend/frontendDocs/04-data-contract.md field for field. Server behaviour is in
+backendDocs/04-api.md. Change only through the process in frontend/frontendDocs/04 § 6.
 """
 
 from __future__ import annotations
@@ -580,7 +580,7 @@ class FeedbackOut(Model):
     retrain_job: str | None = None
 
 
-# ---------------------------------------------------------------- strategy features (frontendDocs/04 § 5a)
+# ---------------------------------------------------------------- strategy features (frontend/frontendDocs/04 § 5a)
 class Probe(Model):
     probe_id: str
     name: str

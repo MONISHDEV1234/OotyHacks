@@ -1,6 +1,6 @@
 """Media rendering (backendDocs/05 § 3). Display-only signal processing, never model input.
 
-Spectrogram settings must match frontendDocs/04 § 4 so overlays line up:
+Spectrogram settings must match frontend/frontendDocs/04 § 4 so overlays line up:
 32 kHz mono, STFT n_fft=1024 hop=320 (100 frames/s) Hann, 128 HTK mel bands 50–16000 Hz,
 power→dB (ref=max, clipped to −80 dB), width = duration·100 px, height 256 px, magma, WebP.
 """

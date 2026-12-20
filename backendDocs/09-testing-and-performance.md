@@ -25,8 +25,8 @@ Rules: no network (a `socket` guard fixture fails any test that opens a connecti
 | Events | Window boundaries, burst gap, undated media |
 | Organiser intake | The example `organiser_map.yaml` maps a synthetic organiser folder; group split never puts one site in both parts; sealed unknowns never in `organiser_adapt` |
 | ML boundary | `03` § 5 with the stub (and real when installed); export validation rejects a wrong split hash, a missing file and an out-of-range probability |
-| API contract | `/openapi.json` matches the committed snapshot (`tests/contract/openapi.json`); any diff fails until the snapshot and `../frontendDocs/04` are updated together |
-| Fixture parity | Each JSON fixture in `web/src/mocks/fixtures/` validates against the Pydantic models, so mocks and API cannot drift |
+| API contract | `/openapi.json` matches the committed snapshot (`tests/contract/openapi.json`); any diff fails until the snapshot and `../frontend/frontendDocs/04` are updated together |
+| Fixture parity | Each JSON fixture in `frontend/web/src/mocks/fixtures/` validates against the Pydantic models, so mocks and API cannot drift |
 | Endpoints | Filters, sort, keyset paging (no duplicates or gaps across pages), 404/422 shapes, ETag/304, review overlay, `headline_species` is null for unfamiliar and ambiguous |
 | Product rules | No response for an unfamiliar item contains a species in `headline_species`; ecology flags never change `bucket` |
 | Media safety | `/media/../../.env`, encoded `%2e%2e`, symlinks and dotfiles → 404 |

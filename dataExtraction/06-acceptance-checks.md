@@ -1,6 +1,6 @@
 # 06 — Acceptance checks (`python -m ooty_data checks`)
 
-Runs every check, writes `data/review/checks.md`, and exits non-zero if any **FAIL**. Then `python -m ooty_data health` turns the results into `data/gold/app/data_health.json`, which the dashboard's Data health page shows (schema: `DataHealth` in `../frontendDocs/04-data-contract.md`).
+Runs every check, writes `data/review/checks.md`, and exits non-zero if any **FAIL**. Then `python -m ooty_data health` turns the results into `data/gold/app/data_health.json`, which the dashboard's Data health page shows (schema: `DataHealth` in `../frontend/frontendDocs/04-data-contract.md`).
 
 | # | Check | How it is computed | Pass rule |
 |---|---|---|---|

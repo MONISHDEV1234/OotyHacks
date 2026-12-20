@@ -87,7 +87,7 @@ data/media/
 ```
 `<hash8>` = first 8 hex chars of the source sha256 + render-settings hash → URLs are immutable and cache forever. Rendering is idempotent: existing files are skipped.
 
-### 3.1 Spectrograms (must match `../frontendDocs/04-data-contract.md` § 4 exactly)
+### 3.1 Spectrograms (must match `../frontend/frontendDocs/04-data-contract.md` § 4 exactly)
 | Setting | Value |
 |---|---|
 | Resample | 32 kHz mono |

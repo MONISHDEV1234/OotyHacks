@@ -51,7 +51,7 @@ ooty/
   data/bronze/<source>/  data/silver/  data/gold/
   data/manifests/  data/review/  data/logs/  data/state/
   models/
-  dataExtraction/  frontendDocs/                 # docs
+  dataExtraction/  frontend/frontendDocs/                 # docs
 ```
 Details of every folder: `05-layout-and-manifests.md`.
 

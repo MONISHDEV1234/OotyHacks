@@ -1,4 +1,4 @@
-"""Turn ML-shaped results + silver context into contract objects (frontendDocs/04).
+"""Turn ML-shaped results + silver context into contract objects (frontend/frontendDocs/04).
 
 One code path for both the fixtures store and the gold builder, so they can't drift.
 Input is a `Bundle` of plain dicts (the shapes of backendDocs/03 § 2 and 02 § 1);

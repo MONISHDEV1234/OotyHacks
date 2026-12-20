@@ -1,6 +1,6 @@
 # dataExtraction — how we pull, record and check every dataset
 
-Ooty Hacks 2026 · Mission 02 — Beyond the Canopy. Companion to Blueprint v4 and `../frontendDocs/`.
+Ooty Hacks 2026 · Mission 02 — Beyond the Canopy. Companion to Blueprint v4 and `../frontend/frontendDocs/`.
 These docs define the extraction layer exactly enough that a person **or an AI agent** can build and run it without guessing. Nothing has been downloaded yet.
 
 ## Read in this order

@@ -11,7 +11,7 @@ paths:
   state_db: data/app_state.sqlite
   uploads: data/uploads
   logs: data/logs
-  web_dist: web/dist
+  web_dist: frontend/web/dist
   models_dir: models
   intake_status: data/review/intake_stages.json
   cache: data/cache

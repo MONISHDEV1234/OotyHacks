@@ -73,7 +73,7 @@ LABELS = {
         "footer": "Built from stored pipeline data only. Simulated pairs and precomputed results are labelled as such.",
         "lang_fallback": "",
     },
-    # Tamil labels come from D (frontendDocs i18n). Until then the English labels are used and the page says so.
+    # Tamil labels come from D (frontend/frontendDocs i18n). Until then English labels are used and the page says so.
     "ta": {"lang_fallback": "Tamil labels pending; English shown."},
 }
 

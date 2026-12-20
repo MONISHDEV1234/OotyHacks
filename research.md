@@ -19,7 +19,7 @@ This section explains **everything** we researched and decided: the problem, whi
 
 **Companion files** (in the `ooty` project folder):
 - `dataExtraction/` — exact, step-by-step specs for downloading every dataset (keys, commands, checks, fallbacks).
-- `frontendDocs/` — the dashboard plan, design system, data contract, fusion maths and 24 spec cards.
+- `frontend/frontendDocs/` — the dashboard plan, design system, data contract, fusion maths and 24 spec cards.
 - `docs/` — the PDFs reviewed by the team: *Final Dataset Plan v2*, *Data & Training Blueprint v3* and *v4* (v4 is current), *Model Review — ARL & AnimalCLAP*. The *Data Extraction Plan* PDF is in `dataExtraction/`.
 
 ## Contents
@@ -142,7 +142,7 @@ The "AI + datasets" theme gets its own deliverable: a cleaned, documented benchm
 | 6. Blueprint v3 | 30+ papers, repos and live queries read properly | Real camera traps (WCS); three-way splits; BirdCLEF winners' recipe; GCD clustering; published calibration; evidential fusion; a data-engineering layer |
 | 7. Friend's model research reviewed (P20) | ARL, AnimalCLAP, SmartWilds | Blueprint v4: TMC × QMF fusion; AnimalCLAP/BioLingual head; SmartWilds promoted to core; leakage caveat |
 | 8. Data Extraction Plan + `dataExtraction/` docs | How to download everything | 13 steps (E0–E12), keys, owners, checks, fallbacks |
-| 9. Frontend plan + `frontendDocs/` | Dashboard for an AI-assisted team | React + TS, 24 spec cards, data contract, fusion maths shared by backend and browser |
+| 9. Frontend plan + `frontend/frontendDocs/` | Dashboard for an AI-assisted team | React + TS, 24 spec cards, data contract, fusion maths shared by backend and browser |
 
 ---
 
@@ -603,7 +603,7 @@ The organisers' dataset becomes the **primary data**; our public data becomes th
 
 **Demo story ("a strange call at dawn"):** an unfamiliar call → Unfamiliar bucket with its closest known species and why it isn't a match → the isolated call you can hear → it joins a recurring cluster across three nights → taxonomy placement ("likely Muscicapidae") → top of the scientist inbox with the score breakdown → what-if: remove the camera and watch the fusion adapt → the numbers that prove it works on hidden species → the explanation in Tamil.
 
-**Dashboard (detailed in `frontendDocs/`):** React + TypeScript, offline-first. Screens: Overview, Triage feed, **Evidence board** (spectrogram with regions, waveform, raw ↔ isolated audio, photo with boxes, decision card, per-modality weights, conflict meter, ecology card, taxonomy, references, EN/Tamil explanation), **Discovery** (embedding map, clusters, "listen to the cluster"), Scientist inbox, Soundscape explorer (overlapping calls), Live analysis (drop a file, watch each stage on the GPU), Trust (metrics + a threshold slider that recomputes them), Data health, Ecology. A snapshot build runs the whole story with no backend.
+**Dashboard (detailed in `frontend/frontendDocs/`):** React + TypeScript, offline-first. Screens: Overview, Triage feed, **Evidence board** (spectrogram with regions, waveform, raw ↔ isolated audio, photo with boxes, decision card, per-modality weights, conflict meter, ecology card, taxonomy, references, EN/Tamil explanation), **Discovery** (embedding map, clusters, "listen to the cluster"), Scientist inbox, Soundscape explorer (overlapping calls), Live analysis (drop a file, watch each stage on the GPU), Trust (metrics + a threshold slider that recomputes them), Data health, Ecology. A snapshot build runs the whole story with no backend.
 
 **Cut order if behind:** extra demo features first; then the Ecology page; then the Data health and Trust pages (numbers move to slides). Never cut: the hidden-species evaluation, clustering quality numbers, cached explanations.
 

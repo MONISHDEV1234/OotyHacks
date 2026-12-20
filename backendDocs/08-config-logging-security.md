@@ -15,7 +15,7 @@ paths:
   media: data/media
   state_db: data/app_state.sqlite
   uploads: data/uploads
-  web_dist: web/dist
+  web_dist: frontend/web/dist
   models_dir: models
 limits:
   upload_mb: 25
@@ -54,7 +54,7 @@ Secrets (GBIF, Kaggle, HF, Adaption) are read only from `.env` by the pipeline j
 |---|---|
 | Others on the venue Wi-Fi reach the API | Bind `127.0.0.1` by default. LAN only with `OOTY_HOST=0.0.0.0` for a teammate's laptop, and then only for the session |
 | Path traversal via `/media/../../.env` | `SafeStaticFiles`: resolve the path, require it to stay inside `data/media`, reject symlinks and dotfiles (404) |
-| Malicious uploads | Magic-byte checks, size/duration/pixel limits (`06` § 3), files stored under server-chosen names, never executed, decoded with soundfile/Pillow only, upload folder outside `web/` and `media/` |
+| Malicious uploads | Magic-byte checks, size/duration/pixel limits (`06` § 3), files stored under server-chosen names, never executed, decoded with soundfile/Pillow only, upload folder outside `frontend/web/` and `media/` |
 | SQL injection | Bound parameters only; the sort column chosen from an allow-list |
 | XSS through notes or names | API returns JSON; the frontend renders text, never HTML. Dossier templates autoescape (Jinja2 `autoescape=True`) |
 | Resource exhaustion | Queue limit + 429, page limits, request body limit, job timeouts |
