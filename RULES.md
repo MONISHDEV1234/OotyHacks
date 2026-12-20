@@ -8,15 +8,25 @@ The rules everyone follows in this repo: **every teammate and every AI coding ag
 
 ## 0. Core working rules (set by Piyush — apply to every AI agent and every person)
 
-1. **Progress logbook — `progress.md`, append-only.** After every task (and at least once per working session), the AI appends a new entry at the **bottom** of `progress.md`, in the format given at the top of that file. It **never deletes, edits, reorders or rewrites** earlier entries, including its own. A mistake in an old entry is fixed by appending a new "Correction" entry that points to it. Every commit that changes `progress.md` must only add lines (check with `git diff progress.md`: no `-` lines).
+1. **Progress logbook — `progress.md`, append-only, local only.** After every task (and at least once per working session), the AI appends a new entry at the **bottom** of `progress.md`, in the format below. It **never deletes, edits, reorders or rewrites** earlier entries, including its own. A mistake in an old entry is fixed by appending a new "Correction" entry that points to it.
+   - **`progress.md` is never committed or pushed to GitHub.** It is in `.gitignore`; every person (and every AI session) keeps their own copy at the repo root on their own machine. Share progress in the team chat or a PR description, not by pushing the logbook.
+   - Entry format:
+     ```
+     ## YYYY-MM-DD HH:MM — short title
+     role: frontend | backend | integration
+     - done:
+     - checked:
+     - not done / stubbed:
+     - rules:
+     ```
 2. **No AI attribution or credentials in the repo.** The AI must never appear as an author or contributor:
    - no `Co-Authored-By:` trailers, no "Generated with …" lines, no AI names or emails in commits, PRs, code comments or docs;
    - never change `git config` (`user.name`, `user.email`), never commit with an AI or bot identity — commits use the human's own git identity;
    - never add an AI's tokens, API keys, account names or config files (e.g. agent settings folders) to the repo.
 3. **Re-read the rules regularly.** The AI re-reads this file in full: at the start of every session, **every 10 prompts**, after any context reset or summary, and **before every commit or push**. Each time, it checks its recent work against the rules, fixes anything that breaks them, and notes "rules re-read, N issues fixed" in its next `progress.md` entry.
 4. **Only relevant files go into the repo.**
-   - **No stray docs:** no new markdown/notes/summaries/reports beyond `README.md`, unless a person asks for that specific document. The agreed docs already in the repo (`README.md`, `RULES.md`, `CLAUDE.md`, `AGENTS.md`, `progress.md`, `docs/research.md`, `docs/dataExtraction/`, `frontend/frontendDocs/`, `backend/backendDocs/`, `docs/`) may be updated when the work changes them; nothing new is added next to them without a request.
-   - **Never commit files that are bad practice to push:** `.env` and any secrets (`*.pem`, `*.key`, `kaggle.json`, tokens), datasets and model weights (`data/`, `models/`, `*.pt`, `*.pth`, `*.onnx`, `*.npy`), dependency and build folders (`node_modules/`, `.venv/`, `dist/`, `build/`), caches (`__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, `.ipynb_checkpoints/`), logs (`*.log`), OS/editor junk (`.DS_Store`, `Thumbs.db`, `.idea/`, `.vscode/`), local agent settings (`.claude/`, `*.local.*`), screenshots and test output (`frontend/web/shots/`, `coverage/`, `playwright-report/`), and any file over 10 MB. `.gitignore` lists these; keep it up to date.
+   - **No stray docs:** no new markdown/notes/summaries/reports beyond `README.md`, unless a person asks for that specific document. The agreed docs already in the repo (`README.md`, `RULES.md`, `CLAUDE.md`, `AGENTS.md`, `docs/research.md`, `docs/dataExtraction/`, `frontend/frontendDocs/`, `backend/backendDocs/`, `docs/`) may be updated when the work changes them; nothing new is added next to them without a request.
+   - **Never commit files that are bad practice to push:** `.env` and any secrets (`*.pem`, `*.key`, `kaggle.json`, tokens), datasets and model weights (`data/`, `models/`, `*.pt`, `*.pth`, `*.onnx`, `*.npy`), dependency and build folders (`node_modules/`, `.venv/`, `dist/`, `build/`), caches (`__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, `.ipynb_checkpoints/`), logs (`*.log`), OS/editor junk (`.DS_Store`, `Thumbs.db`, `.idea/`, `.vscode/`), local agent settings (`.claude/`, `*.local.*`), the local logbook (`progress.md`, rule 1), screenshots and test output (`frontend/web/shots/`, `coverage/`, `playwright-report/`), and any file over 10 MB. `.gitignore` lists these; keep it up to date.
    - Run `git status` and read the staged file list before every commit.
 5. **Stay in your lane: frontend or backend, not both.**
    - A person (or AI session) on the **frontend** works only in `frontend/` (`frontend/web/` and `frontend/frontendDocs/`).
@@ -68,7 +78,7 @@ These are what the judges score. Breaking one makes the project wrong, not just 
 ## 3. Repository layout
 
 ```
-README.md  RULES.md  REQUESTS.md  progress.md  Makefile  .env.example  .gitignore   (+ CLAUDE.md, AGENTS.md)
+README.md  RULES.md  REQUESTS.md  Makefile  .env.example  .gitignore   (+ CLAUDE.md, AGENTS.md; progress.md is local only)
 frontend/              # everything frontend                                    (FE-1, FE-2)
   web/                 #   React + TypeScript dashboard
   frontendDocs/        #   frontend plan, design system, data contract, spec cards
