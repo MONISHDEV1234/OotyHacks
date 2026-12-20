@@ -191,7 +191,7 @@ export class Forest {
     this.scene.add(ringLines);
 
     // flocks of hologram birds crossing at random times (disposed with the scene)
-    this.birds = new Flocks(holo.clone().lerp(green, 0.3), height);   // a touch of green sets them apart; truly random timing
+    this.birds = new Flocks(holo.clone().lerp(green, 0.65), INK.plane, height);   // green outline over a dark silhouette; truly random timing
     this.scene.add(this.birds.object);
 
     window.addEventListener('pointermove', this.pointer);

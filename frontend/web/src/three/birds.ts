@@ -1,81 +1,136 @@
-// Hologram flocks over the forest: every few seconds (random) a flock of 7–16 birds enters from a random
-// direction, flies across in a loose V just above the canopy (following the land) with flapping wings, and leaves. Birds are glowing line
-// drawings (body + jointed wings), GPU-instanced from a fixed pool; the wing beat is computed in the shader.
+// Hologram flocks over the forest. Every few seconds (random) a flock of 7–16 kite-like birds enters from a random
+// side, flies a gently curving path just above the canopy (following the land, rising over the hill), and leaves.
+// Each bird is a glowing green outline over a dark see-through silhouette (so it stands out from the canopy): head, body, forked tail, and two-part wings (arm + hand) that
+// bend at the shoulder and the wrist. The wing beat runs in the vertex shader: the hand lags the arm, the tips
+// sweep back on the upstroke, the body bobs, and birds alternate flapping with glides. Birds bank into turns and
+// pitch up when climbing. Instanced from a fixed pool; motion follows real elapsed time (frame-rate independent).
 import * as T from 'three';
 
 const POOL = 72;
 
 const VERT = /* glsl */ `
-  attribute vec3 iPos; attribute float iHead, iPhase, iAlpha;
+  attribute float aSeg;                       // 0 body/tail, 1 arm (rotates at the shoulder), 2 hand (also at the wrist)
+  attribute vec4 iPosA;                       // xyz position, w alpha
+  attribute vec4 iRot;                        // heading, bank, pitch, size
+  attribute vec2 iFlap;                       // phase offset, beat speed
   uniform float uTime;
   varying float vA; varying vec3 vW;
+  const float SHOULDER = 0.08, WRIST = 0.62;
+  vec2 rot(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(c * v.x - s * v.y, s * v.x + c * v.y); }
   void main() {
     vec3 p = position;
-    float beat = sin(uTime * 7.0 + iPhase);
-    p.y += beat * 0.55 * abs(p.x) - 0.12 * abs(p.x) * abs(p.x);   // wings flap, tips droop a little
-    p.z += abs(p.x) * 0.08 * beat;
-    p *= 2.1;
-    float c = cos(iHead), s = sin(iHead);
-    p = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) + iPos;
+    float ph = uTime * iFlap.y + iFlap.x;
+    float glide = smoothstep(-0.25, 0.25, sin(uTime * 0.33 + iFlap.x * 1.7));   // 1 = flapping, 0 = gliding
+    float amp = mix(0.05, 0.52, glide);                                           // about ±30° at full beat
+    float arm = 0.1 + amp * sin(ph);                                              // + up, − down (slight dihedral)
+    float hand = amp * 0.6 * sin(ph - 0.9);                                       // the hand follows the arm
+    float sweep = amp * 0.55 * max(0.0, cos(ph));                                 // tips fold back on the upstroke
+    float side = sign(p.x), u = abs(p.x);
+    if (aSeg > 1.5) {                                                             // hand: wrist first, then shoulder
+      vec2 uz = rot(vec2(u - WRIST, p.z), sweep); u = WRIST + uz.x; p.z = uz.y;
+      vec2 uy = rot(vec2(u - WRIST, p.y), hand); u = WRIST + uy.x; p.y = uy.y;
+    }
+    if (aSeg > 0.5) { vec2 uy = rot(vec2(u - SHOULDER, p.y), arm); u = SHOULDER + uy.x; p.y = uy.y; }
+    p.x = side * u;
+    p.y -= 0.1 * amp * cos(ph);                                                  // the body rides each stroke
+    p *= iRot.w;
+    p.yz = rot(p.yz, -iRot.z);                                                    // pitch: nose up when climbing
+    p.xy = rot(p.xy, iRot.y);                                                     // bank into the turn
+    float c = cos(iRot.x), s = sin(iRot.x);
+    p = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) + iPosA.xyz;             // heading, then place
     vec4 w = modelMatrix * vec4(p, 1.0);
-    vW = w.xyz; vA = iAlpha;
+    vW = w.xyz; vA = iPosA.w;
     gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 
 const FRAG = /* glsl */ `
-  uniform vec3 uColor; uniform float uI;
+  uniform vec3 uColor; uniform float uI, uK;   // lines: glowing colour; fill: dark silhouette that cuts the canopy out
   varying float vA; varying vec3 vW;
   void main() {
     float fade = 1.0 - smoothstep(220.0, 340.0, length(cameraPosition - vW));
-    gl_FragColor = vec4(uColor, 0.85 * vA * fade * uI);
+    gl_FragColor = vec4(uColor, uK * vA * fade * uI);
   }`;
 
-// one bird, nose along +z: body, then each wing as two segments (shoulder → elbow → tip)
-const SHAPE = [0, 0, -0.55, 0, 0, 0.7,
-  0, 0, 0.12, -0.7, 0, -0.05, -0.7, 0, -0.05, -1.45, 0, -0.45,
-  0, 0, 0.12, 0.7, 0, -0.05, 0.7, 0, -0.05, 1.45, 0, -0.45];
+// ---- the bird, nose along +z, right wing (x > 0) mirrored to the left; [x, y, z, seg] ----
+type V = [number, number, number, number];
+const R = {
+  sl: [0.08, 0, 0.32, 1], st: [0.08, 0, -0.12, 1],        // shoulder: leading / trailing edge
+  el: [0.62, 0.02, 0.4, 1], et: [0.62, 0, 0.0, 1],        // wrist (end of the arm): leading / trailing
+  wl: [0.95, 0.02, 0.34, 2], tip: [1.38, 0, 0.02, 2],     // hand: leading edge, wing tip
+  p1: [1.14, 0, -0.14, 2], p2: [0.88, 0, -0.1, 2],        // primary feathers along the trailing edge
+} satisfies Record<string, V>;
+const B = {
+  beak: [0, 0, 0.98, 0], head: [0, 0.02, 0.78, 0],
+  chestL: [-0.1, 0, 0.3, 0], chestR: [0.1, 0, 0.3, 0], rump: [0, 0, -0.42, 0],
+  tailL: [-0.22, 0, -0.9, 0], tailR: [0.22, 0, -0.9, 0], fork: [0, 0, -0.74, 0],
+} satisfies Record<string, V>;
+type Wing = { [K in keyof typeof R]: V };
+const wing = (s: 1 | -1): Wing => Object.fromEntries(Object.entries(R).map(([k, v]) => [k, [s * v[0], v[1], v[2], v[3]]])) as Wing;
+const WINGS = [wing(1), wing(-1)];
 
-type Bird = { slot: number; dx: number; dz: number; dy: number; ph: number; bob: number };
-type Flock = { x: number; z: number; y: number; head: number; vx: number; vz: number; birds: Bird[]; t0: number; life: number };
+const LINES: V[][] = [
+  [B.beak, B.head], [B.head, B.chestL], [B.head, B.chestR],
+  [B.chestL, B.rump], [B.chestR, B.rump], [B.rump, B.tailL], [B.rump, B.tailR], [B.tailL, B.fork], [B.tailR, B.fork],
+  ...WINGS.flatMap((w) => [
+    [w.sl, w.el], [w.el, w.wl], [w.wl, w.tip],                        // leading edge
+    [w.st, w.et], [w.et, w.p2], [w.p2, w.p1], [w.p1, w.tip],          // trailing edge
+  ]),
+];
+const FILL: V[][] = [
+  [B.head, B.chestL, B.chestR], [B.chestL, B.chestR, B.rump], [B.rump, B.tailL, B.fork], [B.rump, B.fork, B.tailR],
+  ...WINGS.flatMap((w) => [[w.sl, w.el, w.et], [w.sl, w.et, w.st], [w.el, w.wl, w.p2], [w.el, w.p2, w.et], [w.wl, w.tip, w.p1], [w.wl, w.p1, w.p2]]),
+];
+
+type Bird = { slot: number; lat: number; back: number; up: number; ph: number; w: [number, number, number]; size: number; beat: number };
+type Flock = { x: number; z: number; alt: number; yOff: number; h: number; h0: number; turnA: number; turnW: number; turnP: number; speed: number; age: number; bank: number; pitch: number; birds: Bird[] };
 
 export class Flocks {
-  private geo = new T.InstancedBufferGeometry();
-  private mat: T.ShaderMaterial;
-  private pos = new Float32Array(POOL * 3); private head = new Float32Array(POOL); private phase = new Float32Array(POOL); private alpha = new Float32Array(POOL);
+  private mats: T.ShaderMaterial[] = [];
+  private posA = new Float32Array(POOL * 4); private rotA = new Float32Array(POOL * 4); private flapA = new Float32Array(POOL * 2);
+  private attrs: T.InstancedBufferAttribute[] = [];
   private free = Array.from({ length: POOL }, (_, i) => i);
   private flocks: Flock[] = [];
-  private next = 2.5;
-  readonly object: T.LineSegments;
+  private next = 2.5; private last = -1;
+  readonly object = new T.Group();
 
-  constructor(color: T.Color, private ground: (x: number, z: number) => number, private rnd: () => number = Math.random) {
-    this.geo.setAttribute('position', new T.Float32BufferAttribute(SHAPE, 3));
-    const dyn = (a: Float32Array, n: number) => { const b = new T.InstancedBufferAttribute(a, n); b.setUsage(T.DynamicDrawUsage); return b; };
-    this.geo.setAttribute('iPos', dyn(this.pos, 3)); this.geo.setAttribute('iHead', dyn(this.head, 1));
-    this.geo.setAttribute('iPhase', dyn(this.phase, 1)); this.geo.setAttribute('iAlpha', dyn(this.alpha, 1));
-    this.geo.instanceCount = POOL;
-    this.mat = new T.ShaderMaterial({ uniforms: { uColor: { value: color }, uTime: { value: 0 }, uI: { value: 1 } }, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: T.AdditiveBlending });
-    this.object = new T.LineSegments(this.geo, this.mat);
-    this.object.frustumCulled = false;
-    this.object.renderOrder = 3;
+  constructor(color: T.Color, shadow: string, private ground: (x: number, z: number) => number, private rnd: () => number = Math.random) {
+    const dyn = (a: Float32Array, n: number) => { const b = new T.InstancedBufferAttribute(a, n); b.setUsage(T.DynamicDrawUsage); this.attrs.push(b); return b; };
+    const [iPosA, iRot, iFlap] = [dyn(this.posA, 4), dyn(this.rotA, 4), dyn(this.flapA, 2)];
+    const make = (verts: V[], k: number, lines: boolean, col: T.Color) => {
+      const g = new T.InstancedBufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(verts.flatMap((v) => [v[0], v[1], v[2]]), 3));
+      g.setAttribute('aSeg', new T.Float32BufferAttribute(verts.map((v) => v[3]), 1));
+      g.setAttribute('iPosA', iPosA); g.setAttribute('iRot', iRot); g.setAttribute('iFlap', iFlap);
+      g.instanceCount = POOL;
+      const m = new T.ShaderMaterial({
+        uniforms: { uColor: { value: col }, uTime: { value: 0 }, uI: { value: 1 }, uK: { value: k } },
+        vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, side: T.DoubleSide,
+        blending: lines ? T.AdditiveBlending : T.NormalBlending,
+      });
+      const o = lines ? new T.LineSegments(g, m) : new T.Mesh(g, m);
+      o.frustumCulled = false; o.renderOrder = lines ? 4 : 3;
+      this.mats.push(m); this.object.add(o);
+    };
+    make(FILL.flat(), 0.72, false, new T.Color(shadow));
+    make(LINES.flat(), 1, true, color);
   }
 
-  private spawn(t: number) {
+  private spawn() {
     const n = 7 + Math.floor(this.rnd() * 10);
     if (this.free.length < n) return;
-    const dir = this.rnd() * Math.PI * 2, side = (this.rnd() - 0.5) * 120, speed = 15 + this.rnd() * 8;
-    const ux = Math.cos(dir), uz = Math.sin(dir);                       // travel direction
-    const start = 200;                                                   // enter far outside, cross, leave far outside
+    const from = this.rnd() * Math.PI * 2, x = Math.sin(from) * 215, z = Math.cos(from) * 215;
+    const h0 = Math.atan2(-x, -z) + (this.rnd() - 0.5) * 0.7;              // roughly toward the hill, never straight at it
     const f: Flock = {
-      x: -ux * start - uz * side, z: -uz * start + ux * side, y: 12 + this.rnd() * 8,   // height above the canopy
-      head: Math.atan2(ux, uz), vx: ux * speed, vz: uz * speed, birds: [], t0: t, life: (2 * start) / speed,
+      x, z, alt: 0, yOff: 14 + this.rnd() * 8, h: h0, h0, turnA: 0.2 + this.rnd() * 0.45, turnW: 0.12 + this.rnd() * 0.16, turnP: this.rnd() * 6.3,
+      speed: 14 + this.rnd() * 7, age: 0, bank: 0, pitch: 0, birds: [],
     };
-    const v = this.rnd() < 0.65;                                         // a V, or a loose wheeling group
+    f.alt = this.ground(x, z) + f.yOff;
+    const v = this.rnd() < 0.65;                                            // a V (or a loose, wheeling group)
     for (let i = 0; i < n; i++) {
       const k = Math.ceil(i / 2), s = i % 2 ? 1 : -1;
-      const back = v ? k * 3.4 : (this.rnd() - 0.5) * 22, lat = v ? s * k * 2.9 : (this.rnd() - 0.5) * 22;
       f.birds.push({
-        slot: this.free.pop()!, dx: -ux * back - uz * lat + (this.rnd() - 0.5) * 1.5, dz: -uz * back + ux * lat + (this.rnd() - 0.5) * 1.5,
-        dy: (this.rnd() - 0.5) * 3, ph: this.rnd() * 6.3, bob: this.rnd() * 6.3,
+        slot: this.free.pop()!, lat: v ? s * k * 7.5 : (this.rnd() - 0.5) * 50, back: v ? k * 5.5 : (this.rnd() - 0.5) * 44, up: v ? k * 0.4 : (this.rnd() - 0.5) * 6,
+        ph: this.rnd() * 6.3, w: [this.rnd() * 6.3, this.rnd() * 6.3, this.rnd() * 6.3], size: 2.9 + this.rnd() * 0.8, beat: 6.5 + this.rnd() * 2.5,
       });
     }
     this.flocks.push(f);
@@ -83,28 +138,46 @@ export class Flocks {
 
   /** Advance the flocks to time t (seconds). Call once per drawn frame. */
   update(t: number, intensity: number) {
+    const dt = this.last < 0 ? 0 : Math.min(3, t - this.last);   // long gaps (a hidden tab) are capped
+    this.last = t;
     if (t >= this.next) {
-      this.spawn(t);
-      if (this.rnd() < 0.25) this.spawn(t);                               // sometimes two flocks at once
-      this.next = t + 4 + this.rnd() * 10;                                 // next one in 4–14 s
+      this.spawn();
+      if (this.rnd() < 0.25) this.spawn();                       // sometimes two flocks at once
+      this.next = t + 4 + this.rnd() * 10;                       // next one in 4–14 s
     }
-    this.alpha.fill(0);
+    // fixed small steps, so curves, banking and altitude stay smooth however slowly frames are drawn
+    const steps = Math.ceil(dt / 0.05), h = steps ? dt / steps : 0;
     for (const f of this.flocks) {
-      // positions follow real elapsed time, so flocks keep their speed however slowly frames are drawn
-      const age = t - f.t0, k = age / f.life, edge = Math.min(1, k * 6, (1 - k) * 6);  // fade in on arrival, out on leaving
-      const fx = f.x + f.vx * age, fz = f.z + f.vz * age;
-      // skim the forest: follow the land (looking a little ahead so they rise before the hill, not into it)
-      const fy = Math.max(this.ground(fx, fz), this.ground(fx + f.vx * 1.5, fz + f.vz * 1.5)) + 4 + f.y;
-      for (const b of f.birds) {
-        this.pos.set([fx + b.dx + Math.sin(t * 0.7 + b.bob) * 0.8, fy + b.dy + Math.sin(t * 1.3 + b.bob) * 0.9, fz + b.dz], b.slot * 3);
-        this.head[b.slot] = f.head; this.phase[b.slot] = b.ph; this.alpha[b.slot] = Math.max(0, edge);
+      for (let i = 0; i < steps; i++) {
+        f.age += h;
+        const turn = f.turnA * f.turnW * Math.cos(f.age * f.turnW + f.turnP);   // rate of a gentle meander
+        f.h = f.h0 + f.turnA * Math.sin(f.age * f.turnW + f.turnP);
+        f.x += Math.sin(f.h) * f.speed * h; f.z += Math.cos(f.h) * f.speed * h;
+        const ahead = this.ground(f.x + Math.sin(f.h) * f.speed * 1.6, f.z + Math.cos(f.h) * f.speed * 1.6);
+        const want = Math.max(this.ground(f.x, f.z), ahead) + f.yOff, climb = (want - f.alt) * Math.min(1, h * 1.2);
+        f.alt += climb;
+        f.bank += (clamp(-turn * 2.2, 0.45) - f.bank) * Math.min(1, h * 2);
+        f.pitch += (clamp(Math.atan2(climb / h, f.speed) * 0.8, 0.3) - f.pitch) * Math.min(1, h * 2);
       }
     }
-    const done = (x: Flock) => t - x.t0 >= x.life;
+    this.posA.fill(0);
+    for (const f of this.flocks) {
+      const r = Math.hypot(f.x, f.z), edge = Math.min(1, f.age / 2.5) * (f.age > 5 ? 1 - smooth(185, 230, r) : 1);
+      const fx = Math.sin(f.h), fz = Math.cos(f.h), rx = Math.cos(f.h), rz = -Math.sin(f.h);   // forward, right
+      for (const b of f.birds) {
+        const lat = b.lat + Math.sin(t * 0.55 + b.w[0]) * 1.3, back = b.back + Math.sin(t * 0.42 + b.w[1]) * 1.1;
+        this.posA.set([f.x + rx * lat - fx * back, f.alt + b.up + Math.sin(t * 0.8 + b.w[2]) * 0.9, f.z + rz * lat - fz * back, Math.max(0, edge)], b.slot * 4);
+        this.rotA.set([f.h + Math.sin(t * 0.7 + b.w[0]) * 0.06, f.bank + Math.sin(t * 0.9 + b.w[1]) * 0.08, f.pitch, b.size], b.slot * 4);
+        this.flapA.set([b.ph, b.beat], b.slot * 2);
+      }
+    }
+    const done = (f: Flock) => (f.age > 5 && Math.hypot(f.x, f.z) > 232) || f.age > 70;
     for (const f of this.flocks.filter(done)) this.free.push(...f.birds.map((b) => b.slot));
-    this.flocks = this.flocks.filter((x) => !done(x));
-    for (const name of ['iPos', 'iHead', 'iPhase', 'iAlpha']) (this.geo.attributes[name] as T.InstancedBufferAttribute).needsUpdate = true;
-    this.mat.uniforms.uTime!.value = t; this.mat.uniforms.uI!.value = intensity;
+    this.flocks = this.flocks.filter((f) => !done(f));
+    for (const a of this.attrs) a.needsUpdate = true;
+    for (const m of this.mats) { m.uniforms.uTime!.value = t; m.uniforms.uI!.value = intensity; }
   }
-
 }
+
+function clamp(x: number, m: number) { return Math.max(-m, Math.min(m, x)); }
+function smooth(a: number, b: number, x: number) { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); }
