@@ -1,0 +1,6 @@
+<h2>{{ L.priority }}: {{ pr.score }}</h2>
+<table>
+  {% for k in ("novelty", "recurrence", "ecological_anomaly", "iucn_weight", "cross_modal_support", "signal_clarity") %}
+  <tr><th>{{ k | replace("_", " ") }}</th><td>{{ pr[k] | p2 }}</td></tr>
+  {% endfor %}
+</table>
