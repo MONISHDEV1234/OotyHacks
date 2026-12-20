@@ -42,7 +42,7 @@ export function planOf(species?: Species, tax?: TaxonomyPlacement): Plan | null 
 /** What the stage shows. `ghost` = a grey group silhouette for unfamiliar or ambiguous sounds, never an identification. */
 export interface Subject { plan: Plan | null; ghost: boolean; color: string }
 
-/** Known species get their own body; unfamiliar and ambiguous get the closest group's shape in grey; noise gets none. */
+/** Known species get their own body; unfamiliar and ambiguous get the closest group's shape as a dimmer, tinted ghost hologram; noise gets none. */
 export function subjectFor(bucket: Bucket, color: string, species?: Species, tax?: TaxonomyPlacement): Subject {
   if (bucket === 'noise') return { plan: null, ghost: false, color };
   if (bucket === 'known') return { plan: planOf(species, tax), ghost: false, color };

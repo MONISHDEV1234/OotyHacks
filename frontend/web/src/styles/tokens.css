@@ -1,12 +1,14 @@
-/* "Night stage" palette (frontendDocs/03 §1): a dark forest scene behind translucent, flat panels.
-   Firefly lime is the single accent; bucket colours carry meaning. Only this file and lib/buckets.ts hold colours. */
+/* "Mirror black" palette: glossy black panels over a holographic crystal forest.
+   Hologram green is the single accent; bucket colours carry meaning. Only this file and lib/buckets.ts hold colours. */
 @theme static {
-  --color-plane: #04070a;      --color-surface-1: #0b1115;
-  --color-ink-1: #e9efea;      --color-ink-2: #92a39c;
-  --color-hairline: #1c272a;   --color-axis: #2e3d3f;
-  --color-brand-900: #c8e46a;  --color-brand-700: #c8e46a;
-  --color-mist: #142024;
-  --color-media: #030507;      --color-light: #f2f6f1;
+  --color-plane: #010302;      --color-surface-1: #060a08;
+  --color-ink-1: #e8efeb;      --color-ink-2: #8fa097;
+  --color-hairline: #152019;   --color-axis: #2a3a31;
+  --color-brand-900: #3ee08f;  --color-brand-700: #3ee08f;  --color-brand-300: #8af2bf;
+  --color-on-brand: #02140a;
+  --color-mist: #0d1611;
+  --color-holo: #d9e0dc;
+  --color-media: #000000;      --color-light: #f2f6f3;
   --color-bucket-known: #2bb39a;      --color-bucket-unfamiliar: #e4572e;
   --color-bucket-ambiguous: #8c7be0;  --color-bucket-noise: #6b7280;
   --color-status-good: #3fb950;  --color-status-warning: #d29922;
