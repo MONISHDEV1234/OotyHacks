@@ -1,93 +1,57 @@
 # 03 — Design system (owner: FE-1)
 
-Calm, scientific, field-ready. It reads well on a projector in a bright room, and colour-blind judges can tell every state apart.
+"Night stage": a 3D night forest (stunted shola trees, far grassland hills, moon, stars, fireflies) sits behind every page; panels float over it, translucent and flat. No gradients used as decoration. One accent, firefly lime. A dark screen can wash out on a weak projector: test on the venue projector.
 
 ## 1. Colour
 
 ### 1.1 Bucket colours (validated)
-Validated with the dataviz skill's `validate_palette.js` on 19 Dec 2026, **all pairs** (needed because the Discovery map is a scatter plot):
+Validated with `validate_palette.js`, dark mode on `#0b0f17` and `#121722` (panel colour here is `#0b1115` at 80% over the scene), all pairs: all checks pass.
 
-| Bucket | Light | Dark | Icon (lucide) | Label key |
-|---|---|---|---|---|
-| Known species | `#00b894` (aqua) | `#00a888` | `CircleCheck` | `bucket.known` |
-| Unfamiliar biological | `#6a4ce2` (violet) | `#9887ef` | `Compass` | `bucket.unfamiliar` |
-| Ambiguous | `#f2a600` (amber) | `#d28e05` | `CircleHelp` | `bucket.ambiguous` |
-| Noise | neutral `#9c9c9c` | neutral `#5c5c5c` | `Wind` | `bucket.noise` |
-
-Results:
-- **Light, on `#ffffff`:** lightness, chroma, colour-blind separation (worst ΔE 11.8) and the normal-vision floor (ΔE 23.8) all **PASS**. Contrast **WARN**: aqua 2.54:1 and amber 2.05:1 are below 3:1. So the relief rule applies: bucket colour never carries meaning alone, and badges and charts always show the label or icon.
-- **Dark, on `#191919`:** **all checks pass** (worst colour-blind ΔE 11.1; normal 21.1; contrast ≥ 3:1).
-
-Noise is deliberately a neutral grey, not a hue. It is "the background" of the data and recedes. In scatter plots, noise points are drawn first, smaller, at 50% opacity.
-
-**Badge style:**
-- a tinted background (bucket colour at 12% over the surface)
-- a 1px bucket-colour border
-- a bucket-colour icon
-- the **label in primary ink** (text never wears a bucket colour)
-
-### 1.2 Status colours (Data health only, reserved)
-| Role | Hex | Icon |
-|---|---|---|
-| good | `#0aac23` | `CircleCheck` |
-| warning | `#fbb315` | `TriangleAlert` |
-| serious | `#f18a59` | `OctagonAlert` |
-| critical | `#dc3c3d` | `CircleX` |
-
-Status colours are never used for buckets or series. Warning `#fbb315` is close to the Ambiguous amber, so the two never appear without their own icon and label.
-
-### 1.3 Brand and chrome
-| Token | Light | Dark | Use |
+| Bucket | Colour | Icon (lucide) | Label key |
 |---|---|---|---|
-| `--brand-900` | `#173f33` | `#0f2a22` | Sidebar, headings accent |
-| `--brand-700` | `#2f6b55` | `#5fa287` | Primary buttons, links, focus ring |
-| `--plane` | `#f6f8f7` | `#0b0b0b` | Page background (shola mist) |
-| `--surface-1` | `#ffffff` | `#191919` | Cards, chart surface |
-| `--ink-1` | `#191919` | `#efefef` | Primary text |
-| `--ink-2` | `#666666` | `#9c9c9c` | Secondary text, axis ticks, legends |
-| `--hairline` | `#e7e7e7` | `#303030` | Gridlines, dividers |
-| `--axis` | `#c2c2c2` | `#474747` | Baselines |
-| `--border` | `rgba(11,11,11,.10)` | `rgba(255,255,255,.10)` | Card rings |
+| Known species | `#2bb39a` (teal) | `CircleCheck` | `bucket.known` |
+| Unfamiliar biological | `#e4572e` (vermilion) | `Compass` | `bucket.unfamiliar` |
+| Ambiguous | `#8c7be0` (iris) | `CircleHelp` | `bucket.ambiguous` |
+| Noise | `#6b7280` (grey, deliberately not a hue) | `Wind` | `bucket.noise` |
 
-Light theme is the default (it reads better on projectors). Dark is optional (P2) and uses the dark column above. It is a deliberate set of colours, not an automatic inversion.
+Badges: 12% tint, 1px bucket-colour border, bucket-colour icon, **label in primary ink**. Colour never carries meaning alone.
+
+### 1.2 Status colours (reserved)
+good `#3fb950` · warning `#d29922` · serious `#f0883e` · critical `#f85149`, always with an icon and label.
+
+### 1.3 Surfaces and ink
+| Token | Value | Use |
+|---|---|---|
+| `--plane` | `#04070a` | behind the 3D scene |
+| `--surface-1` | `#0b1115` | panels (`.card`: 80% opacity + blur) |
+| `--mist` | `#142024` | chips, hover rows, inputs |
+| `--ink-1` / `--ink-2` | `#e9efea` / `#92a39c` | text |
+| `--brand-900` / `--brand-700` | `#c8e46a` | firefly lime: primary buttons (dark text), active tab, links, single-series bars |
+| `--hairline` / `--axis` | `#1c272a` / `#2e3d3f` | borders, baselines |
+| `--media` / `--light` | `#030507` / `#f2f6f1` | behind, and drawn over, images and spectrograms |
 
 ### 1.4 Ramps
-- **Sequential (heatmaps, densities):** the dataviz blue ramp, light→dark: `#cce3fd #9dc8f7 #6aabf1 #338ced #2370cd #1757ac #0e3d7e`. One hue only; never a rainbow.
-- **Spectrograms:** `magma`, rendered by the backend into the image. The frontend never recolours spectrograms.
-- **Diverging (e.g. "more or fewer detections than usual"):** blue `#257de0` ↔ red `#ec4647`, with a grey midpoint `#efefef`.
+- Sequential: one yellow-green hue, dark (low) to light (high), `#142019 → #c8e46a` (`lib/buckets.ts`).
+- Spectrograms: `magma`, rendered by the backend.
 
-### 1.5 Tailwind v4 tokens (`web/src/styles/tokens.css`)
-```css
-@theme {
-  --color-brand-900: #173f33;  --color-brand-700: #2f6b55;
-  --color-plane: #f6f8f7;      --color-surface-1: #ffffff;
-  --color-ink-1: #191919;      --color-ink-2: #666666;
-  --color-hairline: #e7e7e7;   --color-axis: #c2c2c2;
-  --color-bucket-known: #00b894;      --color-bucket-unfamiliar: #6a4ce2;
-  --color-bucket-ambiguous: #f2a600;  --color-bucket-noise: #9c9c9c;
-  --color-status-good: #0aac23; --color-status-warning: #fbb315;
-  --color-status-serious: #f18a59; --color-status-critical: #dc3c3d;
-  --font-sans: "Inter", "Noto Sans Tamil", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --radius-card: 10px; --radius-control: 6px;
-}
-[data-theme="dark"] { /* dark values from the tables above */ }
-```
-`web/src/lib/buckets.ts` exports the same values for ECharts (which can't read CSS variables directly), plus icon and label key. **That file is the only place chart code gets bucket colours from.**
+### 1.5 The 3D stage
+- Code-built low-poly animals (`src/three/animals.ts`), one body per group: frog, toad, bullfrog, cricket, katydid, cicada, deer, muntjac, gaur, tahr, boar, elephant, tiger, civet, wild dog, macaque, langur, squirrel, giant squirrel, lizard, monitor, skink, snake, cobra. Species map to a body by genus, then family, then common name (`src/three/bodyplan.ts`). "Not to scale" is always shown.
+- While the observation's audio plays, the body moves with the live loudness (Web Audio analyser on the shared player): vocal sacs inflate, cricket and katydid wings vibrate, cicada abdomens buzz, mammals lift the head and open the jaw, the elephant raises its trunk; rings leave the mouth in the bucket colour.
+- **Bucket rule, as decided by the team lead:** Known shows the species' body and name. Unfamiliar and Ambiguous show a grey see-through body of the closest group (taxonomy placement first, then the closest known species), captioned "Grey shape: the closest group (…), not an identification"; the headline stays the bucket label. Noise shows no body.
+- Used on the overview hero (pick a known call and listen), every evidence board, and Soundscapes (the body follows whichever detection is under the playhead).
+- three.js loads in its own chunk only when a 3D view is on screen. Under reduced motion the stage is drawn once in its final pose and the forest is still.
 
 ## 2. Typography
-- **Typefaces:**
-  - **Inter** for all UI.
-  - **JetBrains Mono** for IDs, coordinates and table numbers.
-  - **Noto Sans Tamil** for Tamil.
+- **Schibsted Grotesk** for everything; headings are semibold with tight tracking (−0.03 to −0.045em).
+- **IBM Plex Mono** only for IDs and coordinates.
+- **Noto Sans Tamil** for Tamil. All bundled via `@fontsource`.
 
-  All three are bundled via `@fontsource/*`; no Google Fonts.
-- **Scale (px):** 12 caption · 14 body · 16 emphasis · 20 section title · 24 page title · 32 hero number. Presentation mode scales the root to 18px.
-- **Numerals:** use `tabular-nums` only in table columns and axis ticks. Hero numbers keep proportional figures.
+### 2.1 Motion
+Controls respond in 150–200ms, ease-out, no bounce. One signature interaction: on the overview every observation is one dot; switching "Group by" (bucket / night / site) moves each dot to its new place, and hovering a legend entry fades the others. The decision ring on the evidence board draws to its value. Pages fade-rise in; the active tab underline slides; the 3D stage is described in §1.5. Everything stops under `prefers-reduced-motion`.
 
 ## 3. Layout
 - 4px spacing grid. Content max width 1600px.
-- **Shell:** 240px left nav (collapsible to 64px) + a 56px top bar.
+- **Shell:** one flat 64px top bar (wordmark, nine underlined tabs, search, mock and health status, language). No sidebar.
 - **Evidence board:** a 12-column grid. Media spans 8 columns; the reasoning column spans 4.
 - **Breakpoints:** designed for 1920×1080 and 1366×768 (the projector worst case). Usable at 1280. Mobile is not a goal.
 
@@ -134,7 +98,7 @@ Light theme is the default (it reads better on projectors). Dark is optional (P2
   - elevation × month → heatmap (sequential blue)
   - per-item score → small multiples
 - **One y-axis per chart.** Two measures → two charts.
-- **Scatter / map:** at most 3 hues. The bucket map uses Known / Unfamiliar / Ambiguous with Noise in grey. **Colour by cluster** = the selected cluster in violet, everything else grey, and known anchors labelled. **Colour by hour**: use the time filter instead, never a rainbow.
+- **Scatter / map:** at most 3 hues. The bucket map uses Known / Unfamiliar / Ambiguous with Noise in grey. **Colour by cluster** = the selected cluster in vermilion, everything else grey, and known anchors labelled. **Colour by hour**: use the time filter instead, never a rainbow.
 - **Marks:** 2px lines, markers ≥ 8px, 4px rounded bar ends at the baseline, 2px surface gap between stacked segments, recessive grid.
 - **Labels:** a legend for ≥ 2 series, plus direct labels for ≤ 4. Every chart has hover tooltips and a "Table" toggle.
 - **Colour follows the entity:** filtering never repaints the remaining series.

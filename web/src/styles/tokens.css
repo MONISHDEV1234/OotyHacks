@@ -1,0 +1,18 @@
+/* "Night stage" palette (frontendDocs/03 §1): a dark forest scene behind translucent, flat panels.
+   Firefly lime is the single accent; bucket colours carry meaning. Only this file and lib/buckets.ts hold colours. */
+@theme static {
+  --color-plane: #04070a;      --color-surface-1: #0b1115;
+  --color-ink-1: #e9efea;      --color-ink-2: #92a39c;
+  --color-hairline: #1c272a;   --color-axis: #2e3d3f;
+  --color-brand-900: #c8e46a;  --color-brand-700: #c8e46a;
+  --color-mist: #142024;
+  --color-media: #030507;      --color-light: #f2f6f1;
+  --color-bucket-known: #2bb39a;      --color-bucket-unfamiliar: #e4572e;
+  --color-bucket-ambiguous: #8c7be0;  --color-bucket-noise: #6b7280;
+  --color-status-good: #3fb950;  --color-status-warning: #d29922;
+  --color-status-serious: #f0883e;  --color-status-critical: #f85149;
+
+  --font-sans: "Schibsted Grotesk Variable", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 14px;  --radius-control: 10px;
+}
