@@ -173,3 +173,9 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
   - Audio: 4-bucket macro-F1 `0.8747`; known labelled known `85.1 %`, correct and known `79.3 %`; unknowns flagged `81.4 %`; noise P/R `0.927/0.970`.
   - Image: 4-bucket macro-F1 `0.6285 → 0.7217`; known labelled known `70.7 %`; unknowns flagged `87.1 %`; noise P/R `0.549/0.684`.
 - **Test-set note:** the offline `evaluate --split test` and one pre-fix `predict` run on test were executed once during review, before this fix. Every change above was chosen and tuned on validation only; no test number was used for any decision.
+
+## 2026-12-20 — T15 final test (once, via predict, after the fix)
+- `python -m ooty_ml evaluate --split test --via-predict` on 3,498 renamed test files → `reports/test/via_predict.json`. `reports/test/offline_pre_fix.json` is the offline run made during review before the fix.
+- Audio: species top-1 `0.886`, macro-F1 `0.862`; known labelled known `87.2 %`, correct and known `80.8 %`; unknown AUROC `0.910` (near `0.874`, far `0.979`), unknowns flagged `77.6 %`; noise P/R `0.930/0.954`; ECE `0.049`; conformal coverage `0.899`; 4-bucket macro-F1 `0.867`.
+- Image: species top-1 `0.861`, macro-F1 `0.862`; known labelled known `68.3 %`; unknown AUROC `0.761` (near `0.756`, far `0.793`), unknowns flagged `72.2 %`; noise P/R `0.592/0.737`; herp trap-test bucket accuracy `0.891`; ECE `0.036`; conformal coverage `0.904`; 4-bucket macro-F1 `0.719`.
+- Weak spots: image open-set on test (AUROC 0.87 val → 0.76 test; most test unknowns are near unknowns), unknown-photo family placement `0.04`.
