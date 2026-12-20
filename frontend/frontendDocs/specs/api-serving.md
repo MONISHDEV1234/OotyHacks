@@ -2,20 +2,20 @@
 
 | Owner | Tier | Wave | Time box | Route | Folder |
 |---|---|---|---|---|---|
-| ~~FE-2~~ **BE** | P0 | 0–1 | 2 × 60 min | `/api/*`, `/media/*`, `/` | `api/` |
+| ~~FE-2~~ **BE** | P0 | 0–1 | 2 × 60 min | `/api/*`, `/media/*`, `/` | `backend/api/` |
 
-> **Moved to the backend.** The API is now built by the backend owner (BE) and fully specified in `../../../backendDocs/` (cards `api-read-endpoints`, `jobs-queue`, `analyze`, `snapshot`). FE-2 consumes it. This card is kept as a summary; where it differs, `backendDocs/` wins.
+> **Moved to the backend.** The API is now built by the backend owner (BE) and fully specified in `../../../backend/backendDocs/` (cards `api-read-endpoints`, `jobs-queue`, `analyze`, `snapshot`). FE-2 consumes it. This card is kept as a summary; where it differs, `backend/backendDocs/` wins.
 
 **Goal** — one FastAPI process that serves the contract from `04` over either fixtures or the real gold data, serves media and the built SPA, and runs live analysis on the RTX 5050.
 
 **Structure**
 ```
-api/main.py            app, routers, static SPA (frontend/web/dist) + /media
-api/schemas.py         Pydantic v2 models = the contract
-api/store.py           DataStore interface; FixtureStore (JSON) and GoldStore (DuckDB over Parquet)
-api/routes/*.py        one router per resource (observations, clusters, map, inbox, ...)
-api/analyze.py         job runner + SSE
-api/export_snapshot.py writes every GET response to frontend/web/public/snapshot/
+backend/api/main.py            app, routers, static SPA (frontend/web/dist) + /media
+backend/api/schemas.py         Pydantic v2 models = the contract
+backend/api/store.py           DataStore interface; FixtureStore (JSON) and GoldStore (DuckDB over Parquet)
+backend/api/routes/*.py        one router per resource (observations, clusters, map, inbox, ...)
+backend/api/analyze.py         job runner + SSE
+backend/api/export_snapshot.py writes every GET response to frontend/web/public/snapshot/
 ```
 
 **Modes** — `OOTY_API_MODE=fixtures|gold`. `gold` reads `data/gold/` (agreed with A): `observations.parquet` (nested fields as JSON columns), `clusters.parquet`, `map.parquet`, `soundscapes.parquet`, `inbox.parquet`, `metrics.json`, `data_health.json`; trends are computed with DuckDB queries over `observations.parquet`.

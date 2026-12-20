@@ -1,0 +1,5200 @@
+{
+ "components": {
+  "schemas": {
+   "Ablation": {
+    "additionalProperties": false,
+    "properties": {
+     "metric": {
+      "title": "Metric",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "number"
+     },
+     "variant": {
+      "title": "Variant",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "variant",
+     "metric",
+     "value"
+    ],
+    "title": "Ablation",
+    "type": "object"
+   },
+   "ActivityHour": {
+    "additionalProperties": false,
+    "properties": {
+     "bucket": {
+      "enum": [
+       "known",
+       "unfamiliar",
+       "ambiguous",
+       "noise"
+      ],
+      "title": "Bucket",
+      "type": "string"
+     },
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "hour": {
+      "title": "Hour",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "hour",
+     "count",
+     "bucket"
+    ],
+    "title": "ActivityHour",
+    "type": "object"
+   },
+   "AdaptionQuality": {
+    "additionalProperties": false,
+    "properties": {
+     "after": {
+      "title": "After",
+      "type": "number"
+     },
+     "before": {
+      "title": "Before",
+      "type": "number"
+     },
+     "metric": {
+      "title": "Metric",
+      "type": "string"
+     }
+    },
+    "required": [
+     "before",
+     "after",
+     "metric"
+    ],
+    "title": "AdaptionQuality",
+    "type": "object"
+   },
+   "Anchor": {
+    "additionalProperties": false,
+    "properties": {
+     "species": {
+      "$ref": "#/components/schemas/Species"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "species",
+     "x",
+     "y"
+    ],
+    "title": "Anchor",
+    "type": "object"
+   },
+   "AnthrophonyAlert": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "title": "At",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "chainsaw",
+       "engine",
+       "other"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "obs_id": {
+      "title": "Obs Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "at",
+     "kind",
+     "obs_id"
+    ],
+    "title": "AnthrophonyAlert",
+    "type": "object"
+   },
+   "AudioEvidence": {
+    "additionalProperties": false,
+    "properties": {
+     "attribution_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Attribution Url"
+     },
+     "clip_url": {
+      "title": "Clip Url",
+      "type": "string"
+     },
+     "duration_s": {
+      "title": "Duration S",
+      "type": "number"
+     },
+     "energy_norm": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Energy Norm",
+      "type": "number"
+     },
+     "evidence": {
+      "additionalProperties": {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "title": "Evidence",
+      "type": "object"
+     },
+     "isolated_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Isolated Url"
+     },
+     "novelty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Novelty",
+      "type": "number"
+     },
+     "p_noise": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "P Noise",
+      "type": "number"
+     },
+     "prediction_set": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prediction Set"
+     },
+     "present": {
+      "title": "Present",
+      "type": "boolean"
+     },
+     "quality": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Quality",
+      "type": "number"
+     },
+     "rain_energy": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Rain Energy",
+      "type": "number"
+     },
+     "regions": {
+      "items": {
+       "$ref": "#/components/schemas/AudioRegion"
+      },
+      "title": "Regions",
+      "type": "array"
+     },
+     "sample_rate": {
+      "title": "Sample Rate",
+      "type": "integer"
+     },
+     "snr_db": {
+      "title": "Snr Db",
+      "type": "number"
+     },
+     "spec_meta": {
+      "$ref": "#/components/schemas/SpecMeta"
+     },
+     "spectrogram_url": {
+      "title": "Spectrogram Url",
+      "type": "string"
+     },
+     "top": {
+      "items": {
+       "$ref": "#/components/schemas/SpeciesScore"
+      },
+      "title": "Top",
+      "type": "array"
+     },
+     "weight": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Weight",
+      "type": "number"
+     },
+     "wind_energy": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Wind Energy",
+      "type": "number"
+     }
+    },
+    "required": [
+     "present",
+     "quality",
+     "energy_norm",
+     "weight",
+     "evidence",
+     "novelty",
+     "p_noise",
+     "top",
+     "clip_url",
+     "spectrogram_url",
+     "spec_meta",
+     "duration_s",
+     "sample_rate",
+     "snr_db",
+     "rain_energy",
+     "wind_energy",
+     "regions"
+    ],
+    "title": "AudioEvidence",
+    "type": "object"
+   },
+   "AudioRegion": {
+    "additionalProperties": false,
+    "properties": {
+     "f0": {
+      "title": "F0",
+      "type": "number"
+     },
+     "f1": {
+      "title": "F1",
+      "type": "number"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "score": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "number"
+     },
+     "t0": {
+      "title": "T0",
+      "type": "number"
+     },
+     "t1": {
+      "title": "T1",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t0",
+     "t1",
+     "f0",
+     "f1",
+     "label",
+     "score"
+    ],
+    "title": "AudioRegion",
+    "type": "object"
+   },
+   "Body_analyze_api_analyze_post": {
+    "properties": {
+     "file": {
+      "contentMediaType": "application/octet-stream",
+      "format": "binary",
+      "title": "File",
+      "type": "string"
+     },
+     "lat": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lat"
+     },
+     "lon": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lon"
+     },
+     "recorded_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded At"
+     },
+     "site_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Site Id"
+     }
+    },
+    "required": [
+     "file"
+    ],
+    "title": "Body_analyze_api_analyze_post",
+    "type": "object"
+   },
+   "Box": {
+    "additionalProperties": false,
+    "properties": {
+     "h": {
+      "title": "H",
+      "type": "number"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "score": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "number"
+     },
+     "w": {
+      "title": "W",
+      "type": "number"
+     },
+     "x": {
+      "title": "X",
+      "type": "number"
+     },
+     "y": {
+      "title": "Y",
+      "type": "number"
+     }
+    },
+    "required": [
+     "x",
+     "y",
+     "w",
+     "h",
+     "label",
+     "score"
+    ],
+    "title": "Box",
+    "type": "object"
+   },
+   "CalibrationMetrics": {
+    "additionalProperties": false,
+    "properties": {
+     "ece": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Ece",
+      "type": "number"
+     },
+     "reliability": {
+      "items": {
+       "$ref": "#/components/schemas/ReliabilityBin"
+      },
+      "title": "Reliability",
+      "type": "array"
+     }
+    },
+    "required": [
+     "ece",
+     "reliability"
+    ],
+    "title": "CalibrationMetrics",
+    "type": "object"
+   },
+   "CandidateTaxon": {
+    "additionalProperties": false,
+    "properties": {
+     "audio_cluster": {
+      "title": "Audio Cluster",
+      "type": "string"
+     },
+     "family_agreement": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Family Agreement"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "image_cluster": {
+      "title": "Image Cluster",
+      "type": "string"
+     },
+     "jaccard": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Jaccard",
+      "type": "number"
+     },
+     "priority": {
+      "$ref": "#/components/schemas/PriorityBreakdown"
+     },
+     "shared_site_nights": {
+      "title": "Shared Site Nights",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "audio_cluster",
+     "image_cluster",
+     "shared_site_nights",
+     "jaccard",
+     "priority"
+    ],
+    "title": "CandidateTaxon",
+    "type": "object"
+   },
+   "ClosestKnown": {
+    "additionalProperties": false,
+    "properties": {
+     "similarity": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Similarity",
+      "type": "number"
+     },
+     "species": {
+      "$ref": "#/components/schemas/Species"
+     }
+    },
+    "required": [
+     "species",
+     "similarity"
+    ],
+    "title": "ClosestKnown",
+    "type": "object"
+   },
+   "Cluster": {
+    "additionalProperties": false,
+    "properties": {
+     "artefact_p": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Artefact P",
+      "type": "number"
+     },
+     "bio_purity": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Bio Purity",
+      "type": "number"
+     },
+     "centroid": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Centroid",
+      "type": "array"
+     },
+     "exemplars": {
+      "items": {
+       "$ref": "#/components/schemas/ObservationSummary"
+      },
+      "title": "Exemplars",
+      "type": "array"
+     },
+     "hour_histogram": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 24,
+      "minItems": 24,
+      "title": "Hour Histogram",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "nights": {
+      "title": "Nights",
+      "type": "integer"
+     },
+     "priority": {
+      "$ref": "#/components/schemas/PriorityBreakdown"
+     },
+     "recurrence": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Recurrence",
+      "type": "array"
+     },
+     "sites": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Sites",
+      "type": "array"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "new",
+       "investigating",
+       "confirmed_known",
+       "candidate_new",
+       "artefact"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "taxonomy_placement": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TaxonomyPlacement"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "size",
+     "sites",
+     "nights",
+     "recurrence",
+     "bio_purity",
+     "artefact_p",
+     "centroid",
+     "exemplars",
+     "hour_histogram",
+     "priority",
+     "status"
+    ],
+    "title": "Cluster",
+    "type": "object"
+   },
+   "ClusterDetail": {
+    "additionalProperties": false,
+    "properties": {
+     "artefact_p": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Artefact P",
+      "type": "number"
+     },
+     "bio_purity": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Bio Purity",
+      "type": "number"
+     },
+     "centroid": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "number"
+       }
+      ],
+      "title": "Centroid",
+      "type": "array"
+     },
+     "exemplars": {
+      "items": {
+       "$ref": "#/components/schemas/ObservationSummary"
+      },
+      "title": "Exemplars",
+      "type": "array"
+     },
+     "hour_histogram": {
+      "items": {
+       "type": "integer"
+      },
+      "maxItems": 24,
+      "minItems": 24,
+      "title": "Hour Histogram",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "members": {
+      "items": {
+       "$ref": "#/components/schemas/ObservationSummary"
+      },
+      "title": "Members",
+      "type": "array"
+     },
+     "nights": {
+      "title": "Nights",
+      "type": "integer"
+     },
+     "priority": {
+      "$ref": "#/components/schemas/PriorityBreakdown"
+     },
+     "recurrence": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Recurrence",
+      "type": "array"
+     },
+     "sites": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Sites",
+      "type": "array"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "new",
+       "investigating",
+       "confirmed_known",
+       "candidate_new",
+       "artefact"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "taxonomy_placement": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TaxonomyPlacement"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "size",
+     "sites",
+     "nights",
+     "recurrence",
+     "bio_purity",
+     "artefact_p",
+     "centroid",
+     "exemplars",
+     "hour_histogram",
+     "priority",
+     "status",
+     "members"
+    ],
+    "title": "ClusterDetail",
+    "type": "object"
+   },
+   "DataHealth": {
+    "additionalProperties": false,
+    "properties": {
+     "adaption_quality": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AdaptionQuality"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "intake_stages": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/IntakeStage"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Intake Stages"
+     },
+     "name_flags": {
+      "items": {
+       "$ref": "#/components/schemas/NameFlag"
+      },
+      "title": "Name Flags",
+      "type": "array"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/HealthSource"
+      },
+      "title": "Sources",
+      "type": "array"
+     }
+    },
+    "required": [
+     "sources",
+     "name_flags"
+    ],
+    "title": "DataHealth",
+    "type": "object"
+   },
+   "DayCount": {
+    "additionalProperties": false,
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "date": {
+      "title": "Date",
+      "type": "string"
+     }
+    },
+    "required": [
+     "date",
+     "count"
+    ],
+    "title": "DayCount",
+    "type": "object"
+   },
+   "DiscoveryMetrics": {
+    "additionalProperties": false,
+    "properties": {
+     "ami": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Ami",
+      "type": "number"
+     },
+     "gcd_acc_all": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Gcd Acc All",
+      "type": "number"
+     },
+     "gcd_acc_new": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Gcd Acc New",
+      "type": "number"
+     },
+     "gcd_acc_old": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Gcd Acc Old",
+      "type": "number"
+     }
+    },
+    "required": [
+     "gcd_acc_all",
+     "gcd_acc_old",
+     "gcd_acc_new",
+     "ami"
+    ],
+    "title": "DiscoveryMetrics",
+    "type": "object"
+   },
+   "Ecology": {
+    "additionalProperties": false,
+    "properties": {
+     "elevation_m": {
+      "title": "Elevation M",
+      "type": "number"
+     },
+     "flags": {
+      "items": {
+       "enum": [
+        "range_anomaly",
+        "season_anomaly",
+        "never_recorded_here"
+       ],
+       "type": "string"
+      },
+      "title": "Flags",
+      "type": "array"
+     },
+     "month_prior": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Month Prior"
+     },
+     "nearby_records": {
+      "title": "Nearby Records",
+      "type": "integer"
+     },
+     "plausibility": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Plausibility",
+      "type": "number"
+     },
+     "species_elev_range_m": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Species Elev Range M"
+     }
+    },
+    "required": [
+     "plausibility",
+     "elevation_m",
+     "nearby_records",
+     "flags"
+    ],
+    "title": "Ecology",
+    "type": "object"
+   },
+   "EvidenceRef": {
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "enum": [
+       "audio_region",
+       "image_box",
+       "record",
+       "reference",
+       "metric"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "ref": {
+      "title": "Ref",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "ref",
+     "label"
+    ],
+    "title": "EvidenceRef",
+    "type": "object"
+   },
+   "Explanation": {
+    "additionalProperties": false,
+    "properties": {
+     "en": {
+      "title": "En",
+      "type": "string"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceRef"
+      },
+      "title": "Evidence",
+      "type": "array"
+     },
+     "source": {
+      "enum": [
+       "adaption",
+       "template"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "ta": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ta"
+     }
+    },
+    "required": [
+     "en",
+     "evidence",
+     "source"
+    ],
+    "title": "Explanation",
+    "type": "object"
+   },
+   "FeedbackIn": {
+    "additionalProperties": false,
+    "properties": {
+     "action": {
+      "enum": [
+       "confirm",
+       "relabel",
+       "noise"
+      ],
+      "title": "Action",
+      "type": "string"
+     },
+     "obs_id": {
+      "title": "Obs Id",
+      "type": "string"
+     },
+     "species_key": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Species Key"
+     }
+    },
+    "required": [
+     "obs_id",
+     "action"
+    ],
+    "title": "FeedbackIn",
+    "type": "object"
+   },
+   "FeedbackOut": {
+    "additionalProperties": false,
+    "properties": {
+     "accepted": {
+      "title": "Accepted",
+      "type": "boolean"
+     },
+     "retrain_job": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retrain Job"
+     }
+    },
+    "required": [
+     "accepted"
+    ],
+    "title": "FeedbackOut",
+    "type": "object"
+   },
+   "Fusion": {
+    "additionalProperties": false,
+    "properties": {
+     "bucket": {
+      "enum": [
+       "known",
+       "unfamiliar",
+       "ambiguous",
+       "noise"
+      ],
+      "title": "Bucket",
+      "type": "string"
+     },
+     "closest_known": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ClosestKnown"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "co_occurrence_hint": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Co Occurrence Hint"
+     },
+     "conflict": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Conflict",
+      "type": "number"
+     },
+     "novelty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Novelty",
+      "type": "number"
+     },
+     "prediction_set": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prediction Set"
+     },
+     "reason": {
+      "enum": [
+       "novel",
+       "conflict",
+       "low_margin",
+       "high_uncertainty",
+       "low_quality",
+       "noise",
+       "confident"
+      ],
+      "title": "Reason",
+      "type": "string"
+     },
+     "top": {
+      "items": {
+       "$ref": "#/components/schemas/SpeciesScore"
+      },
+      "title": "Top",
+      "type": "array"
+     },
+     "uncertainty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Uncertainty",
+      "type": "number"
+     },
+     "weights": {
+      "additionalProperties": {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "propertyNames": {
+       "enum": [
+        "audio",
+        "image",
+        "tabular"
+       ]
+      },
+      "title": "Weights",
+      "type": "object"
+     },
+     "would_resolve": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "longer_recording",
+          "clearer_photo",
+          "second_modality"
+         ],
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Would Resolve"
+     }
+    },
+    "required": [
+     "bucket",
+     "reason",
+     "top",
+     "weights",
+     "conflict",
+     "uncertainty",
+     "novelty"
+    ],
+    "title": "Fusion",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "Health": {
+    "additionalProperties": false,
+    "properties": {
+     "contract_version": {
+      "default": "1.0.0",
+      "title": "Contract Version",
+      "type": "string"
+     },
+     "gold_version": {
+      "title": "Gold Version",
+      "type": "string"
+     },
+     "gpu": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "integer"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gpu"
+     },
+     "gpu_worker": {
+      "enum": [
+       "idle",
+       "busy",
+       "stuck",
+       "stopped"
+      ],
+      "title": "Gpu Worker",
+      "type": "string"
+     },
+     "ml_export": {
+      "title": "Ml Export",
+      "type": "string"
+     },
+     "mode": {
+      "enum": [
+       "live",
+       "snapshot"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "models": {
+      "enum": [
+       "stub",
+       "real"
+      ],
+      "title": "Models",
+      "type": "string"
+     },
+     "models_ready": {
+      "title": "Models Ready",
+      "type": "boolean"
+     },
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     },
+     "queue_length": {
+      "title": "Queue Length",
+      "type": "integer"
+     },
+     "store": {
+      "enum": [
+       "fixtures",
+       "gold"
+      ],
+      "title": "Store",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ok",
+     "mode",
+     "store",
+     "models_ready",
+     "models",
+     "gold_version",
+     "ml_export",
+     "queue_length",
+     "gpu_worker"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "HealthSource": {
+    "additionalProperties": false,
+    "properties": {
+     "duplicates_removed": {
+      "title": "Duplicates Removed",
+      "type": "integer"
+     },
+     "files": {
+      "title": "Files",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label_issues": {
+      "title": "Label Issues",
+      "type": "integer"
+     },
+     "licence": {
+      "title": "Licence",
+      "type": "string"
+     },
+     "missing_pct": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Missing Pct",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "name_flags": {
+      "title": "Name Flags",
+      "type": "integer"
+     },
+     "quarantined": {
+      "title": "Quarantined",
+      "type": "integer"
+     },
+     "rows": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rows"
+     },
+     "status": {
+      "enum": [
+       "good",
+       "warning",
+       "serious",
+       "critical"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "files",
+     "missing_pct",
+     "duplicates_removed",
+     "name_flags",
+     "label_issues",
+     "quarantined",
+     "licence",
+     "status"
+    ],
+    "title": "HealthSource",
+    "type": "object"
+   },
+   "ImageEvidence": {
+    "additionalProperties": false,
+    "properties": {
+     "boxes": {
+      "items": {
+       "$ref": "#/components/schemas/Box"
+      },
+      "title": "Boxes",
+      "type": "array"
+     },
+     "energy_norm": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Energy Norm",
+      "type": "number"
+     },
+     "evidence": {
+      "additionalProperties": {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "title": "Evidence",
+      "type": "object"
+     },
+     "heatmap_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heatmap Url"
+     },
+     "height": {
+      "title": "Height",
+      "type": "integer"
+     },
+     "novelty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Novelty",
+      "type": "number"
+     },
+     "p_noise": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "P Noise",
+      "type": "number"
+     },
+     "prediction_set": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prediction Set"
+     },
+     "present": {
+      "title": "Present",
+      "type": "boolean"
+     },
+     "quality": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Quality",
+      "type": "number"
+     },
+     "quality_detail": {
+      "$ref": "#/components/schemas/QualityDetail"
+     },
+     "thumb_url": {
+      "title": "Thumb Url",
+      "type": "string"
+     },
+     "top": {
+      "items": {
+       "$ref": "#/components/schemas/SpeciesScore"
+      },
+      "title": "Top",
+      "type": "array"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     },
+     "weight": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Weight",
+      "type": "number"
+     },
+     "width": {
+      "title": "Width",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "present",
+     "quality",
+     "energy_norm",
+     "weight",
+     "evidence",
+     "novelty",
+     "p_noise",
+     "top",
+     "url",
+     "thumb_url",
+     "width",
+     "height",
+     "boxes",
+     "quality_detail"
+    ],
+    "title": "ImageEvidence",
+    "type": "object"
+   },
+   "InboxItem": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "observation",
+       "cluster"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "priority": {
+      "$ref": "#/components/schemas/PriorityBreakdown"
+     },
+     "rank": {
+      "title": "Rank",
+      "type": "integer"
+     },
+     "ref_id": {
+      "title": "Ref Id",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "new",
+       "investigating",
+       "confirmed_known",
+       "candidate_new",
+       "artefact"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "thumb_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Thumb Url"
+     },
+     "title": {
+      "title": "Title",
+      "type": "string"
+     },
+     "why": {
+      "title": "Why",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "ref_id",
+     "rank",
+     "priority",
+     "status",
+     "title",
+     "why"
+    ],
+    "title": "InboxItem",
+    "type": "object"
+   },
+   "InboxPatch": {
+    "additionalProperties": false,
+    "properties": {
+     "by": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "By"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "enum": [
+         "new",
+         "investigating",
+         "confirmed_known",
+         "candidate_new",
+         "artefact"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "title": "InboxPatch",
+    "type": "object"
+   },
+   "Intake": {
+    "additionalProperties": false,
+    "properties": {
+     "stage": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stage"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "status": {
+      "enum": [
+       "waiting",
+       "running",
+       "done",
+       "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "Intake",
+    "type": "object"
+   },
+   "IntakeStage": {
+    "additionalProperties": false,
+    "properties": {
+     "seconds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seconds"
+     },
+     "stage": {
+      "title": "Stage",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "stage",
+     "status"
+    ],
+    "title": "IntakeStage",
+    "type": "object"
+   },
+   "ItemScore": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "is_noise": {
+      "title": "Is Noise",
+      "type": "boolean"
+     },
+     "is_unknown": {
+      "title": "Is Unknown",
+      "type": "boolean"
+     },
+     "novelty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Novelty",
+      "type": "number"
+     },
+     "p_noise": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "P Noise",
+      "type": "number"
+     },
+     "true_bucket": {
+      "anyOf": [
+       {
+        "enum": [
+         "known",
+         "unfamiliar",
+         "ambiguous",
+         "noise"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "True Bucket"
+     }
+    },
+    "required": [
+     "id",
+     "novelty",
+     "is_unknown",
+     "is_noise",
+     "p_noise"
+    ],
+    "title": "ItemScore",
+    "type": "object"
+   },
+   "Job": {
+    "additionalProperties": false,
+    "properties": {
+     "created_at": {
+      "title": "Created At",
+      "type": "string"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "job": {
+      "title": "Job",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "analyze",
+       "robustness",
+       "discovery",
+       "discovery_register",
+       "retrain",
+       "warmup"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "result_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result Ref"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "running",
+       "done",
+       "error",
+       "cancelled",
+       "timeout"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job",
+     "kind",
+     "status",
+     "created_at"
+    ],
+    "title": "Job",
+    "type": "object"
+   },
+   "JobAccepted": {
+    "additionalProperties": false,
+    "properties": {
+     "job": {
+      "title": "Job",
+      "type": "string"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Position"
+     },
+     "probe_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Probe Id"
+     }
+    },
+    "required": [
+     "job"
+    ],
+    "title": "JobAccepted",
+    "type": "object"
+   },
+   "KnownMetrics": {
+    "additionalProperties": false,
+    "properties": {
+     "cmap": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cmap"
+     },
+     "macro_f1": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Macro F1",
+      "type": "number"
+     },
+     "top1": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Top1",
+      "type": "number"
+     }
+    },
+    "required": [
+     "macro_f1",
+     "top1"
+    ],
+    "title": "KnownMetrics",
+    "type": "object"
+   },
+   "ManualInboxCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "obs_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5000,
+      "minItems": 1,
+      "title": "Obs Ids",
+      "type": "array"
+     },
+     "title": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+     }
+    },
+    "required": [
+     "title",
+     "obs_ids"
+    ],
+    "title": "ManualInboxCreate",
+    "type": "object"
+   },
+   "MapPoints": {
+    "additionalProperties": false,
+    "properties": {
+     "anchors": {
+      "items": {
+       "$ref": "#/components/schemas/Anchor"
+      },
+      "title": "Anchors",
+      "type": "array"
+     },
+     "bucket": {
+      "items": {
+       "enum": [
+        "known",
+        "unfamiliar",
+        "ambiguous",
+        "noise"
+       ],
+       "type": "string"
+      },
+      "title": "Bucket",
+      "type": "array"
+     },
+     "cluster": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Cluster",
+      "type": "array"
+     },
+     "hour": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Hour",
+      "type": "array"
+     },
+     "id": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Id",
+      "type": "array"
+     },
+     "site": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Site",
+      "type": "array"
+     },
+     "x": {
+      "items": {
+       "type": "number"
+      },
+      "title": "X",
+      "type": "array"
+     },
+     "y": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Y",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "x",
+     "y",
+     "bucket",
+     "cluster",
+     "site",
+     "hour",
+     "anchors"
+    ],
+    "title": "MapPoints",
+    "type": "object"
+   },
+   "Metrics": {
+    "additionalProperties": false,
+    "properties": {
+     "ablations": {
+      "items": {
+       "$ref": "#/components/schemas/Ablation"
+      },
+      "title": "Ablations",
+      "type": "array"
+     },
+     "calibration": {
+      "$ref": "#/components/schemas/CalibrationMetrics"
+     },
+     "discovery": {
+      "$ref": "#/components/schemas/DiscoveryMetrics"
+     },
+     "item_scores": {
+      "items": {
+       "$ref": "#/components/schemas/ItemScore"
+      },
+      "title": "Item Scores",
+      "type": "array"
+     },
+     "known": {
+      "$ref": "#/components/schemas/KnownMetrics"
+     },
+     "lambda": {
+      "title": "Lambda",
+      "type": "number"
+     },
+     "open_set": {
+      "$ref": "#/components/schemas/OpenSetMetrics"
+     },
+     "robustness": {
+      "items": {
+       "$ref": "#/components/schemas/RobustnessPoint"
+      },
+      "title": "Robustness",
+      "type": "array"
+     },
+     "thresholds": {
+      "$ref": "#/components/schemas/Thresholds"
+     }
+    },
+    "required": [
+     "known",
+     "open_set",
+     "discovery",
+     "calibration",
+     "robustness",
+     "ablations",
+     "thresholds",
+     "lambda",
+     "item_scores"
+    ],
+    "title": "Metrics",
+    "type": "object"
+   },
+   "ModalityOpinion": {
+    "additionalProperties": false,
+    "properties": {
+     "energy_norm": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Energy Norm",
+      "type": "number"
+     },
+     "evidence": {
+      "additionalProperties": {
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "title": "Evidence",
+      "type": "object"
+     },
+     "novelty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Novelty",
+      "type": "number"
+     },
+     "p_noise": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "P Noise",
+      "type": "number"
+     },
+     "prediction_set": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prediction Set"
+     },
+     "present": {
+      "title": "Present",
+      "type": "boolean"
+     },
+     "quality": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Quality",
+      "type": "number"
+     },
+     "top": {
+      "items": {
+       "$ref": "#/components/schemas/SpeciesScore"
+      },
+      "title": "Top",
+      "type": "array"
+     },
+     "weight": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Weight",
+      "type": "number"
+     }
+    },
+    "required": [
+     "present",
+     "quality",
+     "energy_norm",
+     "weight",
+     "evidence",
+     "novelty",
+     "p_noise",
+     "top"
+    ],
+    "title": "ModalityOpinion",
+    "type": "object"
+   },
+   "ModalityPresence": {
+    "additionalProperties": false,
+    "properties": {
+     "present": {
+      "title": "Present",
+      "type": "boolean"
+     },
+     "weight": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Weight",
+      "type": "number"
+     }
+    },
+    "required": [
+     "present",
+     "weight"
+    ],
+    "title": "ModalityPresence",
+    "type": "object"
+   },
+   "NameFlag": {
+    "additionalProperties": false,
+    "properties": {
+     "match_type": {
+      "title": "Match Type",
+      "type": "string"
+     },
+     "matched": {
+      "title": "Matched",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "source_name": {
+      "title": "Source Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "source_name",
+     "matched",
+     "match_type",
+     "note"
+    ],
+    "title": "NameFlag",
+    "type": "object"
+   },
+   "Observation": {
+    "additionalProperties": false,
+    "properties": {
+     "audio": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AudioEvidence"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "cluster_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cluster Id"
+     },
+     "ecology": {
+      "$ref": "#/components/schemas/Ecology"
+     },
+     "elevation_m": {
+      "title": "Elevation M",
+      "type": "number"
+     },
+     "explanation": {
+      "$ref": "#/components/schemas/Explanation"
+     },
+     "fusion": {
+      "$ref": "#/components/schemas/Fusion"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "image": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ImageEvidence"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PriorityBreakdown"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "recorded_at": {
+      "title": "Recorded At",
+      "type": "string"
+     },
+     "references": {
+      "items": {
+       "$ref": "#/components/schemas/Reference"
+      },
+      "title": "References",
+      "type": "array"
+     },
+     "review": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Review"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "site_id": {
+      "title": "Site Id",
+      "type": "string"
+     },
+     "tabular": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ModalityOpinion"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "taxonomy_placement": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TaxonomyPlacement"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "site_id",
+     "lat",
+     "lon",
+     "elevation_m",
+     "recorded_at",
+     "fusion",
+     "ecology",
+     "explanation",
+     "references"
+    ],
+    "title": "Observation",
+    "type": "object"
+   },
+   "ObservationSummary": {
+    "additionalProperties": false,
+    "properties": {
+     "band": {
+      "anyOf": [
+       {
+        "enum": [
+         "high",
+         "medium",
+         "low"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Band"
+     },
+     "bucket": {
+      "enum": [
+       "known",
+       "unfamiliar",
+       "ambiguous",
+       "noise"
+      ],
+      "title": "Bucket",
+      "type": "string"
+     },
+     "conflict": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Conflict",
+      "type": "number"
+     },
+     "elevation_m": {
+      "title": "Elevation M",
+      "type": "number"
+     },
+     "headline_species": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Species"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "mini_spec_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mini Spec Url"
+     },
+     "modalities": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/ModalityPresence"
+      },
+      "propertyNames": {
+       "enum": [
+        "audio",
+        "image",
+        "tabular"
+       ]
+      },
+      "title": "Modalities",
+      "type": "object"
+     },
+     "p": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P"
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priority"
+     },
+     "recorded_at": {
+      "title": "Recorded At",
+      "type": "string"
+     },
+     "site_id": {
+      "title": "Site Id",
+      "type": "string"
+     },
+     "thumb_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Thumb Url"
+     }
+    },
+    "required": [
+     "id",
+     "site_id",
+     "recorded_at",
+     "elevation_m",
+     "bucket",
+     "modalities",
+     "conflict"
+    ],
+    "title": "ObservationSummary",
+    "type": "object"
+   },
+   "OpenSetMetrics": {
+    "additionalProperties": false,
+    "properties": {
+     "auroc_far": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Auroc Far",
+      "type": "number"
+     },
+     "auroc_near": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Auroc Near",
+      "type": "number"
+     },
+     "false_known_rate": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "False Known Rate",
+      "type": "number"
+     },
+     "fpr95": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Fpr95",
+      "type": "number"
+     },
+     "open_f1": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Open F1",
+      "type": "number"
+     },
+     "oscr": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oscr"
+     }
+    },
+    "required": [
+     "auroc_near",
+     "auroc_far",
+     "fpr95",
+     "open_f1",
+     "false_known_rate"
+    ],
+    "title": "OpenSetMetrics",
+    "type": "object"
+   },
+   "Overview": {
+    "additionalProperties": false,
+    "properties": {
+     "by_bucket": {
+      "additionalProperties": {
+       "additionalProperties": {
+        "type": "integer"
+       },
+       "propertyNames": {
+        "enum": [
+         "known",
+         "unfamiliar",
+         "ambiguous",
+         "noise"
+        ]
+       },
+       "type": "object"
+      },
+      "propertyNames": {
+       "enum": [
+        "audio",
+        "image",
+        "tabular"
+       ]
+      },
+      "title": "By Bucket",
+      "type": "object"
+     },
+     "data_health_score": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Data Health Score",
+      "type": "number"
+     },
+     "intake": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Intake"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "new_clusters": {
+      "title": "New Clusters",
+      "type": "integer"
+     },
+     "processed": {
+      "title": "Processed",
+      "type": "integer"
+     },
+     "sites": {
+      "items": {
+       "$ref": "#/components/schemas/Site"
+      },
+      "title": "Sites",
+      "type": "array"
+     },
+     "top_priorities": {
+      "items": {
+       "$ref": "#/components/schemas/InboxItem"
+      },
+      "title": "Top Priorities",
+      "type": "array"
+     }
+    },
+    "required": [
+     "processed",
+     "by_bucket",
+     "new_clusters",
+     "top_priorities",
+     "data_health_score",
+     "sites"
+    ],
+    "title": "Overview",
+    "type": "object"
+   },
+   "Page_ObservationSummary_": {
+    "additionalProperties": false,
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ObservationSummary"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor",
+     "total"
+    ],
+    "title": "Page[ObservationSummary]",
+    "type": "object"
+   },
+   "PriorityBreakdown": {
+    "additionalProperties": false,
+    "properties": {
+     "cross_modal_support": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Cross Modal Support",
+      "type": "number"
+     },
+     "ecological_anomaly": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Ecological Anomaly",
+      "type": "number"
+     },
+     "iucn_weight": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Iucn Weight",
+      "type": "number"
+     },
+     "novelty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Novelty",
+      "type": "number"
+     },
+     "recurrence": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Recurrence",
+      "type": "number"
+     },
+     "score": {
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "number"
+     },
+     "signal_clarity": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Signal Clarity",
+      "type": "number"
+     }
+    },
+    "required": [
+     "score",
+     "novelty",
+     "recurrence",
+     "ecological_anomaly",
+     "signal_clarity",
+     "cross_modal_support",
+     "iucn_weight"
+    ],
+    "title": "PriorityBreakdown",
+    "type": "object"
+   },
+   "Probe": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "negatives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Negatives",
+      "type": "array"
+     },
+     "positives": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Positives",
+      "type": "array"
+     },
+     "probe_id": {
+      "title": "Probe Id",
+      "type": "string"
+     },
+     "threshold": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Threshold"
+     },
+     "val_auc": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Val Auc"
+     }
+    },
+    "required": [
+     "probe_id",
+     "name",
+     "positives",
+     "negatives"
+    ],
+    "title": "Probe",
+    "type": "object"
+   },
+   "ProbeCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "negative_ids": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Negative Ids",
+      "type": "array"
+     },
+     "positive_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 50,
+      "minItems": 3,
+      "title": "Positive Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "name",
+     "positive_ids"
+    ],
+    "title": "ProbeCreate",
+    "type": "object"
+   },
+   "ProbeDetail": {
+    "additionalProperties": false,
+    "properties": {
+     "by_day": {
+      "items": {
+       "$ref": "#/components/schemas/DayCount"
+      },
+      "title": "By Day",
+      "type": "array"
+     },
+     "by_site": {
+      "items": {
+       "$ref": "#/components/schemas/SiteCount"
+      },
+      "title": "By Site",
+      "type": "array"
+     },
+     "detections": {
+      "items": {
+       "$ref": "#/components/schemas/ProbeDetection"
+      },
+      "title": "Detections",
+      "type": "array"
+     },
+     "probe": {
+      "$ref": "#/components/schemas/Probe"
+     },
+     "status": {
+      "enum": [
+       "queued",
+       "running",
+       "done",
+       "error",
+       "cancelled",
+       "timeout"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "probe",
+     "status",
+     "detections",
+     "by_site",
+     "by_day"
+    ],
+    "title": "ProbeDetail",
+    "type": "object"
+   },
+   "ProbeDetection": {
+    "additionalProperties": false,
+    "properties": {
+     "obs": {
+      "$ref": "#/components/schemas/ObservationSummary"
+     },
+     "score": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Score",
+      "type": "number"
+     }
+    },
+    "required": [
+     "obs",
+     "score"
+    ],
+    "title": "ProbeDetection",
+    "type": "object"
+   },
+   "QualityDetail": {
+    "additionalProperties": false,
+    "properties": {
+     "blur": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Blur",
+      "type": "number"
+     },
+     "brightness": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Brightness",
+      "type": "number"
+     },
+     "ir": {
+      "title": "Ir",
+      "type": "boolean"
+     },
+     "occlusion": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Occlusion",
+      "type": "number"
+     }
+    },
+    "required": [
+     "blur",
+     "brightness",
+     "ir",
+     "occlusion"
+    ],
+    "title": "QualityDetail",
+    "type": "object"
+   },
+   "Reference": {
+    "additionalProperties": false,
+    "properties": {
+     "kind": {
+      "enum": [
+       "audio",
+       "image"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "similarity": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Similarity",
+      "type": "number"
+     },
+     "species": {
+      "$ref": "#/components/schemas/Species"
+     },
+     "thumb_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Thumb Url"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "species",
+     "url",
+     "similarity"
+    ],
+    "title": "Reference",
+    "type": "object"
+   },
+   "ReliabilityBin": {
+    "additionalProperties": false,
+    "properties": {
+     "acc": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Acc",
+      "type": "number"
+     },
+     "bin": {
+      "title": "Bin",
+      "type": "integer"
+     },
+     "conf": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Conf",
+      "type": "number"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "bin",
+     "conf",
+     "acc",
+     "n"
+    ],
+    "title": "ReliabilityBin",
+    "type": "object"
+   },
+   "Review": {
+    "additionalProperties": false,
+    "properties": {
+     "at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "At"
+     },
+     "by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "By"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "status": {
+      "enum": [
+       "new",
+       "investigating",
+       "confirmed_known",
+       "candidate_new",
+       "artefact"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status"
+    ],
+    "title": "Review",
+    "type": "object"
+   },
+   "RichnessElev": {
+    "additionalProperties": false,
+    "properties": {
+     "elev_m": {
+      "title": "Elev M",
+      "type": "number"
+     },
+     "species": {
+      "title": "Species",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "elev_m",
+     "species"
+    ],
+    "title": "RichnessElev",
+    "type": "object"
+   },
+   "RichnessElevMonth": {
+    "additionalProperties": false,
+    "properties": {
+     "elev_band": {
+      "title": "Elev Band",
+      "type": "string"
+     },
+     "month": {
+      "title": "Month",
+      "type": "integer"
+     },
+     "species": {
+      "title": "Species",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "elev_band",
+     "month",
+     "species"
+    ],
+    "title": "RichnessElevMonth",
+    "type": "object"
+   },
+   "RobustnessPoint": {
+    "additionalProperties": false,
+    "properties": {
+     "known_f1": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Known F1",
+      "type": "number"
+     },
+     "open_f1": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Open F1",
+      "type": "number"
+     },
+     "snr_db": {
+      "title": "Snr Db",
+      "type": "number"
+     }
+    },
+    "required": [
+     "snr_db",
+     "open_f1",
+     "known_f1"
+    ],
+    "title": "RobustnessPoint",
+    "type": "object"
+   },
+   "RobustnessRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "blur_sigma": {
+      "anyOf": [
+       {
+        "enum": [
+         0,
+         1,
+         2,
+         4
+        ],
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Blur Sigma"
+     },
+     "drop": {
+      "default": [],
+      "items": {
+       "enum": [
+        "audio",
+        "image",
+        "tabular"
+       ],
+       "type": "string"
+      },
+      "title": "Drop",
+      "type": "array"
+     },
+     "noise_kind": {
+      "default": "rain",
+      "enum": [
+       "rain",
+       "wind"
+      ],
+      "title": "Noise Kind",
+      "type": "string"
+     },
+     "obs_id": {
+      "title": "Obs Id",
+      "type": "string"
+     },
+     "remove_location": {
+      "default": false,
+      "title": "Remove Location",
+      "type": "boolean"
+     },
+     "snr_db": {
+      "anyOf": [
+       {
+        "enum": [
+         20,
+         10,
+         5,
+         0
+        ],
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Snr Db"
+     }
+    },
+    "required": [
+     "obs_id"
+    ],
+    "title": "RobustnessRequest",
+    "type": "object"
+   },
+   "RobustnessResult": {
+    "additionalProperties": false,
+    "properties": {
+     "baseline": {
+      "$ref": "#/components/schemas/Observation"
+     },
+     "cached": {
+      "title": "Cached",
+      "type": "boolean"
+     },
+     "observation": {
+      "$ref": "#/components/schemas/Observation"
+     }
+    },
+    "required": [
+     "baseline",
+     "observation",
+     "cached"
+    ],
+    "title": "RobustnessResult",
+    "type": "object"
+   },
+   "Site": {
+    "additionalProperties": false,
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "elevation_m": {
+      "title": "Elevation M",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "lat",
+     "lon",
+     "elevation_m",
+     "count"
+    ],
+    "title": "Site",
+    "type": "object"
+   },
+   "SiteCount": {
+    "additionalProperties": false,
+    "properties": {
+     "count": {
+      "title": "Count",
+      "type": "integer"
+     },
+     "site_id": {
+      "title": "Site Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "site_id",
+     "count"
+    ],
+    "title": "SiteCount",
+    "type": "object"
+   },
+   "SitePulse": {
+    "additionalProperties": false,
+    "properties": {
+     "aci": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Aci"
+     },
+     "anthrophony_alerts": {
+      "items": {
+       "$ref": "#/components/schemas/AnthrophonyAlert"
+      },
+      "title": "Anthrophony Alerts",
+      "type": "array"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "ndsi": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": -1.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ndsi"
+     },
+     "noise_rate": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Noise Rate",
+      "type": "number"
+     },
+     "richness_known": {
+      "title": "Richness Known",
+      "type": "integer"
+     },
+     "site_id": {
+      "title": "Site Id",
+      "type": "string"
+     },
+     "unknown_rate": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Unknown Rate",
+      "type": "number"
+     }
+    },
+    "required": [
+     "site_id",
+     "name",
+     "richness_known",
+     "unknown_rate",
+     "noise_rate",
+     "anthrophony_alerts"
+    ],
+    "title": "SitePulse",
+    "type": "object"
+   },
+   "Soundscape": {
+    "additionalProperties": false,
+    "properties": {
+     "clip_url": {
+      "title": "Clip Url",
+      "type": "string"
+     },
+     "detections": {
+      "items": {
+       "$ref": "#/components/schemas/SoundscapeDetection"
+      },
+      "title": "Detections",
+      "type": "array"
+     },
+     "duration_s": {
+      "title": "Duration S",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "site_id": {
+      "title": "Site Id",
+      "type": "string"
+     },
+     "spec_meta": {
+      "$ref": "#/components/schemas/SpecMeta"
+     },
+     "start": {
+      "title": "Start",
+      "type": "string"
+     },
+     "tiles": {
+      "items": {
+       "$ref": "#/components/schemas/Tile"
+      },
+      "title": "Tiles",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "site_id",
+     "start",
+     "duration_s",
+     "tiles",
+     "spec_meta",
+     "clip_url",
+     "detections"
+    ],
+    "title": "Soundscape",
+    "type": "object"
+   },
+   "SoundscapeDetection": {
+    "additionalProperties": false,
+    "properties": {
+     "bucket": {
+      "enum": [
+       "known",
+       "unfamiliar",
+       "ambiguous",
+       "noise"
+      ],
+      "title": "Bucket",
+      "type": "string"
+     },
+     "f0": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "F0"
+     },
+     "f1": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "F1"
+     },
+     "obs_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Obs Id"
+     },
+     "p": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "P",
+      "type": "number"
+     },
+     "species": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Species"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "t0": {
+      "title": "T0",
+      "type": "number"
+     },
+     "t1": {
+      "title": "T1",
+      "type": "number"
+     }
+    },
+    "required": [
+     "t0",
+     "t1",
+     "bucket",
+     "p"
+    ],
+    "title": "SoundscapeDetection",
+    "type": "object"
+   },
+   "SpecMeta": {
+    "additionalProperties": false,
+    "properties": {
+     "colormap": {
+      "const": "magma",
+      "default": "magma",
+      "title": "Colormap",
+      "type": "string"
+     },
+     "f_max": {
+      "default": 16000.0,
+      "title": "F Max",
+      "type": "number"
+     },
+     "f_min": {
+      "default": 50.0,
+      "title": "F Min",
+      "type": "number"
+     },
+     "height_px": {
+      "default": 256,
+      "title": "Height Px",
+      "type": "integer"
+     },
+     "px_per_s": {
+      "default": 100,
+      "title": "Px Per S",
+      "type": "integer"
+     },
+     "scale": {
+      "const": "mel_htk",
+      "default": "mel_htk",
+      "title": "Scale",
+      "type": "string"
+     }
+    },
+    "title": "SpecMeta",
+    "type": "object"
+   },
+   "Species": {
+    "additionalProperties": false,
+    "properties": {
+     "common": {
+      "title": "Common",
+      "type": "string"
+     },
+     "gbif_key": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gbif Key"
+     },
+     "iucn": {
+      "anyOf": [
+       {
+        "enum": [
+         "CR",
+         "EN",
+         "VU",
+         "NT",
+         "LC",
+         "DD",
+         "NE"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Iucn"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "scientific": {
+      "title": "Scientific",
+      "type": "string"
+     }
+    },
+    "required": [
+     "key",
+     "common",
+     "scientific"
+    ],
+    "title": "Species",
+    "type": "object"
+   },
+   "SpeciesScore": {
+    "additionalProperties": false,
+    "properties": {
+     "p": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "P",
+      "type": "number"
+     },
+     "species": {
+      "$ref": "#/components/schemas/Species"
+     }
+    },
+    "required": [
+     "species",
+     "p"
+    ],
+    "title": "SpeciesScore",
+    "type": "object"
+   },
+   "TaxonomyPlacement": {
+    "additionalProperties": false,
+    "properties": {
+     "family": {
+      "title": "Family",
+      "type": "string"
+     },
+     "family_p": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Family P",
+      "type": "number"
+     },
+     "genus": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Genus"
+     },
+     "genus_p": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Genus P"
+     },
+     "source": {
+      "enum": [
+       "animalclap",
+       "biolingual",
+       "bioclip2"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "traits": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "$ref": "#/components/schemas/Trait"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Traits"
+     }
+    },
+    "required": [
+     "family",
+     "family_p",
+     "source"
+    ],
+    "title": "TaxonomyPlacement",
+    "type": "object"
+   },
+   "Thresholds": {
+    "additionalProperties": false,
+    "properties": {
+     "tau_conflict": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Tau Conflict",
+      "type": "number"
+     },
+     "tau_margin": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Tau Margin",
+      "type": "number"
+     },
+     "tau_noise": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Tau Noise",
+      "type": "number"
+     },
+     "tau_novel": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Tau Novel",
+      "type": "number"
+     },
+     "tau_uncertainty": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Tau Uncertainty",
+      "type": "number"
+     }
+    },
+    "required": [
+     "tau_noise",
+     "tau_novel",
+     "tau_conflict",
+     "tau_uncertainty",
+     "tau_margin"
+    ],
+    "title": "Thresholds",
+    "type": "object"
+   },
+   "Tile": {
+    "additionalProperties": false,
+    "properties": {
+     "t0": {
+      "title": "T0",
+      "type": "number"
+     },
+     "t1": {
+      "title": "T1",
+      "type": "number"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "t0",
+     "t1",
+     "url"
+    ],
+    "title": "Tile",
+    "type": "object"
+   },
+   "Trait": {
+    "additionalProperties": false,
+    "properties": {
+     "p": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "P",
+      "type": "number"
+     },
+     "value": {
+      "title": "Value",
+      "type": "string"
+     }
+    },
+    "required": [
+     "value",
+     "p"
+    ],
+    "title": "Trait",
+    "type": "object"
+   },
+   "Trends": {
+    "additionalProperties": false,
+    "properties": {
+     "activity_by_hour": {
+      "items": {
+       "$ref": "#/components/schemas/ActivityHour"
+      },
+      "title": "Activity By Hour",
+      "type": "array"
+     },
+     "anomalies": {
+      "items": {
+       "$ref": "#/components/schemas/ObservationSummary"
+      },
+      "title": "Anomalies",
+      "type": "array"
+     },
+     "iucn": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Iucn",
+      "type": "object"
+     },
+     "richness_by_elev": {
+      "items": {
+       "$ref": "#/components/schemas/RichnessElev"
+      },
+      "title": "Richness By Elev",
+      "type": "array"
+     },
+     "richness_by_elev_month": {
+      "items": {
+       "$ref": "#/components/schemas/RichnessElevMonth"
+      },
+      "title": "Richness By Elev Month",
+      "type": "array"
+     },
+     "weather_vs_detection": {
+      "items": {
+       "$ref": "#/components/schemas/WeatherPoint"
+      },
+      "title": "Weather Vs Detection",
+      "type": "array"
+     }
+    },
+    "required": [
+     "richness_by_elev_month",
+     "activity_by_hour",
+     "richness_by_elev",
+     "weather_vs_detection",
+     "anomalies",
+     "iucn"
+    ],
+    "title": "Trends",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "WeatherPoint": {
+    "additionalProperties": false,
+    "properties": {
+     "date": {
+      "title": "Date",
+      "type": "string"
+     },
+     "detections": {
+      "title": "Detections",
+      "type": "integer"
+     },
+     "rain": {
+      "title": "Rain",
+      "type": "number"
+     },
+     "site_id": {
+      "title": "Site Id",
+      "type": "string"
+     },
+     "wind": {
+      "title": "Wind",
+      "type": "number"
+     }
+    },
+    "required": [
+     "rain",
+     "wind",
+     "detections",
+     "site_id",
+     "date"
+    ],
+    "title": "WeatherPoint",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "Shola API",
+  "version": "1.0.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/analyze": {
+   "post": {
+    "operationId": "analyze_api_analyze_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_analyze_api_analyze_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Analyze"
+   }
+  },
+  "/api/analyze/{job_id}/events": {
+   "get": {
+    "operationId": "analyze_events_api_analyze__job_id__events_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Analyze Events"
+   }
+  },
+  "/api/candidates": {
+   "get": {
+    "description": "Audio and image unknown clusters that co-occur: candidates for one taxon, never a species claim.",
+    "operationId": "candidates_api_candidates_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CandidateTaxon"
+         },
+         "title": "Response Candidates Api Candidates Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Candidates"
+   }
+  },
+  "/api/clusters": {
+   "get": {
+    "operationId": "list_clusters_api_clusters_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Cluster"
+         },
+         "title": "Response List Clusters Api Clusters Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Clusters"
+   }
+  },
+  "/api/clusters/{cid}": {
+   "get": {
+    "operationId": "get_cluster_api_clusters__cid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClusterDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Cluster"
+   }
+  },
+  "/api/data-health": {
+   "get": {
+    "operationId": "data_health_api_data_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DataHealth"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Data Health"
+   }
+  },
+  "/api/discovery/probes": {
+   "get": {
+    "operationId": "list_probes_api_discovery_probes_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Probe"
+         },
+         "title": "Response List Probes Api Discovery Probes Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Probes"
+   },
+   "post": {
+    "operationId": "create_probe_api_discovery_probes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProbeCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Probe"
+   }
+  },
+  "/api/discovery/probes/{probe_id}": {
+   "get": {
+    "operationId": "get_probe_api_discovery_probes__probe_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "probe_id",
+      "required": true,
+      "schema": {
+       "title": "Probe Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProbeDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Probe"
+   }
+  },
+  "/api/discovery/probes/{probe_id}/register": {
+   "post": {
+    "operationId": "register_probe_api_discovery_probes__probe_id__register_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "probe_id",
+      "required": true,
+      "schema": {
+       "title": "Probe Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobAccepted"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Register Probe"
+   }
+  },
+  "/api/dossier/{kind}/{item_id}": {
+   "get": {
+    "operationId": "dossier_api_dossier__kind___item_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "enum": [
+        "observation",
+        "cluster",
+        "probe"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "title": "Item Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lang",
+      "required": false,
+      "schema": {
+       "default": "en",
+       "enum": [
+        "en",
+        "ta"
+       ],
+       "title": "Lang",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "format",
+      "required": false,
+      "schema": {
+       "default": "html",
+       "enum": [
+        "html",
+        "pdf"
+       ],
+       "title": "Format",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Dossier"
+   }
+  },
+  "/api/feedback": {
+   "post": {
+    "operationId": "feedback_api_feedback_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FeedbackIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeedbackOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Feedback"
+   }
+  },
+  "/api/health": {
+   "get": {
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  },
+  "/api/inbox": {
+   "get": {
+    "operationId": "inbox_api_inbox_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/InboxItem"
+         },
+         "title": "Response Inbox Api Inbox Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Inbox"
+   },
+   "post": {
+    "operationId": "create_manual_api_inbox_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ManualInboxCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InboxItem"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Manual"
+   }
+  },
+  "/api/inbox/{item_id}": {
+   "patch": {
+    "operationId": "patch_inbox_api_inbox__item_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "item_id",
+      "required": true,
+      "schema": {
+       "title": "Item Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/InboxPatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InboxItem"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Patch Inbox"
+   }
+  },
+  "/api/jobs/{job_id}": {
+   "delete": {
+    "operationId": "cancel_job_api_jobs__job_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel Job"
+   },
+   "get": {
+    "operationId": "get_job_api_jobs__job_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Job"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Job"
+   }
+  },
+  "/api/jobs/{job_id}/events": {
+   "get": {
+    "operationId": "job_events_api_jobs__job_id__events_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "job_id",
+      "required": true,
+      "schema": {
+       "title": "Job Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Job Events"
+   }
+  },
+  "/api/map": {
+   "get": {
+    "operationId": "map_points_api_map_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MapPoints"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Map Points"
+   }
+  },
+  "/api/metrics": {
+   "get": {
+    "operationId": "metrics_api_metrics_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Metrics"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Metrics"
+   }
+  },
+  "/api/observations": {
+   "get": {
+    "operationId": "list_observations_api_observations_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "bucket",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "enum": [
+           "known",
+           "unfamiliar",
+           "ambiguous",
+           "noise"
+          ],
+          "type": "string"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Bucket"
+      }
+     },
+     {
+      "in": "query",
+      "name": "modality",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "audio",
+          "image",
+          "tabular"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Modality"
+      }
+     },
+     {
+      "in": "query",
+      "name": "missing",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "audio",
+          "image",
+          "tabular"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Missing"
+      }
+     },
+     {
+      "in": "query",
+      "name": "site",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "string"
+         },
+         "maxItems": 50,
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Site"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "conf_min",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 1,
+         "minimum": 0,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Conf Min"
+      }
+     },
+     {
+      "in": "query",
+      "name": "conflict",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Conflict"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 64,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cluster",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cluster"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sort",
+      "required": false,
+      "schema": {
+       "default": "time",
+       "enum": [
+        "time",
+        "priority",
+        "confidence"
+       ],
+       "title": "Sort",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 512,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Page_ObservationSummary_"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Observations"
+   }
+  },
+  "/api/observations/{obs_id}": {
+   "get": {
+    "operationId": "get_observation_api_observations__obs_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "obs_id",
+      "required": true,
+      "schema": {
+       "title": "Obs Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Observation"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Observation"
+   }
+  },
+  "/api/overview": {
+   "get": {
+    "operationId": "overview_api_overview_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Overview"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Overview"
+   }
+  },
+  "/api/pulse": {
+   "get": {
+    "description": "Ecosystem Pulse (backend/backendDocs/04 \u00a7 4). NDSI/ACI are supporting indicators, not model output.",
+    "operationId": "pulse_api_pulse_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "site",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Site"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SitePulse"
+         },
+         "title": "Response Pulse Api Pulse Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pulse"
+   }
+  },
+  "/api/robustness": {
+   "post": {
+    "operationId": "robustness_api_robustness_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RobustnessRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RobustnessResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Robustness"
+   }
+  },
+  "/api/robustness/results/{result_id}": {
+   "get": {
+    "operationId": "robustness_result_api_robustness_results__result_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "result_id",
+      "required": true,
+      "schema": {
+       "title": "Result Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RobustnessResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Robustness Result"
+   }
+  },
+  "/api/soundscapes": {
+   "get": {
+    "operationId": "list_soundscapes_api_soundscapes_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Soundscape"
+         },
+         "title": "Response List Soundscapes Api Soundscapes Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Soundscapes"
+   }
+  },
+  "/api/soundscapes/{sid}": {
+   "get": {
+    "operationId": "get_soundscape_api_soundscapes__sid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "sid",
+      "required": true,
+      "schema": {
+       "title": "Sid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Soundscape"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Soundscape"
+   }
+  },
+  "/api/trends": {
+   "get": {
+    "operationId": "trends_api_trends_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "site",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Site"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Trends"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trends"
+   }
+  }
+ }
+}

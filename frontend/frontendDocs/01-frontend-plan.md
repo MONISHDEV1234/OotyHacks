@@ -63,7 +63,7 @@ So this plan:
 | Images | Canvas/SVG boxes + zoom/pan |
 | Map | MapLibre GL + local PMTiles extract of the Nilgiris + a DEM hillshade (fallback: static hillshade image) |
 | i18n | react-i18next EN + Tamil; Noto Sans Tamil bundled |
-| Contract | Pydantic (`api/schemas.py`) → OpenAPI → `openapi-typescript`; zod checks in dev |
+| Contract | Pydantic (`backend/api/schemas.py`) → OpenAPI → `openapi-typescript`; zod checks in dev |
 | Mocks | MSW (Mock Service Worker) + realistic fixtures (real BirdCLEF/WCS species, Nilgiri sites and elevations) |
 | State | Zustand (global audio player, story mode, what-if toggles) |
 | Tests | Vitest · Playwright (route screenshots + end-to-end demo path) |
@@ -74,7 +74,7 @@ Bucket and chart colours are already validated: see `03-design-system.md`.
 ## Ownership (who directs which agents)
 | | FE-1 (D): experience & design-system owner | FE-2: data-viz, interaction & API owner |
 |---|---|---|
-| Owns | Design tokens, `components/ui`, `components/evidence`, shell, i18n, story mode, presentation mode | `api/` serving layer, contract + fixtures, `features/discover`, charts, live analysis, snapshot build |
+| Owns | Design tokens, `components/ui`, `components/evidence`, shell, i18n, story mode, presentation mode | `backend/api/` serving layer, contract + fixtures, `features/discover`, charts, live analysis, snapshot build |
 | Screens | Overview, **Evidence board**, Inbox, Data health, Story | Feed, **Discovery**, Trust, Ecology, Soundscape explorer, Live analysis |
 | Also | Runs the Adaption jobs (explanations, Tamil, preference pairs) while agents build UI; fact-checks the explanation text against the data | Makes model outputs available through the API: wraps B/C's inference functions for `/api/analyze` |
 | Human-only work | Visual taste review, story script, hero-item choice (with team), pitch | Integration checkpoints, performance and offline tests, merge decisions |
@@ -216,7 +216,7 @@ Each panel has its own error boundary.
 ## Planned code layout
 ```
 ~/Projects/WORK/ooty/
-  api/      main.py, schemas.py, routes/, analyze.py (SSE wrapper), export_snapshot.py
+  backend/api/      main.py, schemas.py, routes/, analyze.py (SSE wrapper), export_snapshot.py
   frontend/web/
     CLAUDE.md            agent rules
     specs/<feature>.md   spec cards

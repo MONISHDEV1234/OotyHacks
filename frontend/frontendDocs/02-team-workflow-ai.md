@@ -8,7 +8,7 @@ Two frontend people, each directing 2–3 AI coding-agent sessions at once. With
 | Title | Experience & design-system owner | Data-viz, interaction & API owner |
 | Owns (only they merge changes here) | `frontend/web/src/styles/`, `frontend/web/src/components/ui/`, `frontend/web/src/components/evidence/`, `frontend/web/src/i18n/`, `features/story`, shell layout | `frontend/web/src/lib/api*.ts`, `frontend/web/src/lib/schemas.ts`, `frontend/web/src/lib/fusion.ts`, `frontend/web/src/mocks/`, `features/discover`, every chart wrapper |
 | Screens | overview, observation (evidence board), inbox, data-health, story, presentation, what-if, compare | feed, discover, trust, ecology, soundscape, analyze, snapshot, feedback loop, lasso, field report |
-| Besides the UI | Runs the Adaption jobs (explanations, Tamil, preference pairs); fact-checks explanation text against the data | Consumes the API built by the backend owner (`../../backendDocs/`); reports contract needs in `REQUESTS.md` |
+| Besides the UI | Runs the Adaption jobs (explanations, Tamil, preference pairs); fact-checks explanation text against the data | Consumes the API built by the backend owner (`../../backend/backendDocs/`); reports contract needs in `REQUESTS.md` |
 | Human-only work | Visual taste review, story script, choosing hero items with the team, pitch | Integration checkpoints, performance and offline tests, merge decisions |
 
 If FE-2 is also needed elsewhere, FE-2's wave-2 cards move to FE-1 in this order: ecology → soundscape → trust.
@@ -21,7 +21,7 @@ If FE-2 is also needed elsewhere, FE-2's wave-2 cards move to FE-1 in this order
   git worktree add ../ooty-evidence -b feat/evidence main
   ```
 - **Folder ownership is the conflict guard.** An agent writes only inside its feature folder (`frontend/web/src/features/<name>/`) plus its spec's test files. If it needs a shared component changed, it writes a request in `frontend/web/REQUESTS.md` (one line: who, what, why) and continues with a local stub. The owner picks it up.
-- **The contract changes only through BE, with FE-2:** BE edits `api/schemas.py` → FE-2 runs `pnpm gen:types` → update fixtures → announce it in the team chat with the diff.
+- **The contract changes only through BE, with FE-2:** BE edits `backend/api/schemas.py` → FE-2 runs `pnpm gen:types` → update fixtures → announce it in the team chat with the diff.
 - Commit messages: `feat(feed): virtualised list + filters`, `fix(evidence): playhead drift`. No AI attribution trailers or footers.
 
 ## Handing a spec card to an agent (prompt template)

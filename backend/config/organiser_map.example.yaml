@@ -1,0 +1,26 @@
+# Copy to backend/config/organiser_map.yaml at 12:10 and fill from data/review/organiser_profile.md
+# (backend/backendDocs/02 § 3). Specs: path_part[i] · csv:<file>:<key col>-><value col> · exif:<tag> · const:<value>
+licence: "organiser terms (team only)"
+attribution: "Ooty Hacks 2026 organisers"
+audio:
+  - glob: "wildlife_audio/**/*.wav"
+    label_from: "path_part[-2]"                       # folder name = label
+    site_from: "csv:metadata.csv:file->site"
+    time_from: "csv:metadata.csv:file->timestamp"
+noise_audio:
+  - glob: "environmental_noise/**/*"
+images:
+  - glob: "camera_traps/**/*.jpg"
+    label_from: "csv:labels.csv:image->species"
+    site_from: "csv:labels.csv:image->camera"
+    device_from: "csv:labels.csv:image->camera"
+    time_from: "exif:DateTimeOriginal"
+tables:
+  species_reference:
+    file: "species_reference.csv"
+    scientific: scientific_name
+    common: common_name
+  acoustic_features:
+    file: "acoustic_features.csv"
+    key: recording_id                   # matched to the audio file stem → adds media_id
+    join_to: audio

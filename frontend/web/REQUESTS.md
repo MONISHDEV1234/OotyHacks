@@ -5,7 +5,7 @@ One line each: who is asked, what, why. The UI works today with the stub describ
 ## Backend / data contract (owner: API)
 | What | Why | Stub in the UI |
 |---|---|---|
-| Publish OpenAPI for `api/schemas.py` | generate `api-types.ts` | types written by hand in `src/lib/types.ts` |
+| Publish OpenAPI for `backend/api/schemas.py` | generate `api-types.ts` | types written by hand in `src/lib/types.ts` |
 | Add `similarity_threshold` to `fusion.closest_known` (or confirm it is `1 − tau_novel`) | "0.41 (threshold 0.62)" line | `1 − tau_novel` from `/api/metrics` |
 | Add `near` / `far` to `metrics.item_scores` | ROC near vs far curves | one ROC (unknown vs known) plus both AUROC numbers |
 | Set `obs_id` on soundscape detections | click a mark → evidence board | mock links a representative observation |
@@ -20,7 +20,7 @@ One line each: who is asked, what, why. The UI works today with the stub describ
 |---|---|
 | Approve not using shadcn/ui, TanStack Table, MapLibre + PMTiles | components and table are hand-written; the site map is a schematic relief (no offline tile extract exists) |
 | Approve the pinned versions in `package.json` | first scaffold |
-| Mock fixtures live in `src/mocks` (TypeScript) rather than `api/fixtures` | frontend work must not touch `api/` |
+| Mock fixtures live in `src/mocks` (TypeScript) rather than `backend/api/fixtures` | frontend work must not touch `backend/api/` |
 | `.env.mock` / `.env.live` replaced by a `define` in `vite.config.ts` | `.gitignore` excludes `.env.*`, so a clone would have started without mocks |
 | Have a Tamil reader check `src/i18n/ta.json` and the mock explanation text | not yet reviewed |
 | Approve the "Night stage" redesign (3D forest backdrop, translucent panels, firefly-lime accent, hub/leaderboard patterns, new palette, Schibsted Grotesk + IBM Plex Mono instead of Inter + JetBrains Mono, top navigation) | asked for by the frontend user; `frontend/frontendDocs/03-design-system.md` updated to match |

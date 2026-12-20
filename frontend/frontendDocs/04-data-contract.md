@@ -1,6 +1,6 @@
 # 04 — Data contract (owner: BE, the backend owner; agreed with FE-2 and A/B/C at H0)
 
-The single source of truth is `api/schemas.py` (Pydantic v2). FastAPI publishes it as OpenAPI; `pnpm gen:types` turns that into `frontend/web/src/lib/api-types.ts`, and `frontend/web/src/lib/schemas.ts` (zod) checks responses in dev mode. The TypeScript below is the **agreed shape**; field names are final once agreed at H0 and change only through BE (with FE-2). Server behaviour for every endpoint is in `../../backendDocs/04-api.md`.
+The single source of truth is `backend/api/schemas.py` (Pydantic v2). FastAPI publishes it as OpenAPI; `pnpm gen:types` turns that into `frontend/web/src/lib/api-types.ts`, and `frontend/web/src/lib/schemas.ts` (zod) checks responses in dev mode. The TypeScript below is the **agreed shape**; field names are final once agreed at H0 and change only through BE (with FE-2). Server behaviour for every endpoint is in `../../backend/backendDocs/04-api.md`.
 
 ## 1. Conventions
 - IDs: `obs_000123`, `clu_007`, `site_S03`, `sc_000045` (soundscape), `job_<uuid>`.
@@ -194,10 +194,10 @@ Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; the final event has 
   "ecology": { "plausibility": 0.7, "elevation_m": 2290, "nearby_records": 0, "flags": ["never_recorded_here"] },
   "explanation": { "en": "…", "ta": "…", "evidence": [], "source": "adaption" }, "references": [] }
 ```
-(Mock values; real species keys come from the training registry (`../../backendDocs/02-data-pipeline.md` § 1, `registry.parquet`).)
+(Mock values; real species keys come from the training registry (`../../backend/backendDocs/02-data-pipeline.md` § 1, `registry.parquet`).)
 
 ## 5a. Types and endpoints for the strategy features
-Added for Discovery Loop, Robustness Lab, Dossier, Ecosystem Pulse and candidate taxa (`../../docs/STRATEGY.md`). Server behaviour: `../../backendDocs/04-api.md` § 4.
+Added for Discovery Loop, Robustness Lab, Dossier, Ecosystem Pulse and candidate taxa (`../../docs/STRATEGY.md`). Server behaviour: `../../backend/backendDocs/04-api.md` § 4.
 ```ts
 interface Job { job: string; kind: 'analyze'|'robustness'|'discovery'|'discovery_register'|'retrain'|'warmup';
   status: 'queued'|'running'|'done'|'error'|'cancelled'|'timeout'; position?: number;
@@ -232,6 +232,6 @@ interface CandidateTaxon { id: string; audio_cluster: string; image_cluster: str
 
 ## 6. Change process
 1. Propose in the team chat (who needs it, why).
-2. BE edits `api/schemas.py`; FE-2 runs `pnpm gen:types`, updates fixtures and `05` if fusion fields change.
+2. BE edits `backend/api/schemas.py`; FE-2 runs `pnpm gen:types`, updates fixtures and `05` if fusion fields change.
 3. Every open agent session runs `pnpm typecheck` and fixes its own code.
 4. Additive changes (new optional fields) are free; renames or removals need both FE owners and the ML owner to agree.

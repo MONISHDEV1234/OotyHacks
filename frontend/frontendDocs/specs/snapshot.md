@@ -2,7 +2,7 @@
 
 | Owner | Tier | Wave | Time box | Route | Folder |
 |---|---|---|---|---|---|
-| FE-2 | P1 | 3 | 45 min | all | `api/export_snapshot.py`, `frontend/web/src/lib/api.ts` |
+| FE-2 | P1 | 3 | 45 min | all | `backend/api/export_snapshot.py`, `frontend/web/src/lib/api.ts` |
 
 **Goal** — if the backend dies on stage, the whole story still runs.
 
