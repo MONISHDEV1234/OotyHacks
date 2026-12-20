@@ -183,7 +183,7 @@ def train_image_heads(cfg: MLConfig, *, epochs: int = 35, lr: float = 2e-3) -> d
         & (~img_idx.get("dedup_dropped", False))
     )
     tr_oe_mask = (img_idx["role"] == "outlier_exposure") & (img_idx["split"] == "train") & (~img_idx.get("dedup_dropped", False))
-    va_k_mask = (img_idx["role"] == "known") & (img_idx["split"] == "val") & (~img_idx["reclassified_noise"])
+    va_k_mask = (img_idx["role"] == "known") & (img_idx["split"] == "val")
 
     classes = sorted(img_idx.loc[tr_k_mask, "species_key"].unique().tolist())
     c2i = {c: i for i, c in enumerate(classes)}
@@ -287,6 +287,11 @@ def train_image_heads(cfg: MLConfig, *, epochs: int = 35, lr: float = 2e-3) -> d
     torch.save({"state_dict": best_state, "classes": classes, "dim": dim}, heads_dir / "image_logreg.pt")
     torch.save({"prototypes": torch.tensor(protos), "classes": classes, "dim": dim}, heads_dir / "image_proto.pt")
 
+    # Also report val metrics excluding WCS no_detection frames (diagnostic only; primary uses all val)
+    det_mask = ~((va_df["source"] == "wcs") & (va_df["no_detection"].astype(bool))).values
+    det_only_f1 = float(f1_score(y_va[det_mask], pred_ens[det_mask], average="macro", zero_division=0)) if det_mask.any() else macro_f1
+    det_only_top1 = float((pred_ens[det_mask] == y_va[det_mask]).mean()) if det_mask.any() else top1
+
     metrics = {
         "n_classes": K,
         "dim": dim,
@@ -294,6 +299,8 @@ def train_image_heads(cfg: MLConfig, *, epochs: int = 35, lr: float = 2e-3) -> d
         "val_logreg_macro_f1": round(best_f1, 4),
         "val_ensemble_macro_f1": round(macro_f1, 4),
         "val_ensemble_top1": round(top1, 4),
+        "val_det_only_macro_f1": round(det_only_f1, 4),
+        "val_det_only_top1": round(det_only_top1, 4),
         "val_photo_acc": round(photo_acc, 4),
         "val_trap_acc": round(trap_acc, 4),
         "per_class_recall": per_class_recall,

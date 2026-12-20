@@ -203,7 +203,7 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
     T_i = float(json.loads((cfg.ml_models_dir / "calib" / "image.json").read_text())["temperature"])
 
     tr_k_i = (img_idx["role"] == "known") & (img_idx["split"] == "train") & (~img_idx["reclassified_noise"])
-    va_k_i = img_idx[(img_idx["role"] == "known") & (img_idx["split"] == "val") & (~img_idx["reclassified_noise"])]
+    va_k_i = img_idx[(img_idx["role"] == "known") & (img_idx["split"] == "val")]
     va_u_i = img_idx[(img_idx["role"] == "val_unknown") & (img_idx["split"] == "val")]
 
     Ek_i = X_img[va_k_i.index.values]
@@ -295,7 +295,7 @@ def run_t10_conformal(cfg: MLConfig, *, alpha: float = 0.10) -> dict[str, Any]:
     classes_i = torch.load(cfg.ml_models_dir / "heads" / "image_logreg.pt", map_location="cpu", weights_only=False)["classes"]
     c2i_i = {c: i for i, c in enumerate(classes_i)}
 
-    va_i = img_idx[(img_idx["role"] == "known") & (img_idx["split"] == "val") & (~img_idx["reclassified_noise"])]
+    va_i = img_idx[(img_idx["role"] == "known") & (img_idx["split"] == "val")]
     logits_i = _score_image_ensemble(cfg, X_img[va_i.index.values])
     probs_i = _softmax(logits_i / T_i)
     y_i = np.array([c2i_i[s] for s in va_i["species_key"]])

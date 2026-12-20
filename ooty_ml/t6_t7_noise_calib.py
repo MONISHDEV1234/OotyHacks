@@ -91,8 +91,10 @@ def run_t6_noise_gate(cfg: MLConfig) -> dict[str, Any]:
     # Image noise gate: MegaDetector no_detection + quality -> animal vs empty
     img_idx = pd.read_parquet(cfg.gold_labels_dir / "image_labels_clean.parquet")
     iq = pd.read_parquet(cfg.quality_dir / "image_quality.parquet").drop_duplicates("item_id")
-    img_m = img_idx.merge(iq[["item_id", "laplacian_var", "brightness", "is_ir", "box_conf", "box_area_frac"]], on="item_id", how="left").fillna(0.0)
     iq_cols = ["box_conf", "box_area_frac", "laplacian_var", "brightness", "is_ir"]
+    img_m = img_idx.drop(columns=[c for c in iq_cols if c in img_idx.columns]).merge(
+        iq[["item_id", *iq_cols]], on="item_id", how="left"
+    ).fillna(0.0)
     X_iq = img_m[iq_cols].values.astype(np.float32)
     iq_mean = X_iq.mean(axis=0, keepdims=True)
     iq_std = np.maximum(X_iq.std(axis=0, keepdims=True), 1e-6)
@@ -106,17 +108,31 @@ def run_t6_noise_gate(cfg: MLConfig) -> dict[str, Any]:
 
     img_clf = LogisticRegression(max_iter=500, class_weight="balanced", random_state=cfg.seed)
     img_clf.fit(X_iq_n[img_tr & (y_img_bio >= 0)], y_img_bio[img_tr & (y_img_bio >= 0)])
-    img_pred_va = img_clf.predict(X_iq_n[img_va & (y_img_bio >= 0)])
-    iprec, irec, _, _ = precision_recall_fscore_support(
-        1 - y_img_bio[img_va & (y_img_bio >= 0)], 1 - img_pred_va, average="binary", zero_division=0
-    )
+
+    # Tune tau_image_noise on val to maximise noise F1 with known-animal recall >= 0.95
+    va_valid = img_va & (y_img_bio >= 0)
+    p_inoise_va = img_clf.predict_proba(X_iq_n[va_valid])[:, 0]
+    y_inoise_va = 1 - y_img_bio[va_valid]
+    best_itau, best_if1 = 0.5, -1.0
+    for tau in np.linspace(0.20, 0.95, 76):
+        pred_n = (p_inoise_va >= tau).astype(int)
+        animal_rec = float(((1 - pred_n)[y_inoise_va == 0] == 1).mean()) if (y_inoise_va == 0).any() else 1.0
+        _, _, f1_t, _ = precision_recall_fscore_support(y_inoise_va, pred_n, average="binary", zero_division=0)
+        if animal_rec >= 0.95 and f1_t > best_if1:
+            best_if1 = float(f1_t)
+            best_itau = float(tau)
+    if best_if1 < 0:
+        best_itau = 0.90
+    ipred_n = (p_inoise_va >= best_itau).astype(int)
+    iprec, irec, if1, _ = precision_recall_fscore_support(y_inoise_va, ipred_n, average="binary", zero_division=0)
+    ianimal_rec = float(((1 - ipred_n)[y_inoise_va == 0] == 1).mean()) if (y_inoise_va == 0).any() else 1.0
 
     ng_dir = cfg.ml_models_dir / "noise_gate"
     ng_dir.mkdir(parents=True, exist_ok=True)
     with (ng_dir / "audio_noise_gate.pkl").open("wb") as f:
         pickle.dump({"clf": clf, "q_mean": q_mean, "q_std": q_std, "qual_cols": qual_cols, "tau_noise": best_tau}, f)
     with (ng_dir / "image_noise_gate.pkl").open("wb") as f:
-        pickle.dump({"clf": img_clf, "q_mean": iq_mean, "q_std": iq_std, "qual_cols": iq_cols}, f)
+        pickle.dump({"clf": img_clf, "q_mean": iq_mean, "q_std": iq_std, "qual_cols": iq_cols, "tau_noise": best_itau}, f)
 
     res = {
         "audio_tau_noise": round(best_tau, 4),
@@ -124,8 +140,11 @@ def run_t6_noise_gate(cfg: MLConfig) -> dict[str, Any]:
         "audio_val_noise_recall": round(float(rec), 4),
         "audio_val_noise_f1": round(float(f1), 4),
         "insect_chorus_biological_rate": round(ins_bio_rate, 4),
+        "image_tau_noise": round(best_itau, 4),
         "image_noise_precision": round(float(iprec), 4),
         "image_noise_recall": round(float(irec), 4),
+        "image_noise_f1": round(float(if1), 4),
+        "image_known_animal_recall": round(ianimal_rec, 4),
     }
     (cfg.val_reports_dir / "t6_noise_gate.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     return res
@@ -188,7 +207,7 @@ def run_t7_calibration(cfg: MLConfig) -> dict[str, Any]:
     lin_i.eval()
     protos_i = i_pr["prototypes"].numpy()
 
-    va_i = img_idx[(img_idx["role"] == "known") & (img_idx["split"] == "val") & (~img_idx["reclassified_noise"])]
+    va_i = img_idx[(img_idx["role"] == "known") & (img_idx["split"] == "val")]
     X_va_i = X_img[va_i.index.values]
     y_va_i = np.array([c2i_i[s] for s in va_i["species_key"]])
     with torch.no_grad():

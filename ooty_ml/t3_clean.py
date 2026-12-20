@@ -59,9 +59,14 @@ def run_t3(cfg: MLConfig) -> dict[str, Any]:
 
     aud_idx["cleanlab_issue"] = aud_idx["item_id"].astype(str).isin(aud_issues_ids)
 
-    # 3. Images: MegaDetector empty-frame re-check for WCS known frames + cleanlab on image known train
+    # 3. Images: MegaDetector empty-frame re-check for WCS known TRAIN frames ONLY (never filter val/test!)
     img_idx = img_idx.copy()
-    wcs_empty_reclass = (img_idx["source"] == "wcs") & (img_idx["role"] == "known") & (img_idx["no_detection"].astype(bool))
+    wcs_empty_reclass = (
+        (img_idx["source"] == "wcs")
+        & (img_idx["role"] == "known")
+        & (img_idx["split"] == "train")
+        & (img_idx["no_detection"].astype(bool))
+    )
     img_idx["reclassified_noise"] = wcs_empty_reclass
     n_wcs_reclass = int(wcs_empty_reclass.sum())
 

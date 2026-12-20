@@ -11,6 +11,7 @@ from ooty_ml.config import load_ml_config
 from ooty_ml.evaluate import evaluate_split
 from ooty_ml.intake import run_intake
 from ooty_ml.predict import predict_path
+from ooty_ml.stage_b import run_stage_b
 from ooty_ml.t0_t1 import run_t0, run_t1
 from ooty_ml.t2_ab import run_t2_ab
 from ooty_ml.t2_embed import run_post_t2_cosine_dedup, run_t2_audio, run_t2_images
@@ -49,6 +50,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ("t13", "Discovery clustering (GCD vs HDBSCAN) + emb-explorer export"),
         ("t14", "Discovery Loop few-shot demo"),
         ("t17", "Export models/registry.json"),
+        ("stage-b", "Run Stage B keep-if-better upgrades and write ablation.md"),
         ("run-stage-a", "Run T2-ab through T14 and T17 (never T15)"),
     ):
         sub.add_parser(name, help=hlp)
@@ -88,6 +90,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "t13": run_t13_discovery,
         "t14": run_t14_discovery_loop_demo,
         "t17": run_t17_export,
+        "stage-b": run_stage_b,
     }
     if args.cmd in simple_map:
         res = simple_map[args.cmd](cfg)

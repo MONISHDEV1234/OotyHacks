@@ -118,7 +118,7 @@ def evaluate_split(cfg: MLConfig, *, split: str, out_dir: Path) -> dict[str, Any
     lin_i.eval()
     c2i_i = {c: i for i, c in enumerate(i_lr["classes"])}
 
-    ki_sub = img_idx[(img_idx["role"] == "known") & (img_idx["split"] == split) & (~img_idx["reclassified_noise"])]
+    ki_sub = img_idx[(img_idx["role"] == "known") & (img_idx["split"] == split)]
     if not ki_sub.empty:
         X_ki = X_img[ki_sub.index.values]
         with torch.no_grad():

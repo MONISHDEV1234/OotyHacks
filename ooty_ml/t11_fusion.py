@@ -10,6 +10,8 @@ import pandas as pd
 import torch
 
 from ooty_ml.config import MLConfig
+from ooty_ml.encoders import l2_normalize, load_bioclip2, load_perch2_onnx
+from ooty_ml.t2_embed import _load_audio_mono, _slice_windows
 from ooty_ml.t8_t10_openset import _score_audio_ensemble, _score_image_ensemble
 
 
@@ -204,6 +206,15 @@ def run_t11_fusion(cfg: MLConfig) -> dict[str, Any]:
             nlls.append(-float(np.log(max(p[y_true], 1e-12))))
         return {"acc": round(float(np.mean(accs)), 4), "nll": round(float(np.mean(nlls)), 4)}
 
+    def _eval_single(which: str) -> dict[str, float]:
+        accs, nlls = [], []
+        for y_true, ea_u, _, ei_u, _ in pairs:
+            e = (ea_u if which == "audio" else ei_u) + 1e-6
+            p = e / e.sum()
+            accs.append(1.0 if int(p.argmax()) == y_true else 0.0)
+            nlls.append(-float(np.log(max(p[y_true], 1e-12))))
+        return {"acc": round(float(np.mean(accs)), 4), "nll": round(float(np.mean(nlls)), 4)}
+
     best_lam = 0.5
     best_nll = 1e9
     for lam_c in (0.0, 0.25, 0.5, 0.75, 1.0):
@@ -213,11 +224,64 @@ def run_t11_fusion(cfg: MLConfig) -> dict[str, Any]:
             best_lam = lam_c
 
     ablation = {
+        "audio_only": _eval_single("audio"),
+        "image_only": _eval_single("image"),
         "static_sum": _eval_fusion(False, False, 0.0),
         "qmf_sum": _eval_fusion(True, False, best_lam),
         "tmc_only": _eval_fusion(False, True, 0.0),
         "tmc_qmf": _eval_fusion(True, True, best_lam),
     }
+
+    # Evaluate real synchronized SmartWilds audio+camera pairs on disk (unlabelled field check)
+    sw_summary: dict[str, Any] = {"n_pairs": 0}
+    sw_idx_p = cfg.data_cfg.bronze_dir / "smartwilds" / "meta" / "index.parquet"
+    if sw_idx_p.exists():
+        sw_df = pd.read_parquet(sw_idx_p)
+        sw_base = cfg.data_cfg.bronze_dir / "smartwilds"
+        sw_df["local_file"] = sw_df.apply(
+            lambda r: sw_base / ("audio" if r["modality"] == "audio" else "camera") / str(r["path"]), axis=1
+        )
+        sw_ex = sw_df[sw_df["local_file"].map(lambda p: p.exists())]
+        aud_by_h = sw_ex[sw_ex["modality"] == "audio"].groupby("hour_key")["local_file"].first().to_dict()
+        cam_by_h = sw_ex[sw_ex["modality"] == "camera"].groupby("hour_key")["local_file"].first().to_dict()
+        shared_hours = sorted(set(aud_by_h.keys()) & set(cam_by_h.keys()))[:25]
+        if shared_hours:
+            from PIL import Image
+
+            p2 = load_perch2_onnx()
+            dev = "cuda" if torch.cuda.is_available() else "cpu"
+            b2, preprocess = load_bioclip2(cfg.pretrained_dir, device=dev)
+            conflicts, unc_vals = [], []
+            for hk in shared_hours:
+                y32 = _load_audio_mono(aud_by_h[hk], 32000)
+                wins = _slice_windows(y32, 32000, win_s=5.0, hop_s=5.0, max_windows=4)
+                bx = np.stack([w[1] for w in wins]).astype(np.float32)
+                e_a_emb, _ = p2.ort_session.run(["embedding", "label"], {"inputs": bx})
+                la = _score_audio_ensemble(cfg, l2_normalize(e_a_emb)).max(axis=0)
+                with Image.open(cam_by_h[hk]) as raw:
+                    ti = preprocess(raw.convert("RGB")).unsqueeze(0).to(dev)
+                    if dev == "cuda":
+                        ti = ti.half()
+                    with torch.no_grad():
+                        e_i_emb = l2_normalize(b2.encode_image(ti).float().cpu().numpy())
+                li = _score_image_ensemble(cfg, e_i_emb)[0]
+                ea_u = np.zeros(K_u, dtype=np.float64)
+                ea_u[a_to_u] = np.exp(np.clip(la, -10.0, 10.0))
+                ei_u = np.zeros(K_u, dtype=np.float64)
+                ei_u[i_to_u] = np.exp(np.clip(li, -10.0, 10.0))
+                ba, u_a = tmc_opinion(ea_u, 0.8)
+                bi, u_i = tmc_opinion(ei_u, 0.8)
+                _, u_f, c_f = dempster_combine(ba, u_a, bi, u_i)
+                conflicts.append(c_f)
+                unc_vals.append(u_f)
+            del p2, b2
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+            sw_summary = {
+                "n_pairs": len(shared_hours),
+                "mean_conflict": round(float(np.mean(conflicts)), 4),
+                "mean_uncertainty": round(float(np.mean(unc_vals)), 4),
+            }
 
     fusion_dir = cfg.ml_models_dir / "fusion"
     fusion_dir.mkdir(parents=True, exist_ok=True)
@@ -235,6 +299,7 @@ def run_t11_fusion(cfg: MLConfig) -> dict[str, Any]:
         "image_classes": i_classes,
         "shared_val_species": shared_spp,
         "n_simulated_pairs": len(pairs),
+        "smartwilds_real_pairs": sw_summary,
         "ablation": ablation,
     }
     (fusion_dir / "fusion_params.json").write_text(json.dumps(params, indent=2) + "\n", encoding="utf-8")
