@@ -38,6 +38,9 @@ Thumbs.db
 .claude/
 *.local.*
 
+# local progress logbook (RULES.md § 0.1): never pushed, anywhere in the repo
+progress.md
+
 # documents shared outside git
 *.pdf
 
