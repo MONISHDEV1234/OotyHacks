@@ -33,6 +33,7 @@ Every paper below was checked against its arXiv / conference listing. The "Use i
 | [06_Explainability.md](06_Explainability.md) | Grad-CAM, background shortcuts, interpretable gates |
 | [07_Datasets.md](07_Datasets.md) | SmartWilds and the other datasets in the papers |
 | [08_SOTA_Tools_Benchmarks.md](08_SOTA_Tools_Benchmarks.md) | Perch 2.0, SpeciesNet, MegaDetector v6, BioCLIP 2, Open-Insect, BirdCLEF 2024 (Western Ghats), Agile Modeling, conformal open-set, edge deployment |
+| [09_Base_Data_Taxonomy_Embeddings.md](09_Base_Data_Taxonomy_Embeddings.md) | Base data sources and splits, full taxonomy of all 80 species, emb-explorer view, model results with evidence, audit trail |
 
 ## Caveats
 - Several numbers in later files come from paper abstracts. Figures marked *(unverified)* came from third-party summaries. Check them against the PDF before putting them on a slide.
