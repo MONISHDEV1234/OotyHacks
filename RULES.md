@@ -1,0 +1,213 @@
+# RULES — Ooty Hacks 2026 · Mission 02 "Beyond the Canopy"
+
+The rules everyone follows in this repo: **every teammate and every AI coding agent** (Claude Code, Codex, Cursor, Copilot…), in every folder: data, models, backend, frontend, docs.
+
+**Precedence:** this file (section 0 first) → folder rules (`frontendDocs/agent-rules.md` → `web/CLAUDE.md`) → spec cards and source specs → anything else. If two rules conflict, stop and ask the owner of the area (section 2). The organisers' rules beat everything here.
+
+---
+
+## 0. Core working rules (set by Piyush — apply to every AI agent and every person)
+
+1. **Progress logbook — `progress.md`, append-only.** After every task (and at least once per working session), the AI appends a new entry at the **bottom** of `progress.md`, in the format given at the top of that file. It **never deletes, edits, reorders or rewrites** earlier entries, including its own. A mistake in an old entry is fixed by appending a new "Correction" entry that points to it. Every commit that changes `progress.md` must only add lines (check with `git diff progress.md`: no `-` lines).
+2. **No AI attribution or credentials in the repo.** The AI must never appear as an author or contributor:
+   - no `Co-Authored-By:` trailers, no "Generated with …" lines, no AI names or emails in commits, PRs, code comments or docs;
+   - never change `git config` (`user.name`, `user.email`), never commit with an AI or bot identity — commits use the human's own git identity;
+   - never add an AI's tokens, API keys, account names or config files (e.g. agent settings folders) to the repo.
+3. **Re-read the rules regularly.** The AI re-reads this file in full: at the start of every session, **every 10 prompts**, after any context reset or summary, and **before every commit or push**. Each time, it checks its recent work against the rules, fixes anything that breaks them, and notes "rules re-read, N issues fixed" in its next `progress.md` entry.
+4. **Only relevant files go into the repo.**
+   - **No stray docs:** no new markdown/notes/summaries/reports beyond `README.md`, unless a person asks for that specific document. The agreed docs already in the repo (`README.md`, `RULES.md`, `CLAUDE.md`, `AGENTS.md`, `progress.md`, `research.md`, `dataExtraction/`, `frontendDocs/`, `backendDocs/`, `docs/`) may be updated when the work changes them; nothing new is added next to them without a request.
+   - **Never commit files that are bad practice to push:** `.env` and any secrets (`*.pem`, `*.key`, `kaggle.json`, tokens), datasets and model weights (`data/`, `models/`, `*.pt`, `*.pth`, `*.onnx`, `*.npy`), dependency and build folders (`node_modules/`, `.venv/`, `dist/`, `build/`), caches (`__pycache__/`, `.pytest_cache/`, `.ruff_cache/`, `.ipynb_checkpoints/`), logs (`*.log`), OS/editor junk (`.DS_Store`, `Thumbs.db`, `.idea/`, `.vscode/`), local agent settings (`.claude/`, `*.local.*`), screenshots and test output (`web/shots/`, `coverage/`, `playwright-report/`), and any file over 10 MB. `.gitignore` lists these; keep it up to date.
+   - Run `git status` and read the staged file list before every commit.
+5. **Stay in your lane: frontend or backend, not both.**
+   - A person (or AI session) on the **frontend** works only in `web/` and `frontendDocs/`.
+   - A person (or AI session) on the **backend** works only in `api/`, `ooty_data/`, `ooty_models/`, `ooty_models_stub/`, `config/`, `dataExtraction/` and `backendDocs/`. Within the backend, `ooty_models/` belongs to the ML owners (B, C); the backend owner reaches it only through `backendDocs/03-ml-boundary.md`.
+   - **Only someone explicitly assigned to integration** may change both sides, and they say so at the start of their `progress.md` entry ("role: integration"). Everyone else who needs something from the other side writes it in `REQUESTS.md` instead.
+6. **The AI does not commit, push, merge or delete without a person asking** for that specific action. It never force-pushes and never rewrites history.
+7. **The AI tells the truth about its work:** if tests failed or a step was skipped, it says so in its report and in `progress.md`. It never claims something works without having run it.
+8. **No secrets or private data in prompts, logs or `progress.md`** — describe what was done, never paste keys, passwords, emails or raw organiser data.
+
+---
+
+## 1. Product rules (never break these)
+
+These are what the judges score. Breaking one makes the project wrong, not just untidy.
+
+1. **The bucket comes first. Never force a species name.** Every observation is exactly one of: Known species · Unfamiliar biological · Noise / false trigger · Ambiguous. For Unfamiliar and Ambiguous items, a species may appear only as "closest known: X, similarity 0.41 (threshold 0.62) — not a match" or as "candidates: A or B".
+2. **Every claim shows its evidence:** the audio region, the image box, the ecology record, the taxonomy or the nearest references. No claim without something the user can click and check.
+3. **Uncertainty is always visible:** a calibrated %, a High/Medium/Low band, and for Ambiguous items what would resolve them. Never a bare percentage.
+4. **A missing modality is a normal state, not an error.** Its fusion weight is 0 and the UI says so.
+5. **The ecology prior only flags. It never changes a bucket and never hides an observation.** A range anomaly might be the discovery.
+6. **Test-unknown species stay sealed.** Never use them to train, tune, pick thresholds, choose models or design prompts. Validation-unknowns exist for that.
+7. **Be honest about the data.** Simulated audio–image pairs are labelled "simulated" everywhere. Precomputed results are not presented as live. The leakage caveat goes on the slides: "unknown" means unknown to our trained heads, not necessarily to the pretrained encoders.
+8. **No invented numbers.** Every number in the UI, slides or README comes from a file the pipeline wrote (`data/gold/…`, `metrics.json`) and can be regenerated by a script. Estimates are marked "(est.)", and unconfirmed facts are marked "(verify)".
+9. **Adaption output is grounded and labelled.** Generated text may only state species, numbers and places present in its input evidence. Every generated row is marked synthetic. Shown explanations say "Written with Adaption, checked against the data".
+
+---
+
+## 2. Team and ownership
+
+| Role | Person | Owns (only they merge changes here) |
+|---|---|---|
+| A — data and evaluation | *(name)* | `ooty_data/` extraction (`core/`, `sources/`, `build/`), `config/`, splits, manifests, `make eval`, `metrics.json`, `dataExtraction/` |
+| B — audio | *(name)* | `ooty_models/audio/`: Perch embeddings, audio heads, noise gate, self-training, AnimalCLAP/BioLingual |
+| C — vision and fusion | *(name)* | `ooty_models/vision/`, `ooty_models/fusion/`: MegaDetector, BioCLIP 2, fusion and bucket rules, clustering |
+| D — Adaption and frontend lead (FE-1) | *(name)* | Adaption jobs, `web/` design system, shared components, i18n, story mode |
+| BE — backend | *(name)* | `api/` (including `api/schemas.py` = the data contract), `ooty_data/silver` + `ooty_data/gold`, `ooty_models_stub/`, media, snapshot, `backendDocs/` |
+| FE-2 — data-viz and API client | *(name)* | `web/src/lib/`, mocks, charts, live-analysis UI |
+| Everyone | — | `research.md`: each person edits only their own section |
+
+**Changes that need more than one person:**
+- **The data contract** (`api/schemas.py`) changes only through BE, agreed with FE-2: FE-2 regenerates the types, BE updates the fixtures, tell the team.
+- **The ML boundary** (`backendDocs/03-ml-boundary.md`) changes only with both BE and the ML owner signing.
+- **Fusion and bucket rules** change only through C, and `frontendDocs/05-fusion-and-buckets.md` is updated *first*, because the browser re-implements them.
+- **Species splits** change only through A, with team sign-off and a new split hash.
+- **Pinned dependency versions** change only through the area owner.
+
+---
+
+## 3. Repository layout
+
+```
+RULES.md  CLAUDE.md  AGENTS.md  progress.md  research.md  .env.example  .gitignore
+README.md
+dataExtraction/   frontendDocs/   backendDocs/   docs/   # specs and research
+config/           # sources.yaml, splits.yaml, organiser_map.yaml   (A)
+ooty_data/        # extraction + cleaning package                   (A)
+ooty_models/      # audio/, vision/, fusion/, discovery/            (B, C)
+ooty_models_stub/ # fake ML interface for development              (BE)
+api/              # FastAPI: contract, routes, live analysis        (BE)
+web/              # React + TypeScript dashboard                    (FE-1, FE-2)
+data/   models/   # local only, git-ignored: never commit
+```
+
+---
+
+## 4. Git workflow
+
+- **Remote:** `github.com/Poorna36/OotyHacks`. Local copy: `~/Projects/WORK/ooty`.
+- **Branches:**
+  - `main` = always runs the demo.
+  - `research` = docs and research (merged into `main` at H0).
+  - Work branches are `feat/<area>-<thing>`, `fix/<area>-<thing>` or `docs/<thing>`, created from `main`.
+- **One task = one branch = one worktree = one agent session.** Example: `git worktree add ../ooty-feed -b feat/web-feed main`.
+- **Merging:**
+  - `git pull --rebase` before you push.
+  - The area owner merges after review, with tests green.
+  - Merge at the 2-hourly checkpoints, or sooner if the change is small.
+- **Never** force-push `main` or `research`, rewrite shared history, or commit straight to `main` during the event (outside the merge step).
+- **Commit messages:** conventional style, e.g. `feat(audio): prototype head`, `fix(api): cursor paging`, `docs(rules): …`. One logical change per commit. **No AI attribution trailers or footers.**
+- **Never commit:**
+  - `.env` or `kaggle.json`, or any key or token
+  - `data/` or `models/`
+  - audio or image datasets
+  - organiser data
+  - files over 10 MB
+  - notebooks with outputs that contain data
+
+  The `.gitignore` blocks the usual ones. Check `git status` before every commit.
+
+---
+
+## 5. Secrets, privacy and data protection
+
+1. Keys live only in `.env` (copy `.env.example`). They are never pasted into chat, AI prompts, issues, commits, screenshots or slides.
+2. **AI agents never open, print or edit `.env` or `kaggle.json`.** They read `.env.example` for variable names.
+3. Requests to outside services use the generic User-Agent `ooty-hacks-research/0.1`, never names or emails.
+4. **Organiser data stays inside the team.** Don't upload it to public services or paste raw rows into AI chats. Share schemas, profiles and summaries instead, unless the organisers' terms allow more.
+5. **No photos of people:** camera-trap frames with a `human` annotation are excluded at download, and the detector's person boxes are never shown.
+6. If a secret leaks into a commit: tell the team at once, revoke the key, then clean the history (the owner of the key does this).
+
+---
+
+## 6. Data rules
+
+1. **Bronze is read-only.** Raw files stay exactly as downloaded. All cleaning happens in silver, with a reason recorded for each change.
+2. **One manifest row per file:** hash, source, licence, attribution, split. If it isn't in the manifest, it doesn't exist.
+3. **Licences travel with the data:**
+   - Never re-host BirdCLEF or ESC-50 audio, or non-commercial (NC) photos.
+   - Cite the GBIF download DOI.
+   - Never redistribute IUCN data.
+   - Credit WCS/LILA, SmartWilds, iNaturalist photographers and Xeno-canto recordists.
+4. **Fixed seed `2026` everywhere.** The splits are frozen after the 10-minute sign-off, and their hash goes in the run record.
+5. **Quarantine bad rows, never silently drop them.** They are counted on the Data Health page.
+6. **Names:** keep every source name, its match type and the accepted GBIF key. Flagged matches need a person's decision. Display the eBird/IUCN name.
+7. **Downloads are polite and resumable:** per-host limits, backoff on 429/5xx, `.part` files, a retry list. Always run `--limit 2` first.
+8. When you confirm a "(verify)" item, update its doc in the same commit.
+
+---
+
+## 7. Machine-learning rules
+
+1. **Encoders stay frozen** (Perch 2.0, BioCLIP 2, MegaDetector, AnimalCLAP/BioLingual). We train only small heads on cached embeddings, so retraining on organiser data takes minutes.
+2. **Order matters:** calibrate first, then choose open-set scores and thresholds on validation-unknowns, then run the test-unknowns once for the reported numbers.
+3. **Every reported metric comes from `make eval`**, which writes `metrics.json` with the git commit, config hash, split hash and seed. Near and far unknowns are always reported separately.
+4. **Ablations are logged** (on/off, numbers, commit) in `metrics.json`. No ablation result is quoted unless it is logged.
+5. **One GPU job at a time on the RTX 5050:** fp16, peak VRAM under 7 GB, models loaded once. Check the queue before you start a long run.
+6. Record every model's revision (commit SHA or release) in the models manifest. Never "latest" without a recorded revision.
+7. Before any model output reaches the UI, it passes the bucket rules in `frontendDocs/05-fusion-and-buckets.md`. No component may bypass them.
+
+---
+
+## 8. Code standards
+
+- **Python 3.12:**
+  - type hints, `ruff` clean, `pytest` green
+  - no network calls inside tests
+  - config in YAML, secrets in `.env`, logs in JSONL
+  - command-line tools run as `python -m <package> <command>`
+- **Frontend:** follow `frontendDocs/agent-rules.md` (TypeScript strict, `pnpm verify`, tokens and shared components only, i18n, no CDN).
+- **API:** the Pydantic models in `api/schemas.py` are the contract. Every endpoint is typed and listed in `frontendDocs/04-data-contract.md`.
+- Keep functions small and pure where possible, especially the split, fusion and metric code (they are tested against fixtures).
+
+---
+
+## 9. Definition of done (any task)
+
+- [ ] The tests or verify command pass (`pytest` · `pnpm verify`).
+- [ ] The spec card's or source spec's acceptance criteria are met.
+- [ ] The docs are updated if behaviour, a contract, a rule or a number changed.
+- [ ] Numbers are cross-checked against the generated files (never typed by hand).
+- [ ] UI work has screenshots attached (`pnpm shot <route>`).
+- [ ] The area owner reviewed it (target: 10 minutes or less).
+- [ ] Nothing secret or large is staged.
+
+---
+
+## 10. Rules for AI coding agents
+
+1. Before writing anything, read this file, then your area's rules and the spec card or source spec for your task.
+2. **Stay inside your folder or worktree.** Need a shared change? Add one line to `REQUESTS.md` in your area (who, what, why), work on with a local stub, and say so in your report.
+3. **Don't invent:**
+   - library APIs or function signatures (check the pinned version's docs)
+   - data, numbers, citations, species facts or test results
+
+   If you can't confirm something, write "(verify)" and say so.
+4. Don't download datasets or model weights, or run long GPU jobs, unless your task says to. Never touch `.env`, keys or organiser raw data.
+5. Don't push, merge or force anything. A person reviews and merges. No AI attribution in commits.
+6. Keep diffs small and on-task. No drive-by refactors and no new dependencies without the owner.
+7. Finish with a report: what you did, the files you changed, the test/verify output, anything stubbed or skipped, and open questions.
+
+---
+
+## 11. Event-day rules
+
+| When | Rule |
+|---|---|
+| Before the start | Accounts, keys and downloads done (see `dataExtraction/02-credentials-and-setup.md`). Confirm with the organisers that pre-downloading public data is allowed |
+| H0–H1 | Agree the data contract and the fusion rules; merge `research` into `main`; set up `web/` and `ooty_data/` |
+| Every 2 h (H2, H4, …) | Checkpoint: merge what passed review; `main` must build and pass the demo path; if it's red, everyone fixes it before new work; one-line status in the team chat |
+| 12:00 | **Organiser data: everyone on it, 2-hour time box** (`dataExtraction/sources/O1-organiser-data.md`) |
+| H10 | First real gold export reaches the dashboard |
+| H17 | Pick the hero observations together |
+| **H19** | **Feature freeze:** bug fixes only, then the snapshot build, the backup demo video and the projector check |
+| Last hour | No code changes. Slides, README, final push |
+
+Blockers: say so in the team chat within 15 minutes, with what you tried. Decisions go into the relevant doc and the commit message, not only into chat.
+
+---
+
+## 12. Fair play
+
+- Follow the organisers' rules. Pretrained models and public datasets are allowed only with credit; every source is listed in `research.md` § P23 and on the slides.
+- Show what is live, what is precomputed and what is simulated. Don't claim results we didn't measure.
+- Respect licences and the privacy of everyone appearing in any data.

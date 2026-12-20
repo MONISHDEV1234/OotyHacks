@@ -1,0 +1,49 @@
+# Copy to ../config/splits.yaml. Rules are explained in ../dataExtraction/04-names-and-splits.md.
+seed: 2026
+
+audio:
+  known: { count: 40, min_good_clips: 25, min_recordists: 3, cap: 25, split: [0.6, 0.2, 0.2] }
+  unknown_candidate: { min_good_clips: 10, min_recordists: 2, cap: 25 }
+  test_unknown: { near: 6, far: 6, reserve_endemics: 2 }
+  val_unknown: { near: 2, far: 2, genus_disjoint_from_test: true }
+  aux: { max_species: 60, cap: 10, exclude_unknown_genera: true }
+  good_rating_min: 3
+  prefer_max_duration_s: 60
+  endemics:                       # Western Ghats / Nilgiri endemics to look for in BirdCLEF (edit freely; matched on the GBIF accepted key, so synonyms are fine)
+    - Anthus nilghiriensis        # Nilgiri Pipit
+    - Eumyias albicaudatus        # Nilgiri Flycatcher
+    - Montecincla cachinnans      # Nilgiri Laughingthrush
+    - Columba elphinstonii        # Nilgiri Wood-Pigeon
+    - Sholicola major             # Nilgiri Sholakili
+    - Sholicola albiventris       # White-bellied Sholakili
+    - Ochromela nigrorufa         # Black-and-orange Flycatcher
+    - Montecincla fairbanki       # Palani Laughingthrush
+    - Schoenicola platyurus       # Broad-tailed Grassbird
+    - Ocyceros griseus            # Malabar Grey Hornbill
+    - Psilopogon viridis          # White-cheeked Barbet
+    - Psittacula columboides      # Malabar Parakeet
+
+images:
+  known_wcs:
+    - { key: sambar, scientific: Rusa unicolor, cap: 150 }
+    - { key: wild_boar, scientific: Sus scrofa, cap: 150 }
+    - { key: indian_muntjac, scientific: Muntiacus muntjak, cap: 150 }
+    - { key: asian_elephant, scientific: Elephas maximus, cap: 150 }
+    - { key: tiger, scientific: Panthera tigris, cap: 150 }
+    - { key: asian_palm_civet, scientific: Paradoxurus hermaphroditus, cap: 150 }
+  known_inat:
+    - { key: nilgiri_tahr, scientific: Nilgiritragus hylocrius, cap: 100, widen_country: false }
+    - { key: nilgiri_langur, scientific: Semnopithecus johnii, cap: 100 }
+    - { key: indian_giant_squirrel, scientific: Ratufa indica, cap: 100 }
+    - { key: gaur, scientific: Bos gaurus, cap: 100, verbatim_filter: "Bos gaurus" }
+  val_unknown:
+    - { key: southern_pig_tailed_macaque, scientific: Macaca nemestrina, cap: 100 }
+    - { key: malayan_porcupine, scientific: Hystrix brachyura, cap: 100 }
+    - { key: mainland_serow, scientific: Capricornis sumatraensis, cap: 100 }
+  test_unknown:
+    - { key: leopard, scientific: Panthera pardus, cap: 100, kind: near }
+    - { key: leopard_cat, scientific: Prionailurus bengalensis, cap: 100, kind: near }
+    - { key: small_indian_civet, scientific: Viverricula indica, cap: 100, kind: near }
+    - { key: dhole, scientific: Cuon alpinus, cap: 100, kind: far }
+  noise: { empty_day: 300, empty_night: 300, exclude_human: true }
+  location_split: [0.6, 0.2, 0.2]

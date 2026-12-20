@@ -1,0 +1,45 @@
+# secrets
+.env
+.env.*
+!.env.example
+kaggle.json
+*.pem
+*.key
+# data and model weights
+data/
+models/
+*.pt
+*.pth
+*.onnx
+*.npy
+*.safetensors
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+# node / builds
+node_modules/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+web/shots/
+# logs, OS and editor files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# local agent settings
+.claude/
+*.local.*
+
+# documents shared outside git
+*.pdf
+
+# generated snapshot (contains dataset media: never commit)
+web/public/snapshot/
