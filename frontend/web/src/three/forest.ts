@@ -6,6 +6,7 @@
 import * as T from 'three';
 import { INK } from '@/lib/buckets';
 import { readLevel } from '@/lib/player';
+import { Flocks } from './birds';
 
 const VERT = /* glsl */ `
   #ifdef INST
@@ -79,6 +80,7 @@ export class Forest {
   private raf = 0; private frame = 0; private clock = { t0: performance.now(), getElapsedTime: () => (performance.now() - this.clock.t0) / 1000 };
   private mx = 0; private my = 0; private px = 0; private py = 0;
   private want = 1; private shown = 1; private lv = 0;
+  private birds: Flocks;
 
   constructor(private canvas: HTMLCanvasElement, private opts: { reduced: boolean; intensity?: number }) {
     this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
@@ -188,6 +190,10 @@ export class Forest {
     const ringLines = new T.LineSegments(rg, ringMat); ringLines.renderOrder = 2;
     this.scene.add(ringLines);
 
+    // flocks of hologram birds crossing at random times (disposed with the scene)
+    this.birds = new Flocks(holo.clone().lerp(green, 0.3), height);   // a touch of green sets them apart; truly random timing
+    this.scene.add(this.birds.object);
+
     window.addEventListener('pointermove', this.pointer);
     window.addEventListener('resize', this.resize);
     window.addEventListener('scroll', this.still, { passive: true });
@@ -219,7 +225,9 @@ export class Forest {
     if (this.frame++ % 2) return;
     this.shown += (this.target() - this.shown) * 0.06;
     this.lv += (readLevel().level - this.lv) * 0.3;
-    this.draw(this.clock.getElapsedTime(), this.lv);
+    const t = this.clock.getElapsedTime();
+    this.birds.update(t, this.shown);   // birds only fly while animating (none under reduced motion)
+    this.draw(t, this.lv);
   };
 
   private draw(t: number, lv: number) {
