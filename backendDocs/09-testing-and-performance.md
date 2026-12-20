@@ -64,4 +64,12 @@ Measure with `pytest -m perf` (uses `time.perf_counter`, 50 runs, reports p50/p9
 | `GET /api/map`, 40k points (20k obs + 20k background) | p95 8.2 ms (cold 96 ms), 0.34 MB gzip | ≤ 30 ms, ≤ 1.2 MB |
 | `GET /api/overview` · `/api/clusters` | p95 22.9 · 5.6 ms | ≤ 80 ms |
 
-The map met its target only after caching the encoded body per gold version (`api/http.py::respond_cached`); before that, re-encoding and hashing 40k points took 98 ms p95. Not yet measured: gold build with media at 5k audio + 3k images (needs the real export), analyze on real models.
+The map met its target only after caching the encoded body per gold version (`api/http.py::respond_cached`); before that, re-encoding and hashing 40k points took 98 ms p95. **Event-size build with media, measured 2026-12-20** (stub export, 6,500 observations from 7,947 media files: 5 s audio clips and camera frames; 4 render workers; files on disk, not tmpfs):
+
+| Step | Measured | Target |
+|---|---|---|
+| Stub export (writes 1.8 GB of WAV/JPEG + silver + ML export) | 72 s, peak 477 MB RAM | — |
+| `ooty_data gold` with media rendering (spectrograms, clips, images, thumbnails) | 263 s (4.4 min), peak 543 MB RAM; 20,446 media files, 686 MB; app tables 4.3 MB | ≤ 15 min |
+| API on that gold: start-up to ready · list · detail · map (p95, warm) | 0.6 s · 6.7 ms · 6.7 ms · 1.7 ms | — · ≤ 100 · ≤ 40 · ≤ 30 ms |
+
+Real recordings longer than 5 s render proportionally slower (spectrogram width and clip length scale with duration). Not yet measured: analyze on real models.
