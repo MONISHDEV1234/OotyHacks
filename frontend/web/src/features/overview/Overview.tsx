@@ -62,14 +62,12 @@ function Board({ d, rows }: { d: Data; rows: ObservationSummary[] }) {
   return (
     <div className="space-y-6">
       {/* hero: the holographic crystal forest (Backdrop) is the background; a scrim keeps the headline readable */}
-      <section className="relative -mx-5 grid min-h-[calc(100vh-4rem)] items-center px-5 pb-8">
-        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-full bg-linear-to-r from-plane/95 via-plane/70 to-transparent lg:w-[66%]" />
+      <section className="relative -mx-5 grid min-h-[calc(100vh-4rem)] items-end px-5 pb-14">
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-full bg-linear-to-tr from-plane/90 via-plane/30 to-transparent lg:w-[55%]" />
         <div className="relative">
-          <h1 className="rise max-w-3xl text-[clamp(2.4rem,4.4vw,4.1rem)] font-semibold leading-[1.03] tracking-[-0.045em]">
-            {t('overview.h1', { n: count(rows.length) })}{' '}
-            <span className="text-ink-2">{t('overview.h2', { u: count(unfamiliar) })}</span>
-          </h1>
-          <p className="rise mt-6 flex flex-wrap gap-1.5" style={{ ['--i' as string]: 2 }}>
+          {/* the headline is for screen readers only: the hero is the forest, not a wall of text */}
+          <h1 className="sr-only">{t('overview.h1', { n: count(rows.length) })} {t('overview.h2', { u: count(unfamiliar) })}</h1>
+          <p className="rise flex flex-wrap gap-1.5" style={{ ['--i' as string]: 2 }}>
             <span className="chip">{t('overview.chipAudio')}</span><span className="chip">{t('overview.chipImage')}</span><span className="chip">{t('overview.chipOpen')}</span>
             <span className="chip">{t('overview.chipSites', { n: d.sites.length })}</span><span className="chip">{t('overview.chipNights', { n: new Set(rows.map((r) => r.recorded_at.slice(0, 10))).size })}</span>
           </p>

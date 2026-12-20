@@ -8,7 +8,7 @@ import type { Forest } from '@/three/forest';
 export function Backdrop() {
   const ref = useRef<HTMLCanvasElement>(null);
   const f = useRef<Forest | null>(null);
-  const intensity = useLocation().pathname === '/' ? 1 : 0.45;
+  const intensity = useLocation().pathname === '/' ? 1 : 0.3;
   const want = useRef(intensity); want.current = intensity;
   useEffect(() => {
     let dead = false;
