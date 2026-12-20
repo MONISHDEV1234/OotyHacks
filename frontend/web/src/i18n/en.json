@@ -159,7 +159,8 @@
   "chipImage": "Camera trap",
   "chipOpen": "Open-set",
   "chipSites": "{{n}} sites",
-  "chipNights": "{{n}} nights"
+  "chipNights": "{{n}} nights",
+  "title": "Discover unknowns"
  },
  "kpi": {
   "processed": "Processed",

@@ -1,6 +1,6 @@
-// The forest behind every page, as a hologram seen from far away and about 45° above: rolling Nilgiri hills
-// covered in ~18,000 trees — lumpy shola crowns thick in the valleys and folds, pointed plantation conifers,
-// thinner on the ridges. No lit or solid models: only glowing edges and see-through fresnel faces in whitish
+// The forest behind every page, as a hologram seen from far away and 45° above, slowly circling a big
+// forested hill: ~24,000 trees — lumpy shola crowns covering the slopes and the folds of the rolling land
+// around it, pointed plantation conifers in rows, a broad rounded dome like the Nilgiri hills. No lit or solid models: only glowing edges and see-through fresnel faces in whitish
 // gray, scan lines and a scanning band, over faint green grid lines that follow the land.
 // Trees are GPU-instanced (two shapes, one draw call per layer), animated at ~30 fps.
 import * as T from 'three';
@@ -38,18 +38,18 @@ const FRAG = /* glsl */ `
     #endif
     float scan = 0.8 + 0.2 * sin(vW.y * 26.0 - uTime * 2.0);
     float sweepZ = 20.0 - mod(uTime * 9.0, 220.0);
-    float band = exp(-pow((vW.z - sweepZ) * 0.16, 2.0));
+    float band = exp(-pow((vW.z - sweepZ) * 0.3, 2.0)) * 0.35;
     float flick = 0.94 + 0.06 * sin(uTime * 19.0 + vW.x * 1.7 + vW.z * 0.9);
-    float fade = 1.0 - smoothstep(80.0, 240.0, length(cameraPosition - vW));
+    float fade = 1.0 - smoothstep(140.0, 290.0, length(cameraPosition - vW));
     float a = (uBase + fr * uRim) * scan * flick * (1.0 + band * 1.6) * vTone + uLv * (uBase * 1.5 + fr * 0.15);
     gl_FragColor = vec4(uColor, a * fade * uI);
   }`;
 
-/** Rolling hills, rising a little into the distance. Smooth and deterministic. */
-const RISE = (z: number) => 0.0005 * Math.min(0, z + 40) ** 2;
-function height(x: number, z: number) {
-  return 6.5 * Math.sin(x * 0.032 + 0.6) * Math.cos(z * 0.028) + 4 * Math.sin(x * 0.07 + z * 0.05 + 1.3) + 2 * Math.cos(x * 0.15 - z * 0.12) + RISE(z);
-}
+/** One big hill in the middle (the camera circles it) on gently rolling land. Smooth and deterministic. */
+const HILL = 34;
+const hill = (x: number, z: number) => HILL * Math.exp(-(x * x + z * z) / (2 * 44 ** 2)) * (1 + 0.12 * Math.sin(Math.atan2(z, x) * 3));
+const rolling = (x: number, z: number) => 3.6 * Math.sin(x * 0.032 + 0.6) * Math.cos(z * 0.028) + 2.4 * Math.sin(x * 0.07 + z * 0.05 + 1.3) + 1.2 * Math.cos(x * 0.15 - z * 0.12);
+function height(x: number, z: number) { return hill(x, z) + rolling(x, z); }
 
 type Shape = { pos: number[]; nrm: number[]; edges: number[] };
 /** Merge parts (each moved into place) into one tree shape, ground at y = 0. */
@@ -98,21 +98,30 @@ export class Forest {
     let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const lists = { shola: [] as number[][], conifer: [] as number[][] };
-    const plant = (kind: keyof typeof lists, x: number, z: number, s: number) =>
-      lists[kind].push([x, height(x, z), z, s * (0.85 + rnd() * 0.3), s * (0.8 + rnd() * 0.45), s * (0.85 + rnd() * 0.3), rnd() * 6.3, 0.7 + rnd() * 0.6]);
+    // tone: trees glow a little brighter the higher they stand, so the hill reads as a lit dome
+    const plant = (kind: keyof typeof lists, x: number, z: number, s: number, tone = 1) =>
+      lists[kind].push([x, height(x, z), z, s * (0.85 + rnd() * 0.3), s * (0.8 + rnd() * 0.45), s * (0.85 + rnd() * 0.3), rnd() * 6.3, tone * (0.75 + rnd() * 0.5)]);
 
     // shola–grassland mosaic: thick forest where the land folds down, thinner on the ridges
-    const X = 150, Z0 = 30, Z1 = -230;
-    for (let tries = 0, placed = 0; placed < 17000 && tries < 100000; tries++) {
+    // the hill's slopes are thick with forest, its top is open grass; around it, forest is thickest in the folds
+    const X = 165, Z0 = X, Z1 = -X;
+    for (let tries = 0, placed = 0; placed < 18000 && tries < 120000; tries++) {
       const x = (rnd() - 0.5) * 2 * X, z = Z1 + rnd() * (Z0 - Z1);
-      const valley = 1 - Math.min(1, Math.max(0, (height(x, z) - RISE(z) + 4) / 11));
-      if (rnd() > 0.5 + valley * 0.5) continue;
-      plant(rnd() < 0.12 ? 'conifer' : 'shola', x, z, 1.1 + valley * 0.5);
+      if (x * x + z * z > X * X) continue;
+      const up = hill(x, z) / HILL, valley = 1 - Math.min(1, Math.max(0, (rolling(x, z) + 3) / 8));
+      const keep = up > 0.12 ? 0.98 : 0.45 + valley * 0.55;
+      if (rnd() > keep) continue;
+      plant(rnd() < 0.12 ? 'conifer' : 'shola', x, z, 1.1 + Math.max(valley, up) * 0.5, 0.75 + up * 0.7);
       placed++;
+    }
+    // extra trees on the hill itself so its slopes read as one continuous canopy
+    for (let k = 0; k < 5000; k++) {
+      const a = rnd() * 6.3, r = Math.sqrt(rnd()) * 85, x = Math.cos(a) * r, z = Math.sin(a) * r, up = hill(x, z) / HILL;
+      plant(rnd() < 0.1 ? 'conifer' : 'shola', x, z, 1.2 + up * 0.3, 0.8 + up * 0.8);
     }
     // eucalyptus / pine plantations, planted in rows
     for (let k = 0; k < 16; k++) {
-      const cx = (rnd() - 0.5) * 2 * X * 0.9, cz = 10 - rnd() * 220, a = rnd() * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
+      const ang = rnd() * 6.3, rad = 55 + rnd() * 90, cx = Math.cos(ang) * rad, cz = Math.sin(ang) * rad, a = rnd() * Math.PI, ca = Math.cos(a), sa = Math.sin(a);
       const w = 4 + Math.floor(rnd() * 5), d = 3 + Math.floor(rnd() * 4);
       for (let i = -w; i <= w; i++) for (let j = -d; j <= d; j++) if (rnd() > 0.12) plant('conifer', cx + (i * ca - j * sa) * 2.1, cz + (i * sa + j * ca) * 2.1, 1.15);
     }
@@ -139,19 +148,45 @@ export class Forest {
     };
     for (const kind of ['shola', 'conifer'] as const) {
       const s = shapes[kind], list = lists[kind];
-      const faces = new T.Mesh(instanced(s.pos, s.nrm, list), mat(true, true, holo, 0.004, 0.045));
-      const lines = new T.LineSegments(instanced(s.edges, null, list), mat(false, true, holo, kind === 'conifer' ? 0.07 : 0.055, 0));
+      const faces = new T.Mesh(instanced(s.pos, s.nrm, list), mat(true, true, holo, 0.03, 0.22));
+      const lines = new T.LineSegments(instanced(s.edges, null, list), mat(false, true, holo, kind === 'conifer' ? 0.42 : 0.34, 0));
       faces.frustumCulled = lines.frustumCulled = false;
+      // the faint crowns hide what stands behind them (as real canopy does), so edges never pile up into white;
+      // pushed back a little so each crown's own outline still shows
+      Object.assign(faces.material, { depthWrite: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      faces.renderOrder = 0; lines.renderOrder = 1;
       this.scene.add(faces, lines);
     }
+
+    // the ground, invisible: it only writes depth, so the hill hides what stands behind it (no blown-out far slope)
+    const land = new T.PlaneGeometry(2 * X, 2 * X, 150, 150).rotateX(-Math.PI / 2), lp = land.attributes.position as T.BufferAttribute;
+    for (let i = 0; i < lp.count; i++) lp.setY(i, height(lp.getX(i), lp.getZ(i)));
+    const ground = new T.Mesh(land, new T.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
+    ground.renderOrder = -1;
+    this.scene.add(ground);
 
     // the land itself: faint green grid lines that follow the hills
     const grid: number[] = [], step = 6, seg = 3;
     for (let z = Z0; z >= Z1; z -= step) for (let x = -X; x < X; x += seg) grid.push(x, height(x, z), z, x + seg, height(x + seg, z), z);
     for (let x = -X; x <= X; x += step) for (let z = Z0; z > Z1; z -= seg) grid.push(x, height(x, z), z, x, height(x, z - seg), z - seg);
+    // contour rings around the hill every 8 units of height, found by bisection along each bearing
+    const rings: number[] = [];
+    for (let h = 6; h < HILL; h += 6) {
+      const at = (a: number) => {
+        let lo = 0, hi = 120;
+        for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (height(Math.cos(a) * mid, Math.sin(a) * mid) > h) lo = mid; else hi = mid; }
+        return [Math.cos(a) * lo, h + 0.3, Math.sin(a) * lo];
+      };
+      for (let k = 0; k < 160; k++) rings.push(...at((k / 160) * Math.PI * 2), ...at(((k + 1) / 160) * Math.PI * 2));
+    }
     const gg = new T.BufferGeometry();
     gg.setAttribute('position', new T.Float32BufferAttribute(grid, 3)); gg.setAttribute('normal', new T.Float32BufferAttribute(new Array<number>(grid.length).fill(0), 3));
-    this.scene.add(new T.LineSegments(gg, mat(false, false, green, 0.05, 0)));
+    this.scene.add(new T.LineSegments(gg, mat(false, false, green, 0.07, 0)));
+    const rg = new T.BufferGeometry();
+    rg.setAttribute('position', new T.Float32BufferAttribute(rings, 3)); rg.setAttribute('normal', new T.Float32BufferAttribute(new Array<number>(rings.length).fill(0), 3));
+    const ringMat = mat(false, false, green, 0.22, 0); ringMat.depthTest = false; // rings show through the canopy, like a map overlay
+    const ringLines = new T.LineSegments(rg, ringMat); ringLines.renderOrder = 2;
+    this.scene.add(ringLines);
 
     window.addEventListener('pointermove', this.pointer);
     window.addEventListener('resize', this.resize);
@@ -190,10 +225,10 @@ export class Forest {
   private draw(t: number, lv: number) {
     this.px += (this.mx - this.px) * 0.04; this.py += (this.my - this.py) * 0.04;
     const scroll = Math.min(1, window.scrollY / 1600);
-    // far away and about 40–45° above the canopy (60 up, ~72 back from where it looks), drifting slowly
-    const drift = Math.sin(t * 0.025) * 10;
-    this.cam.position.set(drift + this.px * 6, 60 - this.py * 4 - scroll * 6, 40 - scroll * 6);
-    this.cam.lookAt(drift * 0.7 + this.px * 3, 0, -32);
+    // far away and 45° above, circling the hill once every ~4 minutes; the pointer nudges the angle a little
+    const az = 0.9 + t * 0.026 + this.px * 0.25, R = 150 - scroll * 15, up = 0.785 - this.py * 0.06 - scroll * 0.1;
+    this.cam.position.set(Math.cos(az) * R * Math.cos(up), 14 + R * Math.sin(up), Math.sin(az) * R * Math.cos(up));
+    this.cam.lookAt(0, 14, 0);
     for (const mm of this.mats) { mm.uniforms.uTime!.value = t; mm.uniforms.uI!.value = this.shown; mm.uniforms.uLv!.value = lv; }
     this.r.render(this.scene, this.cam);
   }

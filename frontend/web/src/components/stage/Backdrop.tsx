@@ -3,12 +3,12 @@ import { useLocation } from 'react-router';
 import { reducedMotion } from '@/lib/hooks';
 import type { Forest } from '@/three/forest';
 
-/** Fixed holographic crystal forest behind every page: full strength on the overview hero, quieter elsewhere.
+/** Fixed hologram forest (a slowly circling, forested hill) behind every page: full strength on the overview hero, quieter elsewhere.
  *  Falls back to the flat page colour if WebGL is missing. */
 export function Backdrop() {
   const ref = useRef<HTMLCanvasElement>(null);
   const f = useRef<Forest | null>(null);
-  const intensity = useLocation().pathname === '/' ? 1 : 0.3;
+  const intensity = useLocation().pathname === '/' ? 1 : 0.22;
   const want = useRef(intensity); want.current = intensity;
   useEffect(() => {
     let dead = false;

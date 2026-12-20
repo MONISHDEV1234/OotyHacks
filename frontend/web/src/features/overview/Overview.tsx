@@ -65,9 +65,11 @@ function Board({ d, rows }: { d: Data; rows: ObservationSummary[] }) {
       <section className="relative -mx-5 grid min-h-[calc(100vh-4rem)] items-end px-5 pb-14">
         <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-full bg-linear-to-tr from-plane/90 via-plane/30 to-transparent lg:w-[55%]" />
         <div className="relative">
-          {/* the headline is for screen readers only: the hero is the forest, not a wall of text */}
-          <h1 className="sr-only">{t('overview.h1', { n: count(rows.length) })} {t('overview.h2', { u: count(unfamiliar) })}</h1>
-          <p className="rise flex flex-wrap gap-1.5" style={{ ['--i' as string]: 2 }}>
+          {/* two words on screen; the full sentence stays for screen readers */}
+          <h1 className="rise text-[clamp(2.2rem,4vw,3.6rem)] font-semibold leading-none tracking-[-0.045em]">
+            {t('overview.title')}<span className="sr-only">. {t('overview.h1', { n: count(rows.length) })} {t('overview.h2', { u: count(unfamiliar) })}</span>
+          </h1>
+          <p className="rise mt-5 flex flex-wrap gap-1.5" style={{ ['--i' as string]: 2 }}>
             <span className="chip">{t('overview.chipAudio')}</span><span className="chip">{t('overview.chipImage')}</span><span className="chip">{t('overview.chipOpen')}</span>
             <span className="chip">{t('overview.chipSites', { n: d.sites.length })}</span><span className="chip">{t('overview.chipNights', { n: new Set(rows.map((r) => r.recorded_at.slice(0, 10))).size })}</span>
           </p>
