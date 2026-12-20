@@ -1,0 +1,27 @@
+[project]
+name = "ooty-backend"
+version = "0.1.0"
+description = "Beyond the Canopy backend: API, non-ML data pipeline, ML stub (see backend/backendDocs/)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q -m 'not perf'"
+markers = ["perf: latency measurements (run with make perf)"]
+# /tmp is RAM (tmpfs) on the dev laptop: keep temp folders only for failed tests, and at most 1 run
+tmp_path_retention_policy = "failed"
+tmp_path_retention_count = 1
+filterwarnings = ["ignore::DeprecationWarning", "ignore:Using `httpx`"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["data", "models", "backendDocs", "ooty_data/gold/_magma.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101", "S311", "S603", "S607", "B008", "S608", "BLE001"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]
