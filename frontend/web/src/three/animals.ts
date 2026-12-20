@@ -1,4 +1,4 @@
-// Stylised low-poly animals built from primitives. +x is forward, y is up, feet on y = 0.
+// Stylised animals built from primitives (drawn as holograms by the stage, see holo.ts). +x is forward, y is up, feet on y = 0.
 // Each rig exposes update(t, level, high) so the body moves with the live sound.
 import * as T from 'three';
 import type { Plan } from './bodyplan';
@@ -7,16 +7,16 @@ export interface Rig { root: T.Group; mouth: T.Object3D; update: (t: number, lv:
 
 const mat = (color: string, o: T.MeshStandardMaterialParameters = {}) => new T.MeshStandardMaterial({ color, flatShading: true, roughness: 0.82, metalness: 0, ...o });
 function mesh(g: T.BufferGeometry, m: T.Material) { const x = new T.Mesh(g, m); x.castShadow = true; x.receiveShadow = true; return x; }
-function ell(rx: number, ry: number, rz: number, m: T.Material, seg = 9) {
+function ell(rx: number, ry: number, rz: number, m: T.Material, seg = 20) {
   const x = mesh(new T.SphereGeometry(1, seg, Math.max(5, Math.round(seg * 0.7))), m);
   x.scale.set(rx, ry, rz);
   return x;
 }
 /** cylinder hanging down from its pivot */
-function limb(r0: number, r1: number, len: number, m: T.Material, seg = 6) { const g = new T.CylinderGeometry(r0, r1, len, seg); g.translate(0, -len / 2, 0); return mesh(g, m); }
+function limb(r0: number, r1: number, len: number, m: T.Material, seg = 10) { const g = new T.CylinderGeometry(r0, r1, len, seg); g.translate(0, -len / 2, 0); return mesh(g, m); }
 /** cylinder rising up from its pivot */
-function stalk(rTop: number, rBot: number, len: number, m: T.Material, seg = 6) { const g = new T.CylinderGeometry(rTop, rBot, len, seg); g.translate(0, len / 2, 0); return mesh(g, m); }
-function cone(r: number, h: number, m: T.Material, seg = 5) { const g = new T.ConeGeometry(r, h, seg); g.translate(0, h / 2, 0); return mesh(g, m); }
+function stalk(rTop: number, rBot: number, len: number, m: T.Material, seg = 10) { const g = new T.CylinderGeometry(rTop, rBot, len, seg); g.translate(0, len / 2, 0); return mesh(g, m); }
+function cone(r: number, h: number, m: T.Material, seg = 8) { const g = new T.ConeGeometry(r, h, seg); g.translate(0, h / 2, 0); return mesh(g, m); }
 function pivot(parent: T.Object3D, x = 0, y = 0, z = 0) { const g = new T.Group(); g.position.set(x, y, z); parent.add(g); return g; }
 function put<O extends T.Object3D>(parent: T.Object3D, o: O, x = 0, y = 0, z = 0): O { o.position.set(x, y, z); parent.add(o); return o; }
 const SIDES = [1, -1] as const;
@@ -34,7 +34,7 @@ function chain(parent: T.Object3D, n: number, len: number, r0: number, r1: numbe
   }
   return joints;
 }
-function tube(points: [number, number, number][], r: number, m: T.Material, seg = 48, radial = 6) {
+function tube(points: [number, number, number][], r: number, m: T.Material, seg = 48, radial = 8) {
   return mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))), seg, r, radial), m);
 }
 
@@ -462,13 +462,4 @@ export function fit(rig: Rig, size = 2.6) {
   rig.root.position.set(-c.x, -box.min.y, -c.z);
   holder.scale.setScalar(s);
   return holder;
-}
-
-/** Grey see-through version for unfamiliar or ambiguous sounds: a group shape, not an identification. */
-export function ghost(root: T.Object3D) {
-  const fill = new T.MeshStandardMaterial({ color: '#aab6c2', transparent: true, opacity: 0.16, depthWrite: false, flatShading: true });
-  const wire = new T.MeshBasicMaterial({ color: '#c9d4de', wireframe: true, transparent: true, opacity: 0.28 });
-  const meshes: T.Mesh[] = [];
-  root.traverse((o) => { if (o instanceof T.Mesh) meshes.push(o); });
-  for (const m of meshes) { m.material = fill; m.castShadow = false; m.add(new T.Mesh(m.geometry, wire)); }
 }

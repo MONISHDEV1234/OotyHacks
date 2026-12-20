@@ -1,7 +1,9 @@
-// One animal on a small floating island, animated by the live sound. Rings leave its mouth (or vocal sac, or wings) as it calls.
+// One hologram animal on a small floating island (projected from a light beam), animated by the live sound. Rings leave its mouth (or vocal sac, or wings) as it calls.
 import * as T from 'three';
 import { readLevel } from '@/lib/player';
-import { build, fit, ghost, type Rig } from './animals';
+import { INK } from '@/lib/buckets';
+import { build, fit, type Rig } from './animals';
+import { HOLO_TIME, hologram, holoMaterial } from './holo';
 import type { Subject } from './bodyplan';
 
 const RINGS = 14;
@@ -28,46 +30,46 @@ export class AnimalStage {
   constructor(private canvas: HTMLCanvasElement, private opts: { reduced: boolean; isActive: () => boolean }) {
     this.r = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     this.r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    this.r.shadowMap.enabled = true;
-    this.r.shadowMap.type = T.PCFShadowMap;
-    this.r.toneMapping = T.ACESFilmicToneMapping;
 
     const s = this.scene;
     s.add(new T.HemisphereLight('#9fb4d6', '#1b2418', 1.1));
     const moon = new T.DirectionalLight('#e4ecff', 2.4);
-    moon.position.set(-3, 7, 5); moon.castShadow = true;
-    moon.shadow.mapSize.set(1024, 1024);
-    Object.assign(moon.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
-    moon.shadow.bias = -0.0008;
+    moon.position.set(-3, 7, 5);
     s.add(moon);
     const rim = new T.DirectionalLight('#ffb978', 1.1);
     rim.position.set(-4, 3, -5);
     s.add(rim, this.glow);
 
-    // the island: a mossy low-poly plinth with a few stones
+    // the island: a faint green hologram plinth with a few stones, a projector ring and a beam
     const plinth = new T.CylinderGeometry(2.9, 2.3, 0.6, 11, 1);
     const pos = plinth.attributes.position as T.BufferAttribute;
     for (let i = 0; i < pos.count; i++) { const k = 1 + Math.sin(i * 12.9898) * 0.06; pos.setX(i, pos.getX(i) * k); pos.setZ(i, pos.getZ(i) * k); if (pos.getY(i) < 0) pos.setY(i, pos.getY(i) - Math.abs(Math.sin(i * 7.1)) * 0.25); }
     plinth.computeVertexNormals();
     const rock = new T.Mesh(plinth, [new T.MeshStandardMaterial({ color: '#2a2f2c', flatShading: true, roughness: 1 }), new T.MeshStandardMaterial({ color: '#1d2a1a', flatShading: true, roughness: 1 }), new T.MeshStandardMaterial({ color: '#1f2421', flatShading: true })]);
-    rock.position.y = -0.3; rock.receiveShadow = true;
+    rock.position.y = -0.3;
+    hologram(rock, { color: INK.brand700, order: 0, strength: 0.55 });
     s.add(rock);
     const stoneM = new T.MeshStandardMaterial({ color: '#3a3f3b', flatShading: true, roughness: 0.95 });
     for (const [x, z, r] of [[-1.7, 1.1, 0.28], [1.9, -0.9, 0.2], [-1.2, -1.6, 0.35], [2.1, 1.2, 0.14]] as const) {
       const st = new T.Mesh(new T.IcosahedronGeometry(r, 0), stoneM);
-      st.position.set(x, r * 0.4, z); st.rotation.set(x, z, r); st.castShadow = st.receiveShadow = true; s.add(st);
+      st.position.set(x, r * 0.4, z); st.rotation.set(x, z, r); hologram(st, { color: INK.holo, order: 0, strength: 0.9 }); s.add(st);
     }
     // grass, thinner near the centre so small animals stay visible
     const bladeG = new T.ConeGeometry(0.025, 1, 3); bladeG.translate(0, 0.5, 0);
-    this.grass = new T.InstancedMesh(bladeG, new T.MeshStandardMaterial({ flatShading: true, roughness: 1 }), 520);
-    const c = new T.Color();
+    this.grass = new T.InstancedMesh(bladeG, holoMaterial({ color: new T.Color(INK.holo).lerp(new T.Color(INK.brand700), 0.55), fill: 0.06, rim: 0.2 }), 520);
+    this.grass.renderOrder = 4;
     for (let i = 0; i < 520; i++) {
       const a = Math.random() * Math.PI * 2, d = 0.9 + Math.sqrt(Math.random()) * 1.85;
       this.blades.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, h: 0.08 + Math.random() * 0.22, ph: Math.random() * 6 });
-      this.grass.setColorAt(i, c.setHSL(0.27 + Math.random() * 0.06, 0.35, 0.12 + Math.random() * 0.1));
     }
-    this.grass.receiveShadow = true;
     s.add(this.grass);
+    const beam = new T.Mesh(new T.CylinderGeometry(1.55, 1.75, 3.2, 64, 1, true).translate(0, 1.6, 0), holoMaterial({ color: INK.holo, fill: 0.012, rim: 0.16, fade: 3.0 }));
+    beam.renderOrder = 30; s.add(beam);
+    const ringLine = holoMaterial({ color: INK.brand700, fill: 0.45, rim: 0, mode: 1 });
+    for (const [r, n] of [[1.75, 96], [1.45, 96], [0.9, 64]] as const) {
+      const ring = new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({ length: n }, (_, i) => new T.Vector3(Math.cos(i / n * 6.283) * r, 0.015, Math.sin(i / n * 6.283) * r))), ringLine);
+      ring.renderOrder = 5; s.add(ring);
+    }
 
     for (let i = 0; i < RINGS; i++) {
       const m = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
@@ -96,7 +98,8 @@ export class AnimalStage {
     this.glow.color.set(sub?.color ?? '#9aa3ad');
     if (sub?.plan) {
       this.rig = build(sub.plan);
-      if (sub.ghost) ghost(this.rig.root);
+      // whitish hologram; Unfamiliar / Ambiguous stay a dimmer, bucket-tinted, glitchier group shape (not an ID)
+      hologram(this.rig.root, { color: sub.ghost ? new T.Color(INK.holo).lerp(new T.Color(sub.color), 0.35) : '#eef3f0', ghost: !!sub.ghost, order: 10 });
       this.holder = fit(this.rig);
       this.scene.add(this.holder);
     }
@@ -139,6 +142,7 @@ export class AnimalStage {
   };
 
   private render(t: number, lv: number, hi: number) {
+    HOLO_TIME.value = t;
     if (!this.dragging && t - this.lastDrag > 2.5) {
       const want = this.az0 + Math.sin(t * 0.12) * 0.35;
       this.az += (want - this.az) * 0.02; this.el += (0.2 - this.el) * 0.02;
@@ -199,7 +203,7 @@ export class AnimalStage {
 
 function dispose(o: T.Object3D) {
   o.traverse((x) => {
-    if (x instanceof T.Mesh || x instanceof T.InstancedMesh || x instanceof T.Points) {
+    if (x instanceof T.Mesh || x instanceof T.Line || x instanceof T.Points) {
       x.geometry.dispose();
       (Array.isArray(x.material) ? x.material : [x.material]).forEach((m: T.Material) => m.dispose());
     }
