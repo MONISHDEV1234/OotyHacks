@@ -1,5 +1,5 @@
-// Hologram flocks over the forest. Every few seconds (random) a flock of 7–16 kite-like birds enters from a random
-// side, flies a gently curving path just above the canopy (following the land, rising over the hill), and leaves.
+// Hologram flocks over the forest. Now and then (every 14–32 s, random) a flock of 7–16 small kite-like birds enters
+// from a random side in a random formation (V, echelon, line abreast, string, loose cluster or tight ball), flies a gently curving path just above the canopy (following the land, rising over the hill), and leaves.
 // Each bird is a glowing green outline over a dark see-through silhouette (so it stands out from the canopy): head, body, forked tail, and two-part wings (arm + hand) that
 // bend at the shoulder and the wrist. The wing beat runs in the vertex shader: the hand lags the arm, the tips
 // sweep back on the upstroke, the body bobs, and birds alternate flapping with glides. Birds bank into turns and
@@ -90,7 +90,7 @@ export class Flocks {
   private attrs: T.InstancedBufferAttribute[] = [];
   private free = Array.from({ length: POOL }, (_, i) => i);
   private flocks: Flock[] = [];
-  private next = 2.5; private last = -1;
+  private next = 6; private last = -1;
   readonly object = new T.Group();
 
   constructor(color: T.Color, shadow: string, private ground: (x: number, z: number) => number, private rnd: () => number = Math.random) {
@@ -125,12 +125,11 @@ export class Flocks {
       speed: 14 + this.rnd() * 7, age: 0, bank: 0, pitch: 0, birds: [],
     };
     f.alt = this.ground(x, z) + f.yOff;
-    const v = this.rnd() < 0.65;                                            // a V (or a loose, wheeling group)
-    for (let i = 0; i < n; i++) {
-      const k = Math.ceil(i / 2), s = i % 2 ? 1 : -1;
+    const slots = formation(n, Math.floor(this.rnd() * FORMATIONS), this.rnd);
+    for (const [lat, back, up] of slots) {
       f.birds.push({
-        slot: this.free.pop()!, lat: v ? s * k * 7.5 : (this.rnd() - 0.5) * 50, back: v ? k * 5.5 : (this.rnd() - 0.5) * 44, up: v ? k * 0.4 : (this.rnd() - 0.5) * 6,
-        ph: this.rnd() * 6.3, w: [this.rnd() * 6.3, this.rnd() * 6.3, this.rnd() * 6.3], size: 2.9 + this.rnd() * 0.8, beat: 6.5 + this.rnd() * 2.5,
+        slot: this.free.pop()!, lat, back, up,
+        ph: this.rnd() * 6.3, w: [this.rnd() * 6.3, this.rnd() * 6.3, this.rnd() * 6.3], size: 1.7 + this.rnd() * 0.5, beat: 7 + this.rnd() * 3,
       });
     }
     this.flocks.push(f);
@@ -142,8 +141,8 @@ export class Flocks {
     this.last = t;
     if (t >= this.next) {
       this.spawn();
-      if (this.rnd() < 0.25) this.spawn();                       // sometimes two flocks at once
-      this.next = t + 4 + this.rnd() * 10;                       // next one in 4–14 s
+      if (this.rnd() < 0.15) this.spawn();                       // now and then two flocks at once
+      this.next = t + 14 + this.rnd() * 18;                      // next one in 14–32 s
     }
     // fixed small steps, so curves, banking and altitude stay smooth however slowly frames are drawn
     const steps = Math.ceil(dt / 0.05), h = steps ? dt / steps : 0;
@@ -177,6 +176,25 @@ export class Flocks {
     for (const a of this.attrs) a.needsUpdate = true;
     for (const m of this.mats) { m.uniforms.uTime!.value = t; m.uniforms.uI!.value = intensity; }
   }
+}
+
+// Flock layouts: [sideways, behind the leader, up] per bird, in world units (birds are ~4.5 units across).
+const FORMATIONS = 6;
+function formation(n: number, kind: number, rnd: () => number): [number, number, number][] {
+  const j = (a: number) => (rnd() - 0.5) * a;                                     // a little irregularity
+  return Array.from({ length: n }, (_, i): [number, number, number] => {
+    const k = Math.ceil(i / 2), s = i % 2 ? 1 : -1;
+    switch (kind) {
+      case 0: return [s * k * 4.2 + j(1), k * 3.2 + j(1), k * 0.25];              // V (often lopsided: one arm longer)
+      case 1: return [i * 3.8 + j(1), i * 2.8 + j(1), i * 0.2];                   // echelon: one diagonal line
+      case 2: return [(i - n / 2) * 4.6 + j(1.5), j(3), j(1)];                    // line abreast: side by side
+      case 3: return [j(3), i * 4.8 + j(1.5), j(1.5)];                            // string: one behind another
+      case 4: { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * (6 + n * 0.9);     // loose cluster
+        return [Math.cos(a) * r, Math.sin(a) * r, j(5)]; }
+      default: { const a = i * 2.4, r = 2.6 * Math.sqrt(i + 1);                    // tight ball (sunflower spiral)
+        return [Math.cos(a) * r + j(1.5), Math.sin(a) * r + j(1.5), j(4)]; }
+    }
+  });
 }
 
 function clamp(x: number, m: number) { return Math.max(-m, Math.min(m, x)); }
