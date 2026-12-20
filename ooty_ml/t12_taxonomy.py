@@ -17,10 +17,31 @@ from ooty_ml.encoders import l2_normalize, load_bioclip2, load_bioclip2_tokenize
 
 
 def _build_external_vocab(cfg: MLConfig) -> tuple[dict[str, dict[str, str]], dict[str, list[str]]]:
-    """Build split-independent taxonomy vocabulary from external metadata (AnimalCLAP + GBIF)."""
+    """Build split-independent taxonomy vocabulary from bronze/names/taxonomy_vocab.parquet (full iNat taxa)."""
     target_classes = {"Mammalia", "Amphibia", "Reptilia", "Squamata", "Testudines", "Insecta"}
     fam_lineage: dict[str, dict[str, str]] = {}
     fam_to_genera: dict[str, set[str]] = defaultdict(set)
+
+    tv_p = cfg.data_cfg.bronze_dir / "names" / "taxonomy_vocab.parquet"
+    if tv_p.exists():
+        tdf = pd.read_parquet(tv_p).fillna("")
+        for _, r in tdf.iterrows():
+            cls = str(r["class"]).strip()
+            fam = str(r["family"]).strip()
+            gen = str(r["genus"]).strip()
+            if not fam:
+                continue
+            if fam not in fam_lineage:
+                fam_lineage[fam] = {
+                    "kingdom": str(r.get("kingdom") or "Animalia"),
+                    "phylum": str(r.get("phylum") or ("Arthropoda" if cls == "Insecta" else "Chordata")),
+                    "class": cls,
+                    "order": str(r.get("order") or "").strip(),
+                    "family": fam,
+                }
+            if gen:
+                fam_to_genera[fam].add(gen)
+        return fam_lineage, {k: sorted(v) for k, v in fam_to_genera.items()}
 
     ac_p = cfg.data_cfg.bronze_dir / "animalclap" / "meta" / "all_metadata.csv"
     if ac_p.exists():
@@ -36,27 +57,6 @@ def _build_external_vocab(cfg: MLConfig) -> tuple[dict[str, dict[str, str]], dic
                         "phylum": "Arthropoda" if r["class"] == "Insecta" else "Chordata",
                         "class": "Reptilia" if r["class"] in ("Squamata", "Testudines") else str(r["class"]),
                         "order": str(r["order"]).strip(),
-                        "family": fam,
-                    }
-                if gen:
-                    fam_to_genera[fam].add(gen)
-
-    gm_p = cfg.data_cfg.bronze_dir / "names" / "gbif_matches.parquet"
-    if gm_p.exists():
-        gdf = pd.read_parquet(gm_p)
-        for _, r in gdf.iterrows():
-            cls = str(r.get("class") or "").strip()
-            if cls not in target_classes:
-                continue
-            fam = str(r.get("family") or "").strip()
-            gen = str(r.get("genus") or "").strip()
-            if fam:
-                if fam not in fam_lineage:
-                    fam_lineage[fam] = {
-                        "kingdom": str(r.get("kingdom") or "Animalia"),
-                        "phylum": str(r.get("phylum") or ("Arthropoda" if cls == "Insecta" else "Chordata")),
-                        "class": "Reptilia" if cls in ("Squamata", "Testudines") else cls,
-                        "order": str(r.get("order") or "").strip(),
                         "family": fam,
                     }
                 if gen:
@@ -165,11 +165,16 @@ def run_t12_taxonomy(cfg: MLConfig) -> dict[str, Any]:
     clap_m = clap_idx.merge(aud_silver, on="item_id", how="left").fillna("")
 
     aud_fams = sorted([f for f in ext_families if fam_lineage[f]["class"] in ("Amphibia", "Mammalia", "Insecta")])
-    aud_gens = sorted({g for f in aud_fams for g in fam_to_genera.get(f, [])})
 
     vu_mask = (clap_m["role"] == "val_unknown") & (clap_m["split"] == "val")
     true_f_a = clap_m.loc[vu_mask, "family"].tolist()
     true_g_a = clap_m.loc[vu_mask, "genus"].tolist()
+    aud_fam_set = set(aud_fams)
+    aud_gen_set = {g for f in aud_fams for g in fam_to_genera.get(f, [])}
+    aud_vu_cov = {
+        "family_coverage": round(sum(1 for f in true_f_a if f in aud_fam_set) / max(1, len(true_f_a)), 4),
+        "genus_coverage": round(sum(1 for g in true_g_a if g in aud_gen_set) / max(1, len(true_g_a)), 4),
+    }
 
     ab_tax: dict[str, Any] = {}
     for name in ("biolingual", "animalclap"):
@@ -178,18 +183,21 @@ def run_t12_taxonomy(cfg: MLConfig) -> dict[str, Any]:
         f_tpls = [f"wildlife sound of family {f}" for f in aud_fams]
         f_tpls2 = [f"animal call of {fam_lineage[f]['class']} {f}" for f in aud_fams]
         fam_emb = l2_normalize(0.5 * _encode_clap_texts(mod, proc, f_tpls, dev) + 0.5 * _encode_clap_texts(mod, proc, f_tpls2, dev))
-        gen_emb = _encode_clap_texts(mod, proc, [f"wildlife sound of genus {g}" for g in aud_gens], dev)
+        E_vu_c = l2_normalize(emb[vu_mask.values])
+        pred_fams = {aud_fams[int(np.argmax(E_vu_c[j] @ fam_emb.T))] for j in range(len(E_vu_c))}
+        cand_gens = sorted({g for f in pred_fams for g in fam_to_genera.get(f, [])})
+        gen_emb = _encode_clap_texts(mod, proc, [f"wildlife sound of genus {g}" for g in cand_gens], dev)
         del mod
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
         ab_tax[name] = _hierarchical_eval(
-            l2_normalize(emb[vu_mask.values]),
+            E_vu_c,
             true_f_a,
             true_g_a,
             aud_fams,
             fam_emb,
-            aud_gens,
+            cand_gens,
             gen_emb,
             fam_to_genera,
         )
@@ -215,12 +223,11 @@ def run_t12_taxonomy(cfg: MLConfig) -> dict[str, Any]:
         0.5 * _encode_clap_texts(mod_w, proc_w, [f"wildlife sound of family {f}" for f in aud_fams], dev)
         + 0.5 * _encode_clap_texts(mod_w, proc_w, [f"animal call of {fam_lineage[f]['class']} {f}" for f in aud_fams], dev)
     )
-    w_gen_emb = _encode_clap_texts(mod_w, proc_w, [f"wildlife sound of genus {g}" for g in aud_gens], dev)
     del mod_w
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
     torch.save(
-        {"winner": winner_a, "families": aud_fams, "fam_emb": w_fam_emb, "genera": aud_gens, "gen_emb": w_gen_emb, "fam_to_genera": fam_to_genera},
+        {"winner": winner_a, "families": aud_fams, "fam_emb": w_fam_emb, "fam_to_genera": fam_to_genera},
         tax_dir / "audio_taxonomy.pt",
     )
 
@@ -231,7 +238,16 @@ def run_t12_taxonomy(cfg: MLConfig) -> dict[str, Any]:
     X_img = np.load(cfg.emb_dir / "img_bioclip.f16.npy").astype(np.float32)
 
     img_fams = sorted([f for f in ext_families if fam_lineage[f]["class"] in ("Mammalia", "Amphibia", "Reptilia")])
-    img_gens = sorted({g for f in img_fams for g in fam_to_genera.get(f, [])})
+    vu_i = (img_m["role"] == "val_unknown") & (img_m["split"] == "val") & (img_m["family"] != "")
+    E_vu_i = l2_normalize(X_img[vu_i.values])
+    tf_i = img_m.loc[vu_i, "family"].tolist()
+    tg_i = img_m.loc[vu_i, "genus"].tolist()
+    img_fam_set = set(img_fams)
+    img_gen_set = {g for f in img_fams for g in fam_to_genera.get(f, [])}
+    img_vu_cov = {
+        "family_coverage": round(sum(1 for f in tf_i if f in img_fam_set) / max(1, len(tf_i)), 4),
+        "genus_coverage": round(sum(1 for g in tg_i if g in img_gen_set) / max(1, len(tg_i)), 4),
+    }
 
     b2, _ = load_bioclip2(cfg.pretrained_dir, device=dev)
     tok = load_bioclip2_tokenizer()
@@ -240,18 +256,15 @@ def run_t12_taxonomy(cfg: MLConfig) -> dict[str, Any]:
         lin = fam_lineage[f]
         rank_str = " ".join(x for x in (lin["kingdom"], lin["phylum"], lin["class"], lin["order"], f) if x)
         fam_prompts.append([f"a photo of {rank_str}", f"a photo of {f}", f"wildlife camera trap photo of {f}"])
-    gen_prompts = [[f"a photo of {g}", f"wildlife photo of {g}"] for g in img_gens]
-
     i_fam_emb = _encode_bioclip_prompts(b2, tok, fam_prompts, dev)
+    pred_fams_i = {img_fams[int(np.argmax(E_vu_i[j] @ i_fam_emb.T))] for j in range(len(E_vu_i))}
+    img_gens = sorted({g for f in pred_fams_i for g in fam_to_genera.get(f, [])})
+    gen_prompts = [[f"a photo of {g}", f"wildlife photo of {g}"] for g in img_gens]
     i_gen_emb = _encode_bioclip_prompts(b2, tok, gen_prompts, dev)
     del b2
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
-    vu_i = (img_m["role"] == "val_unknown") & (img_m["split"] == "val") & (img_m["family"] != "")
-    E_vu_i = l2_normalize(X_img[vu_i.values])
-    tf_i = img_m.loc[vu_i, "family"].tolist()
-    tg_i = img_m.loc[vu_i, "genus"].tolist()
     bioclip_zs = _hierarchical_eval(E_vu_i, tf_i, tg_i, img_fams, i_fam_emb, img_gens, i_gen_emb, fam_to_genera)
 
     # Nearest-prototype baseline on train BioCLIP 2 embeddings
@@ -299,6 +312,8 @@ def run_t12_taxonomy(cfg: MLConfig) -> dict[str, Any]:
     res = {
         "external_vocab_families": len(ext_families),
         "external_vocab_genera": len(ext_genera),
+        "audio_val_unknown_vocab_coverage": aud_vu_cov,
+        "image_val_unknown_vocab_coverage": img_vu_cov,
         "audio_ab": ab_tax,
         "audio_winner": winner_a,
         "image_ab": {"bioclip2_native_zs": bioclip_zs, "bioclip2_train_proto": bioclip_proto},

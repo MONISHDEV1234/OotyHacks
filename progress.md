@@ -129,3 +129,27 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
 - Rules re-read (`RULES.md`): 0 issues fixed.
 - **Emb-explorer test-label leak fix:** updated `_export_emb_explorer()` in `ooty_ml/t13_t14_discovery.py` so `split == "test"` rows have `img_type`, `identifier`, `source_dataset`, `publisher`, `basisOfRecord`, `bucket`, and all taxonomy columns set to `""`, and `uuid`/`source_id` replaced with an opaque 16-char SHA-256 hash of `item_id`. Added `test_emb_explorer_strips_all_test_labels` in `tests/test_ml.py` (`25/25` pytest passed, `ruff` clean).
 - Confirmed `predict.py` never reads labels from file paths or folder names (only file bytes).
+
+## 2026-12-20 — Stage A/B complete, full iNat taxonomy vocab, and hand-off verified
+- Rules re-read (`RULES.md`): 0 issues fixed. `25/25` pytest passed, `ruff check` clean.
+- **Stage A fixes & gates:**
+  - `T2` embeddings (`7,485` images + `8,181` train aug + `13,740` test degraded; `36,312` Perch windows + `6,050` AnimalCLAP/BioLingual clips + `1,820` SNR-degraded test audio), post-T2 cosine > 0.98 dedup (`98` images + `6` audio clips dropped), and `near`/`far` tagging.
+  - Encoder A/B (`t2_encoder_ab.json`): `perch2` won (`val_known_macro_f1=0.8868`, `clean_val_known_macro_f1=0.7996`, `val_unknown_auroc=0.8374`).
+  - Removed MegaDetector `reclassified_noise` filtering from `val`/`test` (`evaluate.py`, `t3_clean.py`, `t4_t5_heads.py`, `t6_t7_noise_calib.py`, `t8_t10_openset.py`); used only to clean `train`.
+  - Built `bronze/names/taxonomy_vocab.parquet` (`79,072` rows: `1,643` families, `77,411` genera across `Amphibia`, `Insecta`, `Mammalia`, `Reptilia`) from `inaturalist-open-data` `taxa.csv.gz` (`0` split leakage). Re-ran `T12` with BioCLIP 2 native prompts + hierarchical family→genus + train prototypes (`perch_train_proto` audio `family_top1=0.5223`, `family_top3=0.5911`; `bioclip2_native_zs` image `family_top1=0.1625`, `family_top3=0.2504`, `genus_top1=0.1227`; `val_unknown` vocab coverage: `1.0` audio, `0.7778` image).
+  - Reproducibility verified via `python -m ooty_ml run-stage-a` (`0.8816` audio, `0.8529` image — exact match).
+- **Final Validation Metrics:**
+  - Audio Known (T4/T8): `macro_f1=0.8816`, `top1=0.8956` (> NCM `0.8822`), `cmap=0.8604`, `ECE=0.2439 -> 0.0236`, `conformal_cov=0.9022` (mean set `1.018`).
+  - Audio Open-Set (T9 + Stage B): `energy` AUROC `0.8941` (`near=0.8847`, `far=0.9085`); Stage B `audio_relative_mahalanobis` **KEPT** (`AUROC=0.8962`). `audio_pooling_mean` (`0.8751`), `audio_pooling_attention` (`0.8815`) **REVERTED**.
+  - Audio Noise Gate (T6, ESC-50 fold 4): `tau=0.70`, `P=0.9277`, `R=0.9704`, `F1=0.9486`, `insect_chorus_bio_rate=0.9963`.
+  - Image Known (T5): `macro_f1=0.8529`, `top1=0.8525` (> NCM `0.8448`), `photo_acc=0.8354`, `trap_acc=0.8917`, `ECE=0.2116 -> 0.0198`, `conformal_cov=0.9016` (mean set `1.235`). Stage B `image_logitnorm_head` (`0.8491`) **REVERTED**.
+  - Image Open-Set (T9): `msp` AUROC `0.8730`. Image Noise Gate (T6): `tau=0.91`, `P=0.9012`, `R=0.6348`, `F1=0.7449`, `known_animal_recall=0.9913`.
+  - Fusion (T11): `tmc_qmf` `0.95` acc / `0.3139` NLL vs `audio_only` (`0.85`/`0.6487`) and `image_only` (`0.80`/`0.6045`) on 20 simulated pairs; `20` SmartWilds real pairs (`mean_conflict=0.529`, `mean_uncertainty=0.0234`).
+  - Discovery (T13/T14): Image `gcd_kmeans` (`acc_all=0.6008`, `acc_new=0.4262`, `nmi=0.6879`, `ari=0.3070`); Audio `hdbscan` (`acc_all=0.8006`, `acc_new=0.9271`, `nmi=0.8623`, `ari=0.7945`); T14 `Salea horsfieldii` `27/33` held-out detected. `emb_explorer_{images,audio}.parquet` exported with `0` test-label leaks.
+- **Known weaknesses:** (1) `sus_scrofa` audio val recall is `0.3333` (`6` val clips); (2) `species_traits.csv` `traits_probe_val_acc` is `null` (no matching trait column overlap for known audio species); (3) `smartwilds` background download (`task-22`) is still completing the remaining full archive, though `100` audio + `2,614` camera files (`19` shared `hour_key`s) were already on disk for T11.
+- **Hand-off commands (for user to run T15 test evaluation):**
+  - Test manifests: `/mnt/data/neo/hachathon/ooty-cache/gold/labels/audio_labels_clean.parquet`, `/mnt/data/neo/hachathon/ooty-cache/gold/labels/image_labels_clean.parquet` (frozen `split_hash=b99bce195a40e972993cc1414d0a90fe03654b75af711c1ff26fce7968331a54`).
+  - Evaluate test (never run by agent): `.venv/bin/python -m ooty_ml evaluate --split test --out reports/test/`
+  - Predict on folder: `.venv/bin/python -m ooty_ml predict --input <folder> --out preds.parquet`
+  - Organiser intake: `.venv/bin/python -m ooty_ml intake --input <organiser-folder>`
+  - Re-run pipeline (T2-dedup to T17): `.venv/bin/python -m ooty_ml run-stage-a`
