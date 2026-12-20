@@ -226,7 +226,7 @@ export class Forest {
     this.shown += (this.target() - this.shown) * 0.06;
     this.lv += (readLevel().level - this.lv) * 0.3;
     const t = this.clock.getElapsedTime();
-    this.birds.update(t, this.shown);   // birds only fly while animating (none under reduced motion)
+    this.birds.update(t, this.shown, this.cam.position);   // birds only fly while animating (none under reduced motion)
     this.draw(t, this.lv);
   };
 

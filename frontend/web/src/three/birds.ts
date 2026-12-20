@@ -1,4 +1,5 @@
-// Hologram flocks over the forest. Now and then (every 14–32 s, random) a flock of 7–16 small kite-like birds enters
+// Hologram birds over the forest. Every ~2 s a lone bird hops from one tree to another, every ~6.5 s one takes off
+// from the ground and climbs out of view (both small, as seen from far away). Now and then (every 14–32 s, random) a flock of 7–16 small kite-like birds enters
 // from a random side in a random formation (V, echelon, line abreast, string, loose cluster or tight ball), flies a gently curving path just above the canopy (following the land, rising over the hill), and leaves.
 // Each bird is a glowing green outline over a dark see-through silhouette (so it stands out from the canopy): head, body, forked tail, and two-part wings (arm + hand) that
 // bend at the shoulder and the wrist. The wing beat runs in the vertex shader: the hand lags the arm, the tips
@@ -82,6 +83,8 @@ const FILL: V[][] = [
 ];
 
 type Bird = { slot: number; lat: number; back: number; up: number; ph: number; w: [number, number, number]; size: number; beat: number };
+// a lone bird: 'hop' = tree to tree in a short arc; 'rise' = takes off from the ground and climbs out of view
+type Solo = { slot: number; kind: 'hop' | 'rise'; t0: number; dur: number; a: [number, number, number]; dx: number; dz: number; dist: number; peak: number; size: number; ph: number; beat: number };
 type Flock = { x: number; z: number; alt: number; yOff: number; h: number; h0: number; turnA: number; turnW: number; turnP: number; speed: number; age: number; bank: number; pitch: number; birds: Bird[] };
 
 export class Flocks {
@@ -91,6 +94,8 @@ export class Flocks {
   private free = Array.from({ length: POOL }, (_, i) => i);
   private flocks: Flock[] = [];
   private next = 6; private last = -1;
+  private solos: Solo[] = [];
+  private nextHop = 1.5; private nextRise = 4;
   readonly object = new T.Group();
 
   constructor(color: T.Color, shadow: string, private ground: (x: number, z: number) => number, private rnd: () => number = Math.random) {
@@ -135,8 +140,45 @@ export class Flocks {
     this.flocks.push(f);
   }
 
-  /** Advance the flocks to time t (seconds). Call once per drawn frame. */
-  update(t: number, intensity: number) {
+  /** Start a lone bird somewhere on the slope facing the camera (view = camera position). */
+  private solo(kind: Solo['kind'], t: number, view?: T.Vector3) {
+    const slot = this.free.pop(); if (slot === undefined) return;
+    const vl = view ? Math.hypot(view.x, view.z) || 1 : 1, tx = view ? view.x / vl : 0, tz = view ? view.z / vl : 1;   // toward the camera
+    const along = kind === 'hop' ? -20 + this.rnd() * 85 : -10 + this.rnd() * 70, across = (this.rnd() - 0.5) * 150;
+    const x = tx * along - tz * across, z = tz * along + tx * across, h = this.rnd() * Math.PI * 2;
+    const hop = kind === 'hop', dist = hop ? 14 + this.rnd() * 26 : 0;
+    this.solos.push({
+      slot, kind, t0: t, dur: hop ? dist / (8 + this.rnd() * 3) : 11,
+      a: [x, this.ground(x, z) + (hop ? 4.2 : 0.5), z], dx: Math.sin(h), dz: Math.cos(h), dist, peak: 2.5 + this.rnd() * 3.5,
+      size: hop ? 0.8 + this.rnd() * 0.25 : 0.9 + this.rnd() * 0.25, ph: this.rnd() * 6.3, beat: hop ? 9 + this.rnd() * 2 : 10 + this.rnd() * 2,
+    });
+  }
+
+  private placeSolo(b: Solo, t: number) {
+    const age = t - b.t0, k = age / b.dur;
+    let x: number, y: number, z: number, vh: number, vy: number, alpha: number;
+    if (b.kind === 'hop') {                                     // a low arc from one crown to another
+      const land = this.ground(b.a[0] + b.dx * b.dist, b.a[2] + b.dz * b.dist) + 4.2;
+      x = b.a[0] + b.dx * b.dist * k; z = b.a[2] + b.dz * b.dist * k;
+      y = b.a[1] + (land - b.a[1]) * k + 4 * b.peak * k * (1 - k);
+      vh = b.dist / b.dur; vy = ((land - b.a[1]) + 4 * b.peak * (1 - 2 * k)) / b.dur;
+      alpha = Math.min(1, k / 0.1, (1 - k) / 0.12);
+    } else {                                                    // up out of the trees, steep at first, then away
+      const d = 1.5 * age + 0.45 * age * age;
+      x = b.a[0] + b.dx * d; z = b.a[2] + b.dz * d;
+      y = b.a[1] + 5.5 * age + 0.55 * age * age;
+      vh = 1.5 + 0.9 * age; vy = 5.5 + 1.1 * age;
+      alpha = Math.min(1, age / 0.6, (b.dur - age) / 1.5);
+    }
+    this.posA.set([x, y, z, Math.max(0, alpha)], b.slot * 4);
+    this.rotA.set([Math.atan2(b.dx, b.dz), 0, clamp(Math.atan2(vy, vh), b.kind === 'hop' ? 0.45 : 0.9), b.size], b.slot * 4);
+    this.flapA.set([b.ph, b.beat], b.slot * 2);
+  }
+
+  /** Advance the birds to time t (seconds). Call once per drawn frame; view = the camera position. */
+  update(t: number, intensity: number, view?: T.Vector3) {
+    if (t >= this.nextHop) { this.solo('hop', t, view); this.nextHop = t + 1.6 + this.rnd() * 0.4; }      // one every ~2 s
+    if (t >= this.nextRise) { this.solo('rise', t, view); this.nextRise = t + 6 + this.rnd(); }           // one every ~6.5 s
     const dt = this.last < 0 ? 0 : Math.min(3, t - this.last);   // long gaps (a hidden tab) are capped
     this.last = t;
     if (t >= this.next) {
@@ -170,6 +212,10 @@ export class Flocks {
         this.flapA.set([b.ph, b.beat], b.slot * 2);
       }
     }
+    for (const b of this.solos) this.placeSolo(b, t);
+    const over = (b: Solo) => t - b.t0 >= b.dur;
+    for (const b of this.solos.filter(over)) this.free.push(b.slot);
+    this.solos = this.solos.filter((b) => !over(b));
     const done = (f: Flock) => (f.age > 5 && Math.hypot(f.x, f.z) > 232) || f.age > 70;
     for (const f of this.flocks.filter(done)) this.free.push(...f.birds.map((b) => b.slot));
     this.flocks = this.flocks.filter((f) => !done(f));
