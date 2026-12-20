@@ -2,7 +2,9 @@
 
 | Owner | Tier | Wave | Time box | Route | Folder |
 |---|---|---|---|---|---|
-| FE-2 | P0 | 0–1 | 2 × 60 min | `/api/*`, `/media/*`, `/` | `api/` |
+| ~~FE-2~~ **BE** | P0 | 0–1 | 2 × 60 min | `/api/*`, `/media/*`, `/` | `api/` |
+
+> **Moved to the backend.** The API is now built by the backend owner (BE) and fully specified in `../../backendDocs/` (cards `api-read-endpoints`, `jobs-queue`, `analyze`, `snapshot`). FE-2 consumes it. This card is kept as a summary; where it differs, `backendDocs/` wins.
 
 **Goal** — one FastAPI process that serves the contract from `04` over either fixtures or the real gold data, serves media and the built SPA, and runs live analysis on the RTX 5050.
 

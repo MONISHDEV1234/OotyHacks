@@ -1,6 +1,6 @@
-# 04 — Data contract (owner: FE-2; agreed with A/B/C at H0)
+# 04 — Data contract (owner: BE, the backend owner; agreed with FE-2 and A/B/C at H0)
 
-The single source of truth is `api/schemas.py` (Pydantic v2). FastAPI publishes it as OpenAPI; `pnpm gen:types` turns that into `web/src/lib/api-types.ts`, and `web/src/lib/schemas.ts` (zod) checks responses in dev mode. The TypeScript below is the **agreed shape**; field names are final once agreed at H0 and change only through FE-2.
+The single source of truth is `api/schemas.py` (Pydantic v2). FastAPI publishes it as OpenAPI; `pnpm gen:types` turns that into `web/src/lib/api-types.ts`, and `web/src/lib/schemas.ts` (zod) checks responses in dev mode. The TypeScript below is the **agreed shape**; field names are final once agreed at H0 and change only through BE (with FE-2). Server behaviour for every endpoint is in `../backendDocs/04-api.md`.
 
 ## 1. Conventions
 - IDs: `obs_000123`, `clu_007`, `site_S03`, `sc_000045` (soundscape), `job_<uuid>`.
@@ -194,10 +194,44 @@ Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; the final event has 
   "ecology": { "plausibility": 0.7, "elevation_m": 2290, "nearby_records": 0, "flags": ["never_recorded_here"] },
   "explanation": { "en": "…", "ta": "…", "evidence": [], "source": "adaption" }, "references": [] }
 ```
-(Mock values; real species keys come from BirdCLEF `train_metadata.csv`.)
+(Mock values; real species keys come from the training registry (`../backendDocs/02-data-pipeline.md` § 1, `registry.parquet`).)
+
+## 5a. Types and endpoints for the strategy features
+Added for Discovery Loop, Robustness Lab, Dossier, Ecosystem Pulse and candidate taxa (`../docs/STRATEGY.md`). Server behaviour: `../backendDocs/04-api.md` § 4.
+```ts
+interface Job { job: string; kind: 'analyze'|'robustness'|'discovery'|'discovery_register'|'retrain'|'warmup';
+  status: 'queued'|'running'|'done'|'error'|'cancelled'|'timeout'; position?: number;
+  created_at: string; started_at?: string; finished_at?: string; error?: string; result_ref?: string }
+
+interface Probe { probe_id: string; name: string; positives: string[]; negatives: string[]; threshold?: number; val_auc?: number }
+interface ProbeDetail { probe: Probe; status: Job['status']; detections: { obs: ObservationSummary; score: number }[];
+  by_site: { site_id: string; count: number }[]; by_day: { date: string; count: number }[] }
+
+interface RobustnessRequest { obs_id: string; snr_db?: 20|10|5|0; noise_kind?: 'rain'|'wind'; blur_sigma?: 0|1|2|4;
+  drop?: Modality[]; remove_location?: boolean }
+interface RobustnessResult { baseline: Observation; observation: Observation; cached: boolean }
+
+interface SitePulse { site_id: string; name: string; richness_known: number; unknown_rate: number; noise_rate: number;
+  ndsi?: number; aci?: number; anthrophony_alerts: { at: string; kind: 'chainsaw'|'engine'|'other'; obs_id: string }[] }
+
+interface CandidateTaxon { id: string; audio_cluster: string; image_cluster: string; shared_site_nights: number;
+  jaccard: number; family_agreement?: string; priority: PriorityBreakdown }
+```
+| Endpoint | Returns | Notes |
+|---|---|---|
+| `GET /api/jobs/{job}` · `DELETE` · `GET …/events` | `Job` · `204` · SSE | Generic job status, cancel, events |
+| `POST /api/discovery/probes` | `202 { job, probe_id }` | Body `{ name, positive_ids (3–50), negative_ids? }` |
+| `GET /api/discovery/probes` · `/{probe_id}` | `Probe[]` · `ProbeDetail` | |
+| `POST /api/discovery/probes/{probe_id}/register` | `{ species_key }` | |
+| `POST /api/robustness` | `RobustnessResult` or `202 { job }` | Cached grid for hero items |
+| `GET /api/robustness/results/{id}` | `RobustnessResult` | |
+| `GET /api/dossier/{kind}/{id}?lang&format` | HTML or PDF | `kind`: observation · cluster · probe |
+| `GET /api/pulse?site=` | `SitePulse[]` | P2 |
+| `GET /api/candidates` | `CandidateTaxon[]` | P3 |
+| `POST /api/inbox` | `InboxItem` | P2 lasso: `{ title, note?, obs_ids }` |
 
 ## 6. Change process
 1. Propose in the team chat (who needs it, why).
-2. FE-2 edits `api/schemas.py`, runs `pnpm gen:types`, updates fixtures and `05` if fusion fields change.
+2. BE edits `api/schemas.py`; FE-2 runs `pnpm gen:types`, updates fixtures and `05` if fusion fields change.
 3. Every open agent session runs `pnpm typecheck` and fixes its own code.
 4. Additive changes (new optional fields) are free; renames or removals need both FE owners and the ML owner to agree.
