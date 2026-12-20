@@ -135,16 +135,20 @@ Returns `Page<ObservationSummary>` (summary columns only — never the JSON blob
 `GET /api/dossier/{kind}/{id}?lang=en|ta&format=html|pdf` with `kind` = `observation` | `cluster` | `probe`.
 - **Template-first:** Jinja2 template fills only structured fields (evidence gallery URLs, prediction set, deepest confident taxonomic level, ecology flags, map snapshot, activity clock, nearest relatives, priority breakdown, licences of every media shown).
 - Optional summary paragraph = the cached Adaption explanation for that item (never generated at request time).
-- `format=pdf`: render the HTML with Playwright (headless Chromium, A4) in a thread; cache by `(kind, id, lang, gold_version)`. Target: HTML 150 ms, PDF ≤ 4 s first time.
+- `format=pdf`: headless Chromium `--print-to-pdf` (A4 from the template's `@page`), called as a subprocess so no Python dependency is added (Playwright is not in the lock file). Media are loaded from `data/media` on disk, so the PDF never depends on the server's own address. Cached in `data/cache/dossier/` by `(kind, id, lang, gold_version, review status)`. Chromium missing → `501 pdf_unavailable` (the HTML prints from the browser). Binary: `OOTY_CHROMIUM` (default `chromium`). Measured on the dev laptop: first PDF 1.1 s, cached 0.01 s.
+- Licences: a gold side table `licences.json` (`obs_id → [{media_id, modality, licence, attribution}]`), built from silver media; the dossier lists every media item it shows.
+- Tamil: `lang=ta` uses the stored Tamil explanation when present; labels fall back to English with a note until D supplies them (`REQUESTS.md`).
 
 ### Ecosystem Pulse (★7, P2) — card `specs/pulse.md`
 `GET /api/pulse?site=` → `[{site_id, name, richness_known, unknown_rate, noise_rate, ndsi?, aci?, anthrophony_alerts: [{at, kind: chainsaw|engine|other, obs_id}]}]`.
 - Richness/rates: DuckDB over observations per site.
 - NDSI / ACI: soundscape indices computed by the backend in gold from soundscape audio (non-ML: NDSI = (B − A)/(B + A) with A = 1–2 kHz, B = 2–8 kHz band energy; ACI per Pieretti et al. on the spectrogram); shown as "supporting indicators".
-- Anthrophony alerts: observations whose noise-gate sub-class (from ML `p_noise` detail) is chainsaw/engine.
+- Anthrophony alerts: noise observations whose optional ML `noise_class` is `chainsaw`/`engine` (`03 § 2.1`; empty until ML exports it). Newest first.
+- Computed once in gold (`ooty_data/gold/pulse.py` → `pulse.json`); NDSI per Kasten et al. 2012 (A = 1–2 kHz, B = 2–8 kHz, mean power spectrum, n_fft 1024, Hann, 50 % overlap); ACI per Pieretti et al. 2011 on the magnitude spectrogram with 5 s steps, **reported per minute** so soundscapes of different length compare. Site values are means over that site's soundscapes; a site with no soundscape omits `ndsi`/`aci`. `?site=` unknown → 404.
 
 ### Candidate taxa (★4, P3) — card `specs/candidates.md`
 `GET /api/candidates` → audio and image unknown clusters linked when they co-occur at the same sites and hours more than chance (backend: for each pair, overlap of `(site, hour)` sets, Jaccard ≥ 0.3 and ≥ 3 shared site-nights) plus the ML `taxonomy_json` family agreement. Returns `[{id, audio_cluster, image_cluster, shared_site_nights, jaccard, family_agreement?, priority}]`.
+- Jaccard is over `(site, hour of day)` sets; shared site-nights over `(site, night)` (a night runs noon to noon). Cluster modality: optional ML `clusters.modality`, else inferred (`03 § 2.1`). Priority: the § P12 formula with `P_bio = min(bio_purity × (1 − artefact_p))` of the pair, cross-modal support = Jaccard, the other components averaged (recurrence and IUCN weight: max). Precomputed in gold → `candidates.json`. On the stub world the hidden audio and image taxa never share sites and hours, so the list is empty there; the logic is unit-tested on a constructed case.
 
 ## 5. What the API must never do
 - Run model code in a request handler (only the worker does).

@@ -10,6 +10,7 @@ One RTX 5050 (8 GB). Two model calls at once risk out-of-memory and make both sl
 | `status` | `queued` → `running` → `done` \| `error` \| `cancelled` \| `timeout` |
 | priority | `analyze` = `robustness` = 0 (interactive, FIFO) < `discovery*` = 1 < `retrain` = 2 (background) |
 | timeout | analyze 60 s · robustness 10 s · discovery 30 s · register 10 s · retrain 120 s · warmup 90 s |
+| cache | robustness results are stored with `cache_key = sha1(gold_version + normalised request)`; `POST /api/robustness` answers a cached key at once (`cached: true`) instead of queueing a job. A new gold version means new keys |
 | queue limit | 5 queued interactive jobs → further submissions get 429 `busy` with `Retry-After: 5` |
 
 Jobs and their events are written to SQLite (`05` § 2) as they happen, so SSE replays and `/api/jobs/{id}` work after a page reload. On startup, jobs left `running` from a crash are marked `error` ("server restarted").

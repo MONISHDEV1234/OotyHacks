@@ -16,7 +16,9 @@ python -m ooty_data doctor                  # checks Python, disk, GPU driver �
 | `make api-fixtures` | Same with `OOTY_API_MODE=fixtures OOTY_MODELS=stub` |
 | `make pipeline` | `python -m ooty_data silver && python -m ooty_data gold` |
 | `make stub-export` | `python -m ooty_models_stub export` → fake `data/gold/ml/` |
-| `make health` | `python -m ooty_data verify` + API `/api/health` + media folder size + gold manifest check |
+| `make rehearse` | `python -m ooty_data silver && python -m ooty_models_stub rehearse && python -m ooty_data gold`: the whole pipeline on A's real downloads with stub results (labels, not a model) |
+| `make health` | A's `python -m ooty_data verify` (when built) + `python -m api.demo`: gold manifest, media folder size, models, heroes and their media, snapshot freshness, Chromium (exit 1 on any ✘) |
+| `make demo-check` | Same checklist with `--models real`, without serving |
 | `make test` / `make perf` | `pytest -q -m "not perf"` / `pytest -q -m perf` |
 | `make snapshot` | `python -m api.export_snapshot --out web/public/snapshot` |
 | `make demo` | Build web, then `OOTY_DEMO=1 OOTY_MODELS=real uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1` |
@@ -27,7 +29,8 @@ python -m ooty_data doctor                  # checks Python, disk, GPU driver �
 |---|---|---|
 | H0–H1 | Scaffold, `api/schemas.py` from `../frontendDocs/04`, sign `03` with the ML owner, agree `burst_gap_s` | `make api-fixtures` serves every GET; OpenAPI snapshot committed |
 | H1–H3 | Stub + contract test; DataStore (fixtures + gold); silver `validate`, `names` | `make test` green; silver tables for public data |
-| H3–H6 | `dedup`, `quality`, `events`, media rendering, read endpoints on gold (stub export) | Dashboard runs on gold from the stub |
+| H3–H6 | `dedup`, `quality`, `context`, `events`, media rendering, read endpoints on gold (stub export) | Dashboard runs on gold from the stub |
+| H6 (as soon as A has public data) | `make rehearse` on the real downloads | Gold from real media, real Data Health; mismatched fields found before 12:00 |
 | H4–H7 | Job queue, SSE, analyze with stub, Data Health | Live analysis works end to end with stub |
 | H6–H10 | Inbox/feedback, snapshot, ops/health; gold joins ready for the first real export | Snapshot builds |
 | **H10** | **First real ML export → `make pipeline` → gold mode** | Dashboard shows real results |

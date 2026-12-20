@@ -48,6 +48,9 @@ Written by `python -m ooty_models export` (TRAINING_STEPS T17). Atomic writes. E
 | taxonomy_json | JSON | `TaxonomyPlacement` (nullable) |
 | cluster_id | str | Nullable |
 | novelty_rank, cross_modal_support | float | Priority inputs from ML (0–1) |
+| noise_class | str (optional, **proposed: needs ML sign-off**, see `REQUESTS.md`) | Noise rows only: `rain` \| `wind` \| `chainsaw` \| `engine` \| `other`. `chainsaw`/`engine` become Ecosystem Pulse human-noise alerts. Absent ⇒ no alerts |
+
+`clusters.parquet` may also carry an optional `modality` (`audio` \| `image`, same sign-off). Absent ⇒ the backend infers it from member presence (image if no member has audio, else the more common modality); used only by candidate taxa.
 
 The backend adds: site, coordinates, elevation, ecology, IUCN, recurrence, priority score, media URLs, explanation, review status.
 
@@ -57,7 +60,7 @@ The backend adds: site, coordinates, elevation, ecology, IUCN, recurrence, prior
 ### 2.3 Validation on load (backend, `ooty_data gold` and API startup)
 1. `registry.json` exists and every file's sha256 matches.
 2. `split_hash` equals the frozen split hash in the run record (else: refuse, "ML export was built on different splits").
-3. Each Parquet matches its pandera schema (types, required columns, ranges: probabilities in [0, 1], buckets in the enum).
+3. Each result row passes `ooty_data/gold/validate.py::check_result_row` (required columns, probabilities and weights in [0, 1], buckets in the enum, `noise_class` in its enum). Plain Python checks; pandera is not used (not in the lock file). The same function checks live `analyze` and `perturb_and_score` rows in the contract test.
 4. Every `obs_id` in `clusters`, `map`, `regions`, `references` exists in `results`.
 5. Embedding row counts equal index row counts.
 Failure ⇒ `gold` build stops with a precise message; the API keeps serving the previous gold export and `/api/health` reports `ml_export: "rejected: <reason>"`.
@@ -127,6 +130,20 @@ class Models(Protocol):
 | `discovery_register` | Discovery Loop | ≤ 2 s | Add the prototype so later `analyze` calls treat it as known | Rewrite `results.parquet` |
 | `retrain_heads` | Feedback loop (P2) | ≤ 60 s | Return `{metric: (before, after)}` | Block other jobs longer than its budget |
 
+**`meta` passed to `analyze`** (built by `api/job_handlers.py`; the contract checker builds the same dict):
+
+| Key | Always | Meaning |
+|---|---|---|
+| `obs_id`, `media_id` | ✓ | IDs the result must use (`obs_live_N`, `aud_upHEX` / `img_upHEX`) |
+| `modality` | ✓ | `audio` \| `image` (from magic bytes, not the file name) |
+| `original_name` | ✓ | The uploaded file name (the stub's name rules read it) |
+| `work_dir` | ✓ | The only folder the models may write to |
+| `quality` | ✓ | Backend signal quality: audio `{snr_db, clipping, rain_energy, wind_energy, flatness, q_audio}`, image `{blur, brightness, ir, coverage, q_image}` |
+| `duration_s` | audio | Seconds after decoding at 32 kHz |
+| `width`, `height` | image | Pixels |
+
+Location, site and time are **not** passed: ecology is computed by the backend after the result.
+
 Errors: the ML side raises `ooty_models.ModelError(message)` for user-facing problems (corrupt file, wrong sample rate after resampling…) and lets anything else propagate; the worker turns both into `status: "error"` events (`06`).
 
 GPU: the ML side keeps peak VRAM < 7 GB, uses `torch.inference_mode()`, and frees per-call tensors. The backend guarantees **one call at a time**.
@@ -136,6 +153,8 @@ GPU: the ML side keeps peak VRAM < 7 GB, uses `torch.inference_mode()`, and free
 - `analyze` sleeps ~150 ms per stage so the UI's stage timeline is realistic; files whose name contains `rain` come back as `noise`, `unknown` as `unfamiliar`, `blurry` as `ambiguous/low_quality`.
 - `export` writes a full `data/gold/ml/` from the fixture generator (`../frontendDocs/specs/fixtures.md`), so `ooty_data gold` and the API can run end to end before any model exists.
 - Switched by `OOTY_MODELS=stub|real` (default `stub` until the ML owner says the real package is ready).
+- **Rehearsal export** (`python -m ooty_models_stub rehearse --data data`, `ooty_models_stub/rehearse.py`): writes `data/gold/ml/` in this contract's format for the **real silver media** A downloaded, so silver → gold → API → dashboard is rehearsed on real files before the models exist. It is not a model: buckets come from labels (trained species → Known, labelled but untrained → Unfamiliar, noise role → Noise, unlabelled → hard case), then pass through the stub's fusion rules. Observations pair audio with image sequences inside each silver event. `registry.json` says `rehearsal-stub (labels, not a model)`. Training media are left out unless `--include-train`. Its `metrics.json` is **computed** from the export against its labels (it measures the label-stub, so expect near-perfect scores; never quote them): no near/far split, so both AUROCs are the same; empty robustness and ablation lists.
+- In gold mode the stub also loads the gold export's `results.parquet`, `map.parquet` and silver audio SNR, so the Robustness Lab and the Discovery Loop work on rehearsal or organiser gold.
 
 ## 5. Contract test (both sides run it)
 `tests/contract/test_ml_boundary.py`, parametrised over `[stub, real]` (real skipped if not installed):
@@ -144,6 +163,13 @@ GPU: the ML side keeps peak VRAM < 7 GB, uses `torch.inference_mode()`, and free
 3. `perturb_and_score` with each perturbation field; `drop=("image",)` gives `image_opinion.present == False`.
 4. `discovery_train` → `discovery_scan` → `discovery_register` round trip.
 5. Export validation (§ 2.3) passes on a fresh export.
+Also checked: the § 3 signatures and dataclasses exist; an empty file raises `ModelError`; nothing is written outside `meta["work_dir"]`; each call stays inside its time budget (§ 3 table).
+
+The checks live in `ooty_models_stub/contract.py`, so the ML owner runs exactly the same thing on their package:
+```
+python -m ooty_models_stub check --real --gold-ml data/gold/ml      # real ooty_models (GPU)
+python -m ooty_models_stub check --device cpu                       # the stub
+```
 The ML owner runs it before every export they hand over; the backend runs it in CI and at every checkpoint.
 
 ## 6. Hand-over moments

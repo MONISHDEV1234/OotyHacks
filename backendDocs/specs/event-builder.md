@@ -6,7 +6,7 @@
 
 **Goal**: Group media into site × time windows and image sequences, the multimodal join the ML side and the dashboard use.
 
-**Read first**: `../02-data-pipeline.md` §§ 1 (`events.parquet`), 2.5
+**Read first**: `../02-data-pipeline.md` §§ 1 (`events.parquet`), 2.6
 
 **Inputs**: `media.parquet` (deduplicated).
 
