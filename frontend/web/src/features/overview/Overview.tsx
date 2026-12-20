@@ -13,9 +13,8 @@ import { count, metres } from '@/lib/format';
 import { useApi, useCountUp } from '@/lib/hooks';
 import type { ObservationSummary, Overview as Data, Page, Trends } from '@/lib/types';
 import { Field } from './Field';
-import { AnimalStage, StageCaption } from '@/components/stage/AnimalStage';
 import { usePlayer } from '@/lib/player';
-import { planOf, subjectFor } from '@/three/bodyplan';
+import { planOf } from '@/three/bodyplan';
 import type { Observation } from '@/lib/types';
 
 /** Every observation summary, page by page. */
@@ -62,8 +61,10 @@ function Board({ d, rows }: { d: Data; rows: ObservationSummary[] }) {
 
   return (
     <div className="space-y-6">
-      <section className="-mx-5 grid min-h-[calc(100vh-4rem)] items-center gap-6 px-5 pb-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div>
+      {/* hero: the holographic crystal forest (Backdrop) is the background; a scrim keeps the headline readable */}
+      <section className="relative -mx-5 grid min-h-[calc(100vh-4rem)] items-center px-5 pb-8">
+        <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-full bg-linear-to-r from-plane/95 via-plane/70 to-transparent lg:w-[66%]" />
+        <div className="relative">
           <h1 className="rise max-w-3xl text-[clamp(2.4rem,4.4vw,4.1rem)] font-semibold leading-[1.03] tracking-[-0.045em]">
             {t('overview.h1', { n: count(rows.length) })}{' '}
             <span className="text-ink-2">{t('overview.h2', { u: count(unfamiliar) })}</span>
@@ -78,8 +79,8 @@ function Board({ d, rows }: { d: Data; rows: ObservationSummary[] }) {
             </Link>
             <Link to="/?story=1" className="btn !px-4 !py-2"><Play size={13} />{t('overview.demo')}</Link>
           </div>
+          <Featured rows={rows} />
         </div>
-        <Featured rows={rows} />
       </section>
 
       <Card i={4} title={t('field.title')}><Field rows={rows} sites={d.sites} /></Card>
@@ -161,7 +162,7 @@ function TrendStrip({ tr, lang }: { tr: Trends; lang: string }) {
 
 const ORDER = ['bullfrog', 'frog', 'toad', 'cricket', 'cicada', 'katydid', 'deer', 'muntjac', 'boar', 'squirrel'];
 
-/** Hero: pick a known call, hear it, and watch the animal make it. */
+/** Hero: pick a known call and hear it; the hologram forest behind pulses with the sound. */
 function Featured({ rows }: { rows: ObservationSummary[] }) {
   const { t } = useTranslation();
   const picks = useMemo(() => {
@@ -178,28 +179,24 @@ function Featured({ rows }: { rows: ObservationSummary[] }) {
   const q = useApi<Observation>(`/observations/${id}`, !!id);
   const p = usePlayer();
   const o = q.data, audio = o?.audio;
-  const species = o?.fusion.top[0]?.species;
-  const subject = useMemo(() => (o ? subjectFor(o.fusion.bucket, BUCKET[o.fusion.bucket].light, species, o.taxonomy_placement) : null), [o, species]);
   const mine = !!audio && p.url === audio.clip_url;
   const choose = (r: ObservationSummary) => { setId(r.id); usePlayer.getState().stop(); };
   if (!picks.length) return null;
   return (
-    <div className="rise relative" style={{ ['--i' as string]: 2 }}>
-      <AnimalStage subject={subject} urls={audio ? [audio.clip_url] : []} className="h-[min(66vh,620px)]">
-        <div className="absolute left-4 top-3">{o && <StageCaption bucket={o.fusion.bucket} species={species} subject={subject} />}</div>
-        {audio && (
-          <button className="btn btn-primary absolute bottom-3 left-4 !px-4 !py-2" onClick={() => void p.toggle(audio.clip_url, o.id)}>
-            {mine && p.playing ? <Pause size={14} /> : <Play size={14} />}{mine && p.playing ? t('stage.pause') : t('stage.listen')}
-          </button>
-        )}
-      </AnimalStage>
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
+    <div className="rise mt-10 max-w-2xl" style={{ ['--i' as string]: 4 }}>
+      <div className="flex flex-wrap items-center gap-1.5">
         <span className="mr-1 text-xs text-ink-2">{t('stage.featured')}</span>
         {picks.map((r) => (
           <button key={r.id} onClick={() => choose(r)} aria-pressed={r.id === id}
             className={`chip !text-[13px] transition-colors ${r.id === id ? '!border-brand-700 !text-ink-1' : 'hover:!text-ink-1'}`}>{r.headline_species!.common}</button>
         ))}
       </div>
+      {audio && o && (
+        <button className="btn mt-3 !px-4 !py-2" onClick={() => void p.toggle(audio.clip_url, o.id)}>
+          {mine && p.playing ? <Pause size={14} /> : <Play size={14} />}{mine && p.playing ? t('stage.pause') : t('stage.listen')}
+          {o.fusion.bucket === 'known' && o.fusion.top[0] && <span className="text-ink-2">· {o.fusion.top[0].species.common}</span>}
+        </button>
+      )}
     </div>
   );
 }

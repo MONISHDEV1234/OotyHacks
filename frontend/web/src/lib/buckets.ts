@@ -10,8 +10,8 @@ export const BUCKET: Record<Bucket, { light: string; dark: string; icon: LucideI
   noise: { light: '#6b7280', dark: '#6b7280', icon: Wind, labelKey: 'bucket.noise' },
 };
 export const INK = {
-  ink1: '#e9efea', ink2: '#92a39c', hairline: '#1c272a', axis: '#2e3d3f', brand900: '#c8e46a', brand700: '#c8e46a',
-  surface: '#0b1115', mist: '#142024', plane: '#04070a',
+  ink1: '#e8efeb', ink2: '#8fa097', hairline: '#152019', axis: '#2a3a31', brand900: '#3ee08f', brand700: '#3ee08f',
+  surface: '#060a08', mist: '#0d1611', plane: '#010302', holo: '#d9e0dc',
 };
-// sequential on a dark surface: one yellow-green hue, dark (low) to light (high)
-export const SEQ = ['#142019', '#1d3021', '#2b4628', '#3f602e', '#5a7d34', '#86a63f', '#c8e46a'];
+// sequential on a dark surface: one green hue, dark (low) to light (high)
+export const SEQ = ['#0c1a12', '#11291b', '#173c27', '#1f5535', '#2a7347', '#349a5f', '#3ee08f'];
