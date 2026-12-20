@@ -13,6 +13,7 @@ from sklearn.metrics import roc_auc_score
 
 from ooty_ml.config import MLConfig
 from ooty_ml.encoders import l2_normalize
+from ooty_ml.scoring import open_set_score, pick_bucket_thresholds
 from ooty_ml.t4_t5_heads import train_audio_heads
 from ooty_ml.t6_t7_noise_calib import _softmax, run_t7_calibration
 
@@ -160,12 +161,11 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
     y_os_a = np.concatenate([np.ones(len(Ek_a)), np.zeros(len(Eu_a))])
 
     # Candidates: MSP, Energy, Cosine-kNN
-    msp_k_a = _softmax(Lk_a / T_a).max(axis=1)
-    msp_u_a = _softmax(Lu_a / T_a).max(axis=1)
-    eng_k_a = np.log(np.exp(np.clip(Lk_a / T_a, -20, 20)).sum(axis=1))
-    eng_u_a = np.log(np.exp(np.clip(Lu_a / T_a, -20, 20)).sum(axis=1))
-    knn_k_a = _knn_sim(Ek_a, X_aud[tr_k_a.values], k=10)
-    knn_u_a = _knn_sim(Eu_a, X_aud[tr_k_a.values], k=10)
+    bank_a = l2_normalize(X_aud[tr_k_a.values])
+    msp_k_a, msp_u_a = open_set_score("msp", Lk_a, T_a), open_set_score("msp", Lu_a, T_a)
+    eng_k_a, eng_u_a = open_set_score("energy", Lk_a, T_a), open_set_score("energy", Lu_a, T_a)
+    knn_k_a = open_set_score("cosine_knn", Lk_a, T_a, emb=Ek_a, bank=bank_a)
+    knn_u_a = open_set_score("cosine_knn", Lu_a, T_a, emb=Eu_a, bank=bank_a)
 
     aud_cands = {
         "msp": (msp_k_a, msp_u_a),
@@ -180,7 +180,8 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
             "fpr95": round(_fpr_at_95_tpr(y_os_a, all_s), 4),
         }
     best_a = max(aud_scores.keys(), key=lambda k: aud_scores[k]["auroc"])
-    tau_ka, tau_ua = _pick_thresholds(*aud_cands[best_a])
+    thr_a = pick_bucket_thresholds(*aud_cands[best_a])
+    tau_ka, tau_ua = thr_a["tau_known"], thr_a["tau_unknown"]
 
     # Near vs far breakdown for audio val_unknown
     va_u_kinds_a = np.array([str(va_u_a[va_u_a["item_id"] == iid].get("unknown_kind", pd.Series([""])).iloc[0]) for iid in va_u_a["item_id"].unique()])
@@ -212,12 +213,11 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
     Lu_i = _score_image_ensemble(cfg, Eu_i)
     y_os_i = np.concatenate([np.ones(len(Ek_i)), np.zeros(len(Eu_i))])
 
-    msp_k_i = _softmax(Lk_i / T_i).max(axis=1)
-    msp_u_i = _softmax(Lu_i / T_i).max(axis=1)
-    eng_k_i = np.log(np.exp(np.clip(Lk_i / T_i, -20, 20)).sum(axis=1))
-    eng_u_i = np.log(np.exp(np.clip(Lu_i / T_i, -20, 20)).sum(axis=1))
-    knn_k_i = _knn_sim(Ek_i, X_img[tr_k_i.values], k=10)
-    knn_u_i = _knn_sim(Eu_i, X_img[tr_k_i.values], k=10)
+    bank_i = l2_normalize(X_img[tr_k_i.values])
+    msp_k_i, msp_u_i = open_set_score("msp", Lk_i, T_i), open_set_score("msp", Lu_i, T_i)
+    eng_k_i, eng_u_i = open_set_score("energy", Lk_i, T_i), open_set_score("energy", Lu_i, T_i)
+    knn_k_i = open_set_score("cosine_knn", Lk_i, T_i, emb=Ek_i, bank=bank_i)
+    knn_u_i = open_set_score("cosine_knn", Lu_i, T_i, emb=Eu_i, bank=bank_i)
 
     img_cands = {
         "msp": (msp_k_i, msp_u_i),
@@ -232,7 +232,8 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
             "fpr95": round(_fpr_at_95_tpr(y_os_i, all_s), 4),
         }
     best_i = max(img_scores.keys(), key=lambda k: img_scores[k]["auroc"])
-    tau_ki, tau_ui = _pick_thresholds(*img_cands[best_i])
+    thr_i = pick_bucket_thresholds(*img_cands[best_i])
+    tau_ki, tau_ui = thr_i["tau_known"], thr_i["tau_unknown"]
 
     # Near vs far breakdown for image val_unknown
     va_u_kinds_i = va_u_i["unknown_kind"].astype(str).values if "unknown_kind" in va_u_i.columns else np.array(["far"] * len(va_u_i))
@@ -254,8 +255,16 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
     np.save(os_dir / "image_train_known_bank.f16.npy", l2_normalize(X_img[tr_k_i.values]).astype(np.float16))
 
     thresh_cfg = {
-        "audio": {"score_type": best_a, "tau_known": tau_ka, "tau_unknown": tau_ua, "candidates": aud_scores, "near_vs_far": aud_near_far},
-        "image": {"score_type": best_i, "tau_known": tau_ki, "tau_unknown": tau_ui, "candidates": img_scores, "near_vs_far": img_near_far},
+        "audio": {
+            "score_type": best_a, "threshold_score_type": best_a, "tau_known": tau_ka, "tau_unknown": tau_ua,
+            "threshold_rule": "val grid search, balanced accuracy with ambiguous = half credit",
+            "val_bucket_objective": thr_a["val_objective"], "candidates": aud_scores, "near_vs_far": aud_near_far,
+        },
+        "image": {
+            "score_type": best_i, "threshold_score_type": best_i, "tau_known": tau_ki, "tau_unknown": tau_ui,
+            "threshold_rule": "val grid search, balanced accuracy with ambiguous = half credit",
+            "val_bucket_objective": thr_i["val_objective"], "candidates": img_scores, "near_vs_far": img_near_far,
+        },
     }
     (os_dir / "thresholds.yaml").write_text(yaml.safe_dump(thresh_cfg, sort_keys=False), encoding="utf-8")
     (cfg.val_reports_dir / "t9_openset.json").write_text(json.dumps(thresh_cfg, indent=2) + "\n", encoding="utf-8")

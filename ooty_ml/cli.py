@@ -9,6 +9,7 @@ from typing import Sequence
 
 from ooty_ml.config import load_ml_config
 from ooty_ml.evaluate import evaluate_split
+from ooty_ml.evaluate_predict import evaluate_via_predict
 from ooty_ml.intake import run_intake
 from ooty_ml.predict import predict_path
 from ooty_ml.stage_b import run_stage_b
@@ -63,6 +64,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_eval = sub.add_parser("evaluate", help="Evaluate on val or test split")
     p_eval.add_argument("--split", required=True, choices=["val", "test"])
     p_eval.add_argument("--out", required=True)
+    p_eval.add_argument(
+        "--via-predict",
+        action="store_true",
+        help="Copy the split's files under random names, run predict, and score that output (the T15 path)",
+    )
 
     p_in = sub.add_parser("intake", help="Organiser data intake, overlap check, B1/B2 adapt")
     p_in.add_argument("--input", required=True)
@@ -113,7 +119,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Wrote {len(df)} predictions to {args.out}")
         return 0
     if args.cmd == "evaluate":
-        rep = evaluate_split(cfg, split=args.split, out_dir=Path(args.out))
+        if args.via_predict:
+            rep = evaluate_via_predict(cfg, split=args.split, out_dir=Path(args.out))
+        else:
+            rep = evaluate_split(cfg, split=args.split, out_dir=Path(args.out))
         print(json.dumps(rep, indent=2))
         return 0
     if args.cmd == "intake":

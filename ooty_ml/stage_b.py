@@ -242,13 +242,14 @@ def run_stage_b(cfg: MLConfig) -> dict[str, Any]:
 
     # 3. Audio Relative Mahalanobis open-set check
     rm_res = _eval_audio_rel_mahalanobis(cfg)
-    keep_rm = rm_res["val_unknown_auroc"] > base_a_auroc
+    # Same 0.5-point margin as the AUROC drop tolerance: smaller gains are within run-to-run noise.
+    keep_rm = rm_res["val_unknown_auroc"] > base_a_auroc + 0.005
     ablation_rows.append({
         "upgrade": "audio_relative_mahalanobis",
         "before": f"AUROC={base_a_auroc:.4f}",
         "after": f"AUROC={rm_res['val_unknown_auroc']:.4f}",
         "decision": "KEPT" if keep_rm else "REVERTED",
-        "reason": "Higher val-unknown AUROC" if keep_rm else "Did not beat Stage A open-set AUROC",
+        "reason": "Val-unknown AUROC up by more than 0.5 pt" if keep_rm else "Gain under 0.5 pt (within noise); Stage A energy score kept",
     })
     if keep_rm:
         kept_upgrades.append("audio_relative_mahalanobis")

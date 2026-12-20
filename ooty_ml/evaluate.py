@@ -18,8 +18,9 @@ from sklearn.metrics import average_precision_score, f1_score, precision_recall_
 
 from ooty_ml.config import MLConfig
 from ooty_ml.encoders import l2_normalize
+from ooty_ml.scoring import open_set_score, thresholds_for
 from ooty_ml.t6_t7_noise_calib import _softmax, compute_ece
-from ooty_ml.t8_t10_openset import _fpr_at_95_tpr, _knn_sim
+from ooty_ml.t8_t10_openset import _fpr_at_95_tpr
 
 
 def evaluate_split(cfg: MLConfig, *, split: str, out_dir: Path) -> dict[str, Any]:
@@ -76,12 +77,12 @@ def evaluate_split(cfg: MLConfig, *, split: str, out_dir: Path) -> dict[str, Any
         unk_role = "val_unknown" if split == "val" else "test_unknown"
         u_sub = aud_idx[(aud_idx["role"] == unk_role) & (aud_idx["split"] == split)]
         if not u_sub.empty:
-            os_type = thresh_cfg["audio"]["score_type"]
-            sk = probs_k.max(axis=1) if os_type == "msp" else _knn_sim(k_embs, a_bank, k=10)
+            os_type, _, _ = thresholds_for(thresh_cfg, "audio")
+            sk = open_set_score(os_type, k_logits, T_a, emb=k_embs, bank=a_bank)
             u_ids = u_sub["item_id"].unique().tolist()
             u_logits = np.stack([win_ens[u_sub.index[u_sub["item_id"] == iid].values].max(axis=0) for iid in u_ids])
             u_embs = np.stack([l2_normalize(X_aud[u_sub.index[u_sub["item_id"] == iid].values].mean(axis=0, keepdims=True))[0] for iid in u_ids])
-            su = _softmax(u_logits / T_a).max(axis=1) if os_type == "msp" else _knn_sim(u_embs, a_bank, k=10)
+            su = open_set_score(os_type, u_logits, T_a, emb=u_embs, bank=a_bank)
             y_os = np.concatenate([np.ones(len(sk)), np.zeros(len(su))])
             all_s = np.concatenate([sk, su])
             report["audio"]["unknown"] = {
@@ -144,9 +145,9 @@ def evaluate_split(cfg: MLConfig, *, split: str, out_dir: Path) -> dict[str, Any
             with torch.no_grad():
                 lg_ui = lin_i(torch.tensor(X_ui, dtype=torch.float32)).numpy()[:, :K_i]
             ens_ui = 0.5 * lg_ui + 0.5 * (l2_normalize(X_ui) @ i_pr["prototypes"].numpy().T) * 15.0
-            os_type_i = thresh_cfg["image"]["score_type"]
-            sk_i = probs_ki.max(axis=1) if os_type_i == "msp" else _knn_sim(X_ki, i_bank, k=10)
-            su_i = _softmax(ens_ui / T_i).max(axis=1) if os_type_i == "msp" else _knn_sim(X_ui, i_bank, k=10)
+            os_type_i, _, _ = thresholds_for(thresh_cfg, "image")
+            sk_i = open_set_score(os_type_i, ens_ki, T_i, emb=X_ki, bank=i_bank)
+            su_i = open_set_score(os_type_i, ens_ui, T_i, emb=X_ui, bank=i_bank)
             y_os_i = np.concatenate([np.ones(len(sk_i)), np.zeros(len(su_i))])
             all_si = np.concatenate([sk_i, su_i])
             report["image"]["unknown"] = {

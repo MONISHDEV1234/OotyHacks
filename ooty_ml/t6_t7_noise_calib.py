@@ -99,40 +99,53 @@ def run_t6_noise_gate(cfg: MLConfig) -> dict[str, Any]:
     iq_mean = X_iq.mean(axis=0, keepdims=True)
     iq_std = np.maximum(X_iq.std(axis=0, keepdims=True), 1e-6)
     X_iq_n = (X_iq - iq_mean) / iq_std
+    # Content + quality, like the audio gate: quality alone calls frames from unseen camera sites "empty".
+    X_img_emb = np.load(cfg.emb_dir / "img_bioclip.f16.npy").astype(np.float32)
+    X_ifeat = np.concatenate([l2_normalize(X_img_emb), X_iq_n], axis=1)
 
+    # Train: animals = known (minus MegaDetector-empty frames) + outlier-exposure frames (other sites/species);
+    # noise = empty frames + train frames MegaDetector found empty (T3).
     y_img_bio = np.full(len(img_m), -1, dtype=np.int64)
-    img_tr = (img_m["split"] == "train") & ((img_m["role"] == "known") | (img_m["role"] == "noise"))
-    img_va = (img_m["split"] == "val") & ((img_m["role"] == "known") | (img_m["role"] == "noise"))
-    y_img_bio[(img_m["role"] == "known") & (~img_m["reclassified_noise"])] = 1
-    y_img_bio[(img_m["role"] == "noise") | (img_m["reclassified_noise"])] = 0
+    is_tr = img_m["split"] == "train"
+    y_img_bio[is_tr & (img_m["role"] == "known") & (~img_m["reclassified_noise"])] = 1
+    y_img_bio[is_tr & (img_m["role"] == "outlier_exposure")] = 1
+    y_img_bio[is_tr & ((img_m["role"] == "noise") | img_m["reclassified_noise"])] = 0
+    if "dedup_dropped" in img_m.columns:
+        y_img_bio[img_m["dedup_dropped"].astype(bool).values & is_tr.values] = -1
 
-    img_clf = LogisticRegression(max_iter=500, class_weight="balanced", random_state=cfg.seed)
-    img_clf.fit(X_iq_n[img_tr & (y_img_bio >= 0)], y_img_bio[img_tr & (y_img_bio >= 0)])
+    img_clf = LogisticRegression(max_iter=2000, class_weight="balanced", random_state=cfg.seed)
+    img_clf.fit(X_ifeat[y_img_bio >= 0], y_img_bio[y_img_bio >= 0])
 
-    # Tune tau_image_noise on val to maximise noise F1 with known-animal recall >= 0.95
-    va_valid = img_va & (y_img_bio >= 0)
-    p_inoise_va = img_clf.predict_proba(X_iq_n[va_valid])[:, 0]
-    y_inoise_va = 1 - y_img_bio[va_valid]
-    best_itau, best_if1 = 0.5, -1.0
-    for tau in np.linspace(0.20, 0.95, 76):
+    # Tune on val. Ground-truth roles only: animals = known + val_unknown, noise = empty frames.
+    # Maximise noise F1 subject to animal recall >= 0.95 (known and unknown animals alike).
+    va = (img_m["split"] == "val") & img_m["role"].isin(["known", "val_unknown", "noise"])
+    if "dedup_dropped" in img_m.columns:
+        va &= ~img_m["dedup_dropped"].astype(bool)
+    p_inoise_va = img_clf.predict_proba(X_ifeat[va.values])[:, 0]
+    y_inoise_va = (img_m.loc[va, "role"] == "noise").astype(int).values
+    roles_va = img_m.loc[va, "role"].values
+    best_itau, best_if1 = 0.95, -1.0
+    for tau in np.linspace(0.05, 0.99, 95):
         pred_n = (p_inoise_va >= tau).astype(int)
-        animal_rec = float(((1 - pred_n)[y_inoise_va == 0] == 1).mean()) if (y_inoise_va == 0).any() else 1.0
+        animal_rec = float((pred_n[y_inoise_va == 0] == 0).mean())
         _, _, f1_t, _ = precision_recall_fscore_support(y_inoise_va, pred_n, average="binary", zero_division=0)
         if animal_rec >= 0.95 and f1_t > best_if1:
             best_if1 = float(f1_t)
             best_itau = float(tau)
-    if best_if1 < 0:
-        best_itau = 0.90
     ipred_n = (p_inoise_va >= best_itau).astype(int)
     iprec, irec, if1, _ = precision_recall_fscore_support(y_inoise_va, ipred_n, average="binary", zero_division=0)
-    ianimal_rec = float(((1 - ipred_n)[y_inoise_va == 0] == 1).mean()) if (y_inoise_va == 0).any() else 1.0
+    ianimal_rec = float((ipred_n[roles_va == "known"] == 0).mean())
+    iunk_rec = float((ipred_n[roles_va == "val_unknown"] == 0).mean())
 
     ng_dir = cfg.ml_models_dir / "noise_gate"
     ng_dir.mkdir(parents=True, exist_ok=True)
     with (ng_dir / "audio_noise_gate.pkl").open("wb") as f:
         pickle.dump({"clf": clf, "q_mean": q_mean, "q_std": q_std, "qual_cols": qual_cols, "tau_noise": best_tau}, f)
     with (ng_dir / "image_noise_gate.pkl").open("wb") as f:
-        pickle.dump({"clf": img_clf, "q_mean": iq_mean, "q_std": iq_std, "qual_cols": iq_cols, "tau_noise": best_itau}, f)
+        pickle.dump(
+            {"clf": img_clf, "q_mean": iq_mean, "q_std": iq_std, "qual_cols": iq_cols, "tau_noise": best_itau, "uses_embedding": True},
+            f,
+        )
 
     res = {
         "audio_tau_noise": round(best_tau, 4),
@@ -145,6 +158,8 @@ def run_t6_noise_gate(cfg: MLConfig) -> dict[str, Any]:
         "image_noise_recall": round(float(irec), 4),
         "image_noise_f1": round(float(if1), 4),
         "image_known_animal_recall": round(ianimal_rec, 4),
+        "image_val_unknown_animal_recall": round(iunk_rec, 4),
+        "image_gate_features": "bioclip2 embedding + quality",
     }
     (cfg.val_reports_dir / "t6_noise_gate.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     return res

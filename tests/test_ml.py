@@ -126,7 +126,7 @@ def test_evaluate_split_synthetic_fixture(tmp_path: Path) -> None:
 
     (cfg.ml_models_dir / "calib" / "audio.json").write_text(json.dumps({"temperature": 1.0}))
     (cfg.ml_models_dir / "calib" / "image.json").write_text(json.dumps({"temperature": 1.0}))
-    (cfg.ml_models_dir / "openset" / "thresholds.yaml").write_text(yaml.safe_dump({"audio": {"score_type": "msp"}, "image": {"score_type": "msp"}}))
+    (cfg.ml_models_dir / "openset" / "thresholds.yaml").write_text(yaml.safe_dump({m: {"score_type": "msp", "tau_known": 0.6, "tau_unknown": 0.6} for m in ("audio", "image")}))
     (cfg.ml_models_dir / "conformal" / "qhat.json").write_text(json.dumps({"audio": {"qhat": 0.5}, "image": {"qhat": 0.5}}))
     np.save(cfg.ml_models_dir / "openset" / "audio_train_known_bank.f16.npy", np.ones((2, 8), dtype=np.float16))
     np.save(cfg.ml_models_dir / "openset" / "image_train_known_bank.f16.npy", np.ones((2, 4), dtype=np.float16))

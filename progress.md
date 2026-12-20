@@ -153,3 +153,23 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
   - Predict on folder: `.venv/bin/python -m ooty_ml predict --input <folder> --out preds.parquet`
   - Organiser intake: `.venv/bin/python -m ooty_ml intake --input <organiser-folder>`
   - Re-run pipeline (T2-dedup to T17): `.venv/bin/python -m ooty_ml run-stage-a`
+
+## 2026-12-20 — Fix the predict decision path; end-to-end evaluation
+- **Bug found by independent review:** `predict` on 58 renamed val files labelled 0/15 known audio and 0/15 known images as `known`, although `closest_known` was right 13/15 and 12/15. On all test files (pre-fix run) it was 0/454 audio and 0/906 images.
+  - Audio compared a top-10 cosine-kNN score (≤ 1) with the energy threshold `9.17`, so every clip was "novel".
+  - Images went through fusion thresholds fitted on 20 simulated pairs (`low_margin` at p = 0.9999); image `tau_noise` was hard-coded to `0.5` instead of the tuned `0.91`.
+  - `evaluate` scored audio unknowns with a third score again, so offline metrics never measured what ships.
+  - The Stage B "kept" relative Mahalanobis score was never wired in.
+- **Fixes:**
+  - `ooty_ml/scoring.py`: one shared open-set score + threshold reader + single-modality bucket rule, used by T9, `evaluate` and `predict`. `thresholds_for` refuses a config whose thresholds were fitted for another score type.
+  - T9 now picks `tau_known`/`tau_unknown` on val with a grid search (balanced accuracy, ambiguous = half credit). Result: one cut per modality (audio energy `7.546`, image MSP `0.923`), so single-file "ambiguous" now comes only from audio–image conflict in fusion.
+  - `predict` loads every threshold from the model directory; single-modality files no longer use fusion thresholds.
+  - Image noise gate (T6) now uses BioCLIP 2 embedding + quality (like the audio gate), trained with outlier-exposure frames as animals, tuned on val with known + val-unknown as animals (animal recall ≥ 0.95). Quality alone called frames from unseen camera sites "empty" (25 % of val-unknown photos). Val: precision `0.31 → 0.55`, F1 `0.42 → 0.61`, val-unknown photos sent to noise `25 % → 10 %`.
+  - Stage B keep rule for relative Mahalanobis now needs > 0.5 pt (same margin as the drop tolerance); `+0.21` pt → **REVERTED**.
+  - New `evaluate --split <val|test> --via-predict`: copies the split's files under random names, runs `predict`, scores that output (4-bucket confusion, known top-1/macro-F1, end-to-end correct, ECE, conformal coverage, unknown AUROC/FPR95 near/far, noise P/R, probe-not-noise, herp trap-test). This is the T15 command.
+  - `tests/test_scoring.py` (5 tests). `30/30` pytest passed, `ruff` clean.
+- **Gate (val, via predict vs offline):** audio top-1 `0.8867` vs `0.8956`, AUROC `0.8939` vs `0.8941`; image top-1 `0.8508` vs `0.8525`, AUROC `0.8716` vs `0.8730`. All within 1 pt.
+- **Val, end to end (`reports/val/via_predict.json`):**
+  - Audio: 4-bucket macro-F1 `0.8747`; known labelled known `85.1 %`, correct and known `79.3 %`; unknowns flagged `81.4 %`; noise P/R `0.927/0.970`.
+  - Image: 4-bucket macro-F1 `0.6285 → 0.7217`; known labelled known `70.7 %`; unknowns flagged `87.1 %`; noise P/R `0.549/0.684`.
+- **Test-set note:** the offline `evaluate --split test` and one pre-fix `predict` run on test were executed once during review, before this fix. Every change above was chosen and tuned on validation only; no test number was used for any decision.

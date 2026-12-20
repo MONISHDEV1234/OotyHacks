@@ -20,6 +20,7 @@ from ooty_ml.encoders import (
     load_megadetector,
     load_perch2_onnx,
 )
+from ooty_ml.scoring import decide_bucket, open_set_score, thresholds_for
 from ooty_ml.t2_embed import (
     _crop_with_margin,
     _load_audio_mono,
@@ -28,7 +29,6 @@ from ooty_ml.t2_embed import (
     compute_image_quality,
 )
 from ooty_ml.t6_t7_noise_calib import _softmax
-from ooty_ml.t11_fusion import fuse_modalities
 
 AUDIO_EXTS = {".wav", ".ogg", ".flac", ".mp3", ".m4a"}
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -77,7 +77,6 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
     T_i = float(json.loads((cfg.ml_models_dir / "calib" / "image.json").read_text())["temperature"])
     thresh_cfg = yaml.safe_load((cfg.ml_models_dir / "openset" / "thresholds.yaml").read_text())
     qhat_cfg = json.loads((cfg.ml_models_dir / "conformal" / "qhat.json").read_text())
-    fusion_cfg = json.loads((cfg.ml_models_dir / "fusion" / "fusion_params.json").read_text())
 
     with (cfg.ml_models_dir / "noise_gate" / "audio_noise_gate.pkl").open("rb") as f:
         ng_a = pickle.load(f)
@@ -88,11 +87,11 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
     i_bank = np.load(cfg.ml_models_dir / "openset" / "image_train_known_bank.f16.npy").astype(np.float32)
     i_tax = torch.load(cfg.ml_models_dir / "taxonomy" / "image_taxonomy.pt", map_location="cpu", weights_only=False)
 
-    union_classes = fusion_cfg["union_classes"]
-    u2i = {c: idx for idx, c in enumerate(union_classes)}
-    a_to_u = [u2i[c] for c in a_lr["classes"]]
-    i_to_u = [u2i[c] for c in i_lr["classes"]]
-    K_u = len(union_classes)
+    # Each modality is scored with its own open-set score and the thresholds fitted for that score (T9).
+    st_a, tau_k_a, tau_u_a = thresholds_for(thresh_cfg, "audio")
+    st_i, tau_k_i, tau_u_i = thresholds_for(thresh_cfg, "image")
+    tau_noise_a = float(ng_a["tau_noise"])
+    tau_noise_i = float(ng_i["tau_noise"])
 
     lin_a = torch.nn.Linear(a_lr["dim"], len(a_lr["classes"]))
     lin_a.load_state_dict(a_lr["state_dict"])
@@ -131,31 +130,10 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
             x_ng = np.concatenate([clip_emb[None, :], (xq - ng_a["q_mean"]) / ng_a["q_std"]], axis=1)
             p_noise = float(ng_a["clf"].predict_proba(x_ng)[0, 0])
 
-            # Novelty (1 - similarity/score)
-            sim_knn = float(np.sort(clip_emb @ a_bank.T)[-min(10, len(a_bank)) :].mean())
-            os_type = thresh_cfg["audio"]["score_type"]
-            os_score = float(probs.max()) if os_type == "msp" else sim_knn
-            tau_k = float(thresh_cfg["audio"]["tau_known"])
-            novelty = float(np.clip(1.0 - (os_score - tau_k) - 0.5, 0.0, 1.0)) if os_score < tau_k else 0.0
-
-            ev_u = np.zeros(K_u, dtype=np.float64)
-            ev_u[a_to_u] = np.exp(np.clip(clip_lg / T_a, -10.0, 10.0))
-            E_val = -float(np.log(np.exp(np.clip(clip_lg, -20, 20)).sum()))
-            u_tilde = float(np.clip((E_val - fusion_cfg["E_a_lo"]) / max(fusion_cfg["E_a_hi"] - fusion_cfg["E_a_lo"], 1e-6), 0.0, 1.0))
-            q_m = float(np.clip((q["snr_db"] + 5.0) / 30.0, 0.15, 1.0))
-
-            fused = fuse_modalities(
-                [
-                    {"name": "audio", "present": True, "q_m": q_m, "u_tilde": u_tilde, "evidence": ev_u, "novelty": novelty, "p_noise": p_noise},
-                    {"name": "image", "present": False},
-                ],
-                K=K_u,
-                lam=float(fusion_cfg["lambda"]),
-                tau_noise=float(ng_a.get("tau_noise", 0.5)),
-                tau_novel=0.5,
-                tau_conflict=float(fusion_cfg["tau_conflict"]),
-                tau_uncertainty=float(fusion_cfg["tau_uncertainty"]),
-                tau_margin=float(fusion_cfg["tau_margin"]),
+            os_score = float(open_set_score(st_a, clip_lg[None, :], T_a, emb=clip_emb[None, :], bank=a_bank)[0])
+            tau_k = tau_k_a
+            bucket, reason = decide_bucket(
+                p_noise=p_noise, tau_noise=tau_noise_a, score=os_score, tau_known=tau_k_a, tau_unknown=tau_u_a
             )
             top_i = int(np.argmax(probs))
             closest_sp = a_lr["classes"][top_i]
@@ -163,7 +141,6 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
             qhat_a = float(qhat_cfg["audio"]["qhat"])
             cset = [a_lr["classes"][j] for j in range(len(probs)) if probs[j] >= (1.0 - qhat_a)]
 
-            bucket = fused["bucket"]
             tax = sp_tax.get(closest_sp, {})
             is_known = bucket == "known"
             is_unk = bucket == "unfamiliar_biological"
@@ -173,7 +150,9 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
                     "file_path": str(ap),
                     "modality": "audio",
                     "bucket": bucket,
-                    "reason": fused["reason"],
+                    "reason": reason,
+                    "openset_score": round(os_score, 6),
+                    "p_noise": round(p_noise, 4),
                     "species": closest_sp if is_known else "",
                     "closest_known": closest_sp,
                     "closest_similarity": round(proto_sim, 4),
@@ -181,9 +160,9 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
                     "calibrated_prob": round(float(probs[top_i]), 4),
                     "confidence_band": _confidence_band(float(probs[top_i])),
                     "conformal_set": json.dumps(cset),
-                    "audio_weight": fused["weights"]["audio"],
+                    "audio_weight": 1.0,
                     "image_weight": 0.0,
-                    "conflict_mass": fused["conflict"],
+                    "conflict_mass": 0.0,
                     "ecology_flag": "none",
                     "audio_time_range": t_range,
                     "image_box": "",
@@ -236,32 +215,14 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
             probs = _softmax((ens / T_i)[None, :])[0]
 
             xiq = np.array([[iq[c] for c in ng_i["qual_cols"]]], dtype=np.float32)
-            p_noise = float(ng_i["clf"].predict_proba((xiq - ng_i["q_mean"]) / ng_i["q_std"])[0, 0])
+            xiq_n = (xiq - ng_i["q_mean"]) / ng_i["q_std"]
+            x_ing = np.concatenate([emb[None, :], xiq_n], axis=1) if ng_i.get("uses_embedding") else xiq_n
+            p_noise = float(ng_i["clf"].predict_proba(x_ing)[0, 0])
 
-            sim_knn = float(np.sort(emb @ i_bank.T)[-min(10, len(i_bank)) :].mean())
-            os_type = thresh_cfg["image"]["score_type"]
-            os_score = float(probs.max()) if os_type == "msp" else sim_knn
-            tau_k = float(thresh_cfg["image"]["tau_known"])
-            novelty = float(np.clip(1.0 - (os_score - tau_k) - 0.5, 0.0, 1.0)) if os_score < tau_k else 0.0
-
-            ev_u = np.zeros(K_u, dtype=np.float64)
-            ev_u[i_to_u] = np.exp(np.clip(ens / T_i, -10.0, 10.0))
-            E_val = -float(np.log(np.exp(np.clip(ens, -20, 20)).sum()))
-            u_tilde = float(np.clip((E_val - fusion_cfg["E_i_lo"]) / max(fusion_cfg["E_i_hi"] - fusion_cfg["E_i_lo"], 1e-6), 0.0, 1.0))
-            q_m = float(np.clip(0.3 + 0.7 * conf, 0.2, 1.0)) if not no_det else 0.25
-
-            fused = fuse_modalities(
-                [
-                    {"name": "audio", "present": False},
-                    {"name": "image", "present": True, "q_m": q_m, "u_tilde": u_tilde, "evidence": ev_u, "novelty": novelty, "p_noise": p_noise},
-                ],
-                K=K_u,
-                lam=float(fusion_cfg["lambda"]),
-                tau_noise=0.5,
-                tau_novel=0.5,
-                tau_conflict=float(fusion_cfg["tau_conflict"]),
-                tau_uncertainty=float(fusion_cfg["tau_uncertainty"]),
-                tau_margin=float(fusion_cfg["tau_margin"]),
+            os_score = float(open_set_score(st_i, ens[None, :], T_i, emb=emb[None, :], bank=i_bank)[0])
+            tau_k = tau_k_i
+            bucket, reason = decide_bucket(
+                p_noise=p_noise, tau_noise=tau_noise_i, score=os_score, tau_known=tau_k_i, tau_unknown=tau_u_i
             )
             top_i = int(np.argmax(probs))
             closest_sp = i_lr["classes"][top_i]
@@ -269,7 +230,6 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
             qhat_i = float(qhat_cfg["image"]["qhat"])
             cset = [i_lr["classes"][j] for j in range(len(probs)) if probs[j] >= (1.0 - qhat_i)]
 
-            bucket = fused["bucket"]
             is_known = bucket == "known"
             is_unk = bucket == "unfamiliar_biological"
             tax = sp_tax.get(closest_sp, {})
@@ -285,7 +245,9 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
                     "file_path": str(ip),
                     "modality": "image",
                     "bucket": bucket,
-                    "reason": fused["reason"],
+                    "reason": reason,
+                    "openset_score": round(os_score, 6),
+                    "p_noise": round(p_noise, 4),
                     "species": closest_sp if is_known else "",
                     "closest_known": closest_sp,
                     "closest_similarity": round(proto_sim, 4),
@@ -294,8 +256,8 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
                     "confidence_band": _confidence_band(float(probs[top_i])),
                     "conformal_set": json.dumps(cset),
                     "audio_weight": 0.0,
-                    "image_weight": fused["weights"]["image"],
-                    "conflict_mass": fused["conflict"],
+                    "image_weight": 1.0,
+                    "conflict_mass": 0.0,
                     "ecology_flag": "none",
                     "audio_time_range": "",
                     "image_box": json.dumps([round(v, 1) for v in box]) if not no_det else "",
