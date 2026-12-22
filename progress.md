@@ -179,3 +179,26 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
 - Audio: species top-1 `0.886`, macro-F1 `0.862`; known labelled known `87.2 %`, correct and known `80.8 %`; unknown AUROC `0.910` (near `0.874`, far `0.979`), unknowns flagged `77.6 %`; noise P/R `0.930/0.954`; ECE `0.049`; conformal coverage `0.899`; 4-bucket macro-F1 `0.867`.
 - Image: species top-1 `0.861`, macro-F1 `0.862`; known labelled known `68.3 %`; unknown AUROC `0.761` (near `0.756`, far `0.793`), unknowns flagged `72.2 %`; noise P/R `0.592/0.737`; herp trap-test bucket accuracy `0.891`; ECE `0.036`; conformal coverage `0.904`; 4-bucket macro-F1 `0.719`.
 - Weak spots: image open-set on test (AUROC 0.87 val → 0.76 test; most test unknowns are near unknowns), unknown-photo family placement `0.04`.
+
+## 2026-12-23 — PS2 bonus mission "The Ghost Population" (`ooty_ml/ghost/`, branch `ghost-population`)
+- New command: `python -m ooty_ml ghost --data <folder with the 6 CSVs> --out reports/ghost` (tabular, offline, ~25 s). Plus `ghost-adapt` to turn our own `predict` output into `detector_outputs.csv` format.
+- Cleaning (`data.py`): 41 issue types repaired and counted in `reports/ghost/cleaning_issues.json` (case/space IDs, `true`/`false`/`NULL`/`%` values, −0.25/1.27 sentinels, negative or over-scheduled minutes, exact duplicates). 443 dead sessions (0 active minutes) carry no evidence.
+- Model (`occupancy.py`): per-session evidence model (GBM, monotone in score/detection/events) → likelihood ratios; habitat prior + habitat-driven transitions → exact 4-wave HMM (16 paths); bagged GBM stacker with chain context. All second-stage fits use inner cross-fitted outputs.
+- CAL, 5-fold CV over held-out sites (accuracy / AUC / log-loss): naive any-detection `0.742`; aggregate GBM baseline `0.853 / 0.927 / 0.356`; HMM `0.860 / 0.932 / 0.335`; **chosen `p_stack_ctx` `0.899 / 0.961 / 0.263`, ECE `0.037`** (keep-if-better, 0.005 log-loss margin). Loss W0→W3 AUC `0.932`, F1 `0.706`.
+- Regions (corrected W0→W3 vs CAL truth): CENTRAL `−0.124` (truth `−0.095`), NORTH `−0.071` (`−0.045`), SOUTH `−0.024` (`−0.015`; naive said `+0.133` because SOUTH moved fully to F2 firmware in W2–W3).
+- Field verification: exact MILP knapsack, 20 BLIND sites, cost 30, ≥2 per region. Same rule on CAL catches 77 errors vs 40 for random picks (p95 52).
+- Known weakness: corrected occupancy runs ~0.03 above truth in W0 on CAL; trend directions and ordering match.
+- BLIND labels never read; a test checks no BLIND site enters any fit. `35/35` pytest, `ruff` clean.
+
+## 2026-12-23 — Image open-set: leave-species-out selection + kNN/relative-Mahalanobis score (val only)
+- Why: val had only 4 real unknown species; the score and thresholds picked on them overfit (image AUROC 0.87 val → 0.76 test, mostly near unknowns).
+- `ooty_ml/openset_lso.py`: 5 folds that hide ~1/5 of the 22 known species from the head + feature model, so their val images act as near-unknowns (never the test set).
+- `ooty_ml/scoring.py`: new scores `rel_maha` (class Gaussians, shared precision, minus a background Gaussian) and `knn_relmaha` (z-scored kNN-5 cosine + rel-Mahalanobis, z-stats from val knowns); feature model saved as `openset/image_feat_model.npz`. `predict`/`evaluate` load it.
+- T9 (images): choose by LSO AUROC; thresholds from pooled out-of-fold knowns vs pseudo + real unknowns. LSO AUROC: msp `0.830`, energy `0.829`, cosine_knn `0.861`, rel_maha `0.868`, **knn_relmaha `0.894` (chosen)**. Audio unchanged (held on test: 0.894 → 0.910).
+- Gate, val end to end via `predict` (`reports/val_lso/metrics_via_predict.json` vs `reports/val/via_predict.json`): image unknown AUROC `0.872 → 0.897`, near `0.862 → 0.920`, FPR95 `0.79 → 0.59`; known labelled known `70.7 → 73.0 %`, end-to-end correct `70.3 → 71.9 %`; unknowns flagged `87.1 → 83.4 %`; 4-bucket macro-F1 `0.722 → 0.720`. **KEPT.** Previous open-set folder backed up as `models/ooty_ml/openset.bak-20261223`.
+- Test set not re-run (already used once for T15). `38/38` pytest, `ruff` clean. T17 registry refreshed.
+
+## 2026-12-23 — Runs on available hardware (`ooty_ml/runtime.py`, `ooty_ml/bench.py`)
+- `predict --device auto|cuda|cpu`: `auto` uses the GPU only if CUDA works and ≥ 1.5 GB VRAM is free, else CPU (torch threads = physical cores, override with `OOTY_THREADS`). Audio (Perch 2 ONNX) runs on CPU everywhere.
+- `python -m ooty_ml bench` (60 val images + 20 val audio, model load included, `reports/runtime/bench.json`): GPU `4.05 files/s`, peak VRAM `0.97 GB`, RSS `5.6 GB`; CPU-only `1.60 files/s`, RSS `6.5 GB`. CPU vs GPU: bucket agreement `100 %`, closest species `79/80` (fp16 near-tie), max probability difference `0.003`.
+- `39/39` pytest, `ruff` clean.

@@ -20,7 +20,8 @@ from ooty_ml.encoders import (
     load_megadetector,
     load_perch2_onnx,
 )
-from ooty_ml.scoring import decide_bucket, open_set_score, thresholds_for
+from ooty_ml.runtime import resolve_device, set_cpu_threads
+from ooty_ml.scoring import decide_bucket, load_feature_model, open_set_score, thresholds_for
 from ooty_ml.t2_embed import (
     _crop_with_margin,
     _load_audio_mono,
@@ -57,7 +58,9 @@ def _confidence_band(p: float) -> str:
     return "Low"
 
 
-def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: Path | None = None) -> pd.DataFrame:
+def predict_path(
+    cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: Path | None = None, device: str = "auto"
+) -> pd.DataFrame:
     """Run multimodal inference on a file or folder and write preds.parquet."""
     if input_path.is_file():
         files = [input_path]
@@ -85,6 +88,8 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
 
     a_bank = np.load(cfg.ml_models_dir / "openset" / "audio_train_known_bank.f16.npy").astype(np.float32)
     i_bank = np.load(cfg.ml_models_dir / "openset" / "image_train_known_bank.f16.npy").astype(np.float32)
+    _fm_p = cfg.ml_models_dir / "openset" / "image_feat_model.npz"
+    i_fm = load_feature_model(_fm_p) if _fm_p.exists() else None
     i_tax = torch.load(cfg.ml_models_dir / "taxonomy" / "image_taxonomy.pt", map_location="cpu", weights_only=False)
 
     # Each modality is scored with its own open-set score and the thresholds fitted for that score (T9).
@@ -179,7 +184,10 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
 
     # Process image files
     if img_files:
-        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        dev, why = resolve_device(device)
+        if dev == "cpu":
+            set_cpu_threads()
+        print(f"[predict] image models on {dev} ({why})", flush=True)
         md = load_megadetector(device=dev)
         b2, preprocess = load_bioclip2(cfg.pretrained_dir, device=dev)
         for ip in img_files:
@@ -219,7 +227,7 @@ def predict_path(cfg: MLConfig, input_path: Path, out_path: Path, *, meta_csv: P
             x_ing = np.concatenate([emb[None, :], xiq_n], axis=1) if ng_i.get("uses_embedding") else xiq_n
             p_noise = float(ng_i["clf"].predict_proba(x_ing)[0, 0])
 
-            os_score = float(open_set_score(st_i, ens[None, :], T_i, emb=emb[None, :], bank=i_bank)[0])
+            os_score = float(open_set_score(st_i, ens[None, :], T_i, emb=emb[None, :], bank=i_bank, feat_model=i_fm)[0])
             tau_k = tau_k_i
             bucket, reason = decide_bucket(
                 p_noise=p_noise, tau_noise=tau_noise_i, score=os_score, tau_known=tau_k_i, tau_unknown=tau_u_i

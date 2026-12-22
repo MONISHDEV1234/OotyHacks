@@ -1,0 +1,4 @@
+region,expected_losses,weighted_expected_losses,genuine_losses,misleading_losses,misleading_gains,uncertain,mean_loss_uncertainty_bits,naive_trend_w0_w3,corrected_trend_w0_w3,naive_W0,corrected_W0,naive_W3,corrected_W3,priority_score
+CENTRAL,89.9892,226.5912,96,30,35,40,0.2779,-0.07,-0.1236,0.7075,0.5478,0.6375,0.4241,289.5642
+NORTH,72.1971,170.8474,77,45,29,50,0.3242,-0.1175,-0.071,0.67,0.5251,0.5525,0.4541,226.2277
+SOUTH,60.6132,154.5174,60,12,55,37,0.2229,0.1325,-0.024,0.6675,0.5398,0.8,0.5158,188.9583

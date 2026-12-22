@@ -18,7 +18,7 @@ from sklearn.metrics import average_precision_score, f1_score, precision_recall_
 
 from ooty_ml.config import MLConfig
 from ooty_ml.encoders import l2_normalize
-from ooty_ml.scoring import open_set_score, thresholds_for
+from ooty_ml.scoring import load_feature_model, open_set_score, thresholds_for
 from ooty_ml.t6_t7_noise_calib import _softmax, compute_ece
 from ooty_ml.t8_t10_openset import _fpr_at_95_tpr
 
@@ -112,6 +112,8 @@ def evaluate_split(cfg: MLConfig, *, split: str, out_dir: Path) -> dict[str, Any
     i_pr = torch.load(heads_dir / "image_proto.pt", map_location="cpu", weights_only=False)
     T_i = float(json.loads((cfg.ml_models_dir / "calib" / "image.json").read_text())["temperature"])
     i_bank = np.load(cfg.ml_models_dir / "openset" / "image_train_known_bank.f16.npy").astype(np.float32)
+    _fm_p = cfg.ml_models_dir / "openset" / "image_feat_model.npz"
+    i_fm = load_feature_model(_fm_p) if _fm_p.exists() else None
     K_i = len(i_lr["classes"])
 
     lin_i = torch.nn.Linear(i_lr["dim"], K_i + 1)
@@ -146,8 +148,8 @@ def evaluate_split(cfg: MLConfig, *, split: str, out_dir: Path) -> dict[str, Any
                 lg_ui = lin_i(torch.tensor(X_ui, dtype=torch.float32)).numpy()[:, :K_i]
             ens_ui = 0.5 * lg_ui + 0.5 * (l2_normalize(X_ui) @ i_pr["prototypes"].numpy().T) * 15.0
             os_type_i, _, _ = thresholds_for(thresh_cfg, "image")
-            sk_i = open_set_score(os_type_i, ens_ki, T_i, emb=X_ki, bank=i_bank)
-            su_i = open_set_score(os_type_i, ens_ui, T_i, emb=X_ui, bank=i_bank)
+            sk_i = open_set_score(os_type_i, ens_ki, T_i, emb=X_ki, bank=i_bank, feat_model=i_fm)
+            su_i = open_set_score(os_type_i, ens_ui, T_i, emb=X_ui, bank=i_bank, feat_model=i_fm)
             y_os_i = np.concatenate([np.ones(len(sk_i)), np.zeros(len(su_i))])
             all_si = np.concatenate([sk_i, su_i])
             report["image"]["unknown"] = {
