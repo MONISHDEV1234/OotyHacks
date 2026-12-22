@@ -1,0 +1,36 @@
+{
+  "what": "SmartWilds (The Wilds, Ohio; unseen environment, no species labels): predict on 1,000 random camera frames + 100 audio recordings",
+  "image": {
+    "n": 1000,
+    "buckets": {
+      "unfamiliar_biological": 623,
+      "noise": 369,
+      "known": 8
+    },
+    "forced_into_known_species": 8,
+    "known_species_given": {
+      "bengal_monitor": 3,
+      "sambar": 3,
+      "gaur": 1,
+      "russells_viper": 1
+    },
+    "megadetector_empty_frames": 366,
+    "empty_frames_called_unfamiliar_biological": 0.254,
+    "animal_frames_sent_to_noise": 0.151,
+    "manual_check_4_of_8_known": "bovid->gaur (0.88), deer->sambar (0.83), distant animal->russells_viper (0.72), bovid->bengal_monitor (0.32): all wrong species; 2 of 4 right family"
+  },
+  "audio": {
+    "n": 100,
+    "buckets": {
+      "unfamiliar_biological": 51,
+      "known": 47,
+      "noise": 2
+    },
+    "known_species_given": {
+      "lithobates_clamitans": 45,
+      "lithobates_catesbeianus": 2
+    },
+    "perch_own_classifier_agrees_top5": "10 of 47",
+    "perch_top_labels": "mostly birds: Turdus migratorius, Zenaida macroura, Geothlypis trichas, Melospiza melodia"
+  }
+}

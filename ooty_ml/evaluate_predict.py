@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import random
 import shutil
+import time
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +49,7 @@ def _split_files(cfg: MLConfig, split: str) -> pd.DataFrame:
         g = pd.read_parquet(cfg.gold_labels_dir / gold)
         g = g[(g["split"] == split) & g["role"].isin(roles) & (~g["dedup_dropped"].astype(bool))]
         g = g.drop_duplicates("item_id")[["item_id", "species_key", "role", "unknown_kind", "local_path"]]
-        s = pd.read_parquet(cfg.silver_dir / silver, columns=["item_id", "family", "genus"]).drop_duplicates("item_id")
+        s = pd.read_parquet(cfg.silver_dir / silver, columns=["item_id", "class", "family", "genus"]).drop_duplicates("item_id")
         g = g.merge(s, on="item_id", how="left")
         g["modality"] = mod
         out.append(g)
@@ -68,7 +69,10 @@ def _truth_bucket(row: pd.Series, known_classes: dict[str, set[str]], unk_role: 
     return NOT_NOISE  # probe: real animal sounds outside our classes; only "not noise" is checked
 
 
-def evaluate_via_predict(cfg: MLConfig, *, split: str, out_dir: Path, keep_inputs: bool = False) -> dict[str, Any]:
+def evaluate_via_predict(
+    cfg: MLConfig, *, split: str, out_dir: Path, keep_inputs: bool = False, cache: bool = True,
+    early_stop: float | None = None,
+) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     unk_role = "val_unknown" if split == "val" else "test_unknown"
     files = _split_files(cfg, split)
@@ -97,13 +101,32 @@ def evaluate_via_predict(cfg: MLConfig, *, split: str, out_dir: Path, keep_input
     files["file"] = names
     files = files[files["file"] != ""].reset_index(drop=True)
 
-    preds = predict_path(cfg, in_dir, out_dir / "preds.parquet")
+    t0 = time.perf_counter()
+    preds = predict_path(cfg, in_dir, out_dir / "preds.parquet", cache=cache, early_stop=early_stop)
+    predict_seconds = time.perf_counter() - t0
     preds["file"] = preds["file_path"].map(lambda p: Path(p).name)
     m = files.merge(preds, on="file", how="left", suffixes=("_true", ""))
     m["truth"] = m.apply(_truth_bucket, axis=1, known_classes=known_classes, unk_role=unk_role)
+    m.drop(columns=[c for c in ("conformal_set",) if c in m.columns]).to_parquet(out_dir / "merged.parquet", index=False)
 
     report: dict[str, Any] = {"split": split, "path": "via_predict", "n_files": int(len(m)),
-                              "n_predicted": int(m["bucket"].notna().sum())}
+                              "n_predicted": int(m["bucket"].notna().sum()),
+                              "predict_seconds": round(predict_seconds, 1), "cache": bool(cache), "early_stop": early_stop}
+    report.update(score_merged(m, unk_role))
+    (out_dir / "metrics_via_predict.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if not keep_inputs:
+        shutil.rmtree(in_dir, ignore_errors=True)
+    return report
+
+
+def _same_class(a: str, b: str) -> bool:
+    norm = {"Reptilia": "Squamata"}
+    return norm.get(a, a) == norm.get(b, b)
+
+
+def score_merged(m: pd.DataFrame, unk_role: str) -> dict[str, Any]:
+    """Metrics from a table of predictions joined to split labels (one row per file)."""
+    report: dict[str, Any] = {}
     for mod in ("audio", "image"):
         s = m[m["modality_true"] == mod]
         r: dict[str, Any] = {}
@@ -147,6 +170,11 @@ def evaluate_via_predict(cfg: MLConfig, *, split: str, out_dir: Path, keep_input
                     "family_acc": round(float((flagged["family"] == flagged["family_true"]).mean()), 4),
                     "n": int(len(flagged)),
                 }
+                fc = flagged[flagged["class_true"].fillna("").astype(str).isin(["", "nan"]) == False]  # noqa: E712
+                if len(fc):
+                    r["unknown"]["placement_on_flagged"]["class_acc"] = round(
+                        float(np.mean([_same_class(str(a), str(b)) for a, b in zip(fc["class"], fc["class_true"])])), 4)
+                    r["unknown"]["placement_on_flagged"]["class_n"] = int(len(fc))
         y_noise = (s["truth"] == "noise").values
         if y_noise.any():
             p_noise = (s["bucket"] == "noise").values
@@ -163,8 +191,50 @@ def evaluate_via_predict(cfg: MLConfig, *, split: str, out_dir: Path, keep_input
         if len(ht):
             r["herp_trap_test"] = {"n": int(len(ht)), "bucket_acc": round(float((ht["bucket"] == ht["truth"]).mean()), 4)}
         report[mod] = r
-
-    (out_dir / "metrics_via_predict.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    if not keep_inputs:
-        shutil.rmtree(in_dir, ignore_errors=True)
     return report
+
+
+def evaluate_cached(
+    cfg: MLConfig, *, split: str = "val", models=None, memo: dict | None = None
+) -> tuple[dict[str, Any], pd.DataFrame]:
+    """Fast dev loop: score `models` (a predict.Models, possibly a variant) on cached features of the split.
+
+    Same features and decision code as `predict`; files whose features are not cached yet are encoded.
+    Never used for test (T15 stays `evaluate --split test --via-predict`, run once).
+    """
+    if split == "test":
+        raise ValueError("evaluate_cached is a val-only dev loop; use --via-predict for test")
+    from ooty_ml.extract import default_cache, extract_audio, extract_image
+    from ooty_ml.predict import Models, decide_audio, decide_image
+    from ooty_ml.runtime import resolve_device
+
+    unk_role = "val_unknown" if split == "val" else "test_unknown"
+    files = _split_files(cfg, split)
+    root = cfg.data_cfg.bronze_dir.parent
+    files["src"] = [root / p for p in files["local_path"]]
+    files = files[[Path(p).suffix.lower() in AUDIO_EXTS | IMAGE_EXTS for p in files["local_path"]]].reset_index(drop=True)
+    m = models or Models(cfg)
+    fc = default_cache(cfg)
+    memo = {} if memo is None else memo  # pass the same dict between calls to keep features in memory
+    rows: list[dict[str, Any]] = []
+    a = files[files["modality"] == "audio"]
+    if "audio" not in memo:
+        memo["audio"] = extract_audio(list(a["src"]), fc)
+    for (_, r), fe in zip(a.iterrows(), memo["audio"]):
+        rows.append({"item_id": r["item_id"], **decide_audio(m, fe, r["src"])})
+    im = files[files["modality"] == "image"]
+    if len(im):
+        if "image" not in memo:
+            dev, _ = resolve_device("auto")
+            memo["image"] = extract_image(list(im["src"]), fc, device=dev, cfg=cfg)
+        for (_, r), fe in zip(im.iterrows(), memo["image"]):
+            rows.append({"item_id": r["item_id"], **decide_image(m, fe, r["src"])})
+    preds = pd.DataFrame(rows)
+    heads = cfg.ml_models_dir / "heads"
+    known_classes = {
+        "audio": set(torch.load(heads / "audio_logreg.pt", map_location="cpu", weights_only=False)["classes"]),
+        "image": set(torch.load(heads / "image_logreg.pt", map_location="cpu", weights_only=False)["classes"]),
+    }
+    mm = files.drop(columns=["src"]).merge(preds, on="item_id", how="left", suffixes=("_true", ""))
+    mm["truth"] = mm.apply(_truth_bucket, axis=1, known_classes=known_classes, unk_role=unk_role)
+    return score_merged(mm, unk_role), mm

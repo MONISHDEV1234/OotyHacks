@@ -12,8 +12,9 @@ import yaml
 from sklearn.metrics import roc_auc_score
 
 from ooty_ml.config import MLConfig
-from ooty_ml.encoders import l2_normalize
+from ooty_ml.encoders import l2_normalize, load_perch2_onnx
 from ooty_ml.openset_lso import lso_scores
+from ooty_ml.perch_check import DEFAULT_TOP_K, MAP_FILE, write_perch_map
 from ooty_ml.scoring import (
     FEATURE_SCORES,
     fit_feature_model,
@@ -260,6 +261,15 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
         img_thr_rule = "val grid search, balanced accuracy with ambiguous = half credit"
     tau_ki, tau_ui = thr_i["tau_known"], thr_i["tau_unknown"]
     save_feature_model(os_dir / "image_feat_model.npz", fm_i)
+    # also require classifier confidence for "known": strictest p_min that costs <= 0.2 pt of right-and-known on val
+    pk = _softmax(Lk_i / T_i)
+    yk = va_k_i["species_key"].astype(str).to_numpy()
+    classes_i = torch.load(cfg.ml_models_dir / "heads" / "image_logreg.pt", map_location="cpu", weights_only=False)["classes"]
+    right_k = (np.array(classes_i)[pk.argmax(axis=1)] == yk) & (img_cands[best_i][0] >= tau_ki)
+    min_prob_i = 0.0
+    for p_min in np.round(np.arange(0.3, 0.91, 0.05), 2):
+        if (right_k & (pk.max(axis=1) < p_min)).mean() <= 0.002:
+            min_prob_i = float(p_min)
 
     # Near vs far breakdown for image val_unknown
     va_u_kinds_i = va_u_i["unknown_kind"].astype(str).values if "unknown_kind" in va_u_i.columns else np.array(["far"] * len(va_u_i))
@@ -277,22 +287,35 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
             }
 
     # Save train known banks for cosine_knn at inference
+    write_perch_map(cfg, [str(n) for n in load_perch2_onnx().classes], os_dir / MAP_FILE)
     np.save(os_dir / "audio_train_known_bank.f16.npy", l2_normalize(X_aud[tr_k_a.values]).astype(np.float16))
     np.save(os_dir / "image_train_known_bank.f16.npy", l2_normalize(X_img[tr_k_i.values]).astype(np.float16))
 
     thresh_cfg = {
         "audio": {
             "score_type": best_a, "threshold_score_type": best_a, "tau_known": tau_ka, "tau_unknown": tau_ua,
+            "perch_agreement_top_k": DEFAULT_TOP_K,
+            "perch_agreement_rule": "known only if a 5 s window's Perch 2 top-k contains the species (val: known "
+                                    "right-and-known 0.800 -> 0.789, unknown flagged 0.810 -> 0.834)",
             "threshold_rule": "val grid search, balanced accuracy with ambiguous = half credit",
             "val_bucket_objective": thr_a["val_objective"], "candidates": aud_scores, "near_vs_far": aud_near_far,
         },
         "image": {
             "score_type": best_i, "threshold_score_type": best_i, "tau_known": tau_ki, "tau_unknown": tau_ui,
             "selection_rule": "highest leave-species-out AUROC on val (5 folds of held-out known species)",
+            "min_known_prob": min_prob_i,
+            "min_known_prob_rule": "known also needs calibrated prob >= this (strictest value costing <= 0.2 pt on val)",
             "threshold_rule": img_thr_rule,
             "val_bucket_objective": thr_i["val_objective"], "candidates": img_scores, "near_vs_far": img_near_far,
         },
     }
+    prev_p = os_dir / "thresholds.yaml"
+    if prev_p.exists():  # keep settings chosen by later steps (look-alike rule) when T9 is rerun
+        prev = yaml.safe_load(prev_p.read_text()) or {}
+        for mod in ("audio", "image"):
+            for key, val in (prev.get(mod) or {}).items():
+                if key.startswith("lookalike_"):
+                    thresh_cfg.setdefault(mod, {})[key] = val
     (os_dir / "thresholds.yaml").write_text(yaml.safe_dump(thresh_cfg, sort_keys=False), encoding="utf-8")
     (cfg.val_reports_dir / "t9_openset.json").write_text(json.dumps(thresh_cfg, indent=2) + "\n", encoding="utf-8")
     return thresh_cfg

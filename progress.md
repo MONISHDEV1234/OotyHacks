@@ -202,3 +202,79 @@ Format: append a new dated entry at the bottom after each phase or task. Never e
 - `predict --device auto|cuda|cpu`: `auto` uses the GPU only if CUDA works and ≥ 1.5 GB VRAM is free, else CPU (torch threads = physical cores, override with `OOTY_THREADS`). Audio (Perch 2 ONNX) runs on CPU everywhere.
 - `python -m ooty_ml bench` (60 val images + 20 val audio, model load included, `reports/runtime/bench.json`): GPU `4.05 files/s`, peak VRAM `0.97 GB`, RSS `5.6 GB`; CPU-only `1.60 files/s`, RSS `6.5 GB`. CPU vs GPU: bucket agreement `100 %`, closest species `79/80` (fp16 near-tie), max probability difference `0.003`.
 - `39/39` pytest, `ruff` clean.
+
+## 2026-12-23 — T16 intake rebuilt: adapt to a new dataset (`ooty_ml/intake.py`)
+- Before: B1 zero-shot was never computed; B2 trained a throwaway classifier on 25 % of the new data from scratch and saved nothing `predict` could use.
+- Now `python -m ooty_ml intake --input <folder with files + labels CSV> [--out] [--adapt-frac 0.25] [--device]`:
+  SHA-256 overlap check → grouped per-species split (a site/recordist never on both sides) → B1 = shipped `predict` → B2 = heads warm-started from the shipped ones and fine-tuned on our train features + the adapt files (×3 weight; new species become new classes), prototypes, kNN banks and the image open-set feature model rebuilt → B1 vs B2 on the same held-out files via `predict` → **per-modality keep-if-better** (base species may lose ≤ 1 pt; new species must improve). Losing modalities are reverted to the shipped files. Output: a separate model folder for `predict --model-dir`; the shipped model is never modified. No labels CSV → zero-shot predictions only.
+- `predict_path(keep_embeddings=True)` returns the exact deployment features (MegaDetector crop / 5 s windows) for adaptation.
+- Dry run on a stand-in dataset built from VAL only (1,175 files; 4 audio + 4 image val-unknown species given labels as "new"; 7.6 min): audio base correct-and-known `0.783 → 0.838`, new species `0 → 0.87` → **adapted**; image new species `0 → 0.42` (top-1 `0.66` from ~16 photos each) but base `0.719 → 0.703` (−1.6 pt) → **kept shipped**. Smaller run (470 files, 3.4 min): both modalities adapted.
+- Known limits: the noise gate is not adapted (12–27 % of some new species' photos sent to noise); few-shot new image species score low on the open-set detector.
+- `42/42` pytest, `ruff` clean.
+
+## 2026-12-23 — Stress test in an unseen environment: SmartWilds (Ohio), no labels (`reports/smartwilds_stress/summary.json`)
+- SmartWilds retry download running (`--retry-failed`); 7,087 camera frames + 100 audio on disk at test time.
+- `predict` on 1,000 random frames + 100 recordings (4.2 min, GPU).
+- Images: only **8 / 1,000 (0.8 %)** forced into a known (Western Ghats) species; 623 unfamiliar, 369 noise. Manual check of 4 of the 8: bovid→gaur (0.88), deer→sambar (0.83), distant animal→Russell's viper (0.72), bovid→Bengal monitor (0.32) — all wrong species, 2 of 4 right family; 3 of 8 had classifier confidence ≈ 0.3.
+- Noise gate off-domain: 25 % of MegaDetector-empty frames called unfamiliar biological; 15 % of animal frames sent to noise.
+- Audio: 47 / 100 recordings labelled known (45 green frog, 2 bullfrog). Perch 2's own 14,795-class classifier agrees in only 10 / 47 and hears mostly birds (robin, mourning dove, yellowthroat, song sparrow) → **audio open-set leaks for bird-dominated soundscapes** (birds are not in our audio known set). Main weakness found.
+- Nothing tuned on SmartWilds (no labels); fixes must be chosen on val.
+
+## 2026-12-23 — Fixes after the SmartWilds stress test (all thresholds chosen on val)
+- Correction: the stress test was reported as a pass for photos. It was not: SmartWilds has no labels, so only the 8 "known" photos could be judged, and all 8 were wrong species.
+- **Audio — Perch agreement gate** (`ooty_ml/perch_check.py`): a clip is `known X` only if in some 5 s window Perch 2's own top-3 (of 14,795 classes) contains X; else `unfamiliar_biological` (`perch_disagrees`). 29/30 known species covered (not *Magicicada cassini*). Map + `top_k` written by T9 (`openset/perch_species_map.json`, `thresholds.yaml`). Val via predict: known right-and-known `0.793 → 0.782`, unknowns flagged `0.814 → 0.838`. SmartWilds: recordings called a known species `47 → 12`; the 12 left are windows where Perch independently hears green frog / bullfrog. Note: val has no bird soundscapes, so top-3 vs top-5 was chosen with SmartWilds in view; SmartWilds is no longer an independent audio check for this rule.
+- **Images — minimum classifier confidence for "known"**: T9 picks the strictest `min_known_prob` costing ≤ 0.2 pt on val → `0.6` (val cost 0.1 pt). SmartWilds wrong known photos `8 → 5`; the 5 left are look-alikes of the same family (bovid → gaur 0.88, deer → sambar ×3 0.80–0.83) plus a distant animal → Russell's viper (0.72).
+- **Images — MegaDetector ≥ 0.70 never noise**: no cost on val; did not change SmartWilds (missed animals there have MD 0.24–0.66). Manual check: an IR deer at MD 0.66 still sent to noise; an empty daytime frame still called unfamiliar. Val (114 noise frames, mostly not camera traps) cannot tune this; needs a labelled camera-trap empty-frame set.
+- Val end to end: `reports/val_fix/metrics_via_predict.json` (+ `merged.parquet` with truth per file). `evaluate --via-predict` now saves `merged.parquet`; `predict` adds `perch_top` (audio) and `md_conf` (images). Previous open-set folder: `openset.bak-20261223b`. `43/43` pytest, `ruff` clean.
+
+## 2026-12-23 — Tree + loop design (steps 1–4, each kept only if it beats the current model on val)
+Final val via predict: `reports/val_tree_loop/metrics_via_predict.json` (vs `reports/val_fix/`). Known end-to-end unchanged (audio 0.782, image 0.718).
+
+**Bugs found and fixed on the way**
+- 866/1622 val image outputs had class/family = the string `"nan"`: iNat rows carry no taxonomy. `ooty_ml/taxonomy_table.py` fills the 16 image species (GBIF style, reptiles = class Squamata) and treats NaN/"nan" as missing.
+- The same species has different keys in the two heads (`sus_scrofa`/`wild_boar`, `funambulus_palmarum`/`palm_squirrel`, `duttaphrynus_melanostictus`/`asian_common_toad`); sound-vs-camera checks compare scientific names (`crosscheck.canonical`).
+- Meta CSV matched on bare file names; names repeat across folders → match full path first, name only if unique.
+
+**Step 1 — early stop, feature cache, image batching** (`ooty_ml/extract.py`; predict = extract → decide)
+- Cache: one `.npz` per file content (SHA-1) + encoder tag under `ooty-cache/feature_cache`. Image batching: load / crop / quality in a thread pool, BioCLIP on batches of 32.
+- Val predict, cold: `≈500 s → 289 s`; warm cache: `52 s`. Audio outputs identical; image 1 bucket change (the MD ≥ 0.70 rule), max prob diff 0.04 (batched fp16). KEPT.
+- Early stop (long audio stops once a Perch-confirmed known is ≥ p): 0.99 saves 7 %, buckets identical, unknown AUROC −0.001 → kept only as opt-in `--early-stop`, off by default.
+- `evaluate_cached` (val only): same features + decision code as predict, in-process, ~1 min; `score_merged` split out; new metric `placement_on_flagged.class_acc`.
+
+**Step 2 — animal-group step** (`ooty_ml/groups.py`, `python -m ooty_ml groups`, params `models/ooty_ml/groups/params.json`)
+- Group heads: logistic regression on train embeddings (known + aux; BirdCLEF = Aves). Val group accuracy audio known 0.951 / unknown 0.899.
+- Stops: group without known species (audio: birds) → `unfamiliar_biological` (`group_without_known_species`); specialist unsure (`tau_spec` audio 0.4, image 0.6 = old min_known_prob) → unfamiliar of that group. Group places unfamiliar files (class; image family only among that class's families).
+- Val: audio unknowns flagged `0.838 → 0.846`, macro-F1 `0.873 → 0.875`; unfamiliar class placement audio `0.84 → 0.88`, image `0.33 → 0.89`, image family `0.18 → 0.30`; audio family `0.444 → 0.431`. KEPT.
+- Species specialists (choose species only inside the group): audio e2e `0.782 → 0.769`, image no change → NOT kept (`specialist: false`). `tau_group` > 0 only cost → 0.
+- BirdCLEF field soundscapes (`soundscape_demo`, never trained on): 29/30 → "unfamiliar bird". SmartWilds: group head calls 90/100 recordings frogs (Perch: 79 birds) — domain shift the val set cannot show.
+
+**Step 3 — cross-check loop** (`ooty_ml/crosscheck.py`, `python -m ooty_ml context`, `predict --meta`, params `models/ooty_ml/context/params.json`)
+- Perch group cross-check for flagged audio (placement only, weight 0.25): class placement `0.880 → 0.895`, family unchanged. KEPT. SmartWilds unfamiliar placed as birds `2 → 14 / 86`.
+- Season (month histogram per species from train): audio tau 0.01 flags unknowns `0.846 → 0.883` but known right `0.782 → 0.769` (> 1 pt) → OFF (switch in params); image loses → OFF.
+- Place: km to nearest training record. Val unknowns have no coordinates, so it cannot be tuned → flag only (`ecology_flag = far_from_known_records`, 1500 km); 0/439 right image knowns flagged. SmartWilds with the park location: flags gaur and Russell's viper (> 11,000 km); sambar/audio have no training coordinates.
+- Sound vs camera (files sharing `event_id`): disagreement → the more confident call stands, the other becomes `ambiguous`; one known + other's closest = same species → promoted (`confirmed_by_other_modality`). Simulated val events (4 shared species, disjoint pairs, 3 seeds): wrong known `6 → 1`, known right `0.63–0.65 → 0.75`, unknown flagged unchanged; 0/800 wrong promotions on unknown pairs. KEPT. Caveat: no real paired recordings exist.
+- Habitat: not checked — no species-habitat data in the project.
+
+**Step 4 — explanations** (`ooty_ml/explain.py`): columns `decision_path` and `why`, built only from the row and the model's thresholds. Val: predictions identical; 2718/2718 explanations match the bucket (`check_explanations`). Never claims a Perch double-check for the species Perch lacks.
+
+Other: `intake` now copies `groups/` and `context/`, and turns the group step off for a modality that gained new species (no group label yet). `predict` output adds `group`, `group_prob`, `group_perch`, `season_p`, `range_km`, `event_id`, `cross_check`, `decision_path`, `why`. Tests: `50/50`, ruff clean. Nothing committed.
+
+## 2026-12-23 — Place / season / habitat completed (`context-data`, `context`, `ooty_ml/context_model.py`)
+- Data (online once, `python -m ooty_ml context-data`): GBIF wild records (no zoo/museum/fossil) for the 52 known + 8 val-unknown species — 23,090 points spread over up to 40 countries, plus exact month counts per country over all records; RESOLVE Ecoregions 2017 for habitat (biome). Stored in `ooty-cache/bronze/context/`.
+- Model (`python -m ooty_ml context`): per species points = GBIF build half (even occurrence keys) + train coordinates, isolated points dropped; season from month counts of countries within 1,000 km of the file (else all); habitat = share of records in the file's biome.
+- Honest val test: each val file gets its own coordinates if it has them, else a held-out GBIF record (odd keys) of its true species; thresholds tuned on one half of val files and scored on the other.
+- Kept: audio place 500 km (known −0.2/−0.8 pt, unknowns flagged +12 pt); image place 1000 km + season 0.005 (known −0.5/−0.1 pt, unknowns +2.1/+1.5 pt). Audio season/habitat passed alone but add only +0.5 pt on top of place and the three together cost −1.1 pt on one half → flags only. Image habitat: no gain on one half → flag only.
+- Rules act only when `predict --meta` gives location / date; `evaluate --via-predict` (no meta) is unchanged.
+- SmartWilds with the park location: all 5 wrong photo names (gaur, sambar ×3, Russell's viper) → `outside_known_range`; the 12 frog calls stay (green frog / bullfrog records 220–240 km away, plausible in Ohio).
+
+## 2026-12-23 — (a) Look-alike photos (`ooty_ml/lookalikes.py`, `python -m ooty_ml lookalikes`)
+- 1,760 wild iNaturalist research-grade photos (CC0/CC-BY/CC-BY-NC, via GBIF; `bronze/lookalikes/manifest.csv` keeps licence + creator): bank species white-tailed deer, red deer, fallow deer, American bison, cattle, goat (960 photos); held-out species mule deer, elk, Père David's deer, European bison, sheep (800, never in the bank).
+- Rule: an image called known whose 10 nearest neighbours (known train bank + look-alike bank) are ≥ 50 % look-alikes → `unfamiliar_biological` (`looks_like_non_target_species`), placed in the look-alike's family. k/tau chosen on val + a tuning half of the bank species' photos.
+- Held-out look-alike species wrongly called known: `22.4 % → 1.4 %` (via predict; mule deer 59 % → 0 %). Val: known right `0.718 → 0.716` (2 files), unknowns unchanged (val has no deer/bison). SmartWilds without location: wrong photo names `5 → 1`. KEPT. Backup: `openset.bak-20261223-prelookalike`.
+
+## 2026-12-23 — (b) Empty-frame filter from SmartWilds frames (`ooty_ml/scene_change.py`) — NOT KEPT
+- Problem: on SmartWilds, MegaDetector puts weak boxes on stumps/logs; 38 of 71 hand-labelled empty frames (camera TW03) were called "unfamiliar animal".
+- A plain "weak box = empty" rule is out: 8–23 % of real val animals also have weak boxes.
+- Tried: compare the box with the camera's neighbouring frames; nothing changed → empty. On TW03 (106 frames labelled by eye): empties caught 33 → 57 of 71, animals lost 0; val: fires on 0 images.
+- Failed the check on the other camera (TW01, not used for tuning): of 56 frames it removed, ~23 had a real deer/elk standing still in the box (a still animal looks like "no change"). So it is switched off (`noise_gate/scene_change.json` enabled=false; code kept, off by default). Backup: `noise_gate.bak-20261223-prescene`.
+- Next idea (not started): needs labelled frames from many cameras, and a check that uses the animal's look (crop embedding) not only motion.
