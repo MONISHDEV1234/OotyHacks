@@ -2,7 +2,7 @@
 
 Input: bronze files + manifests from `../../docs/dataExtraction/` (and organiser data via E12). Output: typed silver tables that ML reads, and gold app tables the API serves. **Every step is a function `run(cfg) -> StepResult`, re-runnable, deterministic (seed 2026), logged to `data/logs/<step>.jsonl`, and listed in the run record.**
 
-CLI (extends the extractor CLI from `../../docs/dataExtraction/08`):
+CLI:
 ```
 python -m ooty_data silver [--only validate,names,dedup,quality,events] [--online] [--reference <parquet>] [--no-verify-hash]
 python -m ooty_data gold   [--split-hash H] [--no-render] [--workers N]
@@ -81,21 +81,21 @@ An **observation** (what the dashboard shows) = one audio window with detections
 
 ## 2. Silver steps
 
-### 2.1 `validate` (card `specs/silver-validate.md`)
+### 2.1 `validate`
 - Input: bronze manifests (`data/manifests/*.parquet`) + organiser inventory.
 - Blocking rules (→ `quarantined = true` + quarantine row): file missing; sha256 mismatch; audio not decodable or duration ≤ 0; image not decodable; licence or attribution missing.
 - Non-blocking rules (→ `missing_fields`): no timestamp, no coordinates, no site, no label.
 - Normalise: timestamps to IST ISO; lat/lon floats; labels stripped; `modality` inferred from content (magic bytes), not extension.
 - Output: `media.parquet` (without species_key, dup_of), `quarantine.parquet`.
 
-### 2.2 `names` (card `specs/name-matching.md`)
+### 2.2 `names`
 Reuses the algorithm in `../../docs/dataExtraction/04-names-and-splits.md` § 1 (GBIF match, flags, trap list) and adds:
 - **Typos before GBIF:** rapidfuzz `token_sort_ratio ≥ 92` against the registry's scientific and common names; matches ≥ 92 are proposed with `match_type = FUZZY_LOCAL` and flagged.
 - **Common names:** map common → scientific through the organiser's species reference table first (it is the authority for their data), then eBird/IUCN names.
 - Cache every GBIF call (`data/bronze/names/match/`); ≤ 3 requests/s; offline mode uses the cache only.
 - Output: `name_xwalk.parquet`; fills `media.species_key`, `label_level`.
 
-### 2.3 `dedup` (card `specs/dedup.md`)
+### 2.3 `dedup`
 | Level | Method | Threshold | Action |
 |---|---|---|---|
 | Exact | sha256 | equal | Keep the first by (role priority, source, item_id); others `dup_of` |
@@ -105,10 +105,10 @@ Reuses the algorithm in `../../docs/dataExtraction/04-names-and-splits.md` § 1 
 | Cross-split | Any duplicate pair spanning train and test | — | Reported as an error to A (split owner); never auto-fixed |
 - Tabular rows: duplicates by declared key or by all columns.
 
-### 2.4 `quality` (card `specs/quality-features.md`)
+### 2.4 `quality`
 Computes `quality.parquet` as defined in § 1. Vectorised, multiprocessing over files (`OOTY_WORKERS`). Runs in < 10 min for 5k audio + 3k images on the laptop CPU.
 
-### 2.5 `context` (card `specs/gold-joins.md`) — `backend/ooty_data/silver/context.py`
+### 2.5 `context` — `backend/ooty_data/silver/context.py`
 Builds the reference tables gold joins, from A's bronze (`../../docs/dataExtraction/sources/D3`, `D6`, `D7`). Every input is optional: a missing one leaves its columns empty and shows up in Data Health, never an invented value.
 
 | Table | Rule |
@@ -120,10 +120,10 @@ Builds the reference tables gold joins, from A's bronze (`../../docs/dataExtract
 
 GBIF is read once as text (`read_csv(delim='\t', quote='', all_varchar=true)`) and typed with `TRY_CAST`, so the messy rows are counted, not crashed on: missing species key, event date, uncertainty, month; bad coordinates; exact duplicates (same species, coordinates, date, recorder). These counts feed the GBIF card on Data Health. If no registry existed when `names` ran, `names` is re-run once against the new registry.
 
-### 2.6 `events` (card `specs/event-builder.md`)
+### 2.6 `events`
 Builds `events.parquet`: groups media by `site_id` (fallback `device_id`, then `source`) and window; builds image sequences by camera and gap; records `modalities_present`. Media with no timestamp go to a single `ev_<site>_undated` event and are listed in Data Health.
 
-## 3. Organiser data (12:00) — runtime path (card `specs/organiser-intake.md`)
+## 3. Organiser data (12:00) — runtime path
 Plan and timing: `../../docs/dataExtraction/sources/O1-organiser-data.md`. Backend specifics:
 1. `--stage copy`: copy to `data/bronze/organiser/<YYYYMMDD-HHMM>/`, chmod read-only, manifest with hashes.
 2. `--stage inventory`: file types by magic bytes, counts and sizes by category → `data/review/organiser_inventory.md` and `/api/overview.intake`.
@@ -165,7 +165,7 @@ tables:
 ```
 
 ## 4. Gold builder
-Runs after ML exports exist (`data/gold/ml/`, defined in `03`). Card `specs/gold-joins.md`.
+Runs after ML exports exist (`data/gold/ml/`, defined in `03`)..
 
 | Step | Input | Output | Notes |
 |---|---|---|---|
@@ -174,12 +174,12 @@ Runs after ML exports exist (`data/gold/ml/`, defined in `03`). Card `specs/gold
 | embedding de-dup | `gold/ml/emb/*` | dropped observations + `data/review/embedding_duplicates.json` + Data Health count | Mean embedding per media, L2-normalised, cosine > 0.98 within a modality, blockwise; kept item by silver's keep order; an observation is dropped only when **all** its media are duplicates; cross-split pairs → `review/cross_split_duplicates_embedding.json` for A, never auto-fixed |
 | unplaceable results | results + silver sites | dropped, count in `manifest.json` (`dropped_unplaceable`) | A result whose first media has no placed site can't be mapped or checked for ecology |
 | ecology tables | registry, DEM, GBIF density | `gold/app/ecology.parquet` | Non-ML: elevation range check, month prior from GBIF counts (records in month ÷ max month), nearby records within 5 km (haversine on the GBIF table). **Flags only** |
-| priority inputs | ML novelty/cluster/conflict + ecology + IUCN | `priority` JSON per observation and cluster | Formula from docs/research.md § P12 and `../../frontend/frontendDocs/04` `PriorityBreakdown`; recurrence and IUCN parts are computed here, novelty and cross-modal support come from ML |
+| priority inputs | ML novelty/cluster/conflict + ecology + IUCN | `priority` JSON per observation and cluster | Formula from `../../frontend/frontendDocs/04` `PriorityBreakdown`; recurrence and IUCN parts are computed here, novelty and cross-modal support come from ML |
 | media | silver media + ML regions/masks | `data/media/**` | `05` § 3 |
 | inbox seed | priorities | `gold/app/inbox.parquet` | Top 50 observations + all clusters ranked by score |
 | map, soundscapes, clusters | `gold/ml/*` | `gold/app/*.parquet` | Typed, IDs checked, media URLs filled |
 | trends | app tables | `gold/app/trends.json` | DuckDB queries (`04` § trends) |
-| data health | manifests, silver, quarantine, xwalk, Adaption report | `gold/app/data_health.json` | Card `specs/data-health.md` |
+| data health | manifests, silver, quarantine, xwalk, Adaption report | `gold/app/data_health.json` | |
 
 ### Gold app tables (what the API reads)
 | File | Grain | Key columns |
@@ -197,7 +197,7 @@ Runs after ML exports exist (`data/gold/ml/`, defined in `03`). Card `specs/gold
 
 Every gold write is atomic (write `*.tmp`, then rename) and the builder writes `gold/app/manifest.json` (`built_at, git_commit, ml_registry_hash, split_hash, row_counts`). The API reloads when this file changes (`04` § 2).
 
-## 5. Data Health (card `specs/data-health.md`)
+## 5. Data Health
 Built from: extraction checks (`../../docs/dataExtraction/06`), silver counts (missing %, duplicates by level, quarantined by rule), name flags, ML label-issue counts (cleanlab output, if exported), Adaption Adaptive Data before/after (`data/bronze/adaption/adaptive_report.json`), intake stages. Status per source: `good` all pass · `warning` any WARN · `serious` FAIL with fallback · `critical` FAIL without fallback. Shape: `DataHealth`.
 
 As built (`backend/ooty_data/gold/data_health.py`). The gold build uses it whenever a real silver run exists (`silver_report.json` has `validate`); only stub exports fall back to the stub's mock numbers, and `manifest.json` says which (`data_health: pipeline | stub mock`).

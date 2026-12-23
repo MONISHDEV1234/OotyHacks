@@ -1,4 +1,4 @@
-"""Ecosystem Pulse and cross-modal candidate taxa (backend/backendDocs/04 § 4, specs/pulse.md, specs/candidates.md).
+"""Ecosystem Pulse and cross-modal candidate taxa (backend/backendDocs/04 § 4).
 
 No model here: acoustic indices are standard signal measures shown as *supporting indicators*, and candidate
 taxa are co-occurrence statistics, never a species claim."""

@@ -1,4 +1,4 @@
-"""Scientific priority score (docs/research.md § P12) and ecology flags (backend/backendDocs/02 § 4). Pure functions.
+"""Scientific priority score and ecology flags (backend/backendDocs/02 § 4). Pure functions.
 
 S = 100 · P_bio · [0.25·Novelty + 0.20·Recurrence + 0.15·(1 − P_eco) + 0.15·R_threat
                    + 0.15·CrossModal + 0.10·Clarity]
@@ -97,7 +97,7 @@ def ecology(
     months_present: Sequence[float] | None,
     nearby_records: int | None,
 ) -> dict:
-    """Plausibility and flags. Never changes a bucket (RULES § 1.5).
+    """Plausibility and flags. Never changes a bucket.
 
     nearby_records: None when nobody counted records for this place; then nothing is said about it.
 

@@ -98,7 +98,7 @@ def mock_data_health() -> dict:
                 "note": "typo, needs review",
             },
         ],
-        "adaption_quality": {"before": 61.0, "after": 84.0, "metric": "Adaptive Data quality score (mock)"},
+        "adaption_quality": {"before": 0.61, "after": 0.84, "metric": "Adaptive Data quality score (mock)"},
     }
 
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from ooty_data.build.checks import run_checks
@@ -95,8 +96,12 @@ def main(argv: list[str] | None = None) -> int:
     p_gbif.add_argument("--max-seconds", type=int, default=60)
 
     p_ad = sub.add_parser("adaption")
-    p_ad.add_argument("stage", choices=["estimate", "invent", "adaptive", "translate"])
-    _add_common_flags(p_ad)
+    p_ad.add_argument("stage", choices=adaption.STAGES)
+    p_ad.add_argument("--run", default="en-1", help="Name of this batch (one folder per batch)")
+    p_ad.add_argument("--lang", choices=["en", "ta"], default="en")
+    p_ad.add_argument("--limit", type=int, default=None, help="Rows in this batch (start small)")
+    p_ad.add_argument("--approve", action="store_true", help="A person agreed to send this batch or spend credits")
+    p_ad.add_argument("--max-credits", type=float, default=None, help="Refuse to start above this price")
 
     p_org = sub.add_parser("organiser-ingest")
     p_org.add_argument("--path", required=True)
@@ -190,8 +195,13 @@ def main(argv: list[str] | None = None) -> int:
             return r.exit_code()
 
     if args.cmd == "adaption":
-        r = adaption.run_stage(cfg, args.stage, _opts(args))
-        return r.exit_code()
+        try:
+            out = adaption.run_stage(cfg, args.stage, args.run, args.lang, args.limit, args.approve, args.max_credits)
+        except adaption.AdaptionStop as e:
+            print(f"Stopped: {e}")
+            return 2
+        print(json.dumps(out, indent=1, ensure_ascii=False))
+        return 0
 
     if args.cmd == "organiser-ingest":
         out = organiser.ingest_organiser_folder(cfg, Path(args.path), copy=not args.no_copy)

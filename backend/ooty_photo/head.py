@@ -7,7 +7,7 @@
 3. Four outcomes: "known" gets a name; "ambiguous" is familiar but unsure, and gets candidates; "unfamiliar" looks
    like no known species; "noise" has no animal. Photos of one visit can be judged together.
 
-Order (RULES § 7): fit on train → choose settings and thresholds on val → score the final photos once.
+Order: fit on train → choose settings and thresholds on val → score the final photos once.
 """
 
 from __future__ import annotations

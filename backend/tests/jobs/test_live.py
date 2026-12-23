@@ -69,6 +69,30 @@ def test_analyze_image_and_name_rules(client):
     assert client.get(f"/api/observations/{wait_job(client, rain)['result_ref']}").json()["fusion"]["bucket"] == "noise"
 
 
+def test_recording_and_photo_together(client):
+    files = [("file", ("trap.jpg", jpg_bytes(), "image/jpeg")), ("file", ("call.wav", wav_bytes(), "audio/wav"))]
+    job = client.post("/api/analyze", files=files).json()["job"]
+    events = sse_events(client, job)
+    assert [e["data"]["stage"] for e in events if e["data"]["status"] == "done"] == list(S.STAGES)
+    obs = client.get(f"/api/observations/{events[-1]['data']['observation_id']}").json()
+    S.Observation.model_validate(obs)
+    assert set(obs["fusion"]["weights"]) == {"audio", "image"}
+    assert client.get(obs["audio"]["spectrogram_url"]).status_code == 200
+    assert client.get(obs["image"]["url"]).status_code == 200
+    two = [("file", ("a.jpg", jpg_bytes(), "image/jpeg")), ("file", ("b.jpg", jpg_bytes(), "image/jpeg"))]
+    assert client.post("/api/analyze", files=two).status_code == 422
+    assert client.post("/api/analyze", files=[*two, files[1]]).status_code == 422
+
+
+def test_the_place_and_time_sent_are_used(client):
+    site = client.get("/api/overview").json()["sites"][0]["id"]
+    form = {"site_id": site, "recorded_at": "2026-03-05T06:10"}  # no zone, as a browser sends it: Indian time
+    files = {"file": ("frog_call.wav", wav_bytes(), "audio/wav")}
+    job = client.post("/api/analyze", files=files, data=form).json()["job"]
+    obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
+    assert (obs["site_id"], obs["recorded_at"]) == (site, "2026-03-05T06:10:00+05:30")
+
+
 def test_upload_rejections(client):
     assert client.post("/api/analyze", files={"file": ("x.wav", b"not audio at all", "audio/wav")}).status_code == 415
     assert client.post("/api/analyze", files={"file": ("x.exe", b"MZ\x90\x00" * 10, "audio/wav")}).status_code == 415

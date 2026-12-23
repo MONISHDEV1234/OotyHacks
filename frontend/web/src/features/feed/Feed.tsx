@@ -11,11 +11,11 @@ import { api } from '@/lib/api';
 import { BUCKETS } from '@/lib/buckets';
 import { count, date, siteName, time } from '@/lib/format';
 import { usePlayer } from '@/lib/player';
-import type { ObservationSummary, Page } from '@/lib/types';
+import { useApi } from '@/lib/hooks';
+import type { ObservationSummary, Overview, Page } from '@/lib/types';
 
 const DATE_PRESETS = [1, 3, 7];
 const daysAgo = (n: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(Date.now() - n * 86_400_000);
-const SITES = ['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08'].map((s) => `site_${s}`);
 
 export function Headline({ s }: { s: ObservationSummary }) {
   const { t } = useTranslation();
@@ -26,6 +26,7 @@ export function Headline({ s }: { s: ObservationSummary }) {
 export default function Feed() {
   const { t } = useTranslation();
   const nav = useNavigate();
+  const sites = useApi<Overview>('/overview');
   const [params, setParams] = useSearchParams();
   const grid = params.get('view') === 'grid';
   const query = new URLSearchParams(params);
@@ -67,7 +68,7 @@ export default function Feed() {
           <option value="">{t('feed.anyModality')}</option><option value="audio">{t('modality.audio')}</option><option value="image">{t('modality.image')}</option>
         </select>
         <select className="field" value={params.get('site') ?? ''} onChange={(e) => set('site', e.target.value)} aria-label={t('feed.site')}>
-          <option value="">{t('feed.anySite')}</option>{SITES.map((s) => <option key={s}>{s}</option>)}
+          <option value="">{t('feed.anySite')}</option>{sites.data?.sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
         <select className="field" value={params.get('from') ?? ''} onChange={(e) => set('from', e.target.value)} aria-label={t('feed.date')}>
           <option value="">{t('feed.anyDate')}</option>{DATE_PRESETS.map((n) => <option key={n} value={daysAgo(n)}>{t('feed.lastDays', { n })}</option>)}

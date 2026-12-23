@@ -16,7 +16,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import requests
 import yaml
 
 SCALE = 100.0  # BioCLIP's own logit scale
@@ -66,6 +65,8 @@ class PhotoFamilies:
 # ------------------------------------------------------------------ sounds
 def _genus_family(cfg: dict, genera: list[str], path: Path) -> dict[str, str]:
     """genus -> "family|class" from the GBIF backbone (cached)."""
+    import requests  # only for lookups: the dashboard itself does not need it
+
     have = json.loads(path.read_text()) if path.exists() else {}
     ua = {"User-Agent": cfg["user_agent"]}
 

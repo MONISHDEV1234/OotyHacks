@@ -1,4 +1,4 @@
-"""Signal-quality features (backend/backendDocs/02 § 1 `quality.parquet`, card quality-features). Non-ML, deterministic.
+"""Signal-quality features (backend/backendDocs/02 § 1 `quality.parquet`). Non-ML, deterministic.
 
 Default formulas; C may tune constants but they stay deterministic and documented in 02.
 """

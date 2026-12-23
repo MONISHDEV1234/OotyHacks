@@ -255,6 +255,16 @@ def ablations(root: Path) -> list[dict]:
     add("Photo model", "frozen network alone", right, p["untrained"]["camera_traps"]["best_guess_right"])
     for k, v in read_json(data / "audio" / "ablation.json")["variants"].items():
         add("Sound training", k.replace("_", " "), "named and right (validation)", v["named_and_right"])
+    pairs = data / "gold" / "ml" / "pairs_test.json"  # python -m ooty_models pairs
+    if pairs.exists():
+        r = read_json(pairs)["cases"]["same_species"]
+        named = "named right (test, simulated pairs)"
+        for k, v in (("sound", "sound alone"), ("photo", "photo alone"), ("both", "sound + photo")):
+            add("Sound + photo", v, named, r[k].get("named_right", 0))
+        for s, x in r["species"].items():  # the gain is not the same for every species: show each
+            label = f"{read(root, 'dashboard')['species'][s][0]} ({x['recordings']} recordings)"
+            add(label, "photo alone", named, x["photo"])
+            add(label, "sound + photo", named, x["both"])
     return out
 
 

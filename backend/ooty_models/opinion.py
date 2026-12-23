@@ -90,13 +90,6 @@ def opinion_of(a: Answer, c: Cuts, quality: float, th: Thresholds, lam: float) -
     return o, s, p
 
 
-def pair(sound: tuple[Answer, Cuts, float], photo: tuple[Answer, Cuts, float], th: Thresholds, lam: float):
-    """A sound and a photo of the same moment and place, fused: agreement adds up, disagreement shows as conflict
-    (and as a hint of two animals when both are sure). Returns the fusion result and the two opinions."""
-    ops = {"audio": opinion_of(*sound, th, lam)[0], "image": opinion_of(*photo, th, lam)[0]}
-    return fuse(ops, lam, th), ops
-
-
 def row(a: Answer, c: Cuts, modality: str, quality: float, th: Thresholds, lam: float) -> dict:
     """The fields of one results row (backend/backendDocs/03 § 2.1) that come from the model."""
     o, s, p = opinion_of(a, c, quality, th, lam)

@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
+from ooty_data.gold.explain import stored_text
 from ooty_data.gold.priority import (
     ALERT_MIN_P_BIO,
     clarity,
@@ -244,7 +245,9 @@ def assemble(b: Bundle) -> dict:
             clarity_=clarity(am["snr_db"] if am else None, im["q_image"] if im else None),
         )
         obs["priority"] = pr
-        obs["explanation"] = b.explanations.get(r["obs_id"]) or template_explanation(obs, sp)
+        obs["explanation"] = template_explanation(obs, sp)
+        if stored := stored_text(b.explanations.get(r["obs_id"]), obs, st["name"]):
+            obs["explanation"] = {**obs["explanation"], **stored, "source": "adaption"}
         if r.get("place_km") is not None and r["fused_top"]:
             n = sp.get(r["fused_top"][0]["species_key"], {}).get("common") or r["fused_top"][0]["species_key"]
             obs["explanation"]["en"] += f" Name withdrawn: the nearest wild record of {n} is {r['place_km']} km away."
@@ -318,7 +321,7 @@ def summary(obs: dict) -> dict:
         s["location_blur_m"] = obs["location_blur_m"]
     if "tabular" in obs:
         s["modalities"]["tabular"] = {"present": True, "weight": f["weights"].get("tabular", 0.0)}
-    if top and bucket == "known":  # never a forced name for unfamiliar / ambiguous (RULES § 1.1)
+    if top and bucket == "known":  # never a forced name for unfamiliar / ambiguous
         s["headline_species"] = top["species"]
     if top and bucket in ("known", "ambiguous"):
         s["p"] = top["p"]
@@ -495,7 +498,7 @@ def _inbox(observations, summaries, clusters, sp) -> list[dict]:
             title = (
                 f"{f['top'][0]['species']['common']}: {', '.join(x.replace('_', ' ') for x in o['ecology']['flags'])}"
             )
-        why = o["explanation"]["en"].split(". ")[0][:140]
+        why = template_explanation(o, sp)["en"].split(". ")[0][:140]  # one fixed style in the list
         s = summaries[o["id"]]
         thumb = s.get("thumb_url") or s.get("mini_spec_url")
         items.append(

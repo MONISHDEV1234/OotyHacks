@@ -274,7 +274,7 @@ def test_rehearsal_export_is_valid_and_honest(pipeline):
     data, _, rh, man, _ = pipeline
     reg = read_json(data / "gold/ml/registry.json")
     assert "labels, not a model" in next(iter(reg["models"].values()))
-    m = read_json(data / "gold/ml/metrics.json")  # measured on this export (RULES § 1.8), never the stub's constants
+    m = read_json(data / "gold/ml/metrics.json")  # measured on this export, never the stub's constants
     assert m["robustness"] == [] and m["ablations"] == [] and m["known"]["macro_f1"] != 0.81
     assert m["open_set"]["auroc_near"] == m["open_set"]["auroc_far"] and 0 <= m["discovery"]["ami"] <= 1
     assert rh["multimodal"] == 1 and {"known", "unfamiliar", "noise"} <= set(rh["by_bucket"])

@@ -15,6 +15,7 @@ from api.state import IST, robustness_key
 from ooty_data.gold.assemble import Bundle, apply_row, assemble
 from ooty_data.gold.media import SPEC_META, MediaWriter, load_audio
 from ooty_data.silver.quality import audio_quality, image_quality
+from ooty_models_stub.fusion import Thresholds, join_rows
 
 ORDER = list(S.STAGES)
 
@@ -39,6 +40,8 @@ class StageTracker:
 
     def to(self, stage: str, status: str, **kw) -> None:
         target = ORDER.index(stage)
+        if target < self.i:
+            return  # already reported
         while self.i < target:
             if ORDER[self.i] != stage:
                 self.ctx.emit(ORDER[self.i], "done", detail="skipped")
@@ -52,48 +55,54 @@ def make_handlers(c: Ctx) -> dict:
     def analyze(ctx: JobContext, p: dict) -> str:
         tr = StageTracker(ctx)
         tr.to("received", "done", ms=0)
-        path = Path(p["path"])
-        t = time.perf_counter()
-        meta: dict = {
-            "obs_id": p["obs_id"],
-            "media_id": p["media_id"],
-            "modality": p["modality"],
-            "original_name": p.get("original_name"),
-            "work_dir": str(path.parent),
-            "lat": p.get("lat"),  # only a location the uploader gave: used by the place check
-            "lon": p.get("lon"),
-        }
-        if p["modality"] == "audio":
-            y = load_audio(path)
-            meta["quality"] = audio_quality(y)
-            meta["duration_s"] = round(len(y) / 32000, 3)
-        else:
-            img = Image.open(path)
-            img.load()
-            meta["quality"] = image_quality(img)
-            meta["width"], meta["height"] = img.size
-        qual_ms = int((time.perf_counter() - t) * 1000)
-        ctx.check()
-        result = None
-        for ev in c.get_models().analyze(str(path), meta):
+        rows, signals, metas = [], [], []
+        both = len(p["files"]) > 1
+        steps: dict[str, dict] = {}  # two files: each step is reported once, with the time and result of both
+        for file in p["files"]:
+            t = time.perf_counter()
+            meta, signal = measure(file, p["obs_id"])
+            meta["lat"], meta["lon"] = p.get("lat"), p.get("lon")  # only a location the uploader gave: place check
+            qual_ms = int((time.perf_counter() - t) * 1000)
             ctx.check()
-            if hasattr(ev, "stage"):
+            if both and not steps:
+                tr.to("quality", "started")
+            result = None
+            for ev in c.get_models().analyze(file["path"], meta):
+                ctx.check()
+                if not hasattr(ev, "stage"):
+                    result = ev
+                    continue
                 if ev.stage in ("received", "done", "explanation"):
                     continue
-                tr.to(
-                    ev.stage,
-                    ev.status,
-                    ms=(ev.ms or 0) + (qual_ms if ev.stage == "quality" and ev.status == "done" else 0)
-                    if ev.status == "done"
-                    else None,
-                    detail=ev.detail,
-                )
-            else:
-                result = ev
-        if result is None:
-            raise RuntimeError("model returned no result")
-        tr.to("explanation", "started")
-        obs = build_live_observation(c, p, meta, result.row, y if p["modality"] == "audio" else img)
+                ms = (ev.ms or 0) + (qual_ms if ev.stage == "quality" else 0) if ev.status == "done" else None
+                if not both:
+                    tr.to(ev.stage, ev.status, ms=ms, detail=ev.detail)
+                elif ev.status == "done":
+                    step = steps.setdefault(ev.stage, {"ms": 0, "detail": []})
+                    step["ms"] += ms
+                    if ev.detail and ev.detail not in step["detail"]:
+                        step["detail"].append(ev.detail)
+            if result is None:
+                raise RuntimeError("model returned no result")
+            rows.append(result.row)
+            signals.append(signal)
+            metas.append(meta)
+        row = rows[0]
+        if both:
+            m = c.get_store().metrics()
+            row = join_rows(rows, m["lambda"], Thresholds(**m["thresholds"]))
+            steps.setdefault("fusion", {"ms": 0})["detail"] = [f"sound and photo, conflict {row['conflict']:.2f}"]
+            for stage in sorted(steps, key=ORDER.index):
+                tr.to(stage, "done", ms=steps[stage]["ms"], detail=" · ".join(steps[stage]["detail"]) or None)
+        obs = build_live_observation(c, p, metas, row, signals)
+        near = obs["fusion"].get("closest_known")
+        tr.to("ecology", "done", ms=0, detail=place_note(obs))
+        tr.to(
+            "taxonomy",
+            "done",
+            ms=0,
+            detail=near["species"]["common"] if near else "only looked up for unfamiliar animals",
+        )
         c.state.put_live(p["obs_id"], ctx.job_id, obs)
         tr.to("explanation", "done", ms=0)
         tr.to("done", "done", observation_id=p["obs_id"])
@@ -167,12 +176,22 @@ def make_handlers(c: Ctx) -> dict:
     }
 
 
-def build_live_observation(c: Ctx, p: dict, meta: dict, row: dict, signal) -> dict:
+def measure(file: dict, obs_id: str) -> tuple[dict, object]:
+    """The file's quality and size, and its sound or picture."""
+    path = Path(file["path"])
+    meta: dict = {**{k: file.get(k) for k in ("media_id", "modality", "original_name")}, "obs_id": obs_id}
+    meta["work_dir"] = str(path.parent)
+    if file["modality"] == "audio":
+        y = load_audio(path)
+        return meta | {"quality": audio_quality(y), "duration_s": round(len(y) / 32000, 3)}, y
+    img = Image.open(path)
+    img.load()
+    return meta | {"quality": image_quality(img), "width": img.size[0], "height": img.size[1]}, img
+
+
+def build_live_observation(c: Ctx, p: dict, metas: list[dict], row: dict, signals: list) -> dict:
     """Backend post-steps for a live result: media, ecology, priority, template explanation (06 § 5)."""
     store = c.get_store()
-    key = f"live|{p['media_id']}"
-    q = meta["quality"]
-    m: dict = {"media_id": p["media_id"], "modality": p["modality"]}
     sites = store.sites()
     site_id = p.get("site_id")
     site = next((s for s in sites if s["id"] == site_id), None)
@@ -195,49 +214,20 @@ def build_live_observation(c: Ctx, p: dict, meta: dict, row: dict, signal) -> di
                 "lon": sites[0]["lon"],
                 "elevation_m": sites[0]["elevation_m"],
             }
-    m["site_id"] = site["id"]
-    m["recorded_at"] = p.get("recorded_at") or datetime.now(IST).isoformat(timespec="seconds")
-    if p["modality"] == "audio":
-        y = signal
-        m.update(
-            {
-                "duration_s": meta["duration_s"],
-                "sample_rate": 32000,
-                "snr_db": q["snr_db"],
-                "rain_energy": q["rain_energy"],
-                "wind_energy": q["wind_energy"],
-                "q_audio": q["q_audio"],
-                "spec_meta": SPEC_META,
-                "spectrogram_url": c.writer.spectrogram(p["media_id"], y, key),
-                "clip_url": c.writer.clip(p["media_id"], y, key),
-            }
-        )
-        c.writer.mini_spectrogram(p["media_id"], y, key)
-    else:
-        img = signal
-        boxes = [b for b in row.get("boxes", []) if b["label"] == "animal"]
-        iq = image_quality(img, boxes)
-        url, thumb = c.writer.image(p["media_id"], img, key)
-        m.update(
-            {
-                "width": img.size[0],
-                "height": img.size[1],
-                "blur": iq["blur"],
-                "brightness": iq["brightness"],
-                "ir": iq["ir"],
-                "occlusion": 0.0,
-                "q_image": iq["q_image"],
-                "url": url,
-                "thumb_url": thumb,
-            }
-        )
+    when = datetime.fromisoformat(p["recorded_at"]) if p.get("recorded_at") else datetime.now(IST)
+    at = (when if when.tzinfo else when.replace(tzinfo=IST)).isoformat(timespec="seconds")
+    media = [
+        {**live_media(c, meta, signal, row), "site_id": site["id"], "recorded_at": at}
+        for meta, signal in zip(metas, signals, strict=True)
+    ]
+    photo = next((m["media_id"] for m in media if m["modality"] == "image"), None)
     regions = [{**g, "obs_id": p["obs_id"]} for g in row.get("regions", [])]
-    boxes = [{**b, "media_id": p["media_id"], "box_id": i} for i, b in enumerate(row.get("boxes", []))]
+    boxes = [{**b, "media_id": photo, "box_id": i} for i, b in enumerate(row.get("boxes", []))]
     sites_all = sites + ([site] if site["id"] == "site_upload" else [])
     bundle = Bundle(
         species=store.species_raw(),
         sites=sites_all,
-        media=[m],
+        media=media,
         results=[row],
         boxes=boxes,
         regions=regions,
@@ -245,3 +235,44 @@ def build_live_observation(c: Ctx, p: dict, meta: dict, row: dict, signal) -> di
     )
     obs = assemble(bundle)["observations"][p["obs_id"]]
     return S.Observation.model_validate(obs).model_dump(mode="json", exclude_none=True)
+
+
+def place_note(obs: dict) -> str:
+    """One line for the live page: what the place and season check found."""
+    if obs["fusion"]["bucket"] == "noise":
+        return "not needed for noise"
+    if obs["site_id"] == "site_upload":
+        return "no place given, nothing to compare"
+    said = {
+        "range_anomaly": "outside its height range",
+        "season_anomaly": "unusual month",
+        "never_recorded_here": "no records nearby",
+    }
+    return ", ".join(said[f] for f in obs["ecology"]["flags"] if f in said) or "nothing unusual"
+
+
+def live_media(c: Ctx, meta: dict, signal, row: dict) -> dict:
+    """Write what the page shows of one uploaded file, and describe it."""
+    mid, q = meta["media_id"], meta["quality"]
+    key = f"live|{mid}"
+    m: dict = {"media_id": mid, "modality": meta["modality"]}
+    if meta["modality"] == "audio":
+        c.writer.mini_spectrogram(mid, signal, key)
+        return m | {
+            "duration_s": meta["duration_s"],
+            "sample_rate": 32000,
+            **{k: q[k] for k in ("snr_db", "rain_energy", "wind_energy", "q_audio")},
+            "spec_meta": SPEC_META,
+            "spectrogram_url": c.writer.spectrogram(mid, signal, key),
+            "clip_url": c.writer.clip(mid, signal, key),
+        }
+    iq = image_quality(signal, [b for b in row.get("boxes", []) if b["label"] == "animal"])
+    url, thumb = c.writer.image(mid, signal, key)
+    return m | {
+        "width": signal.size[0],
+        "height": signal.size[1],
+        **{k: iq[k] for k in ("blur", "brightness", "ir", "q_image")},
+        "occlusion": 0.0,
+        "url": url,
+        "thumb_url": thumb,
+    }

@@ -137,3 +137,41 @@ def _resolve(present: list[str]) -> list[str]:
         wr.append("second_modality")
     wr.append("longer_recording" if "audio" in present else "clearer_photo")
     return wr
+
+
+def join_rows(rows: list[dict], lam: float, th: Thresholds) -> dict:
+    """The results rows of one recording and one photo of the same moment → one row, by the rules above.
+
+    The probabilities are the fused ones. On simulated validation pairs they were lower than the share of right
+    names (0.88 against 0.99), so they err on the careful side."""
+    ops, out = {}, {**rows[0], "media_ids": [m for r in rows for m in r["media_ids"]]}
+    for r in rows:
+        for m in ORDER:
+            if o := r.get(f"{m}_opinion"):
+                ops[m] = Opinion(True, o["quality"], o["energy_norm"], dict(o["evidence"]), o["novelty"], o["p_noise"])
+                out[f"{m}_opinion"] = o
+    f = fuse(ops, lam, th)
+    best = [k for k, _ in sorted(f.probs.items(), key=lambda kv: -kv[1]) if k != "_none"][:3]
+    if f.bucket == "ambiguous" and f.reason == "conflict":  # the candidates are what each side says
+        best = list(dict.fromkeys([o.top_key for o in ops.values() if o.top_key] + best))[:3]
+    strange = f.bucket == "unfamiliar" and bool(best)
+    return out | {
+        **{f"{m}_opinion": {**out[f"{m}_opinion"], "weight": round(f.weights[m], 4)} for m in ops},
+        "bucket": f.bucket,
+        "reason": f.reason,
+        "fused_top": [] if f.bucket == "noise" else [{"species_key": k, "p": round(f.probs[k], 4)} for k in best],
+        "prediction_set": best[: {"known": 1, "ambiguous": 2}.get(f.bucket, 0)],
+        "conflict": round(f.conflict, 4),
+        "uncertainty": round(f.uncertainty, 4),
+        "novelty": round(f.novelty, 4),
+        "p_noise": round(f.p_noise, 4),
+        "closest_known_key": best[0] if strange else None,
+        "closest_known_similarity": round(1 - f.novelty, 4) if strange else None,
+        "would_resolve": f.would_resolve,
+        "co_occurrence_hint": f.co_occurrence_hint,
+        "weights": {m: round(w, 4) for m, w in f.weights.items()},
+        "novelty_rank": None,
+        "noise_class": None,
+        "regions": [g for r in rows for g in r.get("regions", [])],
+        "boxes": [b for r in rows for b in r.get("boxes", [])],
+    }

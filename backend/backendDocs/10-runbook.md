@@ -6,7 +6,7 @@ cd ~/Projects/WORK/ooty
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements.lock    # pinned at H0
 export PYTHONPATH=$PWD/backend              # Python packages live in backend/ (make sets this itself)
-cp .env.example .env                        # fill keys yourself; agents never open .env
+cp .env.example .env                        # fill in your own keys
 python -m ooty_data doctor                  # checks Python, disk, GPU driver ≥ 570, CUDA 12.8 torch, keys present (not printed)
 ```
 
@@ -51,7 +51,7 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 |---|---|---|
 | `/api/health` `models_ready: false` for > 2 min | Weights missing, driver/CUDA mismatch, VRAM full | Check `data/logs/api.jsonl`; `nvidia-smi`; restart with `OOTY_MODELS=stub` so the dashboard keeps working (GPU features show "unavailable") |
 | `ml_export: "rejected: …"` | ML export doesn't match the contract or splits | API keeps serving the previous gold; send the message to the ML owner; re-run `make pipeline` after their fix |
-| Analyze job `error: GPU ran out of memory` | Long clip or another GPU process | Close other GPU jobs (one at a time, RULES § 7.5); use a shorter clip |
+| Analyze job `error: GPU ran out of memory` | Long clip or another GPU process | Close other GPU jobs (one at a time); use a shorter clip |
 | `gpu_worker: "stuck"` | A model call hung | Restart the API (state is in SQLite; nothing is lost) |
 | Lists slow (> 500 ms warnings) | Cold DuckDB or unsorted Parquet | Hit the endpoint once to warm; check the gold builder sorted `observations.parquet` |
 | Media 404 | Gold rebuilt but media not rendered | `python -m ooty_data gold --only media` |

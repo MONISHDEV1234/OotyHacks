@@ -178,12 +178,13 @@ class Models:
             return ms
 
         yield StageEvent("quality", "done", ms=0, detail="measured before")
-        yield StageEvent("embeddings", "started")
+        yield StageEvent("noise_gate", "started")
         q = meta["quality"]
         if kind == "audio":
             r, x = self._sound(*self._windows(p), q["q_audio"])
         else:
             r, x = self._photo(p, q["q_image"], (meta["width"], meta["height"]))
+        yield StageEvent("noise_gate", "done", ms=0, detail=f"noise {r['p_noise']:.2f}")  # read from the same features
         yield StageEvent(
             "embeddings", "done", ms=took(), detail="Perch 2.0" if kind == "audio" else "MegaDetector v6, BioCLIP 2"
         )

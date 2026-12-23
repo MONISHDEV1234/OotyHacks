@@ -8,4 +8,4 @@ test was run at the end (for photos this was the second look: the first was afte
   new animals wrongly (7.1 % -> 10.0 %), so the original sound model was kept.
 - `final2_place.json`: place check (no wild record within 500 km -> name withdrawn).
 - `final2_taxon.json`: likely family for unfamiliar photos (BioCLIP 2 text + head, cut 0.6).
-- `final2_pairs.json`: SIMULATED sound + photo pairs (no real paired files exist).
+- `final2_pairs.json`: SIMULATED sound + photo pairs from an earlier helper (no real paired files exist); the merged branch uses Veeresh's own pairing (`ooty_models/pairs.py`).

@@ -12,7 +12,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import requests
 import yaml
 
 RANKS = ("class", "order", "family", "genus")
@@ -46,6 +45,8 @@ def species_names(root: Path) -> dict[str, dict[str, str]]:
 
 def taxa(cfg: dict, root: Path, names: set[str]) -> dict[str, dict]:
     """GBIF backbone class/order/family/genus per scientific name (cached in data/taxon/taxa.json)."""
+    import requests  # only for lookups: the dashboard itself does not need it
+
     path = root / cfg["work"] / "taxa.json"
     have = json.loads(path.read_text()) if path.exists() else {}
     for n in sorted(names - set(have)):
