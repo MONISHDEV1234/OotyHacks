@@ -1,0 +1,15 @@
+{
+  "title": "A strange call at dawn",
+  "heroes": { "HERO_OBS": "obs_000417", "HERO_CLUSTER": "clu_007" },
+  "steps": [
+    { "id": 1, "route": "/", "target": "[data-story=kpi-row]", "caption_key": "story.s1" },
+    { "id": 2, "route": "/feed?bucket=unfamiliar", "target": "[data-story=feed-first-row]", "caption_key": "story.s2" },
+    { "id": 3, "route": "/obs/{HERO_OBS}", "target": "[data-story=decision-card]", "caption_key": "story.s3" },
+    { "id": 4, "route": "/obs/{HERO_OBS}?audio=isolated&autoplay=1", "target": "[data-story=spectrogram]", "caption_key": "story.s4" },
+    { "id": 5, "route": "/discover/{HERO_CLUSTER}", "target": "[data-story=cluster-card]", "caption_key": "story.s5" },
+    { "id": 6, "route": "/obs/{HERO_OBS}?whatif=image_off", "target": "[data-story=whatif-panel]", "caption_key": "story.s6", "optional": true },
+    { "id": 7, "route": "/inbox", "target": "[data-story=inbox-rank-1]", "caption_key": "story.s7" },
+    { "id": 8, "route": "/obs/{HERO_OBS}?lang=ta", "target": "[data-story=explanation]", "caption_key": "story.s8" },
+    { "id": 9, "route": "/trust", "target": "[data-story=metric-tiles]", "caption_key": "story.s9" }
+  ]
+}

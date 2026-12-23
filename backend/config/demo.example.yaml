@@ -1,0 +1,12 @@
+# Copy to backend/config/demo.yaml at H17 when the hero observations are picked together (backend/backendDocs/07 § 4).
+hero_observations: []            # e.g. [obs_000123, obs_000456, obs_000789]
+rehearsed_probe:
+  name: ""
+  positive_ids: []
+robustness_grid:                 # precomputed by ML for hero observations
+  snr_db: [20, 10, 5, 0]
+  blur_sigma: [0, 1, 2, 4]
+  drop: [[], [image], [audio]]
+warm_on_start: true
+retrain_enabled: false           # no background retrain during the live demo
+upload_samples: []               # e.g. [data/demo/frog_call.wav, data/demo/blurry_trap.jpg]

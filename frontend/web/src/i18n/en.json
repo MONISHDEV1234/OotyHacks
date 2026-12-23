@@ -1,0 +1,534 @@
+{
+ "nav": {
+  "main": "Main navigation",
+  "collapse": "Collapse navigation",
+  "overview": "Overview",
+  "feed": "Feed",
+  "discover": "Discover",
+  "inbox": "Inbox",
+  "soundscapes": "Soundscapes",
+  "analyze": "Live analysis",
+  "ecology": "Ecology",
+  "data": "Data health",
+  "trust": "Trust"
+ },
+ "top": {
+  "search": "Species or observation ID",
+  "offline": "offline",
+  "language": "Switch language"
+ },
+ "mock": {
+  "ribbon": "MOCK DATA",
+  "short": "Mock data"
+ },
+ "bucket": {
+  "known": "Known species",
+  "unfamiliar": "Unfamiliar biological",
+  "ambiguous": "Ambiguous",
+  "noise": "Noise / false trigger"
+ },
+ "headline": {
+  "known": "Known species",
+  "unfamiliar": "Unfamiliar biological signal",
+  "ambiguous": "Ambiguous evidence",
+  "noise": "Noise or false trigger"
+ },
+ "reason": {
+  "confident": "The evidence matches a trained species.",
+  "novel": "Clearly biological, but not close enough to any trained species.",
+  "conflict": "The audio and the image point to different species.",
+  "low_margin": "Two candidates are too close to separate.",
+  "high_uncertainty": "Too little evidence to be sure.",
+  "low_quality": "Signal quality is too poor to judge.",
+  "noise": "No biological signal: wind, rain or an empty frame."
+ },
+ "status": {
+  "new": "New",
+  "investigating": "Investigating",
+  "confirmed_known": "Confirmed known",
+  "candidate_new": "Candidate new",
+  "artefact": "Artefact"
+ },
+ "modality": {
+  "audio": "Audio",
+  "image": "Image",
+  "tabular": "Records",
+  "absent": "{{m}} absent"
+ },
+ "band": {
+  "high": "High",
+  "medium": "Medium",
+  "low": "Low"
+ },
+ "closest": {
+  "line": "Closest known: {{name}} · {{sim}} (threshold {{threshold}}) — not a match",
+  "aria": "Similarity {{sim}}, below the threshold {{threshold}}"
+ },
+ "conflict": {
+  "title": "Audio vs image",
+  "agree": "Sources agree",
+  "some": "Sources differ a little",
+  "strong": "Sources disagree"
+ },
+ "priority": {
+  "title": "Investigation priority out of 100",
+  "novelty": "Novelty",
+  "recurrence": "Recurrence",
+  "ecological_anomaly": "Ecological anomaly",
+  "signal_clarity": "Signal clarity",
+  "cross_modal_support": "Cross-modal support",
+  "iucn_weight": "IUCN weight"
+ },
+ "missing": {
+  "line": "No {{m}} for this observation. Its fusion weight is 0."
+ },
+ "spec": {
+  "alt": "Spectrogram of the recording",
+  "attribution": "Where the model looked"
+ },
+ "image": {
+  "alt": "Camera-trap frame",
+  "heat": "Model attention",
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "reset": "Reset view",
+  "brightness": "brightness",
+  "occlusion": "occlusion"
+ },
+ "state": {
+  "error": "This panel could not load.",
+  "retry": "Try again"
+ },
+ "chart": {
+  "table": "Table",
+  "chart": "Chart"
+ },
+ "intake": {
+  "waiting": "Organiser data: waiting",
+  "running": "Organiser data: ingesting",
+  "done": "Organiser data: ready",
+  "failed": "Organiser data: failed",
+  "stage": {
+   "waiting": "waiting",
+   "running": "running",
+   "done": "done",
+   "failed": "failed"
+  }
+ },
+ "help": {
+  "title": "Keyboard shortcuts",
+  "jump": "Go to overview, feed, discover, inbox",
+  "move": "Next / previous row",
+  "open": "Open",
+  "play": "Play / pause",
+  "loop": "Loop the selected region",
+  "isolate": "Raw / isolated audio",
+  "toggle": "Show this sheet"
+ },
+ "player": {
+  "play": "Play",
+  "pause": "Pause",
+  "close": "Close"
+ },
+ "overview": {
+  "eyebrow": "NILGIRIS · FIELD SIGNAL DESK",
+  "lede": "{{signals}} signals from {{obs}} observations, sorted before anyone is asked to listen.",
+  "cta": "Review the unfamiliar",
+  "gateNoise": "NOISE GATE",
+  "gateOpen": "OPEN-SET GATE",
+  "sortAria": "Signals sorted into buckets: known {{known}}, unfamiliar {{unfamiliar}}, ambiguous {{ambiguous}}, noise {{noise}}",
+  "map": "Site map",
+  "mapNote": "Schematic ridges from site elevations — not a survey map · move the pointer to make a sound",
+  "tagSplit": "What",
+  "split": "Buckets by modality",
+  "tagPriority": "Look here first",
+  "top": "Look here first",
+  "tagTrend": "Pattern",
+  "heat": "Species by elevation and month",
+  "hours": "Activity by hour",
+  "line1": "Not every call",
+  "line2": "has a name yet.",
+  "sortTag": "Every signal, sorted",
+  "sortTitle": "Through two gates, into four buckets",
+  "h1": "{{n}} observations from the Nilgiris.",
+  "h2": "{{u}} are clearly biological, yet match no species we know.",
+  "demo": "Guided demo",
+  "sites": "Recording sites",
+  "sitesNote": "Highest first · bar shows observations",
+  "chipAudio": "Audio",
+  "chipImage": "Camera trap",
+  "chipOpen": "Open-set",
+  "chipSites": "{{n}} sites",
+  "chipNights": "{{n}} nights",
+  "title": "Discover unknowns"
+ },
+ "kpi": {
+  "processed": "Processed",
+  "observations": "observations",
+  "unfamiliar": "Unfamiliar",
+  "signals": "signals",
+  "clusters": "New clusters",
+  "clustersHint": "recurring unknowns",
+  "priority": "Top priority",
+  "health": "Data health",
+  "of100": "out of 100",
+  "unfamiliarObs": "Unfamiliar observations"
+ },
+ "feed": {
+  "tag": "Triage",
+  "sub": "Every observation lands in one bucket. j / k to move, Enter to open, Space to listen.",
+  "total": "{{n}} observations",
+  "list": "List view",
+  "grid": "Gallery view",
+  "modality": "Modality",
+  "anyModality": "Any modality",
+  "site": "Site",
+  "anySite": "All sites",
+  "conf": "Minimum confidence",
+  "anyConf": "Any confidence",
+  "missing": "Missing…",
+  "conflict": "Conflict only",
+  "sort": "Sort",
+  "byTime": "Newest first",
+  "byPriority": "Priority",
+  "byConf": "Confidence",
+  "empty": "No observations match",
+  "emptyHint": "Clear one of the filters.",
+  "date": "Date",
+  "anyDate": "Any date",
+  "lastDays": "Last {{n}} days"
+ },
+ "obs": {
+  "tag": "Evidence board",
+  "notFound": "Observation not found",
+  "confirm": "Confirm",
+  "noise": "Mark noise",
+  "saved": "Saved for review",
+  "tagAudio": "Listen",
+  "audio": "Audio evidence",
+  "tagImage": "Look",
+  "image": "Camera-trap evidence",
+  "tagRefs": "Compare",
+  "refs": "Nearest references",
+  "tagDecision": "Decision",
+  "tagEcology": "Ecology",
+  "tagTaxonomy": "Placement",
+  "tagExplain": "Why",
+  "candidates": "Candidates: {{a}} or {{b}}",
+  "candidate": "Candidate {{n}}: {{name}}",
+  "resolve": "Would resolve with",
+  "cooccur": "Two different animals may both be present.",
+  "cluster": "Part of cluster {{id}}",
+  "modTop": "Top matches",
+  "modNear": "Nearest known (not a match)",
+  "modCandidates": "Candidates",
+  "weightHint": "Fusion weight = quality × reliability",
+  "plausibility": "Plausibility here: {{p}}",
+  "elev": "Here {{here}} · usual range {{lo}} to {{hi}}",
+  "records": "{{n}} records nearby",
+  "month": "month prior {{p}}",
+  "flagOnly": "Ecology only flags. It never changes the bucket.",
+  "family": "family",
+  "genus": "genus",
+  "byAdaption": "Written with Adaption, checked against the data",
+  "byTemplate": "Built from a template over the evidence"
+ },
+ "resolve": {
+  "longer_recording": "a longer recording",
+  "clearer_photo": "a clearer photo",
+  "second_modality": "a second modality"
+ },
+ "flag": {
+  "range_anomaly": "Outside the usual elevation range",
+  "season_anomaly": "Unusual for this month",
+  "never_recorded_here": "Never recorded at this site"
+ },
+ "audio": {
+  "signal": "Signal",
+  "raw": "Raw",
+  "isolated": "Isolated",
+  "loop": "Loop region",
+  "attr": "Model attention",
+  "rain": "Rain",
+  "wind": "Wind"
+ },
+ "fusion": {
+  "aria": "Fusion: audio weight {{a}}, image weight {{i}}, result {{b}}"
+ },
+ "whatif": {
+  "tag": "What if",
+  "title": "Remove or degrade evidence",
+  "quality": "{{m}} quality",
+  "reset": "Reset",
+  "changed": "the decision changed",
+  "note": "What-if (recomputed in your browser, uncalibrated)"
+ },
+ "discover": {
+  "tag": "Unknown discovery",
+  "sub": "Each dot is one signal. Islands far from every known species are candidates worth a visit.",
+  "byBucket": "By bucket",
+  "byCluster": "Highlight cluster",
+  "lasso": "Lasso",
+  "hours": "Hour",
+  "from": "From hour",
+  "to": "To hour",
+  "points": "{{n}} signals",
+  "aria": "Embedding map of signals",
+  "other": "Other signals",
+  "point": "Signal",
+  "artefact": "artefact",
+  "selected": "{{n}} selected",
+  "selSites": "across {{n}} sites",
+  "pointTag": "Signal",
+  "unlinked": "Background point with no linked observation.",
+  "open": "Open evidence board",
+  "none": "No new clusters yet — unfamiliar signals will gather here.",
+  "stats": "{{size}} signals · {{sites}} sites · {{nights}} nights",
+  "clusterTag": "Cluster",
+  "placement": "Probably family {{family}}, genus {{genus}}",
+  "recurrence": "Recurrence by night",
+  "purity": "biological purity",
+  "artefactP": "artefact probability",
+  "listen": "Listen to the cluster",
+  "exemplars": "Exemplars",
+  "hourTag": "Hour of day",
+  "members": "Members",
+  "chipSize": "{{n}} signals",
+  "chipSites": "{{n}} sites",
+  "chipNights": "{{n}} nights"
+ },
+ "inbox": {
+  "tag": "Scientist's queue",
+  "sub": "Ranked by why it deserves field time.",
+  "rerank": "Re-rank by score",
+  "empty": "Nothing to investigate yet.",
+  "why": "Why this rank",
+  "note": "Field note",
+  "keys": "j / k move · s change status · n note · Enter details",
+  "kind": {
+   "observation": "Observation",
+   "cluster": "Cluster"
+  },
+  "h": {
+   "rank": "Rank",
+   "evidence": "Evidence",
+   "finding": "Finding",
+   "score": "Score",
+   "status": "Status"
+  }
+ },
+ "sound": {
+  "tag": "Long recordings",
+  "sub": "Four minutes of forest at a glance. Click a mark to hear it.",
+  "empty": "No soundscapes yet.",
+  "minimap": "Jump within the recording"
+ },
+ "analyze": {
+  "tag": "Live",
+  "sub": "Drop a clip or a frame and watch it pass through each stage.",
+  "input": "Input",
+  "drop": "Drop audio or a camera-trap image",
+  "limits": "Audio up to 60 s (wav, ogg, mp3, flac) · image up to 10 MB (jpg, png)",
+  "time": "Recorded at",
+  "run": "Analyse",
+  "running": "Analysing…",
+  "queued": "One job at a time — this one is queued until the current one ends.",
+  "samples": "Or try a sample",
+  "sample": {
+   "dawn": "Dawn chorus clip",
+   "night": "Blurry night photo",
+   "rain": "Rain only"
+  },
+  "pipeline": "Pipeline",
+  "result": "Result",
+  "errType": "{{name}} is not a supported file type.",
+  "errSize": "Images must be 10 MB or smaller.",
+  "errLength": "Audio must be 60 seconds or shorter."
+ },
+ "stage": {
+  "aria": "3D view of the animal, moving with the sound",
+  "hint": "Drag to turn · not to scale",
+  "noWebgl": "3D view needs WebGL, which this browser has turned off.",
+  "ghostNote": "Grey shape: the closest group ({{group}}), not an identification.",
+  "noiseNote": "No animal: rain, wind or a false trigger.",
+  "listen": "Listen",
+  "pause": "Pause",
+  "featured": "Hear a call",
+  "idle": "Waiting for a call…",
+  "now": "Calling now",
+  "noAudio": "No audio for this observation; the model is idle.",
+  "plan": {
+   "frog": "frog",
+   "toad": "toad",
+   "bullfrog": "frog",
+   "cricket": "cricket",
+   "katydid": "katydid",
+   "cicada": "cicada",
+   "deer": "deer",
+   "muntjac": "small deer",
+   "gaur": "wild cattle",
+   "tahr": "wild goat",
+   "boar": "wild pig",
+   "elephant": "elephant",
+   "tiger": "big cat",
+   "civet": "civet",
+   "canid": "wild dog",
+   "macaque": "monkey",
+   "langur": "langur",
+   "squirrel": "squirrel",
+   "giant_squirrel": "giant squirrel",
+   "lizard": "lizard",
+   "monitor": "monitor lizard",
+   "skink": "skink",
+   "snake": "snake",
+   "cobra": "cobra"
+  }
+ },
+ "trust": {
+  "tag": "Measured",
+  "sub": "Species were hidden from training to see whether the system admits it does not know them.",
+  "thresholdTag": "Try it",
+  "threshold": "Where should “unknown” begin?",
+  "default": "default",
+  "trulyKnown": "truly known",
+  "trulyUnknown": "truly unknown",
+  "recall": "Unknowns caught",
+  "recomputed": "Test set, recomputed in your browser",
+  "reliability": "Reliability",
+  "roc": "ROC: unknown vs known",
+  "robustness": "Robustness to noise",
+  "ideal": "ideal",
+  "accuracy": "accuracy",
+  "confidence": "confidence",
+  "fpr": "false positive rate",
+  "knownF1": "Known F1",
+  "ablations": "Ablations",
+  "component": "Component",
+  "variant": "Variant",
+  "metric": "Metric",
+  "value": "Value",
+  "leakage": "“Unknown” means unknown to our trained heads, not necessarily to the pretrained encoders.",
+  "set": {
+   "known": "test-known",
+   "near": "test-unknown, near",
+   "far": "test-unknown, far",
+   "mixed": "test-known + unknown",
+   "unknowns": "test-unknown",
+   "discovery": "discovery set"
+  },
+  "meaning": "What it means",
+  "measuredOn": "Measured on"
+ },
+ "data": {
+  "tag": "Pipeline",
+  "sub": "What was cleaned, what was thrown out, and what still needs care.",
+  "intake": "Organiser data intake",
+  "files": "files",
+  "missing": "Missing",
+  "dupes": "Duplicates removed",
+  "names": "Name flags",
+  "labels": "Label issues",
+  "quarantined": "Quarantined",
+  "status": {
+   "good": "Good",
+   "warning": "Check",
+   "serious": "Serious",
+   "critical": "Critical"
+  },
+  "flags": "Species name flags",
+  "sourceName": "Name in source",
+  "matched": "Matched to",
+  "match": "Match",
+  "note": "What we do",
+  "adaption": "Adaption",
+  "before": "Before",
+  "after": "After"
+ },
+ "eco": {
+  "tag": "Context",
+  "sub": "Elevation, season and weather around the detections.",
+  "date": "Date",
+  "anyDate": "All dates",
+  "filterNote": "Filters apply to the weather plots and the anomaly list.",
+  "elev": "Richness by elevation",
+  "rain": "Rain vs detections",
+  "wind": "Wind vs detections",
+  "iucn": "Known detections by IUCN status",
+  "anomalies": "Range anomalies",
+  "anomaliesHint": "Flagged, never hidden — some may be discoveries",
+  "elevation": "Elevation",
+  "bucket": "Bucket"
+ },
+ "story": {
+  "back": "Back",
+  "next": "Next",
+  "s1": "Every night the Nilgiris fill recorders and cameras. The system sorts it first: known, unfamiliar, ambiguous or noise.",
+  "s2": "These signals are clearly biological, but match no species we know. We refuse to force a label on them.",
+  "s3": "Closest known is the {{species}} at {{sim}} similarity, below our {{threshold}} threshold. So: unfamiliar, not misclassified.",
+  "s4": "Here is the isolated signal, with the background removed. The highlighted band shows the call behind the decision.",
+  "s5": "It is not a one-off: the same call recurs on {{nights}} nights at {{sites}} sites.",
+  "s6": "Take away the camera and the evidence fuses again, live in the browser. Missing data never breaks it.",
+  "s7": "That makes it the top investigation priority: novel, recurring and ecologically unusual.",
+  "s8": "Every explanation is built from the evidence on screen, in English and Tamil, for the staff who will go and look.",
+  "s8_adaption": "Explanations are written with Adaption, in English and Tamil, for the forest staff who will go and look.",
+  "s9": "And we measured it: species we hid from training, scored on recordings the system never saw."
+ },
+ "metric": {
+  "macro_f1": {
+   "name": "Macro-F1",
+   "def": "Average accuracy over species; rare ones count as much as common."
+  },
+  "auroc_near": {
+   "name": "AUROC near",
+   "def": "Separating unknowns that resemble a trained species. 1 is perfect."
+  },
+  "auroc_far": {
+   "name": "AUROC far",
+   "def": "Separating very different unknowns. 1 is perfect."
+  },
+  "fpr95": {
+   "name": "FPR@95",
+   "def": "Knowns wrongly flagged when 95% of unknowns are caught. Lower is better."
+  },
+  "open_f1": {
+   "name": "Open-set F1",
+   "def": "Balance of catching unknowns and keeping knowns."
+  },
+  "false_known": {
+   "name": "False-known rate",
+   "def": "Unknowns wrongly given a species name. Lower is better."
+  },
+  "gcd_all": {
+   "name": "GCD All",
+   "def": "Clustering accuracy over all signals."
+  },
+  "gcd_old": {
+   "name": "GCD Old",
+   "def": "Clustering accuracy on trained species."
+  },
+  "gcd_new": {
+   "name": "GCD New",
+   "def": "Clustering accuracy on species never trained."
+  },
+  "ami": {
+   "name": "AMI",
+   "def": "How well clusters agree with true species, above chance."
+  },
+  "ece": {
+   "name": "ECE",
+   "def": "Gap between stated confidence and real accuracy. Lower is better."
+  }
+ },
+ "field": {
+  "title": "Every observation",
+  "by": "Group by",
+  "bucket": "Bucket",
+  "night": "Night",
+  "site": "Site",
+  "aria": "{{n}} observations as dots, grouped and coloured by bucket"
+ },
+ "seal": {
+  "confidence": "confidence",
+  "similarity": "similarity"
+ }
+}

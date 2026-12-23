@@ -1,6 +1,55 @@
-.PHONY: doctor metadata names splits audio noise images registry priors smartwilds weights adaption checks health test lint
+# backend/backendDocs/10 § 2. Run from the repo root. Uses .venv if present.
+# Python packages live in backend/; data/ stays at the repo root.
+PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+export PYTHONPATH := $(CURDIR)/backend
+PYTEST = $(PY) -m pytest -c backend/pyproject.toml
 
-PY := .venv/bin/python
+.PHONY: api api-fixtures demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse \
+        doctor metadata names splits audio noise images registry priors smartwilds weights adaption checks data-health ml-test ml-lint
+
+api:            ## dev server, mode from backend/config/api.yaml
+	$(PY) -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000 --workers 1
+
+api-fixtures:   ## fixtures + stub models
+	OOTY_API_MODE=fixtures OOTY_MODELS=stub $(PY) -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+
+demo:           ## demo laptop: gold data, real models, one worker
+	OOTY_DEMO=true OOTY_API_MODE=gold OOTY_MODELS=real $(PY) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1
+
+test:           ## backend tests + data/ML tests
+	$(PYTEST)
+	$(PY) -m pytest -q tests
+
+perf:
+	$(PYTEST) -m perf -q
+
+lint:
+	$(PY) -m ruff check backend && $(PY) -m ruff format --check backend
+	$(PY) -m ruff check ooty_ml tests
+
+fmt:
+	$(PY) -m ruff format backend && $(PY) -m ruff check --fix backend
+
+stub-export:    ## fake data/gold/ml from the stub
+	$(PY) -m ooty_models_stub export
+
+pipeline:       ## silver then gold
+	$(PY) -m ooty_data silver && $(PY) -m ooty_data gold
+
+rehearse:       ## whole pipeline on the real downloads with stub results (labels, not a model)
+	$(PY) -m ooty_data silver && $(PY) -m ooty_models_stub rehearse && $(PY) -m ooty_data gold
+
+snapshot:
+	$(PY) -m api.export_snapshot --out frontend/web/public/snapshot
+
+health:         ## backend checklist (gold, media, models, heroes, snapshot); A's `ooty_data verify` once it exists
+	@$(PY) -m ooty_data verify 2>/dev/null || echo "(ooty_data verify: extraction checks not built yet, owner A)"
+	$(PY) -m api.demo
+
+demo-check:     ## the demo checklist with real models, without serving
+	$(PY) -m api.demo --models real
+
+# --- data extraction + ML (our side; packages under backend/, run from the repo root) ---
 
 doctor:
 	$(PY) -m ooty_data doctor
@@ -47,11 +96,11 @@ adaption:
 checks:
 	$(PY) -m ooty_data checks
 
-health:
+data-health:    ## extraction health report (data/manifests)
 	$(PY) -m ooty_data health
 
-test:
-	$(PY) -m pytest -q
+ml-test:
+	$(PY) -m pytest -q tests
 
-lint:
-	.venv/bin/ruff check ooty_data tests
+ml-lint:
+	$(PY) -m ruff check ooty_ml tests backend/ooty_data/sources backend/ooty_data/core backend/ooty_data/build

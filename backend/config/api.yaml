@@ -1,0 +1,39 @@
+# backend/backendDocs/08 § 1. Environment variables (OOTY_*) override these.
+mode: fixtures                # fixtures | gold      (snapshot needs no API)
+models: stub                  # stub | real
+host: 127.0.0.1
+port: 8000
+paths:
+  gold_app: data/gold/app
+  gold_ml: data/gold/ml
+  media: data/media
+  fixtures_media: data/mock_media
+  state_db: data/app_state.sqlite
+  uploads: data/uploads
+  logs: data/logs
+  web_dist: frontend/web/dist
+  models_dir: models
+  intake_status: data/review/intake_stages.json
+  cache: data/cache
+limits:
+  upload_mb: 25
+  audio_max_s: 60
+  audio_min_s: 1
+  image_max_mb: 10
+  image_max_mpx: 40
+  queue_max: 5
+  page_max: 200
+fixtures:
+  seed: 2026
+  n_obs: 600
+  render_media: true
+events:
+  window_min: 10
+  burst_gap_s: 10             # team decision at H0 (F1 proposes 3)
+duckdb:
+  threads: 4
+  memory_limit: 2GB
+dev_cors: false
+demo: false
+retrain_enabled: false
+log_level: INFO

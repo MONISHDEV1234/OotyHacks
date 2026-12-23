@@ -1,0 +1,20 @@
+/* "Mirror black" palette: glossy black panels over a holographic crystal forest.
+   Hologram green is the single accent; bucket colours carry meaning. Only this file and lib/buckets.ts hold colours. */
+@theme static {
+  --color-plane: #010302;      --color-surface-1: #060a08;
+  --color-ink-1: #e8efeb;      --color-ink-2: #8fa097;
+  --color-hairline: #152019;   --color-axis: #2a3a31;
+  --color-brand-900: #3ee08f;  --color-brand-700: #3ee08f;  --color-brand-300: #8af2bf;
+  --color-on-brand: #02140a;
+  --color-mist: #0d1611;
+  --color-holo: #d9e0dc;
+  --color-media: #000000;      --color-light: #f2f6f3;
+  --color-bucket-known: #2bb39a;      --color-bucket-unfamiliar: #e4572e;
+  --color-bucket-ambiguous: #8c7be0;  --color-bucket-noise: #6b7280;
+  --color-status-good: #3fb950;  --color-status-warning: #d29922;
+  --color-status-serious: #f0883e;  --color-status-critical: #f85149;
+
+  --font-sans: "Schibsted Grotesk Variable", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 14px;  --radius-control: 10px;
+}

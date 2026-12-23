@@ -1,0 +1,37 @@
+import { Component, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+
+export const Skeleton = ({ className = 'h-24' }: { className?: string }) => <div className={`animate-pulse rounded-card bg-hairline ${className}`} aria-busy="true" />;
+
+export const EmptyState = ({ title, hint }: { title: string; hint?: string }) => (
+  <div className="grid-paper rounded-card border border-dashed border-axis p-10 text-center">
+    <p className="text-base font-medium">{title}</p>
+    {hint && <p className="mt-1 text-ink-2">{hint}</p>}
+  </div>
+);
+
+export function PanelError({ message, onRetry }: { message?: string; onRetry?: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div role="alert" className="rounded-card border border-status-critical bg-surface-1 p-4">
+      <p className="font-medium">{t('state.error')}</p>
+      {message && <p className="mt-1 font-mono text-xs text-ink-2">{message}</p>}
+      {onRetry && <button className="btn mt-3" onClick={onRetry}>{t('state.retry')}</button>}
+    </div>
+  );
+}
+
+export class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  render() {
+    return this.state.error ? <PanelError message={this.state.error.message} onRetry={() => this.setState({ error: null })} /> : this.props.children;
+  }
+}
+
+/** Loading / error wrapper for a query result. */
+export function Query<T>({ q, children, fallback }: { q: { data?: T; error: Error | null; refetch: () => unknown }; children: (data: T) => ReactNode; fallback?: ReactNode }) {
+  if (q.error) return <PanelError message={q.error.message} onRetry={() => void q.refetch()} />;
+  if (q.data === undefined) return fallback ?? <Skeleton className="h-64" />;
+  return <>{children(q.data)}</>;
+}
