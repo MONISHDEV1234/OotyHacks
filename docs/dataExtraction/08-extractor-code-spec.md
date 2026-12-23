@@ -42,7 +42,7 @@ backend/config/sources.yaml   backend/config/splits.yaml   (copied from docs/dat
 | `esc50` | — |
 | `gbif` | `submit`, `status`, `fetch`, `fallback` |
 | `wcs` · `inat` · `iucn` · `dem` · `smartwilds` · `weights` | — |
-| `adaption` | `estimate`, `invent`, `adaptive`, `translate` |
+| `adaption` | `prepare`, `upload`, `estimate`, `start`, `collect`, `check`; `--run`, `--lang en\|ta`, `--limit`, `--approve`, `--max-credits` |
 | `organiser` | `--path <dir>` |
 | `checks` · `health` | — |
 

@@ -91,7 +91,7 @@ weights:
 	$(PY) -m ooty_data weights
 
 adaption:
-	$(PY) -m ooty_data adaption estimate
+	$(PY) -m ooty_data adaption prepare   # local only: nothing is sent, no credits are spent
 
 checks:
 	$(PY) -m ooty_data checks

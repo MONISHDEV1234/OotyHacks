@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 
 from ooty_data.gold.assemble import Bundle, assemble
+from ooty_data.gold.explain import load_explanations
 from ooty_data.gold.media import SPEC_META, MediaWriter, load_audio
 from ooty_data.gold.pulse import soundscape_indices
 from ooty_data.gold.validate import validate_export
@@ -207,6 +208,7 @@ def build_gold(
         data_health=dh,
         nearby_records=nearby,
         iso_urls=iso,
+        explanations=load_explanations(ml / "explanations"),
     )
     out = assemble(bundle)
     counts = write_app(app, out, species, nearby)
