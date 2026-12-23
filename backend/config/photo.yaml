@@ -159,4 +159,13 @@ rules:                              # every threshold is set on validation camer
   try_c: [3, 10, 30]
   try_blend: [0.0, 0.1, 0.2, 0.4]
   animals_kept: 0.97                # share of real animals the "no animal" rule must let through
-  right_when_named: 0.95            # name a species only if about this share of names is right
+  right_when_named: 0.955         # name a species only if about this share of names is right (0.95 before the bulk round; chosen on val)
+world_lookalikes:                   # deer, bison, cattle and goats from outside Asia: more "none of the above" (ooty_photo/world.py)
+  match: https://api.gbif.org/v1/species/match
+  per_species: 160
+  most: 900                         # records looked at per species
+  train: [Odocoileus virginianus, Cervus elaphus, Dama dama, Bison bison]   # cattle and goats left out: they cost Nilgiri gaur/tahr names on val
+  check: [Odocoileus hemionus, Cervus canadensis, Elaphurus davidianus, Bison bonasus, Ovis aries]   # never trained on
+bulk:                               # third round of training photos, training cameras only (ooty_photo/bulk.py)
+  per_class: 300
+  per_camera: 6

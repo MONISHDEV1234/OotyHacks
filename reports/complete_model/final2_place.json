@@ -1,0 +1,40 @@
+{
+  "audio": {
+    "split": "test",
+    "rule": {
+      "far_km": 500,
+      "season_below": null
+    },
+    "before": {
+      "known_named_right": 0.6029106029106029,
+      "others_wrongly_named": 0.053388090349075976,
+      "known_files": 481,
+      "other_files": 487
+    },
+    "after": {
+      "known_named_right": 0.5966735966735967,
+      "others_wrongly_named": 0.03490759753593429,
+      "known_files": 481,
+      "other_files": 487
+    }
+  },
+  "image": {
+    "split": "final",
+    "rule": {
+      "far_km": 500,
+      "season_below": null
+    },
+    "before": {
+      "known_named_right": 0.7824267782426778,
+      "others_wrongly_named": 0.0,
+      "known_files": 478,
+      "other_files": 92
+    },
+    "after": {
+      "known_named_right": 0.7824267782426778,
+      "others_wrongly_named": 0.0,
+      "known_files": 478,
+      "other_files": 92
+    }
+  }
+}

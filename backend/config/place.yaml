@@ -1,0 +1,23 @@
+# Place and season check (python -m ooty_place): "has this species ever been recorded near here, in this month?"
+# Records: GBIF wild occurrences of every known class of the photo and sound models. Paths from the repo root.
+work: data/place
+user_agent: ooty-hacks-research/0.1
+workers: 6
+gbif:
+  search: https://api.gbif.org/v1/occurrence/search
+  match: https://api.gbif.org/v1/species/match
+  basis: [HUMAN_OBSERVATION, MACHINE_OBSERVATION, OBSERVATION, MATERIAL_SAMPLE, OCCURRENCE]   # no zoo or museum animals
+  per_class: 1500            # points kept per class, spread over countries by their share of records
+  page: 300
+  countries: 40              # the 40 countries with most records; the rest hold well under 1 %
+isolated_km: 300             # a record with no other record this close is dropped (typos, escaped animals)
+near_km: 1000                # the season is read from countries with records this close to the file
+season_min_records: 20       # fewer month records than this near the file: no season opinion
+# set by `python -m ooty_place fit` on validation files; null = rule off for that modality
+rules:
+  audio: {far_km: null, season_below: null}
+  image: {far_km: null, season_below: null}
+try:
+  far_km: [250, 500, 750, 1000, 1500, 2000, 3000]
+  season_below: [0.0025, 0.005, 0.01, 0.02]
+keep_if: {known_named_drop: 0.01}   # a rule is kept only if it costs at most this share of correct names on val

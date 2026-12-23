@@ -1,4 +1,5 @@
-"""`python -m ooty_photo download|embed|fit|evaluate|curve|predict` (from the repo root).
+"""`python -m ooty_photo <command>` from the repo root: download[-more|-nilgiri|-world|-bulk], embed, fit, evaluate,
+curve, predict, world-check.
 
 Only the downloads use the network (and `fit`, if the list of animal names is missing).
 `evaluate` scores the held-out cameras: run it after every choice is final.
@@ -18,9 +19,15 @@ def work(a: argparse.Namespace):
 
     cfg, root = yaml.safe_load(a.config.read_text()), a.root.resolve()
     if a.cmd.startswith("download"):
-        from ooty_photo import data, inat
+        from ooty_photo import bulk, data, inat, world
 
-        get = {"download": data.download, "download-more": data.download_more, "download-nilgiri": inat.download}
+        get = {
+            "download": data.download,
+            "download-more": data.download_more,
+            "download-nilgiri": inat.download,
+            "download-world": world.download,
+            "download-bulk": bulk.download,
+        }
         m = get[a.cmd](cfg, root, a.limit)
         res = {
             "photos": len(m),
@@ -32,6 +39,10 @@ def work(a: argparse.Namespace):
 
         m = embed_all(cfg, root)
         res = {"photos": len(m), "with_animal": int((m.p_animal > 0.2).sum())}
+    elif a.cmd == "world-check":
+        from ooty_photo import world
+
+        res = world.check(cfg, root)
     else:
         from ooty_photo import run
 
@@ -45,7 +56,20 @@ def work(a: argparse.Namespace):
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m ooty_photo", description=__doc__)
     ap.add_argument(
-        "cmd", choices=["download", "download-more", "download-nilgiri", "embed", "fit", "evaluate", "curve", "predict"]
+        "cmd",
+        choices=[
+            "download",
+            "download-more",
+            "download-nilgiri",
+            "download-world",
+            "download-bulk",
+            "embed",
+            "fit",
+            "evaluate",
+            "curve",
+            "predict",
+            "world-check",
+        ],
     )
     ap.add_argument("photos", nargs="*", type=Path, help="photos to name (predict)")
     ap.add_argument("--config", type=Path, default=Path("backend/config/photo.yaml"))

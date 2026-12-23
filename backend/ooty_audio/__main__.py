@@ -15,7 +15,7 @@ from pathlib import Path
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m ooty_audio", description=__doc__)
-    ap.add_argument("cmd", choices=["plan", "download", "embed", "fit", "ablate", "evaluate"])
+    ap.add_argument("cmd", choices=["plan", "download", "download-more", "embed", "fit", "ablate", "evaluate"])
     ap.add_argument("what", nargs="?", default="clean", help="for embed: which set")
     ap.add_argument("--config", type=Path, default=Path("backend/config/audio.yaml"))
     ap.add_argument("--root", type=Path, default=Path("."), help="repo root")
@@ -42,7 +42,9 @@ def main(argv=None) -> int:
         res["skipped"] = p[p.skipped != ""].skipped.value_counts().to_dict()
         res["by_side"] = keep.groupby(["group", "split"]).size().unstack(fill_value=0).to_dict("index")
     else:
-        m = data.download(cfg, root, a.limit)
+        from ooty_audio import more
+
+        m = (more.download if a.cmd == "download-more" else data.download)(cfg, root, a.limit)
         res = {"recordings": int(m.error.isna().sum()), "gigabytes": round(m.bytes.sum() / 1e9, 2)}
         res["failed"] = m.error.value_counts().to_dict()
         res["copies"] = int(m["copy"].sum())

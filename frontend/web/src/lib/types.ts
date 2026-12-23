@@ -38,7 +38,7 @@ export interface Ecology {
 }
 export interface TaxonomyPlacement {
   family: string; family_p: number; genus?: string; genus_p?: number;
-  source: 'animalclap' | 'biolingual' | 'bioclip2'; traits?: Record<string, { value: string; p: number }>;
+  source: 'animalclap' | 'biolingual' | 'bioclip2' | 'perch2'; traits?: Record<string, { value: string; p: number }>;
 }
 export interface PriorityBreakdown {
   score: number; novelty: number; recurrence: number; ecological_anomaly: number;

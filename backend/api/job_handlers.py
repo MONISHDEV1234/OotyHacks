@@ -60,6 +60,8 @@ def make_handlers(c: Ctx) -> dict:
             "modality": p["modality"],
             "original_name": p.get("original_name"),
             "work_dir": str(path.parent),
+            "lat": p.get("lat"),  # only a location the uploader gave: used by the place check
+            "lon": p.get("lon"),
         }
         if p["modality"] == "audio":
             y = load_audio(path)

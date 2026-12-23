@@ -97,15 +97,18 @@ class Perch:
             raise ValueError(f"the network has no label for {want}")
         return got
 
-    def __call__(self, w: np.ndarray) -> dict[str, np.ndarray]:
-        out = []
+    def __call__(self, w: np.ndarray, labels: bool = False) -> dict[str, np.ndarray]:
+        """`labels`: also the logits of every species on the network's list (for family placement)."""
+        out, zs = [], []
         for i in range(0, len(w), self.e["batch"]):
             x, z = self.net.run(["embedding", "label"], {"inputs": level(w[i : i + self.e["batch"]], self.e["peak"])})
             own = np.stack([z[:, k].max(1) for k in self.known], 1)
             rest = np.stack([z[:, k].max(1) for k in (self.other, self.noise, self.voice)], 1)
             out.append((x / np.linalg.norm(x, axis=1, keepdims=True), own, rest))
+            zs.append(z)
         x, own, rest = (np.concatenate(v) for v in zip(*out, strict=True))
-        return {"x": x.astype(np.float16), "own": own.astype(np.float32), "rest": rest.astype(np.float32)}
+        got = {"x": x.astype(np.float16), "own": own.astype(np.float32), "rest": rest.astype(np.float32)}
+        return got | {"z": np.concatenate(zs).astype(np.float32)} if labels else got
 
 
 def esc50(cfg: dict, root: Path) -> pd.DataFrame:
@@ -215,12 +218,21 @@ def mixer(cfg: dict, root: Path, split: str, snr, most: int):
 def planned(cfg: dict, root: Path) -> pd.DataFrame:
     """Everything on the plan, in download order, so that finished batches can be worked on during the download."""
     p = pd.read_parquet(root / cfg["work"] / "plan.parquet")
-    return p[p.skipped == ""].reset_index(drop=True)
+    p = p[p.skipped == ""]
+    if (more := root / cfg["work"] / "manifest_more.parquet").exists():  # second round, after the first: same batches
+        m = pd.read_parquet(more)
+        p = pd.concat([p, m[m.error.isna() & ~m["copy"]][p.columns.intersection(m.columns)]])
+    return p.reset_index(drop=True)
 
 
 def recordings(cfg: dict, root: Path) -> pd.DataFrame:
+    """Usable recordings of both rounds (the second round, ooty_audio/more.py, is training recordings only)."""
     m = pd.read_parquet(root / cfg["work"] / "manifest.parquet")
-    return m[m.error.isna() & ~m["copy"]].reset_index(drop=True)
+    if (more := root / cfg["work"] / "manifest_more.parquet").exists():
+        m = pd.concat(
+            [m, pd.read_parquet(more)[m.columns.intersection(pd.read_parquet(more).columns)]], ignore_index=True
+        )
+    return m[m.error.isna() & ~m["copy"].astype(bool)].reset_index(drop=True)
 
 
 def embed(cfg: dict, root: Path, what: str) -> dict:
