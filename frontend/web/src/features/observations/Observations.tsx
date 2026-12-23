@@ -35,15 +35,13 @@ export default function Observations() {
 function Board({ d, rows }: { d: Data; rows: ObservationSummary[] }) {
   const { t } = useTranslation();
   const unfamiliar = rows.filter((r) => r.bucket === 'unfamiliar').length;
-  const top = d.top_priorities[0]?.priority.score ?? 0;
   return (
     <div className="space-y-6">
       <div className="card flex flex-wrap divide-x divide-hairline px-1" data-story="kpi-row">
         <Stat i={0} label={t('kpi.processed')} value={d.processed} />
         <Stat i={1} label={t('kpi.unfamiliarObs')} value={unfamiliar} />
         <Stat i={2} label={t('kpi.clusters')} value={d.new_clusters} />
-        <Stat i={3} label={t('kpi.priority')} value={top} />
-        <Stat i={4} label={t('kpi.health')} value={d.data_health_score} />
+        <Stat i={3} label={t('kpi.sites')} value={d.sites.length} />
       </div>
       <Card i={2} title={t('field.title')}><Field rows={rows} sites={d.sites} /></Card>
     </div>

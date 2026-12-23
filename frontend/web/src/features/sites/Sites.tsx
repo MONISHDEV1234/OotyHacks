@@ -41,13 +41,6 @@ function Grid({ sites, rows }: { sites: Site[]; rows: ObservationSummary[] }) {
   if (!stats.length) return <EmptyState title={t('sites.empty')} />;
   return (
     <>
-      <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-1.5" aria-label={t('sites.legend')}>
-        {BUCKETS.map((b) => (
-          <li key={b} className="flex items-center gap-1.5 text-ink-2">
-            <span className="size-2.5 rounded-full" style={{ background: BUCKET[b].light }} aria-hidden />{t(BUCKET[b].labelKey)}
-          </li>
-        ))}
-      </ul>
       <ol className="grid gap-4 lg:grid-cols-2">
         {stats.map((s, i) => <SiteCard key={s.site.id} s={s} i={i} />)}
       </ol>
@@ -85,7 +78,7 @@ function SiteCard({ s, i }: { s: SiteStats; i: number }) {
               ))}
             </div>
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-xs text-ink-2 tabular-nums">
-              {BUCKETS.map((b) => <span key={b}>{t(BUCKET[b].labelKey)} {count(s.buckets[b])}</span>)}
+              {BUCKETS.map((b) => <span key={b} className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: BUCKET[b].light }} aria-hidden />{t(BUCKET[b].labelKey)} {count(s.buckets[b])}</span>)}
             </p>
           </div>
         )}

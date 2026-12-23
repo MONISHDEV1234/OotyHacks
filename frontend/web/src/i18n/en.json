@@ -70,7 +70,7 @@
   }
  },
  "top": {
-  "search": "Species or observation ID",
+  "search": "Search species or ID",
   "offline": "offline",
   "language": "Switch language"
  },
@@ -115,7 +115,8 @@
  "band": {
   "high": "High",
   "medium": "Medium",
-  "low": "Low"
+  "low": "Low",
+  "set": "Could also be"
  },
  "closest": {
   "line": "Closest known: {{name}} · {{sim}} (threshold {{threshold}}) — not a match",
@@ -224,7 +225,6 @@
   "nights": "Nights",
   "last": "Last recording",
   "open": "Open",
-  "legend": "Bucket colours",
   "splitAria": "Observations by bucket: {{split}}",
   "empty": "No recording sites yet"
  },
@@ -235,14 +235,12 @@
   "signals": "signals",
   "clusters": "New clusters",
   "clustersHint": "recurring unknowns",
-  "priority": "Top priority",
-  "health": "Data health",
-  "of100": "out of 100",
+  "sites": "Recording sites",
   "unfamiliarObs": "Unfamiliar observations"
  },
  "feed": {
   "tag": "Triage",
-  "sub": "Every observation lands in one bucket. j / k to move, Enter to open, Space to listen.",
+  "sub": "Every observation, sorted into one of four buckets.",
   "total": "{{n}} observations",
   "list": "List view",
   "grid": "Gallery view",
@@ -288,10 +286,9 @@
   "modTop": "Top matches",
   "modNear": "Nearest known (not a match)",
   "modCandidates": "Candidates",
-  "weightHint": "Fusion weight = quality × reliability",
   "plausibility": "Plausibility here: {{p}}",
   "elev": "Here {{here}} · usual range {{lo}} to {{hi}}",
-  "records": "{{n}} records nearby",
+  "records": "Nearby records: {{n}}",
   "month": "month prior {{p}}",
   "flagOnly": "Ecology only flags. It never changes the bucket.",
   "family": "family",
@@ -528,7 +525,6 @@
   "sub": "Elevation, season and weather around the detections.",
   "date": "Date",
   "anyDate": "All dates",
-  "filterNote": "Filters apply to the weather plots and the anomaly list.",
   "elev": "Richness by elevation",
   "rain": "Rain vs detections",
   "wind": "Wind vs detections",
@@ -537,7 +533,8 @@
   "anomaliesHint": "Flagged, never hidden — some may be discoveries",
   "elevation": "Elevation",
   "bucket": "Bucket",
-  "noWeather": "No weather records for this archive",
+  "all": "Show all {{n}}",
+  "fewer": "Show fewer",
   "hidden": "position not exact"
  },
  "story": {
@@ -617,6 +614,7 @@
   "title": "Ghost Population",
   "sub": "A species stops being detected. Is it gone, or did the sensors only miss it? A model separates the two and plans the field visits that settle it.",
   "none": "No Ghost Population results yet",
+  "noneHint": "They appear here once the model has run on this archive.",
   "changes": "{{n}} times a species stopped being detected at a site",
   "change": {
    "probable_real_loss": "Probably a real loss",

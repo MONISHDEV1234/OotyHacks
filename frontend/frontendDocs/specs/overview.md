@@ -9,7 +9,7 @@
 **Data** — `GET /api/overview`, `GET /api/trends` (lite fields only).
 
 **Layout**
-1. KPI row (`data-story=kpi-row`): observations processed · Unfamiliar count · new clusters · top priority score · data-health score. Hero numbers, proportional figures.
+1. KPI row (`data-story=kpi-row`): observations processed · Unfamiliar count · new clusters · recording sites (the top priority lives in the Inbox, data health on its own page). Hero numbers, proportional figures.
 2. Bucket split per modality: horizontal stacked bars (audio / image / tabular), 2 px gaps, direct labels, legend = bucket badges.
 3. Site map: MapLibre with the offline PMTiles basemap + hillshade; circles sized by count, coloured neutral (not by bucket); click → feed filtered by site.
 4. Trends strip: elevation band × month heatmap (sequential blue ramp) and activity by hour (line, 2 px).

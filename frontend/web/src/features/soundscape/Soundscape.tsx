@@ -6,7 +6,7 @@ import { BucketBadge } from '@/components/evidence/badges';
 import { Card, PageTitle } from '@/components/ui/layout';
 import { EmptyState, Query, Skeleton } from '@/components/ui/states';
 import { BUCKET } from '@/lib/buckets';
-import { date, duration, pct, time } from '@/lib/format';
+import { date, duration, pct, siteName, time } from '@/lib/format';
 import { AnimalStage, StageCaption } from '@/components/stage/AnimalStage';
 import { subjectFor } from '@/three/bodyplan';
 import { useApi } from '@/lib/hooks';
@@ -29,7 +29,7 @@ export default function Soundscape() {
         return (
           <>
             <div className="mb-3 flex flex-wrap gap-2">
-              {all.map((s) => <Link key={s.id} to={`/soundscape/${s.id}`} viewTransition className={`btn font-mono ${s.id === current ? 'btn-on' : ''}`}>{s.id} · {s.site_id} · {date(s.start)}</Link>)}
+              {all.map((s) => <Link key={s.id} to={`/soundscape/${s.id}`} viewTransition className={`btn ${s.id === current ? 'btn-on' : ''}`}>{siteName(s.site_id)} · {date(s.start)}</Link>)}
             </div>
             <One key={current} id={current} />
           </>
@@ -89,7 +89,7 @@ function Timeline({ s }: { s: Data }) {
           </div>
         </AnimalStage>
       </section>
-      <Card tag={`${s.site_id} · ${time(s.start)} IST · ${duration(s.duration_s)}`} title={s.id}
+      <Card tag={`${time(s.start)} IST · ${duration(s.duration_s)}`} title={`${siteName(s.site_id)} · ${date(s.start)}`}
         aside={<button className="btn btn-primary" onClick={() => void p.toggle(s.clip_url, s.id)}>{mine && p.playing ? <Pause size={14} /> : <Play size={14} />}{mine && p.playing ? t('player.pause') : t('player.play')}</button>}>
         <div className="flex gap-2">
           <div className="w-40 shrink-0">

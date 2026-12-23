@@ -1,4 +1,4 @@
-import { Check, Inbox, Pause, Play, VolumeX } from 'lucide-react';
+import { AudioLines, Check, Inbox, Pause, Play, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -96,7 +96,7 @@ function Board({ o, m }: { o: Obs; m: Metrics }) {
           {o.references.length > 0 && <References o={o} />}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-20 lg:col-span-4 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+        <aside className="space-y-4 lg:col-span-4">
           <Card i={1} tag={t('obs.tagDecision')} story="decision-card">
             <Decision o={o} threshold={1 - m.thresholds.tau_novel} />
           </Card>
@@ -133,7 +133,7 @@ function Decision({ o, threshold }: { o: Obs; threshold: number }) {
         <>
           <h2 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">{top.species.common}</h2>
           <i className="text-ink-2">{top.species.scientific}</i>
-          <p><Confidence p={top.p} set={f.prediction_set} /></p>
+          <p><Confidence p={top.p} set={f.prediction_set} names={Object.fromEntries(f.top.map((s) => [s.species.key, s.species.common]))} /></p>
         </>
       ) : <h2 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">{t(`headline.${f.bucket}`)}</h2>}
       <p>{t(`reason.${f.reason}`)}</p>
@@ -150,7 +150,7 @@ function Modality({ name, mod, i, bucket }: { name: 'audio' | 'image'; mod: Moda
   const { t } = useTranslation();
   const named = bucket === 'known'; // otherwise a species only appears as a candidate or as not-a-match (doc 03 §5)
   return (
-    <Card i={i} tag={t(`modality.${name}`)} title={named ? t('obs.modTop') : bucket === 'unfamiliar' ? t('obs.modNear') : t('obs.modCandidates')}>
+    <Card i={i} tag={t(`modality.${name}`)} title={`${t(`modality.${name}`)} · ${named ? t('obs.modTop') : bucket === 'unfamiliar' ? t('obs.modNear') : t('obs.modCandidates')}`}>
       <ul className="mb-3 space-y-1.5">
         {mod.top.map((s, k) => (
           <li key={s.species.key}>
@@ -160,8 +160,6 @@ function Modality({ name, mod, i, bucket }: { name: 'audio' | 'image'; mod: Moda
         ))}
         {!mod.top.length && <li className="text-ink-2">{t('headline.noise')}</li>}
       </ul>
-      <WeightBar label="w" value={mod.weight} />
-      <p className="tag mt-1">{t('obs.weightHint')}</p>
     </Card>
   );
 }
@@ -200,7 +198,9 @@ function References({ o }: { o: Obs }) {
       <ul className="grid gap-3 sm:grid-cols-3">
         {o.references.map((r, i) => (
           <li key={r.species.key + i} className="rounded-control border border-hairline p-2">
-            <img src={r.thumb_url ?? r.url} alt="" loading="lazy" className="h-20 w-full rounded-control bg-media object-cover" />
+            {r.thumb_url || r.kind === 'image'
+              ? <img src={r.thumb_url ?? r.url} alt="" loading="lazy" className="h-20 w-full rounded-control bg-media object-cover" />
+              : <span className="flex h-20 w-full items-center justify-center rounded-control bg-plane text-ink-2"><AudioLines size={22} /></span>}
             <p className="mt-1 truncate font-medium">{r.species.common}</p>
             <p className="flex items-center justify-between font-mono text-xs text-ink-2">
               sim {sim(r.similarity)}
