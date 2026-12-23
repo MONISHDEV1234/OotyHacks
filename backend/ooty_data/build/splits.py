@@ -189,7 +189,7 @@ def build_audio_species_splits(
             raise ValueError(f"Pinned known audio species '{sk}' not found in metadata")
         if int(r["n_clips"]) < min_clips or int(r["n_groups"]) < min_groups:
             raise ValueError(
-                f"Pinned known audio species '{sk}' failed minimum (clips={r['n_clips']}<{min_clips} or groups={r['n_groups']}<{min_groups})"
+                f"Pinned known audio species '{sk}' failed minimum (clips={r['n_clips']}<{min_clips} or groups={r['n_groups']}<{min_groups})"  # noqa: E501
             )
         roles[sk] = "known"
 
@@ -532,7 +532,7 @@ def select_clips_round_robin(
     df = df.sort_values(["_q_rank", "_d_rank", "_gid", "_id"]).reset_index(drop=True)
 
     buckets: dict[str, list[int]] = defaultdict(list)
-    for idx, gid in zip(df.index, df["_gid"]):
+    for idx, gid in zip(df.index, df["_gid"], strict=False):
         if max_per_group is None or len(buckets[gid]) < max_per_group:
             buckets[gid].append(int(idx))
 
@@ -962,7 +962,7 @@ def _build_audio_plan(
     for csv_path in sorted(ins_meta_dir.glob("*.csv")):
         try:
             idf = pd.read_csv(csv_path, dtype=str, low_memory=False)
-        except Exception:
+        except Exception:  # noqa: S112
             continue
         sp_col = next((c for c in ("scientific_name", "species_name", "species", "label") if c in idf.columns), None)
         fn_col = next((c for c in ("file_name", "filename", "path", "file") if c in idf.columns), None)
@@ -1196,7 +1196,7 @@ def _build_image_plan(cfg: Config, *, seed: int) -> pd.DataFrame:
     wcs_bundle = _load_coco_bundle(cfg.bronze_dir / "wcs" / "meta")
     if wcs_bundle is not None:
         images, annotations, categories = wcs_bundle
-        for cid, cname in categories.items():
+        for _cid, cname in categories.items():
             cl = cname.lower().strip()
             # Never map LILA "tahr" to Nilgiri tahr (known trap!)
             if "tahr" in cl:
@@ -1476,13 +1476,13 @@ def write_splits_review(
         lines.append("")
         lines.append("### Selected audio species (taxonomic order: class → order → family → genus → species)")
         lines.append(
-            "| class | order | family | genus | species | scientific_name | gbif_accepted_key | resolution_status | role | kind | n_clips | n_groups | n_india |"
+            "| class | order | family | genus | species | scientific_name | gbif_accepted_key | resolution_status | role | kind | n_clips | n_groups | n_india |"  # noqa: E501
         )
         lines.append("|---|---|---|---|---|---|---:|---|---|---|---:|---:|---:|")
         for _, r in active.iterrows():
             ak = "" if pd.isna(r.get("gbif_accepted_key")) else str(int(r["gbif_accepted_key"]))
             lines.append(
-                f"| {_disp_cls(r.get('class', ''))} | {r.get('order', '')} | {r.get('family', '')} | {r.get('genus', '')} | {r.get('species', '')} | {r.get('scientific_name', '')} | {ak} | {r.get('resolution_status', '')} | {r['role']} | {r['unknown_kind']} | {int(r['n_clips'])} | {int(r['n_groups'])} | {int(r['n_india'])} |"
+                f"| {_disp_cls(r.get('class', ''))} | {r.get('order', '')} | {r.get('family', '')} | {r.get('genus', '')} | {r.get('species', '')} | {r.get('scientific_name', '')} | {ak} | {r.get('resolution_status', '')} | {r['role']} | {r['unknown_kind']} | {int(r['n_clips'])} | {int(r['n_groups'])} | {int(r['n_india'])} |"  # noqa: E501
             )
     else:
         lines.append("_No audio species table built yet (run E1 metadata first)._")
@@ -1520,13 +1520,13 @@ def write_splits_review(
         lines.append("")
         lines.append("### Image per-species counts (taxonomic order: class → order → family → genus → species)")
         lines.append(
-            "| source | class | order | family | genus | species | scientific_name | gbif_accepted_key | role | kind | split | count |"
+            "| source | class | order | family | genus | species | scientific_name | gbif_accepted_key | role | kind | split | count |"  # noqa: E501
         )
         lines.append("|---|---|---|---|---|---|---|---:|---|---|---|---:|")
         img_rows_md: list[dict[str, Any]] = []
         grp_src = plan_images.copy()
         if not grp_src.empty:
-            for (src, sk, role, kind, sp), grp in grp_src.groupby(
+            for (src, _sk, role, kind, sp), grp in grp_src.groupby(
                 ["source", "species_key", "role", "unknown_kind", "split"]
             ):
                 r0 = grp.iloc[0]
@@ -1552,7 +1552,7 @@ def write_splits_review(
             mdf = sort_taxonomic(pd.DataFrame(img_rows_md))
             for _, r in mdf.iterrows():
                 lines.append(
-                    f"| {r['source']} | {r['class']} | {r['order']} | {r['family']} | {r['genus']} | {r['species']} | {r['scientific_name']} | {r['gbif_accepted_key']} | {r['role']} | {r['kind']} | {r['split']} | {r['count']} |"
+                    f"| {r['source']} | {r['class']} | {r['order']} | {r['family']} | {r['genus']} | {r['species']} | {r['scientific_name']} | {r['gbif_accepted_key']} | {r['role']} | {r['kind']} | {r['split']} | {r['count']} |"  # noqa: E501
                 )
     else:
         lines.append("_None planned yet._")
@@ -1603,7 +1603,7 @@ def run_splits(
         fdf = pd.read_csv(flags_path, dtype=str).fillna("")
         pending = int((fdf["decision"].str.strip() == "").sum()) if "decision" in fdf.columns else len(fdf)
         if pending > 0:
-            msg = f"Refusing to run splits: {pending} flagged names in {flags_path} have an empty decision. Review them or pass --accept-all-flags for smoke tests."
+            msg = f"Refusing to run splits: {pending} flagged names in {flags_path} have an empty decision. Review them or pass --accept-all-flags for smoke tests."  # noqa: E501
             log.error("splits", "flags_pending", count=pending)
             return False, msg, None
 

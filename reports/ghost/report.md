@@ -47,28 +47,7 @@ Chosen: **p_stack_ctx** (keep-if-better, margin 0.005 log-loss). Accuracy at tun
 
 ## Field verification (BLIND, budget used 30.0)
 
-| region | site_id | audit_cost | value | value_per_cost |
-|---|---|---|---|---|
-| CENTRAL | SITE-001 | 2 | 23.6381 | 11.8191 |
-| CENTRAL | SITE-113 | 3 | 19.5737 | 6.5246 |
-| CENTRAL | SITE-041 | 1 | 18.7487 | 18.7487 |
-| CENTRAL | SITE-040 | 1 | 11.4002 | 11.4002 |
-| NORTH | SITE-114 | 1 | 26.8485 | 26.8485 |
-| NORTH | SITE-062 | 1 | 24.8798 | 24.8798 |
-| NORTH | SITE-004 | 1 | 20.1848 | 20.1848 |
-| NORTH | SITE-015 | 2 | 19.3171 | 9.6585 |
-| NORTH | SITE-026 | 1 | 18.5803 | 18.5803 |
-| NORTH | SITE-077 | 1 | 16.7339 | 16.7339 |
-| NORTH | SITE-047 | 2 | 13.3503 | 6.6752 |
-| SOUTH | SITE-087 | 3 | 23.469 | 7.823 |
-| SOUTH | SITE-099 | 1 | 19.4466 | 19.4466 |
-| SOUTH | SITE-028 | 2 | 18.5093 | 9.2547 |
-| SOUTH | SITE-031 | 2 | 17.01 | 8.505 |
-| SOUTH | SITE-017 | 2 | 15.6697 | 7.8349 |
-| SOUTH | SITE-088 | 1 | 14.3233 | 14.3233 |
-| SOUTH | SITE-096 | 1 | 12.8508 | 12.8508 |
-| SOUTH | SITE-083 | 1 | 10.9561 | 10.9561 |
-| SOUTH | SITE-009 | 1 | 7.1287 | 7.1287 |
+The per-site list is written locally to `field_verification.csv` and is not committed (organiser data).
 
 CAL check of the selection rule: {'errors_caught_by_selection': 77, 'errors_caught_random_mean': 39.97, 'errors_caught_random_p95': 52.049999999999955, 'sites': 17, 'cost': 30.0}
 

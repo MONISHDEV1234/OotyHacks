@@ -275,7 +275,7 @@ def build_silver(cfg: Config, *, workers: int = 8) -> dict[str, Any]:
         with ThreadPoolExecutor(max_workers=workers) as ex:
             ph_results = list(ex.map(_compute_phash_int, paths))
         ph_hex = [r[0] if r is not None else "" for r in ph_results]
-        ph_ints = {idx: r[1] for idx, r in zip(image_df.index, ph_results) if r is not None}
+        ph_ints = {idx: r[1] for idx, r in zip(image_df.index, ph_results, strict=False) if r is not None}
         image_df["phash"] = ph_hex
         image_df, q_ph = deduplicate_phash(image_df, ph_ints, max_dist=4)
         if not q_ph.empty:

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pandas as pd
-
 from ooty_data.build.checks import (
     check_exact_duplicates,
     check_genus_disjoint_aux,

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from ooty_data.sources.esc50 import ESC50_REGROUP, regroup_category
 
 

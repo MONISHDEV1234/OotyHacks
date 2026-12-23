@@ -15,7 +15,7 @@ from ooty_data.sources._common import make_client
 KNOWN_TRAPS: dict[str, tuple[str, str]] = {
     "nilgiritragus hylocrius": (
         "trap_nilgiri_tahr",
-        "GBIF maps Nilgiritragus to Hemitragus; join on accepted_key, display Nilgiritragus; never use LILA 'tahr' frames",
+        "GBIF maps Nilgiritragus to Hemitragus; join on accepted_key, display Nilgiritragus; never use LILA 'tahr' frames",  # noqa: E501
     ),
     "bos gaurus": (
         "trap_bos_gaurus",
@@ -217,7 +217,7 @@ def collect_candidate_names(cfg: Config, sources: list[str] | None = None) -> li
         for csv_path in sorted(ins_meta_dir.glob("*.csv")):
             try:
                 df = pd.read_csv(csv_path, dtype=str, low_memory=False)
-            except Exception:
+            except Exception:  # noqa: S112
                 continue
             sp_col = next((c for c in ("scientific_name", "species_name", "species", "label") if c in df.columns), None)
             if sp_col:
@@ -275,7 +275,7 @@ def run_names(
                         "reviewer": r.get("reviewer", ""),
                         "note": r.get("note", ""),
                     }
-        except Exception:
+        except Exception:  # noqa: S110
             pass
 
     flagged_df = df[df["flagged"]].copy() if not df.empty else df.copy()

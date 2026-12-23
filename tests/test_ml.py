@@ -10,8 +10,8 @@ import numpy as np
 import pandas as pd
 import torch
 import yaml
-
 from ooty_data.core.config import Config
+
 from ooty_ml.config import MLConfig
 from ooty_ml.evaluate import evaluate_split
 from ooty_ml.t11_fusion import fuse_modalities
