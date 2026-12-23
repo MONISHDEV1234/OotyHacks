@@ -1,0 +1,104 @@
+# Audio model (python -m ooty_audio): recordings → known species, "not one I know", or noise. Paths from repo root.
+# Roles follow docs/DATASET_PLAN_v5_Wildlife.md § 4. Classes beyond that list need team sign-off (RULES § 2).
+seed: 2026
+data: data/bronze/inat_sounds
+noise: data/bronze/esc50
+work: data/audio
+user_agent: ooty-hacks-research/0.1
+workers: 6
+limits: {file_mb: 6, total_gb: 3.0}   # bigger files are skipped; the download stops before the total is passed
+gbif:
+  search: https://api.gbif.org/v1/occurrence/search
+  dataset: 50c9509d-22c7-4a22-a47d-8c48425ef4a7   # iNaturalist research-grade observations
+  most: 900                           # records looked at per species
+split: {train: 0.6, val: 0.2, test: 0.2}          # recordists, not recordings
+new_since: "2025-09-01"               # after Perch 2.0 was published: its own training cannot hold these
+per_recordist: {train: 4, val: 2, test: 2}
+count:
+  known: {train: 80, val: 25, test: 30}
+  val_unknown: {val: 35}
+  test_unknown: {test: 50}
+  other: {train: 40, val: 10, test: 15}
+  birds: {train: 260, val: 60, test: 80}
+# [GBIF taxon key, scientific names that count as this class]
+known:
+  sambar: [7261386, rusa unicolor]
+  muntiacus: [2440941, muntiacus]
+  wild_boar: [7705930, sus scrofa]
+  palm_squirrel: [2437242, funambulus]
+  golden_jackal: [5219219, canis aureus]
+  asian_tree_squirrel: [2437392, callosciurus]
+  asian_common_toad: [2422538, duttaphrynus melanostictus]
+  cricket_frog: [2430395, fejervarya]
+  asian_bullfrog: [2430377, hoplobatrachus]
+  whipping_frog: [2423774, polypedates]
+  green_tree_frog: [10671698, zhangixalus]
+  guenthers_frog: [10365883, sylvirana guentheri]
+  two_spotted_cricket: [1713034, gryllus bimaculatus]
+  field_cricket: [1723420, teleogryllus]
+  tree_cricket: [1699510, oecanthus]
+  mole_cricket: [1716116, gryllotalpa]
+  mecopoda_katydid: [1689525, mecopoda]
+  black_cicada: [4574837, cryptotympana]
+  minmin_cicada: [8015248, hyalessa maculaticollis]
+  platypleura_cicada: [3265362, platypleura]
+val_unknown:                          # used to choose thresholds
+  kurixalus_tree_frog: [2423830, kurixalus]
+  buergeria_frog: [2423819, buergeria]
+  red_deer: [2440958, cervus elaphus]
+  red_fox: [5219243, vulpes vulpes]
+  coqui: [2424091, eleutherodactylus coqui]
+  koala: [2440012, phascolarctos cinereus]
+  fire_bellied_toad: [2423443, bombina bombina]
+  great_green_bush_cricket: [1692898, tettigonia viridissima]
+test_unknown:                         # sealed: touched once, for the reported numbers
+  bush_frog: [8999549, raorchestes]
+  wayanad_bush_frog: [4816351, pseudophilautus]
+  indian_giant_squirrel: [2437565, ratufa indica]
+  chital: [2440934, axis axis]
+  roe_deer: [5220126, capreolus capreolus]
+  night_frog: [2429274, nyctibatrachus]
+  uperodon_frog: [2422060, uperodon]
+  tokay_gecko: [2447367, gekko gecko]
+  house_gecko: [9537238, hemidactylus frenatus]
+  nilgiri_langur: [5786340, semnopithecus johnii]
+far: [night_frog, uperodon_frog, tokay_gecko, house_gecko, nilgiri_langur]   # family not among the known species
+other:                                # animals that are neither known nor sealed: "some other animal"
+  spring_peeper: [2428182, pseudacris crucifer]
+  american_toad: [2422872, anaxyrus americanus]
+  green_frog: [2427172, lithobates clamitans]
+  european_tree_frog: [2427573, hyla arborea]
+  midwife_toad: [2426612, alytes obstetricans]
+  common_froglet: [2424585, crinia signifera]
+  periodical_cicada: [4778821, magicicada]
+  ash_cicada: [11104870, cicada orni]
+  true_katydid: [5097411, pterophylla camellifolia]
+  dog: [5219200, canis familiaris]
+  cat: [2435035, felis catus]
+  eastern_chipmunk: [2437438, tamias striatus]
+birds: {key: 212, country: IN, per_species: 6}    # birds recorded in India
+encoder:                              # Perch 2.0, frozen (Apache-2.0); see models/perch2/SOURCE.txt for the revision
+  model: models/perch2/perch_v2.onnx
+  labels: models/perch2/labels.csv
+  sha256: bf0c8467a924cb074663970ca4a0ab1e143602121930209657d0dff5d5cefa1f
+  rate: 32000
+  seconds: 5
+  peak: 0.25                          # loudness the network expects
+  most_windows: 12                    # the first minute of a recording
+  batch: 16
+  threads: 8
+esc50:                                # Piczak 2015, CC BY-NC 3.0: research use, never re-hosted
+  folds: {train: [1, 2, 3], val: [4], test: [5]}
+  animals: [dog, rooster, pig, cow, frog, cat, hen, insects, sheep, crow, crickets, chirping_birds]
+  could_be_known: [frog, insects, crickets]       # no species given: never used as "some other animal" in training
+mix:                                  # real recordings with real noise added, so noise does not hide the animal
+  windows: 2                          # per training recording
+  snr_db: [0, 15]
+stress_snr_db: [10, 5, 0]           # test recordings again, with noise no training recording had
+rules:                                # every choice and threshold is made on validation recordists
+  try_c: [3, 30, 300]
+  try_blend: [0.0, 0.1, 0.3, 1.0]     # share of the frozen network's own species scores
+  try_sharpness: [0.0, 1.0, 4.0]      # 0 = average over the windows, high = the clearest window decides
+  keep_window: 0.3                    # a training window stays if it is this likely compared with the best of its recording
+  noise_rejected: 0.95                # share of validation noise the "noise" rule must catch; higher loses real animals
+  right_when_named: 0.95              # name a species only if about this share of names is right
