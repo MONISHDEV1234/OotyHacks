@@ -1,0 +1,163 @@
+{
+  "occupancy": {
+    "naive_any_detection": {
+      "acc@0.5": 0.7417
+    },
+    "naive_two_detections": {
+      "acc@0.5": 0.8246
+    },
+    "p_prior": {
+      "acc@0.5": 0.6804,
+      "auc": 0.7252,
+      "log_loss": 0.6287,
+      "brier": 0.215,
+      "ece": 0.0634
+    },
+    "p_agg_gbm": {
+      "acc@0.5": 0.8533,
+      "auc": 0.9274,
+      "log_loss": 0.3555,
+      "brier": 0.1081,
+      "ece": 0.0472
+    },
+    "p_hmm": {
+      "acc@0.5": 0.8604,
+      "auc": 0.9319,
+      "log_loss": 0.3352,
+      "brier": 0.1022,
+      "ece": 0.0309
+    },
+    "p_stack_lr": {
+      "acc@0.5": 0.8696,
+      "auc": 0.9353,
+      "log_loss": 0.3247,
+      "brier": 0.099,
+      "ece": 0.023
+    },
+    "p_stack_gbm": {
+      "acc@0.5": 0.8917,
+      "auc": 0.9559,
+      "log_loss": 0.2717,
+      "brier": 0.0813,
+      "ece": 0.0261
+    },
+    "p_stack_ctx": {
+      "acc@0.5": 0.8992,
+      "auc": 0.9607,
+      "log_loss": 0.2626,
+      "brier": 0.0773,
+      "ece": 0.037
+    }
+  },
+  "loss": {
+    "hmm_path": {
+      "auc": 0.8733,
+      "f1@0.5": 0.6169,
+      "best_f1": 0.6327,
+      "best_tau": 0.54
+    },
+    "marginals_p_hmm": {
+      "auc": 0.8768,
+      "f1@0.5": 0.6108,
+      "best_f1": 0.6327,
+      "best_tau": 0.54
+    },
+    "marginals_p_stack_ctx": {
+      "auc": 0.9316,
+      "f1@0.5": 0.7016,
+      "best_f1": 0.7059,
+      "best_tau": 0.4
+    },
+    "marginals_p_agg_gbm": {
+      "auc": 0.8929,
+      "f1@0.5": 0.6273,
+      "best_f1": 0.64,
+      "best_tau": 0.46
+    }
+  },
+  "chosen_variant": "p_stack_ctx",
+  "loss_choice": "marginals_p_stack_ctx",
+  "loss_thresholds": {
+    "tau": 0.4,
+    "tau_lo": 0.2
+  },
+  "evidence_scale_by_fold": [
+    0.45,
+    0.45,
+    0.45,
+    0.4,
+    0.5
+  ],
+  "occupancy_threshold": {
+    "tau": 0.52,
+    "oof_acc_at_tau": 0.9
+  },
+  "cal_trend_labels_vs_truth": {
+    "genuine_loss": {
+      "n": 103,
+      "true_loss_rate": 0.699,
+      "true_gain_rate": 0.01
+    },
+    "misleading_loss": {
+      "n": 50,
+      "true_loss_rate": 0.04,
+      "true_gain_rate": 0.06
+    },
+    "genuine_gain": {
+      "n": 64,
+      "true_loss_rate": 0.016,
+      "true_gain_rate": 0.578
+    },
+    "misleading_gain": {
+      "n": 68,
+      "true_loss_rate": 0.0,
+      "true_gain_rate": 0.118
+    },
+    "uncertain": {
+      "n": 60,
+      "true_loss_rate": 0.2,
+      "true_gain_rate": 0.233
+    },
+    "stable": {
+      "n": 255,
+      "true_loss_rate": 0.055,
+      "true_gain_rate": 0.027
+    }
+  },
+  "cal_true_occupancy_by_region": {
+    "CENTRAL": {
+      "W0": 0.51,
+      "W1": 0.515,
+      "W2": 0.44,
+      "W3": 0.415
+    },
+    "NORTH": {
+      "W0": 0.5,
+      "W1": 0.505,
+      "W2": 0.48,
+      "W3": 0.455
+    },
+    "SOUTH": {
+      "W0": 0.54,
+      "W1": 0.555,
+      "W2": 0.525,
+      "W3": 0.525
+    }
+  },
+  "field_selection_cal_check": {
+    "errors_caught_by_selection": 77,
+    "errors_caught_random_mean": 39.97,
+    "errors_caught_random_p95": 52.049999999999955,
+    "sites": 17,
+    "cost": 30.0
+  },
+  "field_selection_blind": {
+    "sites": 20,
+    "cost": 30.0,
+    "by_region": {
+      "SOUTH": 9,
+      "NORTH": 7,
+      "CENTRAL": 4
+    }
+  }
+}

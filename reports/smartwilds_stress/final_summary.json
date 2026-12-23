@@ -1,0 +1,42 @@
+{
+ "smartwilds_with_location": {
+  "audio": {
+   "files": 100,
+   "buckets": {
+    "unfamiliar_biological": 86,
+    "known": 12,
+    "noise": 2
+   },
+   "class_of_non_noise": {
+    "Amphibia": 78,
+    "Aves": 14,
+    "Mammalia": 5,
+    "Insecta": 1
+   }
+  },
+  "image": {
+   "files": 1000,
+   "buckets": {
+    "unfamiliar_biological": 631,
+    "noise": 369
+   },
+   "class_of_non_noise": {
+    "Mammalia": 346,
+    "Squamata": 222,
+    "Amphibia": 63
+   }
+  }
+ },
+ "bird_soundscapes": {
+  "audio": {
+   "files": 30,
+   "buckets": {
+    "unfamiliar_biological": 30
+   },
+   "class_of_non_noise": {
+    "Aves": 29,
+    "Insecta": 1
+   }
+  }
+ }
+}
