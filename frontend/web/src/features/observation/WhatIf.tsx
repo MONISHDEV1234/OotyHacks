@@ -39,9 +39,6 @@ export function WhatIf({ o, m }: { o: Observation; m: Metrics }) {
         <button className="btn" onClick={() => setState({ audio: { on: true, q: o.audio?.quality ?? 0 }, image: { on: true, q: o.image?.quality ?? 0 } })}>{t('whatif.reset')}</button>
       </div>
       <p className="mt-2">{t(`reason.${r.reason}`)}{changed && <b> · {t('whatif.changed')}</b>}</p>
-      <dl className="mt-2 grid grid-cols-3 gap-2 font-mono text-xs">
-        {[['C', r.conflict], ['u', r.uncertainty], ['nov', r.novelty]].map(([k, v]) => <div key={k as string} className="rounded-control bg-plane px-2 py-1"><dt className="text-ink-2">{k}</dt><dd>{(v as number).toFixed(2)}</dd></div>)}
-      </dl>
       <p className="tag mt-2">{t('whatif.note')}</p>
     </Card>
   );

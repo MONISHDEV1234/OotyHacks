@@ -77,8 +77,8 @@ function Table({ rows }: { rows: InboxItem[] }) {
                   className={`rise cursor-pointer border-b border-hairline ${i === active ? 'bg-plane ring-2 ring-inset ring-brand-700' : 'hover:bg-plane'}`} style={{ ['--i' as string]: Math.min(i, 12) }}>
                   <td className="px-3 py-2 font-mono text-2xl font-semibold text-axis">{String(r.rank).padStart(2, '0')}</td>
                   <td className="px-3 py-2">{r.thumb_url ? <img src={r.thumb_url} alt="" loading="lazy" className="h-10 w-24 rounded-control bg-media object-cover" /> : <span className="block h-10 w-24 rounded-control bg-hairline" />}</td>
-                  <td className="px-3 py-2"><span className="block font-medium">{r.title}</span><span className="block text-xs text-ink-2">{t(`inbox.kind.${r.kind}`)} · {r.why}</span></td>
-                  <td className="px-3 py-2"><span className="flex items-end gap-2"><ScoreBreakdown priority={r.priority} /><b className="font-mono text-lg">{r.priority.score}</b></span></td>
+                  <td className="px-3 py-2"><span className="block font-medium">{r.title}</span><span className="block text-xs text-ink-2">{t(`inbox.kind.${r.kind}`)} · {r.why.startsWith(r.title) ? <span className="font-mono">{r.ref_id}</span> : r.why}</span></td>
+                  <td className="px-3 py-2"><span className="flex items-end gap-2"><ScoreBreakdown priority={r.priority} /><b className="font-mono text-lg">{Math.round(r.priority.score)}</b></span></td>
                   <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
                     <select className="field" value={r.status} onChange={(e) => patch(r.id, { status: e.target.value as InboxStatus })} aria-label={t('inbox.h.status')}>
                       {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}

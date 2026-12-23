@@ -109,6 +109,7 @@ def test_lso_holds_out_species():
 
 
 def test_resolve_device_respects_request():
+    pytest.importorskip("torch")
     from ooty_ml.runtime import resolve_device
 
     assert resolve_device("cpu") == ("cpu", "requested")

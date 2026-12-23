@@ -1,6 +1,6 @@
 # Agent rules — Shola Discovery Studio (web)
 
-> Copy this file to `frontend/web/CLAUDE.md` **and** `frontend/web/AGENTS.md` at scaffold time. Every AI session reads it first.
+> Copy this file to `frontend/web/CLAUDE.md` **and** `frontend/web/AGENTS.md` at scaffold time. Every AI session reads it first. The repo-wide `RULES.md` applies on top of it (it wins on conflicts).
 
 ## Project
 Biodiversity discovery dashboard for Ooty Hacks 2026 (Mission 02). Shows wildlife audio and camera-trap observations sorted into 4 buckets: **Known species · Unfamiliar biological · Ambiguous · Noise**. Specs live in `../frontendDocs/`.
