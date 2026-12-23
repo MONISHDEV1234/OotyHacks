@@ -9,7 +9,7 @@ import Story from '@/features/story/Story';
 import { useApi } from '@/lib/hooks';
 import { usePlayer } from '@/lib/player';
 
-const JUMP: Record<string, string> = { h: '/', o: '/overview', f: '/feed', d: '/discover', i: '/inbox' };
+const JUMP: Record<string, string> = { h: '/', o: '/observations', f: '/feed', d: '/discover', i: '/inbox' };
 
 export default function Shell() {
   const { t, i18n } = useTranslation();
@@ -70,10 +70,10 @@ export default function Shell() {
                   {g.pages.map(({ to, label }) => (
                     <li key={to}>
                       <NavLink to={to} viewTransition
-                        className={({ isActive }) => `press relative flex h-16 items-center whitespace-nowrap px-2.5 ${isActive ? 'font-medium text-ink-1' : 'text-ink-2 hover:text-ink-1'}`}>
+                        className={({ isActive }) => `press relative flex h-16 items-center whitespace-nowrap px-2 ${isActive ? 'font-medium text-ink-1' : 'text-ink-2 hover:text-ink-1'}`}>
                         {({ isActive }) => (
                           <>
-                            {isActive && <span className="absolute inset-x-2.5 bottom-0 h-0.5 rounded-t bg-brand-700" style={{ viewTransitionName: 'nav-mark' }} />}
+                            {isActive && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-t bg-brand-700" style={{ viewTransitionName: 'nav-mark' }} />}
                             {t(label)}
                           </>
                         )}

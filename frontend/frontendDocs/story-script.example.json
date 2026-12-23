@@ -2,7 +2,7 @@
   "title": "A strange call at dawn",
   "heroes": { "HERO_OBS": "obs_000417", "HERO_CLUSTER": "clu_007" },
   "steps": [
-    { "id": 1, "route": "/overview", "target": "[data-story=kpi-row]", "caption_key": "story.s1" },
+    { "id": 1, "route": "/observations", "target": "[data-story=kpi-row]", "caption_key": "story.s1" },
     { "id": 2, "route": "/feed?bucket=unfamiliar", "target": "[data-story=feed-first-row]", "caption_key": "story.s2" },
     { "id": 3, "route": "/obs/{HERO_OBS}", "target": "[data-story=decision-card]", "caption_key": "story.s3" },
     { "id": 4, "route": "/obs/{HERO_OBS}?audio=isolated&autoplay=1", "target": "[data-story=spectrogram]", "caption_key": "story.s4" },

@@ -2,7 +2,7 @@
 
 | Owner | Tier | Wave | Time box | Route | Folder |
 |---|---|---|---|---|---|
-| FE-1 | P0 | 1 | 75 min | `/overview` (the landing page `/` is `src/features/home/`) | `frontend/web/src/features/overview/` |
+| FE-1 | P0 | 1 | 75 min | `/observations` and `/sites` (split from the old overview; the landing page `/` is `src/features/home/`) | `frontend/web/src/features/observations/`, `frontend/web/src/features/sites/` |
 
 **Goal** — in 10 seconds, show the scale of the problem and where the interesting things are (§5: trends, confidence, priorities).
 

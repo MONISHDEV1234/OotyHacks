@@ -3,6 +3,8 @@
   "main": "Main navigation",
   "collapse": "Collapse navigation",
   "overview": "Overview",
+  "observations": "Observations",
+  "sites": "Sites",
   "feed": "Feed",
   "discover": "Discover",
   "inbox": "Inbox",
@@ -24,7 +26,8 @@
    "check": "Check the evidence"
   },
   "blurb": {
-   "overview": "Counts, where to look first, and every observation as a dot.",
+   "observations": "The counts, and every observation as a dot by bucket, night or site.",
+   "sites": "Each recording site: how much it heard, of what kind, and when.",
    "feed": "Every observation, sorted into its bucket.",
    "soundscapes": "Long recordings at a glance; click a mark to hear it.",
    "discover": "Recurring unknown signals, grouped into clusters.",
@@ -141,7 +144,7 @@
  },
  "help": {
   "title": "Keyboard shortcuts",
-  "jump": "Go to home, overview, feed, discover, inbox",
+  "jump": "Go to home, observations, feed, discover, inbox",
   "move": "Next / previous row",
   "open": "Open",
   "play": "Play / pause",
@@ -185,8 +188,20 @@
   "chipSites": "{{n}} sites",
   "chipNights": "{{n}} days",
   "title": "Discover unknowns",
-  "sitesMore": "{{n}} busiest of {{all}} sites",
-  "sub": "Counts, where to look first, and every observation as a dot."
+  "sitesMore": "{{n}} busiest of {{all}} sites"
+ },
+ "observations": {
+  "sub": "The counts, and every observation as one dot. Group them by bucket, night or site."
+ },
+ "sites": {
+  "sub": "Every recording site, from the highest. Open one to see everything it heard.",
+  "observations": "Observations",
+  "nights": "Nights",
+  "last": "Last recording",
+  "open": "Open",
+  "legend": "Bucket colours",
+  "splitAria": "Observations by bucket: {{split}}",
+  "empty": "No recording sites yet"
  },
  "kpi": {
   "processed": "Processed",

@@ -8,13 +8,14 @@ import './i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router';
+import { createBrowserRouter, redirect, RouterProvider } from 'react-router';
 import Shell from './app/Shell';
 
 // Each page's code, loaded on first visit and warmed in the background once the first page is up.
 const PAGES = {
   home: () => import('./features/home/Home'),
-  overview: () => import('./features/overview/Overview'),
+  observations: () => import('./features/observations/Observations'),
+  sites: () => import('./features/sites/Sites'),
   feed: () => import('./features/feed/Feed'),
   observation: () => import('./features/observation/Observation'),
   discover: () => import('./features/discover/Discover'),
@@ -33,7 +34,9 @@ const router = createBrowserRouter([
     hydrateFallbackElement: <div className="p-10 font-mono text-ink-2">Shola…</div>,
     children: [
       { path: '/', lazy: lazy(PAGES.home) },
-      { path: '/overview', lazy: lazy(PAGES.overview) },
+      { path: '/observations', lazy: lazy(PAGES.observations) },
+      { path: '/sites', lazy: lazy(PAGES.sites) },
+      { path: '/overview', loader: () => redirect('/observations') }, // old address
       { path: '/feed', lazy: lazy(PAGES.feed) },
       { path: '/obs/:id', lazy: lazy(PAGES.observation) },
       { path: '/discover/:cid?', lazy: lazy(PAGES.discover) },

@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { AudioLines, Ghost, HeartPulse, Inbox, LayoutDashboard, Mountain, Orbit, Rows3, ScanLine, ShieldCheck } from 'lucide-react';
+import { AudioLines, Ghost, HeartPulse, Inbox, LayoutGrid, MapPin, Mountain, Orbit, Rows3, ScanLine, ShieldCheck } from 'lucide-react';
 
 export interface PageLink { to: string; label: string; blurb: string; icon: LucideIcon }
 export interface PageGroup { label: string; pages: PageLink[] }
@@ -9,7 +9,8 @@ export const GROUPS: PageGroup[] = [
   {
     label: 'home.groups.see',
     pages: [
-      { to: '/overview', label: 'nav.overview', blurb: 'home.blurb.overview', icon: LayoutDashboard },
+      { to: '/observations', label: 'nav.observations', blurb: 'home.blurb.observations', icon: LayoutGrid },
+      { to: '/sites', label: 'nav.sites', blurb: 'home.blurb.sites', icon: MapPin },
       { to: '/feed', label: 'nav.feed', blurb: 'home.blurb.feed', icon: Rows3 },
       { to: '/soundscapes', label: 'nav.soundscapes', blurb: 'home.blurb.soundscapes', icon: AudioLines },
     ],

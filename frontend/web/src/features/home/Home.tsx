@@ -45,7 +45,7 @@ function Hero({ d, rows }: { d: Data; rows: ObservationSummary[] }) {
           <Link to="/feed?bucket=unfamiliar" viewTransition className="btn btn-primary group !px-4 !py-2">
             {t('overview.cta')} <ArrowRight size={15} className="transition-transform duration-200 group-hover:translate-x-0.5" />
           </Link>
-          <Link to="/overview?story=1" viewTransition className="btn !px-4 !py-2"><Play size={13} />{t('overview.demo')}</Link>
+          <Link to="/observations?story=1" viewTransition className="btn !px-4 !py-2"><Play size={13} />{t('overview.demo')}</Link>
         </div>
         <Featured rows={rows} />
       </div>
