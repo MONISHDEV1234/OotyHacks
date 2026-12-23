@@ -71,8 +71,11 @@ export function Tutorial() {
 
   return (
     <>
-      <button type="button" onClick={open} className="btn rise !px-3.5 !py-1.5" style={{ '--i': 4 } as CSSProperties}>
-        <GraduationCap size={15} aria-hidden />{t('tutorial.open')}
+      {/* a faint green glow so it is found without shouting; the label shows from 900 px up, the icon alone below */}
+      <button type="button" onClick={open} aria-label={t('tutorial.open')}
+        className="btn rise h-9 !border-brand-700/30 !px-2.5 !shadow-[0_0_18px_-6px_color-mix(in_oklab,var(--color-brand-700)_55%,transparent),inset_0_1px_0_rgb(255_255_255/.06)] hover:!border-brand-700/50 min-[900px]:!px-3.5"
+        style={{ '--i': 2 } as CSSProperties}>
+        <GraduationCap size={15} aria-hidden className="text-brand-300" /><span className="hidden min-[900px]:inline">{t('tutorial.open')}</span>
       </button>
       <dialog ref={dialog} aria-labelledby="tutorial-title" onKeyDown={keys} onClick={(e) => { if (e.target === dialog.current) close(); }}
         className="stamp m-auto w-[min(27rem,calc(100vw-2rem))] max-w-none overflow-visible rounded-2xl border-2 bg-transparent p-0 text-ink-1 outline outline-1 outline-white/10 transition-[border-color,box-shadow] duration-500 backdrop:bg-plane/45 backdrop:backdrop-blur-md"

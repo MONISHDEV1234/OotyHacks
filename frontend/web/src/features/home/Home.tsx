@@ -7,7 +7,6 @@ import { Query, Skeleton } from '@/components/ui/states';
 import { count } from '@/lib/format';
 import { reducedMotion, useAllObservations } from '@/lib/hooks';
 import type { ObservationSummary } from '@/lib/types';
-import { Tutorial } from './Tutorial';
 
 /** The landing page: the hologram forest (Backdrop) behind a short headline and two actions, then a map of the pages. */
 export default function Home() {
@@ -28,7 +27,6 @@ function Hero({ rows }: { rows: ObservationSummary[] }) {
   return (
     <section className="relative -mx-5 grid min-h-[calc(100vh-4rem)] items-end px-5 pb-14">
       {/* a scrim keeps the headline readable over the forest; on wide screens it starts at the window edge, not the column */}
-      <div className="absolute right-5 top-4 z-10"><Tutorial /></div>
       <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-full bg-linear-to-tr from-plane/90 via-plane/30 to-transparent lg:left-[calc(50%-50vw)] lg:w-[55vw]" />
       <div className="relative">
         {/* two words on screen; the full sentence stays for screen readers */}
