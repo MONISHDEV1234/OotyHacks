@@ -10,7 +10,8 @@
   "analyze": "Live analysis",
   "ecology": "Ecology",
   "data": "Data health",
-  "trust": "Trust"
+  "trust": "Trust",
+  "ghost": "Ghost Population"
  },
  "top": {
   "search": "Species or observation ID",
@@ -156,11 +157,12 @@
   "sites": "Recording sites",
   "sitesNote": "Highest first · bar shows observations",
   "chipAudio": "Audio",
-  "chipImage": "Camera trap",
+  "chipImage": "Photos",
   "chipOpen": "Open-set",
   "chipSites": "{{n}} sites",
-  "chipNights": "{{n}} nights",
-  "title": "Discover unknowns"
+  "chipNights": "{{n}} days",
+  "title": "Discover unknowns",
+  "sitesMore": "{{n}} busiest of {{all}} sites"
  },
  "kpi": {
   "processed": "Processed",
@@ -207,7 +209,7 @@
   "tagAudio": "Listen",
   "audio": "Audio evidence",
   "tagImage": "Look",
-  "image": "Camera-trap evidence",
+  "image": "Photo evidence",
   "tagRefs": "Compare",
   "refs": "Nearest references",
   "tagDecision": "Decision",
@@ -231,7 +233,10 @@
   "family": "family",
   "genus": "genus",
   "byAdaption": "Written with Adaption, checked against the data",
-  "byTemplate": "Built from a template over the evidence"
+  "byTemplate": "Built from a template over the evidence",
+  "blurred": "position only known to about {{km}} km",
+  "noPlace": "Place unknown",
+  "noPlaceHint": "An upload is not compared with elevation, season or earlier records."
  },
  "resolve": {
   "longer_recording": "a longer recording",
@@ -295,7 +300,8 @@
   "members": "Members",
   "chipSize": "{{n}} signals",
   "chipSites": "{{n}} sites",
-  "chipNights": "{{n}} nights"
+  "chipNights": "{{n}} nights",
+  "noPlacement": "Unfamiliar: no family suggested"
  },
  "inbox": {
   "tag": "Scientist's queue",
@@ -346,6 +352,15 @@
   "errLength": "Audio must be 60 seconds or shorter."
  },
  "stage": {
+  "received": "File received",
+  "quality": "Quality check",
+  "noise_gate": "Animal or noise?",
+  "embeddings": "Reading features",
+  "open_set": "Known or unfamiliar?",
+  "fusion": "Weighing the evidence",
+  "ecology": "Place and season check",
+  "taxonomy": "Closest relatives",
+  "explanation": "Writing the explanation",
   "aria": "3D view of the animal, moving with the sound",
   "hint": "Drag to turn · not to scale",
   "noWebgl": "3D view needs WebGL, which this browser has turned off.",
@@ -396,7 +411,7 @@
   "recomputed": "Test set, recomputed in your browser",
   "reliability": "Reliability",
   "roc": "ROC: unknown vs known",
-  "robustness": "Robustness to noise",
+  "robustness": "Sound model with added noise",
   "ideal": "ideal",
   "accuracy": "accuracy",
   "confidence": "confidence",
@@ -442,7 +457,8 @@
   "note": "What we do",
   "adaption": "Adaption",
   "before": "Before",
-  "after": "After"
+  "after": "After",
+  "rows": "records"
  },
  "eco": {
   "tag": "Context",
@@ -457,7 +473,9 @@
   "anomalies": "Range anomalies",
   "anomaliesHint": "Flagged, never hidden — some may be discoveries",
   "elevation": "Elevation",
-  "bucket": "Bucket"
+  "bucket": "Bucket",
+  "noWeather": "No weather records for this archive",
+  "hidden": "position not exact"
  },
  "story": {
   "back": "Back",
@@ -466,9 +484,9 @@
   "s2": "These signals are clearly biological, but match no species we know. We refuse to force a label on them.",
   "s3": "Closest known is the {{species}} at {{sim}} similarity, below our {{threshold}} threshold. So: unfamiliar, not misclassified.",
   "s4": "Here is the isolated signal, with the background removed. The highlighted band shows the call behind the decision.",
-  "s5": "It is not a one-off: the same call recurs on {{nights}} nights at {{sites}} sites.",
+  "s5": "It is not a one-off: similar signals were grouped together, from {{nights}} days at {{sites}} sites.",
   "s6": "Take away the camera and the evidence fuses again, live in the browser. Missing data never breaks it.",
-  "s7": "That makes it the top investigation priority: novel, recurring and ecologically unusual.",
+  "s7": "That puts it high in the queue for field time: every score shows why, part by part.",
   "s8": "Every explanation is built from the evidence on screen, in English and Tamil, for the staff who will go and look.",
   "s8_adaption": "Explanations are written with Adaption, in English and Tamil, for the forest staff who will go and look.",
   "s9": "And we measured it: species we hid from training, scored on recordings the system never saw."
@@ -525,10 +543,105 @@
   "bucket": "Bucket",
   "night": "Night",
   "site": "Site",
-  "aria": "{{n}} observations as dots, grouped and coloured by bucket"
+  "aria": "{{n}} observations as dots, grouped and coloured by bucket",
+  "other": "Other sites"
  },
  "seal": {
   "confidence": "confidence",
   "similarity": "similarity"
+ },
+ "ghost": {
+  "title": "Ghost Population",
+  "sub": "A species stops being detected. Is it gone, or did the sensors only miss it? A model separates the two and plans the field visits that settle it.",
+  "none": "No Ghost Population results yet",
+  "changes": "{{n}} times a species stopped being detected at a site",
+  "change": {
+   "probable_real_loss": "Probably a real loss",
+   "misleading_probably_still_present": "Probably still there, only missed",
+   "misleading_probably_never_present": "Probably never there: early false alarms",
+   "unclear": "Unclear"
+  },
+  "changesNote": "Taken at face value, {{n}} of these {{all}} would be counted as losses by mistake. Sites without reference labels only.",
+  "score": "How well it was tested",
+  "ours": "Present or absent: our model",
+  "simple": "Present or absent: best simple rule",
+  "found": "Real losses it finds",
+  "correct": "Losses it flags that are real",
+  "ofLosses": "of {{n}}",
+  "scoreNote": "{{n}} reference labels from {{sites}} sites. Each site was left out of the model that was scored on it.",
+  "trends": "{{n}} of {{all}} raw trends are misleading",
+  "region": "Region",
+  "regions": {
+   "NORTH": "North",
+   "CENTRAL": "Central",
+   "SOUTH": "South"
+  },
+  "seen": "As detected",
+  "corrected": "Corrected",
+  "interval": "90% interval",
+  "misleading": "Raw trend misleads",
+  "species": "Species",
+  "axis": "change in share of sites, points",
+  "verdict": "Verdict",
+  "verdicts": {
+   "decline": "Decline",
+   "increase": "Increase",
+   "no_clear_change": "No clear change"
+  },
+  "now": "Likely present at {{p}} of sites now",
+  "trendsNote": "From period {{a}} to {{b}}. The corrected change takes out missed detections and false alarms.",
+  "guild": {
+   "canopy_bird": "canopy bird",
+   "ground_mammal": "ground mammal",
+   "amphibian": "amphibian",
+   "nocturnal_mammal": "nocturnal mammal",
+   "understory_bird": "understory bird"
+  },
+  "plan": "Where to go next: {{n}} sites",
+  "budget": "{{spent}} of {{budget}} units used",
+  "planNote": "Sites where a visit settles the most, for its cost. Highest priority region: {{region}}.",
+  "site": "Site",
+  "cost": "Cost",
+  "value": "Value of a visit",
+  "check": "Check first",
+  "fixes": "Errors fixed in the data before modelling",
+  "fix": {
+   "spelling_or_spaces": "Spelling or spaces",
+   "duplicate_row_removed": "Duplicate rows removed",
+   "missing_marker": "Missing markers",
+   "impossible_value": "Impossible values",
+   "recovered_from_events": "Recovered from event counts",
+   "percent_to_fraction": "Percentages converted",
+   "yes_no_word": "Yes/no words",
+   "longer_than_scheduled": "Longer than scheduled"
+  },
+  "there": "{{p}} likely there now"
+ },
+ "models": {
+  "photo": {
+   "name": "Photo model",
+   "test": "Camera-trap photos from cameras it never saw"
+  },
+  "audio": {
+   "name": "Sound model",
+   "test": "Recordings by people it never heard"
+  },
+  "ghost": {
+   "name": "Ghost Population model",
+   "test": "Sites left out of the fit"
+  },
+  "score": {
+   "best_guess": "First guess is right",
+   "best_guess_nilgiri": "First guess is right, Nilgiri species in phone photos",
+   "right_when_named": "Right when it gives a name",
+   "named": "Sure enough to give a name",
+   "unknown_named": "Hidden species wrongly named (lower is better)",
+   "noise_rejected": "Empty or noise-only files rejected",
+   "presence_right": "Present or absent, right",
+   "simple_rule": "Best simple rule, for comparison",
+   "loss_found": "Real losses found",
+   "loss_correct": "Flagged losses that are real"
+  },
+  "pooled": "Photo and sound tests together:"
  }
 }

@@ -11,7 +11,8 @@
 
 Inputs (A's bronze, docs/dataExtraction/sources D3, D6, D7): data/bronze/gbif/<key>/<key>.csv (tab-separated, all
 text), data/bronze/iucn/categories.parquet (or iucn/*.json), data/bronze/dem/elevation.parquet, the
-`endemics` list in backend/config/splits.yaml. Every input is optional: what is missing is reported, never invented.
+`endemics` list in backend/config/splits.yaml, and data/bronze/species_facts/ (species, nearby, sites) as prepared by
+`python -m ooty_models archive`. Every input is optional: what is missing is reported, never invented.
 """
 
 from __future__ import annotations
@@ -24,6 +25,8 @@ from pathlib import Path
 
 import duckdb
 import yaml
+
+from ooty_data.io import read_parquet
 
 NEARBY_KM = 5.0
 ELEV_UNCERTAINTY_M = 1000
@@ -144,9 +147,30 @@ def _find_key(obj, key):
     return None
 
 
+def load_facts(data: Path) -> tuple[list[dict], list[dict], dict[str, dict]]:
+    """Prepared species facts, record counts per site and sites (name, position, elevation), if there are any."""
+    base = data / "bronze" / "species_facts"
+    if not (base / "species.parquet").exists():
+        return [], [], {}
+    sites = {s["id"]: s for s in json.loads((base / "sites.json").read_text())}
+    return read_parquet(base / "species.parquet"), read_parquet(base / "nearby.parquet"), sites
+
+
+def apply_facts(registry: list[dict], facts: list[dict]) -> list[dict]:
+    """Prepared facts win over what was guessed from labels; a species without media gets its row too."""
+    rows = {r["accepted_key"]: r for r in registry}
+    empty = dict.fromkeys(next(iter(rows.values()), {}))
+    for f in facts:
+        k = f["accepted_key"]
+        rows[k] = {**empty, "endemic_wg": False, "source": "facts", **rows.get(k, {}), **f}
+    return list(rows.values())
+
+
 # ------------------------------------------------------------------ sites
-def build_sites(media: list[dict], dem: dict, names: dict[str, str] | None = None) -> tuple[list[dict], dict]:
-    """Fills media["site_id"] in place for grid sites. Returns (sites, report)."""
+def build_sites(
+    media: list[dict], dem: dict, names: dict[str, str] | None = None, given: dict[str, dict] | None = None
+) -> tuple[list[dict], dict]:
+    """Fills media["site_id"] in place for grid sites. Returns (sites, report). `given` sites are taken as they are."""
     coords: dict[str, list[tuple[float, float]]] = defaultdict(list)
     for m in media:
         if m.get("dup_of") or m.get("quarantined"):
@@ -160,6 +184,9 @@ def build_sites(media: list[dict], dem: dict, names: dict[str, str] | None = Non
     all_sites = {m["site_id"] for m in media if m.get("site_id") and not m.get("dup_of") and not m.get("quarantined")}
     sites, no_coords, no_dem = [], [], []
     for sid in sorted(all_sites):
+        if g := (given or {}).get(sid):
+            sites.append({k: g[k] for k in ("id", "name", "lat", "lon", "elevation_m")})
+            continue
         pts = coords.get(sid)
         if not pts:
             no_coords.append(sid)
@@ -304,23 +331,25 @@ def build_registry(
                 "elev_max_m": elev[1] if elev else None,
                 "elev_n": elev[2] if elev else 0,
                 "month_records": s.get("months") if s.get("months") else None,
-                "iucn_code": (iucn.get(int(k)) or "NE") if k else None,
+                "iucn_code": iucn.get(int(k)) if k else None,
                 "endemic_wg": _norm(sci) in endemics or _norm(display) in endemics,
                 "in_training": trained,
                 "source": "media" if e["roles"] else "gbif",
             }
         )
-    rep = {
-        "species": len(out),
-        "from_media": len(sp),
-        "from_gbif_only": len(gbif_only),
-        "with_gbif_key": sum(1 for r in out if r["gbif_key"]),
-        "with_elevation_range": sum(1 for r in out if r["elev_min_m"] is not None),
-        "with_iucn": sum(1 for r in out if r["iucn_code"] not in (None, "NE")),
-        "endemic": sum(1 for r in out if r["endemic_wg"]),
-        "in_training": sum(1 for r in out if r["in_training"]),
+    return out, {"from_media": len(sp), "from_gbif_only": len(gbif_only), **count_known(out)}
+
+
+def count_known(registry: list[dict]) -> dict:
+    """How much is known about the species of the finished registry."""
+    return {
+        "species": len(registry),
+        "with_gbif_key": sum(1 for r in registry if r["gbif_key"]),
+        "with_elevation_range": sum(1 for r in registry if r["elev_min_m"] is not None),
+        "with_iucn": sum(1 for r in registry if r["iucn_code"] not in (None, "NE")),
+        "endemic": sum(1 for r in registry if r["endemic_wg"]),
+        "in_training": sum(1 for r in registry if r["in_training"]),
     }
-    return out, rep
 
 
 # ------------------------------------------------------------------ nearby + soundscapes

@@ -17,6 +17,7 @@ Per source:
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -28,6 +29,7 @@ SOURCE_NAMES = {
     "esc50": "ESC-50 environmental noise",
     "wcs": "WCS camera traps (LILA)",
     "inat": "iNaturalist photos (via GBIF)",
+    "inat_sounds": "iNaturalist recordings (via GBIF)",
     "smartwilds": "SmartWilds (synchronised field data)",
     "organiser": "Organiser dataset",
     "animalclap": "AnimalCLAP audio",
@@ -40,8 +42,16 @@ RANK = {"good": 0, "warning": 1, "serious": 2, "critical": 3}
 CHECK_STATUS = {"pass": "good", "warn": "warning", "fail_fallback": "serious", "fail": "critical"}
 
 
+def _short(licence: str) -> str:
+    """http://creativecommons.org/licenses/by-nc/4.0/legalcode → CC BY-NC 4.0"""
+    m = re.search(r"creativecommons\.org/(licenses|publicdomain)/([a-z-]+)/([\d.]+)", licence)
+    if not m:
+        return licence
+    return f"CC0 {m[3]}" if m[2] == "zero" else f"CC {m[2].upper()} {m[3]}"
+
+
 def _licence(rows: list[dict]) -> str:
-    c = Counter(r.get("licence") for r in rows if r.get("licence"))
+    c = Counter(_short(r["licence"]) for r in rows if r.get("licence"))
     if not c:
         return "unknown"
     top = c.most_common(2)
@@ -142,19 +152,20 @@ def build_data_health(data: Path) -> dict:
     reg = ctx.get("registry")
     if reg and reg.get("with_gbif_key"):
         answered = reg.get("with_iucn", 0)
+        missing_pct = round(100 * (1 - answered / reg["with_gbif_key"]), 1)
         sources.append(
             {
                 "id": "iucn",
                 "name": SOURCE_NAMES["iucn"],
                 "files": 0,
                 "rows": reg["with_gbif_key"],
-                "missing_pct": round(100 * (1 - answered / reg["with_gbif_key"]), 1),
+                "missing_pct": missing_pct,
                 "duplicates_removed": 0,
                 "name_flags": 0,
                 "label_issues": 0,
                 "quarantined": 0,
                 "licence": "IUCN terms (no redistribution)",
-                "status": _worst("good", checks.get("iucn")),
+                "status": _worst(_status(0, 0, 0, 0, missing_pct), checks.get("iucn")),
             }
         )
     sites = ctx.get("sites")

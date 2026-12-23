@@ -26,6 +26,7 @@ const router = createBrowserRouter([
       { path: '/soundscape/:id', lazy: lazy(() => import('./features/soundscape/Soundscape')) },
       { path: '/analyze', lazy: lazy(() => import('./features/analyze/Analyze')) },
       { path: '/ecology', lazy: lazy(() => import('./features/ecology/Ecology')) },
+      { path: '/ghost', lazy: lazy(() => import('./features/ghost/Ghost')) },
       { path: '/data', lazy: lazy(() => import('./features/data-health/DataHealth')) },
       { path: '/trust', lazy: lazy(() => import('./features/trust/Trust')) },
     ],

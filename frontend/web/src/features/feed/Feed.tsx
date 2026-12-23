@@ -9,7 +9,7 @@ import { PageTitle } from '@/components/ui/layout';
 import { EmptyState, PanelError, Skeleton } from '@/components/ui/states';
 import { api } from '@/lib/api';
 import { BUCKETS } from '@/lib/buckets';
-import { count, date, time } from '@/lib/format';
+import { count, date, siteName, time } from '@/lib/format';
 import { usePlayer } from '@/lib/player';
 import type { ObservationSummary, Page } from '@/lib/types';
 
@@ -33,8 +33,8 @@ export default function Feed() {
   const qs = query.toString();
 
   const q = useInfiniteQuery({
-    queryKey: ['feed', qs], initialPageParam: '0',
-    queryFn: ({ pageParam }) => api.get<Page<ObservationSummary>>(`/observations?${qs}&cursor=${pageParam}&limit=100`),
+    queryKey: ['feed', qs], initialPageParam: '',
+    queryFn: ({ pageParam }) => api.get<Page<ObservationSummary>>(`/observations?${qs}${pageParam && `&cursor=${pageParam}`}&limit=100`),
     getNextPageParam: (p) => p.next_cursor ?? undefined,
   });
   const rows = q.data?.pages.flatMap((p) => p.items) ?? [];
@@ -144,7 +144,7 @@ function Rows({ rows, grid, more, open }: { rows: ObservationSummary[]; grid: bo
                   <span className="w-40 shrink-0"><BucketBadge bucket={s.bucket} size="sm" /></span>
                   <button className="min-w-0 flex-1 text-left" onClick={(e) => { e.stopPropagation(); open(s.id); }}>
                     <span className="block truncate"><Headline s={s} /></span>
-                    <span className="block font-mono text-[11px] text-ink-2">{s.id} · {s.site_id} · {date(s.recorded_at)} {time(s.recorded_at)}</span>
+                    <span className="block font-mono text-[11px] text-ink-2">{s.id} · {siteName(s.site_id)} · {date(s.recorded_at)} {time(s.recorded_at)}</span>
                   </button>
                   <span className="hidden w-28 text-xs lg:block">{s.p !== undefined && <Confidence p={s.p} band={s.band} />}</span>
                   <span className="flex w-14">{(['audio', 'image'] as const).map((m) => <ModalityIcon key={m} modality={m} present={!!s.modalities[m]?.present} weight={s.modalities[m]?.weight} />)}</span>

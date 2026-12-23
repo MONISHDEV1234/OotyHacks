@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { BUCKET, BUCKETS, INK } from '@/lib/buckets';
-import { count, date, time } from '@/lib/format';
+import { count, date, siteName, time } from '@/lib/format';
 import { reducedMotion } from '@/lib/hooks';
 import type { Bucket, ObservationSummary, Site } from '@/lib/types';
 
@@ -14,11 +14,31 @@ const STEP = 11, R = 3.8, GAP = 32, LABEL = 52, DUR = 750, SPREAD = 450;
 const order = (b: Bucket) => BUCKETS.indexOf(b);
 const ease = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 
+const when = (key: string) => {
+  const d = date(`${key}${'-01-01'.slice(key.length === 4 ? 0 : key.length === 7 ? 3 : 6)}T12:00:00+05:30`);
+  return key.length === 4 ? key : key.length === 7 ? d.replace(/^\d+ /, '') : d.replace(/ \d{4}$/, '');
+};
+
 interface Layout { x: Float32Array; y: Float32Array; groups: { key: string; x: number; w: number; n: number }[]; rows: number }
 
+const MOST = 14, OTHER = 'other';
+/** One column per night while they fit, else per month, else per year; the busiest sites, and one column for the rest. */
+function grouping(rows: ObservationSummary[], mode: Mode): (r: ObservationSummary) => string {
+  if (mode === 'bucket') return (r) => r.bucket;
+  if (mode === 'night') {
+    const size = [10, 7, 4].find((n) => new Set(rows.map((r) => r.recorded_at.slice(0, n))).size <= MOST) ?? 4;
+    return (r) => r.recorded_at.slice(0, size);
+  }
+  const n = new Map<string, number>();
+  for (const r of rows) n.set(r.site_id, (n.get(r.site_id) ?? 0) + 1);
+  if (n.size <= MOST) return (r) => r.site_id;
+  const top = new Set([...n].sort((a, b) => b[1] - a[1]).slice(0, MOST - 1).map(([k]) => k));
+  return (r) => (top.has(r.site_id) ? r.site_id : OTHER);
+}
+
 function layout(rows: ObservationSummary[], mode: Mode, W: number): Layout {
-  const keyOf = (r: ObservationSummary) => (mode === 'bucket' ? r.bucket : mode === 'night' ? r.recorded_at.slice(0, 10) : r.site_id);
-  const keys = mode === 'bucket' ? BUCKETS.filter((b) => rows.some((r) => r.bucket === b)) : [...new Set(rows.map(keyOf))].sort();
+  const keyOf = grouping(rows, mode);
+  const keys = mode === 'bucket' ? BUCKETS.filter((b) => rows.some((r) => r.bucket === b)) : [...new Set(rows.map(keyOf))].sort((a, b) => Number(a === OTHER) - Number(b === OTHER) || a.localeCompare(b));
   const gw = (W - GAP * (keys.length - 1)) / keys.length, cols = Math.max(1, Math.floor(gw / STEP));
   const x = new Float32Array(rows.length), y = new Float32Array(rows.length);
   let maxRows = 0;
@@ -114,7 +134,7 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
     setHover(best < 0 ? null : best);
   };
 
-  const label = (key: string) => mode === 'bucket' ? t(BUCKET[key as Bucket].labelKey) : mode === 'night' ? date(`${key}T12:00:00+05:30`).replace(/ \d{4}$/, '') : sites.find((s) => s.id === key)?.name ?? key;
+  const label = (key: string) => mode === 'bucket' ? t(BUCKET[key as Bucket].labelKey) : mode === 'night' ? when(key) : key === OTHER ? t('field.other') : sites.find((s) => s.id === key)?.name ?? key;
   const h = hover !== null ? rows[hover] : undefined;
   const s = state.current;
 
@@ -153,7 +173,7 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
             style={{ left: Math.min(W - 120, Math.max(120, s.cx[hover]!)), top: s.cy[hover]! - 12 }}>
             <p className="flex items-center gap-1.5 font-medium"><span className="size-2 rounded-full" style={{ background: BUCKET[h.bucket].light }} />
               {h.bucket === 'known' && h.headline_species ? h.headline_species.common : t(`headline.${h.bucket}`)}</p>
-            <p className="mt-0.5 font-mono text-[11px] text-ink-2">{h.id} · {h.site_id} · {date(h.recorded_at)} {time(h.recorded_at)}</p>
+            <p className="mt-0.5 font-mono text-[11px] text-ink-2">{h.id} · {siteName(h.site_id)} · {date(h.recorded_at)} {time(h.recorded_at)}</p>
           </div>
         )}
       </div>

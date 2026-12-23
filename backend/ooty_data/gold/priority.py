@@ -95,9 +95,11 @@ def ecology(
     month: int,
     elev_range: tuple[float, float] | None,
     months_present: Sequence[float] | None,
-    nearby_records: int,
+    nearby_records: int | None,
 ) -> dict:
     """Plausibility and flags. Never changes a bucket (RULES § 1.5).
+
+    nearby_records: None when nobody counted records for this place; then nothing is said about it.
 
     months_present: 12 values = GBIF records per month (normalised here to the max month).
     """
@@ -116,13 +118,13 @@ def ecology(
             flags.append("season_anomaly")
     if nearby_records == 0:
         flags.append("never_recorded_here")
-    p_near = 1.0 - math.exp(-nearby_records / 5.0) if nearby_records > 0 else 0.3
+    p_near = 1.0 if nearby_records is None else 1.0 - math.exp(-nearby_records / 5.0) if nearby_records > 0 else 0.3
     p_month = month_prior if month_prior is not None else 1.0
     plaus = clip01(p_elev * (0.5 + 0.5 * p_month) * (0.5 + 0.5 * p_near))
     out = {
         "plausibility": round(plaus, 4),
         "elevation_m": round(float(elevation_m), 1),
-        "nearby_records": int(nearby_records),
+        "nearby_records": int(nearby_records or 0),
         "flags": flags,
     }
     if elev_range is not None:

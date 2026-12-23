@@ -24,6 +24,7 @@ __pycache__/
 node_modules/
 dist/
 build/
+!backend/ooty_data/build/
 coverage/
 playwright-report/
 test-results/
@@ -46,3 +47,8 @@ progress.md
 
 # generated snapshot (contains dataset media: never commit)
 frontend/web/public/snapshot/
+
+# per-site results from organiser data: local only
+reports/ghost/occupancy_probabilities.csv
+reports/ghost/trends.csv
+reports/ghost/field_verification.csv

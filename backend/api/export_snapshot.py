@@ -22,6 +22,8 @@ import yaml
 
 IST = timezone(timedelta(hours=5, minutes=30))
 MAX_BYTES = 2 * 1024**3
+# Exported when they have results; a 404 (not run yet) is recorded in the manifest as absent, not an error.
+OPTIONAL = ("ghost",)
 PAGES_PER_PRESET = 3
 PRESETS = [
     {},
@@ -84,9 +86,13 @@ def export_snapshot(
     written: dict[str, int] = {}
     refs: set[str] = set()
     errors: list[str] = []
+    absent: list[str] = []  # optional endpoints with no results yet: the page shows the same "not run yet" state
 
-    def get(url: str, kind: str = "json", as_url: str | None = None, transform=None):
+    def get(url: str, kind: str = "json", as_url: str | None = None, transform=None, optional: bool = False):
         r = client.get(url)
+        if optional and r.status_code == 404:
+            absent.append(url)
+            return None
         if r.status_code != 200:
             errors.append(f"{url} → {r.status_code}")
             return None
@@ -128,6 +134,8 @@ def export_snapshot(
         "discovery/probes",
     ):
         get(f"/api/{url}")
+    for url in OPTIONAL:
+        get(f"/api/{url}", optional=True)
 
     # Pages: real cursors are base64url (may contain "__"), so the snapshot uses tokens s2, s3 instead.
     # The UI sends next_cursor back verbatim, so it asks for exactly the file written here.
@@ -212,6 +220,7 @@ def export_snapshot(
         "media_files": len(refs),
         "missing": missing,
         "errors": errors,
+        "absent": absent,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     if errors:

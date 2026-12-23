@@ -4,7 +4,8 @@ PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 export PYTHONPATH := $(CURDIR)/backend
 PYTEST = $(PY) -m pytest -c backend/pyproject.toml
 
-.PHONY: api api-fixtures demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse
+.PHONY: api api-fixtures demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse \
+        doctor metadata names splits audio noise images registry priors smartwilds weights adaption checks data-health ml-test ml-lint
 
 api:            ## dev server, mode from backend/config/api.yaml
 	$(PY) -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000 --workers 1
@@ -15,14 +16,16 @@ api-fixtures:   ## fixtures + stub models
 demo:           ## demo laptop: gold data, real models, one worker
 	OOTY_DEMO=true OOTY_API_MODE=gold OOTY_MODELS=real $(PY) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1
 
-test:
-	$(PYTEST)
+test:           ## backend tests + data/ML tests
+	$(PYTEST) backend/tests
+	$(PY) -m pytest -q tests
 
 perf:
-	$(PYTEST) -m perf -q
+	$(PYTEST) -m perf -q backend/tests
 
 lint:
 	$(PY) -m ruff check backend && $(PY) -m ruff format --check backend
+	$(PY) -m ruff check ooty_ml tests
 
 fmt:
 	$(PY) -m ruff format backend && $(PY) -m ruff check --fix backend
@@ -45,3 +48,59 @@ health:         ## backend checklist (gold, media, models, heroes, snapshot); A'
 
 demo-check:     ## the demo checklist with real models, without serving
 	$(PY) -m api.demo --models real
+
+# --- data extraction + ML (our side; packages under backend/, run from the repo root) ---
+
+doctor:
+	$(PY) -m ooty_data doctor
+
+metadata:
+	$(PY) -m ooty_data metadata
+
+names:
+	$(PY) -m ooty_data names
+
+splits:
+	$(PY) -m ooty_data splits
+
+audio:
+	$(PY) -m ooty_data animalclap
+	$(PY) -m ooty_data gbif sounds
+	$(PY) -m ooty_data insectset
+	$(PY) -m ooty_data birdclef
+
+noise:
+	$(PY) -m ooty_data esc50
+
+images:
+	$(PY) -m ooty_data wcs
+	$(PY) -m ooty_data lila
+	$(PY) -m ooty_data inat
+
+registry:
+	$(PY) -m ooty_data gbif fallback
+
+priors:
+	$(PY) -m ooty_data iucn
+	$(PY) -m ooty_data dem
+
+smartwilds:
+	$(PY) -m ooty_data smartwilds
+
+weights:
+	$(PY) -m ooty_data weights
+
+adaption:
+	$(PY) -m ooty_data adaption estimate
+
+checks:
+	$(PY) -m ooty_data checks
+
+data-health:    ## extraction health report (data/manifests)
+	$(PY) -m ooty_data health
+
+ml-test:
+	$(PY) -m pytest -q tests
+
+ml-lint:
+	$(PY) -m ruff check ooty_ml tests backend/ooty_data/sources backend/ooty_data/core backend/ooty_data/build

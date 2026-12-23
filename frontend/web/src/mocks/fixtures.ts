@@ -5,7 +5,7 @@ import { bandOf } from '@/lib/format';
 import { DEFAULT_SPEC } from '@/lib/mel';
 import { openSet } from '@/lib/openset';
 import type {
-  AnalyzeEvent, AudioEvidence, Bucket, Cluster, DataHealth, Detection, ImageEvidence, InboxItem, MapPoints, Metrics,
+  AnalyzeEvent, AudioEvidence, Bucket, Cluster, DataHealth, Detection, GhostReport, ImageEvidence, InboxItem, MapPoints, Metrics,
   ModalityOpinion, Observation, ObservationSummary, Overview, PriorityBreakdown, Site, Soundscape, Thresholds, Trends,
 } from '@/lib/types';
 import { frameBox, regionOf, type Call, type Scene, type Shape } from './media';
@@ -31,6 +31,28 @@ const round = (v: number, d = 3) => Math.round(v * 10 ** d) / 10 ** d;
 type Kind = 'audio' | 'image' | 'both';
 export interface FrameSpec { seed: number; shape: Shape | null; ir: boolean }
 interface ClusterSeed { id: string; call: Omit<Call, 't0' | 'gain'>; artefact: boolean; family: string; genus?: string; group: MockSpecies['group']; sites: string[] }
+
+/** Invented numbers in the shape of GET /api/ghost. Never the organiser's data. */
+function buildGhost(r: Rng): GhostReport {
+  const guilds = ['canopy_bird', 'ground_mammal', 'amphibian', 'nocturnal_mammal', 'understory_bird'];
+  const species = Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`SP${String(i + 1).padStart(2, '0')}`, guilds[i % 5]!]));
+  const regions = ['CENTRAL', 'NORTH', 'SOUTH'], u = r.range;
+  const trends = regions.flatMap((region) => Object.keys(species).map((species_id) => {
+    const corrected = u(-0.4, 0.15), seen = corrected + u(-0.05, 0.25), w = u(0.03, 0.08), start = u(0.5, 0.8);
+    const verdict = corrected + w < 0 ? 'decline' as const : corrected - w > 0 ? 'increase' as const : 'no_clear_change' as const;
+    return { region, species_id, sites: 40, seen_change: seen, corrected_change: corrected, change_low: corrected - w, change_high: corrected + w, verdict,
+      seen_trend_misleading: Math.abs(seen - corrected) > 0.1, seen_by_period: [0.5, 0.5 + seen / 2, 0.5 + seen], corrected_by_period: [start, start + corrected / 2, Math.max(0, start + corrected)] };
+  }));
+  const visits = Array.from({ length: 8 }, (_, i) => ({ site_id: `SITE-${900 + i}`, region: regions[i % 3]!, cost: 1 + (i % 3), value: 30 - 3 * i,
+    check_first: Object.keys(species).slice(i % 6, (i % 6) + 3).map((species_id) => ({ species_id, present_now_probability: u(0.2, 0.8), loss_probability: u(0.1, 0.8) })) }));
+  return {
+    species, periods: ['W0', 'W1', 'W2'], trends, visits, misleading_trends: trends.filter((t) => t.seen_trend_misleading).length,
+    score: { labels: 1000, labelled_sites: 50, accuracy: 0.9, accuracy_low: 0.88, accuracy_high: 0.92, best_simple_rule: 0.8, real_losses: 50, losses_found: 0.8, losses_correct: 0.7 },
+    site_changes: { probable_real_loss: 60, misleading_probably_still_present: 25, misleading_probably_never_present: 13, unclear: 2 },
+    budget: 15, spent: visits.reduce((n, v) => n + v.cost, 0), regions: regions.map((region, i) => ({ region, mean_site_value: 15 - 2 * i, expected_losses_unlabelled_sites: 40 - 5 * i })),
+    data_fixes: { spelling_or_spaces: 100, duplicate_row_removed: 40, missing_marker: 30, impossible_value: 20 }, made_at: '2026-01-01T00:00:00Z',
+  };
+}
 
 export function build() {
   const r = rng(2026);
@@ -263,7 +285,7 @@ export function build() {
     top_priorities: inbox.slice(0, 5), data_health_score: 87, sites, intake: { status: 'waiting', stage: 'Waiting for organiser data' },
   };
 
-  return { observations, byId, summaries, clusters, map, inbox, overview, scenes, frames, soundscapes: buildSoundscapes(r, scenes, observations), trends: buildTrends(r, observations), health, metrics: buildMetrics(r) };
+  return { observations, byId, summaries, clusters, map, inbox, overview, scenes, frames, soundscapes: buildSoundscapes(r, scenes, observations), trends: buildTrends(r, observations), health, metrics: buildMetrics(r), ghost: buildGhost(r) };
 }
 
 function score(p: PriorityBreakdown, bucket: Bucket): number {

@@ -1,5 +1,5 @@
 {
-  "title": "A strange call at dawn",
+  "title": "A strange call",
   "heroes": { "HERO_OBS": "obs_000417", "HERO_CLUSTER": "clu_007" },
   "steps": [
     { "id": 1, "route": "/", "target": "[data-story=kpi-row]", "caption_key": "story.s1" },

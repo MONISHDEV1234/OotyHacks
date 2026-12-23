@@ -256,7 +256,7 @@ def test_registry_sites_nearby_from_real_inputs(pipeline):
     assert a["gbif_records_box"] == 61 and a["iucn_code"] == "EN" and a["endemic_wg"] and a["in_training"]
     assert a["elev_n"] == 46 and 2180 <= a["elev_min_m"] < a["elev_max_m"] <= 2290  # uncertainty ≤ 1 km only
     assert a["month_records"][:6] == [10, 11, 10, 10, 10, 10] and a["month_records"][6:] == [0] * 6
-    assert not reg["nyc_maj"]["in_training"] and reg["nyc_maj"]["iucn_code"] == "NE"
+    assert not reg["nyc_maj"]["in_training"] and reg["nyc_maj"]["iucn_code"] is None
     tahr = reg["gbif_200"]
     assert tahr["source"] == "gbif" and not tahr["in_training"] and tahr["class"] == "Mammalia"
     sites = {s["id"]: s for s in read_parquet(data / "silver/sites.parquet")}

@@ -3,6 +3,8 @@ import type { Band } from './types';
 export const pct = (p: number) => `${Math.round(p * 100)}%`;
 export const sim = (v: number) => v.toFixed(2);
 export const metres = (m: number) => `${Math.round(m).toLocaleString('en-IN')} m`;
+/** site_the_nilgiris → The Nilgiris */
+export const siteName = (id: string) => id.replace(/^site_/, '').split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 export const count = (n: number) => n.toLocaleString('en-IN');
 const IST = { timeZone: 'Asia/Kolkata' } as const;
 export const time = (iso: string) => new Intl.DateTimeFormat('en-GB', { ...IST, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date(iso));
