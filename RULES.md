@@ -59,8 +59,9 @@ These are what the judges score. Breaking one makes the project wrong, not just 
 | Role | Person | Owns (only they merge changes here) |
 |---|---|---|
 | A — data and evaluation | *(name)* | `backend/ooty_data/` extraction (`core/`, `sources/`, `build/`), `backend/config/`, splits, manifests, `make eval`, `metrics.json`, `docs/dataExtraction/` |
-| B — audio | *(name)* | `backend/ooty_models/audio/`: Perch embeddings, audio heads, noise gate, self-training, AnimalCLAP/BioLingual |
-| C — vision and fusion | *(name)* | `backend/ooty_models/vision/`, `backend/ooty_models/fusion/`: MegaDetector, BioCLIP 2, fusion and bucket rules, clustering |
+| B — audio | *(name)* | `backend/ooty_audio/`: Perch embeddings, the sound head (known / ambiguous / unfamiliar / noise), noise handling |
+| C — vision and fusion | *(name)* | `backend/ooty_photo/` (MegaDetector, BioCLIP 2, the photo head), `backend/ooty_models/` (live models, opinions, fusion and bucket rules, discovery, export), `backend/ooty_ghost/` (Ghost Population) |
+| R — research stack (ML) | *(name)* | `ooty_ml/` (T0–T17 research pipeline), `reports/`, the root `tests/` for it: **not served** by the dashboard (§ 7.8) |
 | D — Adaption and frontend lead (FE-1) | *(name)* | Adaption jobs, `frontend/web/` design system, shared components, i18n, story mode |
 | BE — backend | *(name)* | `backend/api/` (including `backend/api/schemas.py` = the data contract), `backend/ooty_data/silver` + `backend/ooty_data/gold`, `backend/ooty_models_stub/`, media, snapshot, `backend/backendDocs/` |
 | FE-2 — data-viz and API client | *(name)* | `frontend/web/src/lib/`, mocks, charts, live-analysis UI |
@@ -85,11 +86,16 @@ frontend/              # everything frontend                                    
 backend/               # everything Python; run commands from the repo root (make …)
   api/                 #   FastAPI: contract, routes, live analysis              (BE)
   ooty_data/           #   extraction + cleaning package                         (A, BE)
-  ooty_models/         #   audio/, vision/, fusion/, discovery/                  (B, C)
+  ooty_models/         #   served models: live API calls, fusion, discovery, export (B, C)
+  ooty_photo/  ooty_audio/  ooty_ghost/   # the served photo, sound and Ghost models (B, C)
   ooty_models_stub/    #   fake ML interface for development                     (BE)
   config/              #   sources.yaml, splits.yaml, organiser_map.yaml, api.yaml (A, BE)
   tests/  backendDocs/  pyproject.toml  requirements.lock                        (BE)
 docs/                  # research and plans: research.md, dataExtraction/, features/, research/, …
+ooty_ml/  reports/     # research stack (R): its own pipeline and reports, not served (§ 7.8)
+tests/  pyproject.toml # tests for ooty_ml and the extraction code; requirements.lock = full ML lock (PyTorch CUDA)
+config/                # extraction sources.yaml + splits.yaml (A)
+.github/workflows/     # CI: backend, data/ML without PyTorch, frontend (§ 9)
 data/   models/        # local only, git-ignored: never commit (at the repo root)
 ```
 
@@ -153,11 +159,12 @@ data/   models/        # local only, git-ignored: never commit (at the repo root
 
 1. **Encoders stay frozen** (Perch 2.0, BioCLIP 2, MegaDetector, AnimalCLAP/BioLingual). We train only small heads on cached embeddings, so retraining on organiser data takes minutes.
 2. **Order matters:** calibrate first, then choose open-set scores and thresholds on validation-unknowns, then run the test-unknowns once for the reported numbers.
-3. **Every reported metric comes from `make eval`**, which writes `metrics.json` with the git commit, config hash, split hash and seed. Near and far unknowns are always reported separately.
+3. **Every reported metric comes from `make eval`** (the served models: `ooty_photo`, `ooty_audio`, `ooty_ghost`, then `ooty_models export` → `data/gold/ml/metrics.json`), which records the git commit (and whether the tree was dirty), config hash, split hash and seed. Near and far unknowns are always reported separately.
 4. **Ablations are logged** (on/off, numbers, commit) in `metrics.json`. No ablation result is quoted unless it is logged.
 5. **One GPU job at a time on the RTX 5050:** fp16, peak VRAM under 7 GB, models loaded once. Check the queue before you start a long run.
 6. Record every model's revision (commit SHA or release) in the models manifest. Never "latest" without a recorded revision.
 7. Before any model output reaches the UI, it passes the bucket rules in `frontend/frontendDocs/05-fusion-and-buckets.md`. No component may bypass them.
+8. **Only the served models' numbers are the product's.** Numbers on slides, in the README or on the Trust page come only from `make eval` output of the served models. `reports/` holds research-stack (`ooty_ml/`) results: never quote them as the product's numbers.
 
 ---
 
@@ -176,7 +183,7 @@ data/   models/        # local only, git-ignored: never commit (at the repo root
 
 ## 9. Definition of done (any task)
 
-- [ ] The tests or verify command pass (`pytest` · `pnpm verify`).
+- [ ] The tests or verify command pass (`make test` · `pnpm verify`), and CI (`.github/workflows/ci.yml`) is green on the PR.
 - [ ] The spec card's or source spec's acceptance criteria are met.
 - [ ] The docs are updated if behaviour, a contract, a rule or a number changed.
 - [ ] Numbers are cross-checked against the generated files (never typed by hand).
@@ -199,6 +206,7 @@ data/   models/        # local only, git-ignored: never commit (at the repo root
 5. Don't push, merge or force anything. A person reviews and merges. No AI attribution in commits.
 6. Keep diffs small and on-task. No drive-by refactors and no new dependencies without the owner.
 7. Finish with a report: what you did, the files you changed, the test/verify output, anything stubbed or skipped, and open questions.
+8. **How agents find these rules:** `CLAUDE.md` and `AGENTS.md` at the repo root (and in `frontend/web/`) are short pointers that tools load automatically. Keep them pointers; the rules themselves live only here and in the area rules.
 
 ---
 
