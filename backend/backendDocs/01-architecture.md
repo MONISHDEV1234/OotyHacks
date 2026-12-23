@@ -3,7 +3,7 @@
 ## 1. Components
 | Component | Package / folder | Job |
 |---|---|---|
-| Extractor (bronze) | `backend/ooty_data/sources/*` (exists as spec in `../../docs/dataExtraction/08`) | Downloads, manifests |
+| Extractor (bronze) | `backend/ooty_data/sources/*` | Downloads, manifests |
 | **Silver pipeline** | `backend/ooty_data/silver/*` | Validate, normalise, match names, de-duplicate, compute signal-quality features, build events |
 | **Gold builder** | `backend/ooty_data/gold/*` | Join ML exports with silver tables, ecology tables, priorities' non-ML inputs; render media; build Data Health |
 | **ML package** (not ours) | `backend/ooty_models/` | Embeddings, heads, open-set, fusion, clustering, Discovery Loop; exports files + exposes functions (`03`) |
@@ -81,13 +81,10 @@ backend/api/
   export_snapshot.py
   migrations/          001_init.sql, …
 backend/ooty_data/
-  (extractor modules from docs/dataExtraction/08)
+  (extractor modules)
   silver/              validate.py, names.py, dedup.py, quality.py, events.py, schemas.py
   gold/                joins.py, priority_inputs.py, media.py, data_health.py, organiser.py
 backend/ooty_models_stub/      __init__.py implementing the 03 interface
 backend/config/                sources.yaml, splits.yaml, organiser_map.yaml, api.yaml
 backend/tests/                 see 09
 ```
-
-## 7. Lanes (RULES.md § 0.5)
-Backend engineers work in `backend/` and `docs/dataExtraction/`. They never edit `backend/ooty_models/` (ML owner) or `frontend/web/` (frontend). Anything needed from those sides goes in `REQUESTS.md`. Only someone assigned to integration may change both.

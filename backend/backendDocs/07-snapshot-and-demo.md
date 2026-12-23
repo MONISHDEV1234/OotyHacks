@@ -1,7 +1,7 @@
 # 07 — Snapshot fallback and demo mode
 
 ## 1. Why
-If the backend, the GPU or the laptop fails on stage, the dashboard must still work. The snapshot is a **static copy of every GET response plus the media**, served by the built SPA with no Python at all. Card `specs/snapshot.md`; frontend side `../../frontend/frontendDocs/specs/snapshot.md`.
+If the backend, the GPU or the laptop fails on stage, the dashboard must still work. The snapshot is a **static copy of every GET response plus the media**, served by the built SPA with no Python at all.
 
 ## 2. `python -m api.export_snapshot`
 ```
@@ -24,7 +24,7 @@ python -m api.export_snapshot --out frontend/web/public/snapshot [--media subset
 POST/PATCH/SSE endpoints don't exist in the snapshot: the UI shows the live-analysis and feedback actions as "available in live mode" (the frontend reads `health.mode`).
 
 ## 3. Checks before H19
-- `make snapshot` then `pnpm build && pnpm preview` with the API stopped → click every route (`../../frontend/frontendDocs/07-qa-checklist.md`).
+- `make snapshot` then `pnpm build && pnpm preview` with the API stopped → click every route.
 - Wi-Fi off, Bluetooth off: same test.
 - Copy `frontend/web/dist` (with the snapshot) to a USB stick and a second laptop; open with any static server (`python -m http.server -d dist`).
 

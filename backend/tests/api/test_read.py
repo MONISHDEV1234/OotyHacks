@@ -57,7 +57,7 @@ def test_filters(client):
 
 
 def test_no_forced_species_name(client):
-    """RULES § 1.1: unfamiliar and ambiguous summaries never carry a headline species."""
+    """Unfamiliar and ambiguous summaries never carry a headline species."""
     for b in ("unfamiliar", "ambiguous"):
         for x in client.get(f"/api/observations?bucket={b}&limit=200").json()["items"]:
             assert "headline_species" not in x
@@ -91,7 +91,7 @@ def test_cluster_detail_members(client):
 
 
 def test_ecology_never_changes_bucket(client):
-    """RULES § 1.5: flagged items keep their fused bucket (flags only)."""
+    """Flagged items keep their fused bucket (flags only)."""
     for x in client.get("/api/trends").json()["anomalies"]:
         obs = client.get(f"/api/observations/{x['id']}").json()
         assert obs["ecology"]["flags"] and obs["fusion"]["bucket"] == x["bucket"]

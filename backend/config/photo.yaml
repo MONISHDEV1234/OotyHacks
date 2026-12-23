@@ -1,5 +1,5 @@
 # Photo model (python -m ooty_photo): camera-trap photos → known species, or "not one I know". Paths from repo root.
-# New classes beyond the team's species split need team sign-off (RULES § 2). The team's sealed unknowns stay sealed.
+# New classes beyond the team's species split need team sign-off. The team's sealed unknowns stay sealed.
 seed: 2026
 data: data/bronze/lila
 work: data/photo

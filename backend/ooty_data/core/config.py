@@ -34,10 +34,10 @@ REQUIRED_ENV_BY_STEP: dict[str, tuple[str, ...]] = {
 
 
 def find_repo_root(start: Path | None = None) -> Path:
-    """Locate the repository root containing RULES.md or config/."""
+    """Locate the repository root containing the Makefile or config/."""
     cur = (start or Path.cwd()).resolve()
     for candidate in (cur, *cur.parents):
-        if (candidate / "RULES.md").exists() or (candidate / "config").is_dir():
+        if (candidate / "Makefile").exists() or (candidate / "config").is_dir():
             return candidate
     return cur
 

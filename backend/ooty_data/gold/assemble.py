@@ -316,7 +316,7 @@ def summary(obs: dict) -> dict:
         s["location_blur_m"] = obs["location_blur_m"]
     if "tabular" in obs:
         s["modalities"]["tabular"] = {"present": True, "weight": f["weights"].get("tabular", 0.0)}
-    if top and bucket == "known":  # never a forced name for unfamiliar / ambiguous (RULES § 1.1)
+    if top and bucket == "known":  # never a forced name for unfamiliar / ambiguous
         s["headline_species"] = top["species"]
     if top and bucket in ("known", "ambiguous"):
         s["p"] = top["p"]

@@ -89,26 +89,12 @@ On the **Live analysis** page, drop a recording, a photo, or one of each from th
 - "Unfamiliar" means "not one of the species these models know". It is a reason to look, not a new species. The ready-made networks underneath (Perch 2, BioCLIP 2) may have met some of these species in their own training.
 
 ## Documentation
-| Doc | Purpose |
-|---|---|
-| [docs/PS2_Analysis_Report.md](docs/PS2_Analysis_Report.md) | Problem statement analysis |
-| [docs/STRATEGY.md](docs/STRATEGY.md) | Winning approach, differentiators, demo script, future scope |
-| [docs/PLAN.md](docs/PLAN.md) | Build plan, phases, team split |
-| [docs/DATASET_PLAN_v5_Wildlife.md](docs/DATASET_PLAN_v5_Wildlife.md) | Species scope: mammals, reptiles, amphibians, insects; sources with live counts; splits |
-| [docs/DATA_FETCH.md](docs/DATA_FETCH.md) | Dataset sources, fetch commands, train/test strategy with organiser data |
-| [docs/TRAINING_STEPS.md](docs/TRAINING_STEPS.md) | Model training, step by step (T0–T17) |
-| [docs/ALIGNMENT_Blueprint_v4.md](docs/ALIGNMENT_Blueprint_v4.md) | How the docs map onto the team's Blueprint v4 + Data Extraction Plan; review items |
-| [docs/research/](docs/research/00_Research_Index.md) | Research papers by topic |
-| [docs/features/](docs/features/) | Feature specs F1–F8 |
 
-## Features
-| ID | Feature |
+| Doc | What it covers |
 |---|---|
-| F1 | Data preprocessing & integration |
-| F2 | Acoustic species recognition |
-| F3 | Camera-trap species recognition |
-| F4 | Multimodal fusion & ecological plausibility |
-| F5 | Open-set recognition & novelty detection |
-| F6 | Self-supervised pattern discovery & clustering |
-| F7 | Ecological intelligence & explainability |
-| F8 | Interactive dashboard |
+| [docs/DATASET_PLAN_v5_Wildlife.md](docs/DATASET_PLAN_v5_Wildlife.md) | Species, sources and splits |
+| [docs/DATA_FETCH.md](docs/DATA_FETCH.md) | How to get the data |
+| [docs/dataExtraction/](docs/dataExtraction/README.md) | Every data source in detail |
+| [backend/backendDocs/](backend/backendDocs/README.md) | Pipeline, API, live analysis, runbook |
+| [frontend/frontendDocs/04-data-contract.md](frontend/frontendDocs/04-data-contract.md) | What the API returns |
+| [frontend/frontendDocs/05-fusion-and-buckets.md](frontend/frontendDocs/05-fusion-and-buckets.md) | Fusion rules and the four answers |

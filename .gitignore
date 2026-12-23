@@ -35,11 +35,10 @@ frontend/web/shots/
 Thumbs.db
 .idea/
 .vscode/
-# local agent settings
-.claude/
+# local settings
 *.local.*
 
-# local progress logbook (RULES.md § 0.1): never pushed, anywhere in the repo
+# local progress logbook: never pushed, anywhere in the repo
 progress.md
 
 # documents shared outside git

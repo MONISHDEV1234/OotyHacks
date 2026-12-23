@@ -265,7 +265,7 @@ def job_events(request: Request, job_id: str):
 
 # ---------------------------------------------------------------- discovery loop
 def _sealed_ids(request: Request) -> set[str]:
-    """Test-unknown items (RULES § 1.6): positives may not come from them."""
+    """Test-unknown items: positives may not come from them."""
     m = store(request).metrics() or {}
     return {
         x["id"]

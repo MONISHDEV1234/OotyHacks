@@ -139,7 +139,7 @@ def build_gold(
         return m
 
     boxes = read_parquet(ml / "boxes.parquet") if (ml / "boxes.parquet").exists() else []
-    person = {b["media_id"] for b in boxes if b["label"] == "person"}  # never rendered (RULES § 5.5)
+    person = {b["media_id"] for b in boxes if b["label"] == "person"}  # never rendered
     coverage_updated = apply_box_coverage(quality, media, boxes) if (ml / "boxes.parquet").exists() else 0
     to_render = sorted(used - person)
     with ThreadPoolExecutor(workers) as ex:

@@ -211,7 +211,7 @@ Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; the final event has 
 (Mock values; real species keys come from the frozen splits in `data/manifests/plan_*.parquet` — Dataset Plan v5: mammals, reptiles, amphibians, insects — and the training registry (`../../backend/backendDocs/02-data-pipeline.md` § 1, `registry.parquet`).)
 
 ## 5a. Types and endpoints for the strategy features
-Added for Discovery Loop, Robustness Lab, Dossier, Ecosystem Pulse and candidate taxa (`../../docs/STRATEGY.md`). Server behaviour: `../../backend/backendDocs/04-api.md` § 4.
+Added for Discovery Loop, Robustness Lab, Dossier, Ecosystem Pulse and candidate taxa. Server behaviour: `../../backend/backendDocs/04-api.md` § 4.
 ```ts
 interface Job { job: string; kind: 'analyze'|'robustness'|'discovery'|'discovery_register'|'retrain'|'warmup';
   status: 'queued'|'running'|'done'|'error'|'cancelled'|'timeout'; position?: number;
@@ -247,5 +247,5 @@ interface CandidateTaxon { id: string; audio_cluster: string; image_cluster: str
 ## 6. Change process
 1. Propose in the team chat (who needs it, why).
 2. BE edits `backend/api/schemas.py`; FE-2 runs `pnpm gen:types`, updates fixtures and `05` if fusion fields change.
-3. Every open agent session runs `pnpm typecheck` and fixes its own code.
+3. Run `pnpm typecheck` and fix what it reports.
 4. Additive changes (new optional fields) are free; renames or removals need both FE owners and the ML owner to agree.

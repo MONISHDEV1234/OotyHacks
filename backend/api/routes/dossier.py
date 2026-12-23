@@ -1,4 +1,4 @@
-"""GET /api/dossier/{kind}/{id}?lang=en|ta&format=html|pdf (backend/backendDocs/04 § 4, specs/dossier.md)."""
+"""GET /api/dossier/{kind}/{id}?lang=en|ta&format=html|pdf (backend/backendDocs/04 § 4)."""
 
 from __future__ import annotations
 

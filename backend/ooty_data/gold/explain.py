@@ -1,7 +1,7 @@
 """Explanations written with Adaption: the facts we send, the check on what comes back, and the stored texts.
 
 No network here (that is ooty_data.sources.adaption). A text is shown only if every number, species and place
-in it is in the facts of that observation (RULES § 1.9); otherwise the dashboard keeps its template text.
+in it is in the facts of that observation; otherwise the dashboard keeps its template text.
 """
 
 from __future__ import annotations
