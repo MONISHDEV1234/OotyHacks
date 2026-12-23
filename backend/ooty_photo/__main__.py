@@ -1,5 +1,5 @@
-"""`python -m ooty_photo <command>` from the repo root: download[-more|-nilgiri|-world|-bulk], embed, fit, evaluate,
-curve, predict, world-check.
+"""`python -m ooty_photo <command>` from the repo root: download[-more|-nilgiri|-nilgiri-more|-world|-bulk|-bulk2],
+embed, fit, evaluate, curve, predict, world-check.
 
 Only the downloads use the network (and `fit`, if the list of animal names is missing).
 `evaluate` scores the held-out cameras: run it after every choice is final.
@@ -19,7 +19,7 @@ def work(a: argparse.Namespace):
 
     cfg, root = yaml.safe_load(a.config.read_text()), a.root.resolve()
     if a.cmd.startswith("download"):
-        from ooty_photo import bulk, data, inat, world
+        from ooty_photo import bulk, data, inat, inat_more, world
 
         get = {
             "download": data.download,
@@ -27,6 +27,8 @@ def work(a: argparse.Namespace):
             "download-nilgiri": inat.download,
             "download-world": world.download,
             "download-bulk": bulk.download,
+            "download-bulk2": bulk.download2,
+            "download-nilgiri-more": inat_more.download,
         }
         m = get[a.cmd](cfg, root, a.limit)
         res = {
@@ -63,6 +65,8 @@ def main(argv=None) -> int:
             "download-nilgiri",
             "download-world",
             "download-bulk",
+            "download-bulk2",
+            "download-nilgiri-more",
             "embed",
             "fit",
             "evaluate",

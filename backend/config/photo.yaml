@@ -159,7 +159,7 @@ rules:                              # every threshold is set on validation camer
   try_c: [3, 10, 30]
   try_blend: [0.0, 0.1, 0.2, 0.4]
   animals_kept: 0.97                # share of real animals the "no animal" rule must let through
-  right_when_named: 0.955         # name a species only if about this share of names is right (0.95 before the bulk round; chosen on val)
+  right_when_named: 0.9575        # name a species only if about this share of names is right (chosen on val, 4th round)
 world_lookalikes:                   # deer, bison, cattle and goats from outside Asia: more "none of the above" (ooty_photo/world.py)
   match: https://api.gbif.org/v1/species/match
   per_species: 160
@@ -169,3 +169,10 @@ world_lookalikes:                   # deer, bison, cattle and goats from outside
 bulk:                               # third round of training photos, training cameras only (ooty_photo/bulk.py)
   per_class: 300
   per_camera: 6
+bulk2:                              # fourth round, same rules, no visit of any earlier round
+  per_class: 800
+  per_camera: 10
+inat_more:                          # more photo-app training photos, training photographers only (ooty_photo/inat_more.py)
+  most: 3000                        # records looked at per species
+  per_species: {known: 300, also_on_traps: 100}
+leave_out_rounds: [manifest_bulk2.parquet]   # 4th camera-trap round: more new animals wrongly named on val

@@ -67,7 +67,8 @@ def load(cfg: dict, root: Path) -> tuple[pd.DataFrame, np.ndarray, dict]:
         "near_copy": int(repeat.sum()),
         "nilgiri_photo_without_animal": int(no_animal.sum()),
     }
-    use = ~(person | same | repeat | no_animal | wrong)
+    left_out = (m.manifest.isin(cfg.get("leave_out_rounds") or []) & (m.split == "train")).to_numpy()  # a tried round
+    use = ~(person | same | repeat | no_animal | wrong | left_out)
     use &= m.visit.isin(set(m.visit[use & ~m.extra])).to_numpy()  # without its main photo a visit is not used
     return m[use].reset_index(drop=True), x[use], counts
 
