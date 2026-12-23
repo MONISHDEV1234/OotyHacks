@@ -15,7 +15,7 @@ These docs define the extraction layer exactly enough that a person **or an AI a
 | 07 | `07-risks-and-fallbacks.md` | What can go wrong and what we do |
 | 08 | `08-extractor-code-spec.md` | How the `ooty_data` package is built: modules, CLI, tests, agent rules |
 | — | `sources/*.md` | One spec per source (D1–D12, models, organiser data) |
-| — | `config-examples/*.yaml` | Draft `sources.yaml` and `splits.yaml` (copy to `../../backend/config/`) |
+| — | `config-examples/*.yaml` | Draft `sources.yaml` and `splits.yaml` (copy to `../../config/`; the API's own config is `../../backend/config/`) |
 | — | `Beyond the Canopy — Data Extraction Plan (for review).pdf` | The reviewed 6-page plan these docs expand (shared outside git) |
 
 > **Species scope (Dataset Plan v5, `../DATASET_PLAN_v5_Wildlife.md`):** targets are **mammals, reptiles and amphibians** (camera-visible) plus **insects** (audio). Birds are non-target: auxiliary outliers + Western Ghats soundscapes only.

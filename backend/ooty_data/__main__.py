@@ -1,6 +1,8 @@
 """`python -m ooty_data <cmd>`: backend pipeline commands (silver/gold/organiser).
 
-The extractor commands (download, verify, …) from docs/dataExtraction/08 are A's and plug in here too.
+The extractor commands (doctor, metadata, names, splits, the source downloaders, checks, health,
+ml-silver, organiser-ingest) from docs/dataExtraction/08 live in ooty_data.cli; any command not listed
+below goes there.
 Exit codes: 0 ok · 1 failed · 2 usage · 3 rejected input.
 """
 
@@ -11,8 +13,16 @@ import json
 import sys
 from pathlib import Path
 
+PIPELINE_CMDS = {"silver", "organiser", "gold"}
+
 
 def main(argv=None) -> int:
+    args = sys.argv[1:] if argv is None else list(argv)
+    first = next((x for i, x in enumerate(args) if not x.startswith("-") and (i == 0 or args[i - 1] != "--data")), None)
+    if first is not None and first not in PIPELINE_CMDS:
+        from ooty_data.cli import main as extract_main
+
+        return extract_main(args)
     ap = argparse.ArgumentParser(prog="python -m ooty_data")
     ap.add_argument("--data", type=Path, default=Path("data"), help="data root (default: data)")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -34,7 +44,7 @@ def main(argv=None) -> int:
     g.add_argument("--split-hash", default=None, help="expected split hash (default: data/splits/split_hash.txt)")
     g.add_argument("--no-render", action="store_true", help="compute media URLs only (fast check)")
     g.add_argument("--workers", type=int, default=4)
-    a = ap.parse_args(argv)
+    a = ap.parse_args(args)
 
     if a.cmd == "silver":
         from ooty_data.silver.run import STEPS, run_silver

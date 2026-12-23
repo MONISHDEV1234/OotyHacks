@@ -2,7 +2,7 @@
 
 This is the one decision point in extraction: it fixes which species are "known", which are hidden as "unknown", and therefore which files E2/E4/E5 download. It must be deterministic (seed `OOTY_SEED=2026`), reviewed by the team for 10 minutes, then frozen.
 
-> **Species scope (Dataset Plan v5, `../DATASET_PLAN_v5_Wildlife.md`):** targets are **mammals, reptiles and amphibians** (camera-visible) plus **insects** (audio). Birds are **non-target**: auxiliary outliers and Western Ghats soundscapes only. Reptiles are image-only (almost silent); bats are excluded from audio (ultrasonic).
+> **Species scope (Dataset Plan v5, `../docs/DATASET_PLAN_v5_Wildlife.md`):** targets are **mammals, reptiles and amphibians** (camera-visible) plus **insects** (audio). Birds are **non-target**: auxiliary outliers and Western Ghats soundscapes only. Reptiles are image-only (almost silent); bats are excluded from audio (ultrasonic).
 
 ## 1. Name matching
 **Inputs** — scientific + common names from:

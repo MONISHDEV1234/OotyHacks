@@ -37,7 +37,7 @@ all of the above ─> checks ─> health (data_health.json) ─> E12 organiser d
 | E11 | `python -m ooty_data adaption estimate` → `invent` → `adaptive` → `translate` | Sponsor corpora (see `sources/D8`) | `data/bronze/adaption/` | D | background |
 | — | `python -m ooty_data checks` | All acceptance checks (`06`) | `data/review/checks.md`, exit code ≠ 0 on FAIL | A | 5 min |
 | — | `python -m ooty_data health` | Builds the dashboard's data-health file | `data/gold/app/data_health.json` | A | 1 min |
-| E12 | `python -m ooty_data organiser --path <dir>` | Organiser-data intake (see `sources/O1`) | `data/bronze/organiser/<ts>/` | All | 2 h time box |
+| E12 | `python -m ooty_data organiser-ingest --path <dir>` (pipeline intake: `organiser --stage …`) | Organiser-data intake (see `sources/O1`) | `data/bronze/organiser/<ts>/` | All | 2 h time box |
 
 Make targets wrap the same commands: `make doctor metadata splits audio noise images registry priors smartwilds weights adaption checks health`.
 

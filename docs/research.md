@@ -20,7 +20,7 @@ This section explains **everything** we researched and decided: the problem, whi
 **Companion files** (in the `ooty` project folder):
 - `docs/dataExtraction/` — exact, step-by-step specs for downloading every dataset (keys, commands, checks, fallbacks).
 - `frontend/frontendDocs/` — the dashboard plan, design system, data contract, fusion maths and 24 spec cards.
-- `docs/` — the PDFs reviewed by the team: *Final Dataset Plan v2*, *Data & Training Blueprint v3* and *v4* (v4 is current), *Model Review — ARL & AnimalCLAP*. The *Data Extraction Plan* PDF belongs with `docs/dataExtraction/`. PDFs are shared outside git, not stored in this repository.
+- `docs/` — the PDFs reviewed by the team: *Final Dataset Plan v2*, *Data & Training Blueprint v3* and *v4* (v4 is current), *Model Review — ARL & AnimalCLAP*. The *Data Extraction Plan* PDF is in `docs/dataExtraction/`.
 
 > **Update — Dataset Plan v5 (wildlife targets), 19 Dec 2026.** The team moved the **target species from birds to camera-visible wildlife**: **mammals, reptiles and amphibians** (images and audio) plus **insects** (audio). Full plan: `docs/DATASET_PLAN_v5_Wildlife.md`. What changes in this file:
 > - **Audio known/unknown species** now come from **AnimalCLAP audio** (Amphibia 42,139 recordings / 557 species; Mammalia 11,322 / 350; Insecta 18,970 / 298, checked live) and **InsectSet459** (26,298 files, 459 Orthoptera + cicada species, CC-BY/CC0). Bats are excluded (ultrasonic). Reptiles are image-only (AnimalCLAP has only 114 reptile recordings).
@@ -390,7 +390,7 @@ Three layers, every step scripted and re-runnable. **Bronze** = raw files exactl
 
 **Why three groups, not two.** OpenOOD v1.5 found that "no single method consistently outperforms others", and Open-Insect (36–38 methods) agrees. So we must *choose* the open-set method and thresholds on some unknowns — but if we choose them on the test unknowns, that is leakage. Hence: **known** (train), **validation-unknown** (only for choosing the method and thresholds; never reported), **test-unknown** (sealed until the final numbers).
 
-**Audio (v5: AnimalCLAP frogs/mammals/insects + InsectSet459).** Fixed seed 2026, deterministic. Full algorithm: `docs/dataExtraction/04-names-and-splits.md` §2.
+**Audio (v5: AnimalCLAP frogs/mammals/insects + InsectSet459).** Fixed seed 2026, deterministic. Full algorithm: `dataExtraction/04-names-and-splits.md` §2.
 
 | Role | Count | Rule |
 |---|---|---|

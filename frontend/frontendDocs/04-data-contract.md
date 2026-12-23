@@ -194,7 +194,7 @@ Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; the final event has 
   "ecology": { "plausibility": 0.7, "elevation_m": 2290, "nearby_records": 0, "flags": ["never_recorded_here"] },
   "explanation": { "en": "…", "ta": "…", "evidence": [], "source": "adaption" }, "references": [] }
 ```
-(Mock values; real species keys come from the training registry (`../../backend/backendDocs/02-data-pipeline.md` § 1, `registry.parquet`) — Dataset Plan v5: mammals, reptiles, amphibians, insects.)
+(Mock values; real species keys come from the frozen splits in `data/manifests/plan_*.parquet` — Dataset Plan v5: mammals, reptiles, amphibians, insects — and the training registry (`../../backend/backendDocs/02-data-pipeline.md` § 1, `registry.parquet`).)
 
 ## 5a. Types and endpoints for the strategy features
 Added for Discovery Loop, Robustness Lab, Dossier, Ecosystem Pulse and candidate taxa (`../../docs/STRATEGY.md`). Server behaviour: `../../backend/backendDocs/04-api.md` § 4.
