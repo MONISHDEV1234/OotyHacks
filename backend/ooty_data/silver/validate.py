@@ -23,6 +23,8 @@ def sniff_modality(path: Path) -> str | None:
         return "audio"
     if len(head) > 1 and head[0] == 0xFF and (head[1] & 0xE0) == 0xE0 and head[:3] != b"\xff\xd8\xff":
         return "audio"
+    if head[4:11] in (b"ftypM4A", b"ftypmp4", b"ftypiso", b"ftypdas"):  # phone recordings
+        return "audio"
     if head[:3] == b"\xff\xd8\xff" or head[:8] == b"\x89PNG\r\n\x1a\n":
         return "image"
     return None
@@ -162,6 +164,7 @@ def validate(base: Path, manifests: list[dict], verify_hash: bool = True, worker
             "device_id": m.get("device_id"),
             "lat": float(lat) if lat is not None else None,
             "lon": float(lon) if lon is not None else None,
+            "coord_uncertainty_m": m.get("coord_uncertainty_m"),
             "label_raw": (m.get("species_raw") or "").strip() or None,
             "scientific_name": m.get("scientific_name") or None,
             "gbif_key": int(m["gbif_key"]) if m.get("gbif_key") not in (None, "") else None,

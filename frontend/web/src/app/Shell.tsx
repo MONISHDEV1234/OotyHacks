@@ -10,7 +10,7 @@ import { usePlayer } from '@/lib/player';
 
 const NAV = [
   ['/', 'nav.overview'], ['/feed', 'nav.feed'], ['/discover', 'nav.discover'], ['/inbox', 'nav.inbox'], ['/soundscapes', 'nav.soundscapes'],
-  ['/analyze', 'nav.analyze'], ['/ecology', 'nav.ecology'], ['/data', 'nav.data'], ['/trust', 'nav.trust'],
+  ['/analyze', 'nav.analyze'], ['/ecology', 'nav.ecology'], ['/ghost', 'nav.ghost'], ['/data', 'nav.data'], ['/trust', 'nav.trust'],
 ] as const;
 const JUMP: Record<string, string> = { o: '/', f: '/feed', d: '/discover', i: '/inbox' };
 

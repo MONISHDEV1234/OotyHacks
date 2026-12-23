@@ -7,7 +7,7 @@ export function openSet(items: Metrics['item_scores'], tauNovel: number, tauNois
   const counts = Object.fromEntries(BUCKETS.map((b) => [b, 0])) as Record<Bucket, number>;
   let tp = 0, fp = 0, unknown = 0, falseKnown = 0;
   for (const it of items) {
-    const b: Bucket = it.p_noise >= tauNoise ? 'noise' : it.novelty >= tauNovel ? 'unfamiliar' : 'known';
+    const b: Bucket = it.p_noise >= tauNoise ? 'noise' : it.novelty >= tauNovel ? 'unfamiliar' : it.sure === false ? 'ambiguous' : 'known';
     counts[b]++;
     if (it.is_unknown) {
       unknown++;

@@ -1,0 +1,28 @@
+# Ghost Population module (python -m ooty_ghost). Paths are relative to the repo root.
+seed: 2026
+input: data/bronze/ghost_population
+output: data/gold/ghost
+detection_threshold: 0.55       # the detector reports a detection exactly when model_score reaches this value
+model:                          # feature switches; each one is measured by `python -m ooty_ghost ablate`
+  recover_reports: true         # fill a blank report from its own event count or score
+  false_alarm_conditions: true  # false alarms depend on noise, obstruction, rain (not only on the firmware)
+  use_scores: true              # scores below the threshold still carry a little evidence
+  habitat_change: false         # colonisation and loss also depend on how the habitat changed (no measured gain)
+  period_effects: false         # one extra colonisation/loss level per period (no measured gain)
+ridge:                          # prior variances: smaller = closer to the shared value
+  slope: 0.5
+  species_level: 1.0
+  species_slope: 0.1
+  species_detection: 0.25
+max_iter: 400
+evaluation:
+  folds: 5
+  repeats: 2
+bootstrap: 40                   # refits on resampled sites, for the uncertainty intervals
+interval: 0.90
+status:                         # presence probability → word shown to people
+  present: 0.8
+  absent: 0.2
+site_selection:
+  budget: 30
+  min_per_region: 2

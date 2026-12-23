@@ -1,0 +1,162 @@
+# Photo model (python -m ooty_photo): camera-trap photos → known species, or "not one I know". Paths from repo root.
+# New classes beyond the team's species split need team sign-off (RULES § 2). The team's sealed unknowns stay sealed.
+seed: 2026
+data: data/bronze/lila
+work: data/photo
+models: models
+user_agent: ooty-hacks-research/0.1
+workers: 16
+sources:
+  wcs:
+    boxes: https://storage.googleapis.com/public-datasets-lila/wcs/wcs_20220205_bboxes_with_classes.zip
+    images: https://storage.googleapis.com/public-datasets-lila/wcs-unzipped/
+    credit: Wildlife Conservation Society, via LILA BC
+    licence: CDLA-Permissive-1.0
+  swg:
+    boxes: https://storage.googleapis.com/public-datasets-lila/swg-camera-traps/swg_camera_traps.bounding_boxes.with_species.zip
+    images: https://storage.googleapis.com/public-datasets-lila/swg-camera-traps/
+    credit: Saola Working Group, via LILA BC
+    licence: CDLA-Permissive-1.0
+asia: [idn, lao, vietnam]
+# In the WCS box file these three names also hold the detector's own classes (animal, person, vehicle): never usable.
+broken_labels: [psophia leucoptera, tayassu pecari, dasyprocta punctata]
+not_for_training:                   # seen by eye to show another animal than the label; val and test labels are never touched
+  wcs/animals/0525/0445.jpg: labelled red junglefowl, shows a muntjac
+  inat/5187687727.jpg: labelled sambar, the animal found is an elephant
+  inat/5188087215.jpg: labelled gaur, the animal found is an elephant
+  inat/5187640617.jpg: labelled gaur, the animal found is a deer
+  inat/5188085626.jpg: labelled elephant, the animal found is a deer
+known:                              # labels in the two collections that mean this class
+  sambar: [rusa unicolor, sambar]
+  wild_boar: [sus scrofa, eurasian_wild_pig]
+  muntiacus: [muntiacus muntjak, muntiacus rooseveltorum, large_antlered_muntjac, roosevelts_muntjac_group, red_muntjac]
+  asian_elephant: [elephas maximus]
+  tiger: [panthera tigris]
+  asian_palm_civet: [paradoxurus hermaphroditus, common_palm_civet]
+  pig_tailed_macaque: [macaca nemestrina, pig_tailed_macaque]
+  stump_tailed_macaque: [macaca arctoides, stump_tailed_macaque]
+  masked_palm_civet: [paguma larvata, masked_palm_civet]
+  crab_eating_mongoose: [herpestes urva, crab_eating_mongoose]
+  ferret_badger: [ferret_badger]
+  hog_badger: [arctonyx collaris, hog_badger]
+  silver_pheasant: [lophura nycthemera, silver_pheasant]
+  red_junglefowl: [gallus gallus, red_junglefowl]
+  great_argus: [argusianus argus]
+  sun_bear: [helarctos malayanus, sun_bear]
+  brush_tailed_porcupine: [atherurus macrourus, asiatic_brush_tailed_porcupine]
+  red_cheeked_squirrel: [dremomys rufigenis, red_cheeked_squirrel]
+  malayan_tapir: [tapirus indicus]
+  asiatic_golden_cat: [pardofelis temminckii, golden_cat]
+val_unknown:                        # used to choose thresholds
+  malayan_porcupine: [hystrix brachyura, malayan_porcupine]
+  mainland_serow: [capricornis sumatraensis, capricornis milneedwardsii, chinese_serow, chinese serow]
+  northern_treeshrew: [northern_treeshrew]
+  linsang: [prionodon linsang, spotted_linsang]
+test_unknown:                       # touched once, for the reported numbers; first four are the team's sealed species
+  leopard: [panthera pardus]
+  leopard_cat: [prionailurus bengalensis, leopard_cat]
+  small_indian_civet: [viverricula indica]
+  dhole: [cuon alpinus]
+  large_indian_civet: [viverra zibetha, large_indian_civet]
+  striped_rabbit: [annamite_striped_rabbit]
+  chevrotain: [tragulus javanicus, tragulus kanchil, tragulus napu, chevrotain]
+  clouded_leopard: [neofelis nebulosa, neofelis diardi]
+other_animals:                      # from other continents: examples of "none of the above" for training
+  species: 45
+  per_species: 6
+  never_genera: [panthera, prionailurus, viverricula, viverra, cuon, neofelis, tragulus, nesolagus, sylvilagus, lepus,
+                 hystrix, capricornis, tupaia, prionodon, axis, melursus]
+split: {train: 0.6, val: 0.2, test: 0.2}   # by camera location, never by photo
+per_class: {train: 80, val: 25, test: 40}
+per_unknown: 50
+per_camera: 4
+empty: {val: 80, test: 80}
+more:                               # second round: more training photos, and a fresh final set never used before
+  train: {swg: 50, wcs: 25}         # extra per species and collection
+  val: 20
+  final: 40
+  unknown_val: 40
+  unknown_final: 40
+  empty: {train: 250, val: 80, final: 150}
+  frames: 2                         # other photos of the same visit, for val and final
+  lookalikes:                       # Asian animals on none of the lists, from training cameras: more "none of the above"
+    per_species: 30
+    per_camera: 3
+    # left out on purpose: vague labels that may hide a known species, and relatives of the hidden species
+    labels:
+      yellow_throated_marten: [yellow_throated_marten, martes flavigula]
+      assam_or_rhesus_macaque: [assam_or_rhesus_macaque, macaca assamensis]
+      long_tailed_macaque: [macaca fascicularis]
+      marbled_cat: [pardofelis marmorata, marbled_cat]
+      bearded_pig: [sus barbatus]
+      asiatic_black_bear: [asiatic_black_bear, ursus thibetanus]
+      dog: [domestic_dog, canis familiaris, canis lupus]
+      banded_civet: [hemigalus derbyanus]
+      owstons_civet: [owstons_civet, chrotogale owstoni]
+      binturong: [arctictis binturong, binturong]
+      red_shanked_douc: [red_shanked_douc]
+      thomass_langur: [presbytis thomasi]
+      sumatran_rhinoceros: [dicerorhinus sumatrensis]
+      pangolin: [pangolin, manis javanica]
+      pallass_squirrel: [pallass_squirrel, callosciurus erythraeus]
+      giant_flying_squirrel: [giant_flying_squirrel]
+      black_giant_squirrel: [black_giant_squirrel]
+      three_striped_ground_squirrel: [lariscus insignis]
+      rat_or_mouse: [unidentified_murid]
+      bamboo_rat: [bamboo_rat]
+      peacock_pheasant: [grey_peacock_pheasant, polyplectron bicalcaratum]
+      crested_argus: [crested_argus]
+      salvadoris_pheasant: [lophura inornata]
+      crested_partridge: [rollulus rouloul]
+      whistling_thrush: [blue_whistling_thrush, myophonus caerulus]
+      scaly_thrush: [scaly_thrush]
+      laughingthrush: [necklaced_laughingthrush_sp, rufous_cheeked_laughingthrush]
+inat:                               # Nilgiri species: iNaturalist photos via GBIF (docs/dataExtraction/sources/D5-inat-endemics.md)
+  search: https://api.gbif.org/v1/occurrence/search
+  dataset: 50c9509d-22c7-4a22-a47d-8c48425ef4a7
+  country: IN
+  south_india: [8.0, 14.5, 74.0, 78.5]     # lat, lat, lon, lon: preferred for the final set
+  encoder_cutoff: "2024-05-01"      # BioCLIP 2 was trained on a GBIF copy of this date: final photos are all newer
+  per_photographer: {train: 10, val: 4, final: 3}
+  split: {train: 0.5, val: 0.15, final: 0.35}   # by photographer
+  known:                            # GBIF taxon key, name the record must start with; the team's image-only known species
+    nilgiri_tahr: [5220175, "nilgiritragus hylocrius", "hemitragus hylocrius"]
+    nilgiri_langur: [5786340, "semnopithecus johnii"]
+    gaur: [2441025, "bos gaurus"]
+    bonnet_macaque: [2436612, "macaca radiata"]
+    indian_giant_squirrel: [2437565, "ratufa indica"]
+  also_on_traps:                    # already known from camera traps: stops "phone photo" from meaning "Nilgiri species"
+    sambar: [7261386, "rusa unicolor"]
+    wild_boar: [7705930, "sus scrofa"]
+    muntiacus: [2440943, "muntiacus"]
+    asian_elephant: [5219461, "elephas maximus"]
+    tiger: [5219416, "panthera tigris"]
+    asian_palm_civet: [2434708, "paradoxurus hermaphroditus"]
+  val_unknown:
+    chital: [0, "axis axis"]
+    indian_crested_porcupine: [5219884, "hystrix indica"]
+    sloth_bear: [2433395, "melursus ursinus"]
+  test_unknown:                     # the team's sealed species
+    leopard: [5219436, "panthera pardus"]
+    dhole: [2434317, "cuon alpinus"]
+    small_indian_civet: [2434600, "viverricula indica"]
+    leopard_cat: [2434903, "prionailurus bengalensis"]
+  count: {known: {train: 110, val: 30, final: 50}, also_on_traps: {train: 60, val: 20, final: 40}, val_unknown: {val: 35},
+          test_unknown: {final: 40}}
+detector: {weights: MDV6-yolov9-e-1280.pt, image_size: 1280, floor: 0.05, train_floor: 0.20}
+crop_margins: [0.10, 0.40]         # a tight and a wider view of the animal, averaged. Not the whole photo: that shows the place
+names:                              # other animals the frozen network can recognise by name ("does another one fit better?")
+  list: https://lila.science/public/lila-taxonomy-mapping_release.csv
+  classes: [mammalia, aves, reptilia, amphibia]
+  # never listed: people, the hidden unknown species with their whole genus (above), and other names of a known class
+  same_as_known: [muntiacus, melogale, rusa, arctonyx, helarctos, elephas, homo]
+  same_species: [macaca leonina, macaca nemestrina, macaca arctoides, urva urva, herpestes urva, sus scrofa,
+                 paradoxurus hermaphroditus, paguma larvata, lophura nycthemera, gallus gallus, argusianus argus,
+                 atherurus macrourus, dremomys rufigenis, tapirus indicus, catopuma temminckii, pardofelis temminckii,
+                 nilgiritragus hylocrius, hemitragus hylocrius, semnopithecus johnii, bos gaurus, bos frontalis,
+                 macaca radiata, ratufa indica]
+rules:                              # every threshold is set on validation cameras
+  try_c: [3, 10, 30]
+  try_blend: [0.0, 0.1, 0.2, 0.4]
+  animals_kept: 0.97                # share of real animals the "no animal" rule must let through
+  right_when_named: 0.95            # name a species only if about this share of names is right

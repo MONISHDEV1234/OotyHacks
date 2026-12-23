@@ -39,6 +39,29 @@ function Row({ id, value, set, i }: { id: string; value: number; set: string; i:
   );
 }
 
+/** Each trained model in its own final test. */
+function Models({ models }: { models: NonNullable<Metrics['models']> }) {
+  const { t } = useTranslation();
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      {models.map((c, i) => (
+        <Card key={c.id} i={i} title={t(`models.${c.id}.name`)}>
+          <p className="-mt-2 mb-3 text-ink-2">{t(`models.${c.id}.test`)}</p>
+          <dl className="space-y-2">
+            {c.scores.map((s) => (
+              <div key={s.key} className="flex items-baseline justify-between gap-3 border-b border-hairline pb-1.5">
+                <dt>{t(`models.score.${s.key}`)}</dt>
+                <dd className="whitespace-nowrap text-right tabular-nums"><span className="font-semibold">{(s.value * 100).toFixed(1)}%</span>
+                  <span className="block text-xs text-ink-2">{s.low !== undefined && s.high !== undefined && `${pct(s.low)}–${pct(s.high)} · `}n = {s.n.toLocaleString('en-IN')}</span></dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
 function Report({ m }: { m: Metrics }) {
   const { t } = useTranslation();
   const tiles: [string, number, string][] = [
@@ -69,6 +92,7 @@ function Report({ m }: { m: Metrics }) {
 
   return (
     <div className="space-y-4">
+      {m.models && <><Models models={m.models} /><p className="pt-2 text-ink-2">{t('models.pooled')}</p></>}
       <section className="card overflow-x-auto" data-story="metric-tiles">
         <table className="w-full text-left">
           <thead className="text-xs text-ink-2">

@@ -211,6 +211,7 @@ class Observation(Model):
     lat: float
     lon: float
     elevation_m: float
+    location_blur_m: float | None = None  # the published position is hidden on purpose: only true to this many metres
     recorded_at: str
     audio: AudioEvidence | None = None
     image: ImageEvidence | None = None
@@ -235,6 +236,7 @@ class ObservationSummary(Model):
     site_id: str
     recorded_at: str
     elevation_m: float
+    location_blur_m: float | None = None
     bucket: Bucket
     headline_species: Species | None = None
     p: Prob | None = None
@@ -492,10 +494,27 @@ class ItemScore(Model):
     is_unknown: bool
     is_noise: bool
     p_noise: Prob
+    sure: bool | None = None  # the model was sure enough to give a name, if the item is neither noise nor unfamiliar
     true_bucket: Bucket | None = None
 
 
+class ModelScore(Model):
+    key: str
+    value: Prob
+    low: Prob | None = None  # 95 % interval
+    high: Prob | None = None
+    n: int
+
+
+class ModelCard(Model):
+    """One trained model in its own final test. Numbers are copied from the model's own metrics file."""
+
+    id: Literal["photo", "audio", "ghost"]
+    scores: list[ModelScore]
+
+
 class Metrics(Model):
+    models: list[ModelCard] | None = None
     known: KnownMetrics
     open_set: OpenSetMetrics
     discovery: DiscoveryMetrics
@@ -508,6 +527,70 @@ class Metrics(Model):
     item_scores: list[ItemScore]
 
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, populate_by_name=True, serialize_by_alias=True)
+
+
+# ---------------------------------------------------------------- Ghost Population (backend/ooty_ghost)
+class GhostTrend(Model):
+    region: str
+    species_id: str
+    sites: int
+    seen_change: float  # change in the share of sites where the species was detected, first to last period
+    corrected_change: float  # change in the share of sites where it is likely present
+    change_low: float
+    change_high: float
+    verdict: Literal["decline", "increase", "no_clear_change"]
+    seen_trend_misleading: bool
+    seen_by_period: list[Prob]
+    corrected_by_period: list[Prob]
+
+
+class GhostCheck(Model):
+    species_id: str
+    present_now_probability: Prob
+    loss_probability: Prob
+
+
+class GhostVisit(Model):
+    site_id: str
+    region: str
+    cost: int
+    value: float
+    check_first: list[GhostCheck]
+
+
+class GhostRegion(Model):
+    region: str
+    mean_site_value: float
+    expected_losses_unlabelled_sites: float
+
+
+class GhostScore(Model):
+    """Tested on labelled sites that were left out of the fit."""
+
+    labels: int
+    labelled_sites: int
+    accuracy: Prob
+    accuracy_low: Prob
+    accuracy_high: Prob
+    best_simple_rule: Prob
+    real_losses: int
+    losses_found: Prob
+    losses_correct: Prob
+
+
+class GhostReport(Model):
+    species: dict[str, str]  # id → guild
+    periods: list[str]
+    score: GhostScore
+    site_changes: dict[str, int]  # what happened at unlabelled sites where a species stopped being detected
+    misleading_trends: int
+    trends: list[GhostTrend]
+    budget: int
+    spent: int
+    visits: list[GhostVisit]
+    regions: list[GhostRegion]
+    data_fixes: dict[str, int]
+    made_at: str
 
 
 # ---------------------------------------------------------------- live analysis and jobs

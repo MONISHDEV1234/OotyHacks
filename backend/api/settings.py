@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]  # repo root: data/, frontend/web/dis
 class Paths(BaseModel):
     gold_app: Path = Path("data/gold/app")
     gold_ml: Path = Path("data/gold/ml")
+    ghost: Path = Path("data/gold/ghost")
     media: Path = Path("data/media")
     fixtures_media: Path = Path("data/mock_media")
     state_db: Path = Path("data/app_state.sqlite")

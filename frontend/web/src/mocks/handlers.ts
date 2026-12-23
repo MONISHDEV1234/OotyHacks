@@ -65,6 +65,7 @@ export const handlers = [
   http.post('/api/feedback', () => HttpResponse.json({ accepted: true })),
   http.get('/api/trends', () => HttpResponse.json(db.trends)),
   http.get('/api/data-health', () => HttpResponse.json(db.health)),
+  http.get('/api/ghost', () => HttpResponse.json(db.ghost)),
   http.get('/api/metrics', () => HttpResponse.json(db.metrics)),
   http.post('/api/analyze', async ({ request }) => {
     const file = (await request.formData()).get('file') as File | null;

@@ -21,6 +21,9 @@ from ooty_data.gold.priority import (
 )
 from ooty_data.gold.pulse import candidates, site_pulse
 
+BLURRED_M = (
+    1000.0  # a position less exact than this says nothing about elevation (iNaturalist hides threatened animals)
+)
 BANDS = ((0.8, "high"), (0.5, "medium"))  # team to confirm at H0 (not fixed in any doc yet)
 
 
@@ -111,14 +114,22 @@ def assemble(b: Bundle) -> dict:
         st = site[site_id]
         mods = {m: media[mid] for mid in r["media_ids"] for m in [media[mid]["modality"]]}
         am, im = mods.get("audio"), mods.get("image")
+        first = media[r["media_ids"][0]]
+        blur = first.get("coord_uncertainty_m") or 0.0
+        blurred = blur > BLURRED_M
+        # an exact position has its own elevation; a blurred one only has its site's
+        own = not blurred and first.get("elevation_m") is not None and first.get("lat") is not None
+        place = first if own else st
         obs: dict = {
             "id": r["obs_id"],
             "site_id": site_id,
-            "lat": st["lat"],
-            "lon": st["lon"],
-            "elevation_m": st["elevation_m"],
+            "lat": place["lat"],
+            "lon": place["lon"],
+            "elevation_m": round(float(place["elevation_m"]), 1),
             "recorded_at": ts,
         }
+        if blurred:
+            obs["location_blur_m"] = round(float(blur), 0)
 
         def opinion_base(op):
             out = {k: op[k] for k in ("present", "quality", "energy_norm", "weight", "evidence", "novelty", "p_noise")}
@@ -203,13 +214,14 @@ def assemble(b: Bundle) -> dict:
             else r.get("closest_known_key")
         )
         s_eco = sp.get(eco_key)
+        counted = site_id != "site_upload"  # an upload has no known place or date: nothing to compare
         month = datetime.fromisoformat(ts).month
         eco = ecology(
-            st["elevation_m"],
+            obs["elevation_m"],
             month,
-            tuple(s_eco["elev_range"]) if s_eco and s_eco.get("elev_range") else None,
-            s_eco.get("months") if s_eco else None,
-            b.nearby_records.get((eco_key, site_id), 0) if s_eco else 0,
+            tuple(s_eco["elev_range"]) if s_eco and s_eco.get("elev_range") and not blurred and counted else None,
+            s_eco.get("months") if s_eco and counted else None,
+            (b.nearby_records.get((eco_key, site_id), 0) if counted else None) if s_eco else 0,
         )
         if r["bucket"] == "noise":
             eco["flags"] = []
@@ -297,6 +309,8 @@ def summary(obs: dict) -> dict:
         "conflict": f["conflict"],
         "modalities": {m: {"present": m in obs, "weight": f["weights"].get(m, 0.0)} for m in ("audio", "image")},
     }
+    if obs.get("location_blur_m"):
+        s["location_blur_m"] = obs["location_blur_m"]
     if "tabular" in obs:
         s["modalities"]["tabular"] = {"present": True, "weight": f["weights"].get("tabular", 0.0)}
     if top and bucket == "known":  # never a forced name for unfamiliar / ambiguous (RULES § 1.1)
@@ -562,11 +576,13 @@ def trends(observations: dict, summaries: dict, sp: dict) -> dict:
     by_band_month = defaultdict(set)
     by_elev = defaultdict(set)
     for o in known:
+        if o.get("location_blur_m"):  # hidden position: its elevation is only the site's
+            continue
         e = o["elevation_m"]
         lo = int(e // 250 * 250)
         m = datetime.fromisoformat(o["recorded_at"]).month
         key = o["fusion"]["top"][0]["species"]["key"]
-        by_band_month[(f"{lo}–{lo + 250}", m)].add(key)
+        by_band_month[(lo, m)].add(key)
         by_elev[int(e // 100 * 100)].add(key)
     act = Counter((datetime.fromisoformat(o["recorded_at"]).hour, o["fusion"]["bucket"]) for o in observations.values())
     anomalies = sorted(
@@ -579,10 +595,11 @@ def trends(observations: dict, summaries: dict, sp: dict) -> dict:
         s = o["fusion"]["top"][0]["species"]
         if s["key"] not in seen:
             seen.add(s["key"])
-            iucn[s.get("iucn") or "NE"] += 1
+            iucn[s.get("iucn") or "Not set"] += 1
     return {
         "richness_by_elev_month": [
-            {"elev_band": k[0], "month": k[1], "species": len(v)} for k, v in sorted(by_band_month.items())
+            {"elev_band": f"{lo}–{lo + 250}", "month": m, "species": len(v)}
+            for (lo, m), v in sorted(by_band_month.items())
         ],
         "activity_by_hour": [{"hour": h, "count": c, "bucket": bk} for (h, bk), c in sorted(act.items())],
         "richness_by_elev": [{"elev_m": float(k), "species": len(v)} for k, v in sorted(by_elev.items())],

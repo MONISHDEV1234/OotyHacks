@@ -47,7 +47,7 @@ function Report({ d }: { d: Data }) {
                 <h2 className="font-semibold leading-tight">{s.name}</h2>
                 <span className="flex shrink-0 items-center gap-1 text-xs"><Icon size={15} style={{ color: `var(--color-status-${s.status})` }} />{t(`data.status.${s.status}`)}</span>
               </header>
-              <p className="my-1 text-2xl font-semibold tracking-tight">{count(s.files)} <span className="tag">{t('data.files')}</span></p>
+              <p className="my-1 text-2xl font-semibold tracking-tight">{count(s.files || s.rows || 0)} <span className="tag">{t(s.files || !s.rows ? 'data.files' : 'data.rows')}</span></p>
               <dl className="grid grid-cols-[1fr_auto] gap-x-2 text-xs">
                 {([['missing', pct(s.missing_pct / 100)], ['dupes', count(s.duplicates_removed)], ['names', s.name_flags], ['labels', s.label_issues], ['quarantined', s.quarantined]] as const).map(([k, v]) => (
                   <div key={k} className="contents"><dt className="text-ink-2">{t(`data.${k}`)}</dt><dd className="text-right font-mono">{v}</dd></div>
