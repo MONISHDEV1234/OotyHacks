@@ -17,11 +17,11 @@ demo:           ## demo laptop: gold data, real models, one worker
 	OOTY_DEMO=true OOTY_API_MODE=gold OOTY_MODELS=real $(PY) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1
 
 test:           ## backend tests + data/ML tests
-	$(PYTEST)
+	$(PYTEST) backend/tests
 	$(PY) -m pytest -q tests
 
 perf:
-	$(PYTEST) -m perf -q
+	$(PYTEST) -m perf -q backend/tests
 
 lint:
 	$(PY) -m ruff check backend && $(PY) -m ruff format --check backend
