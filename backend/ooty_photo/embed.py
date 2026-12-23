@@ -127,7 +127,6 @@ MANIFESTS = (
     "manifest_inat.parquet",
     "manifest_world.parquet",
     "manifest_bulk.parquet",
-    "manifest_bulk2.parquet",
     "manifest_inat_more.parquet",
 )
 

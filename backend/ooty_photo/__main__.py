@@ -1,4 +1,4 @@
-"""`python -m ooty_photo <command>` from the repo root: download[-more|-nilgiri|-nilgiri-more|-world|-bulk|-bulk2],
+"""`python -m ooty_photo <command>` from the repo root: download[-more|-nilgiri|-nilgiri-more|-world|-bulk],
 embed, fit, evaluate, curve, predict, world-check.
 
 Only the downloads use the network (and `fit`, if the list of animal names is missing).
@@ -27,7 +27,6 @@ def work(a: argparse.Namespace):
             "download-nilgiri": inat.download,
             "download-world": world.download,
             "download-bulk": bulk.download,
-            "download-bulk2": bulk.download2,
             "download-nilgiri-more": inat_more.download,
         }
         m = get[a.cmd](cfg, root, a.limit)
@@ -65,7 +64,6 @@ def main(argv=None) -> int:
             "download-nilgiri",
             "download-world",
             "download-bulk",
-            "download-bulk2",
             "download-nilgiri-more",
             "embed",
             "fit",

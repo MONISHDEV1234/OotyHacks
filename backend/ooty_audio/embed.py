@@ -218,21 +218,12 @@ def mixer(cfg: dict, root: Path, split: str, snr, most: int):
 def planned(cfg: dict, root: Path) -> pd.DataFrame:
     """Everything on the plan, in download order, so that finished batches can be worked on during the download."""
     p = pd.read_parquet(root / cfg["work"] / "plan.parquet")
-    p = p[p.skipped == ""]
-    if (more := root / cfg["work"] / "manifest_more.parquet").exists():  # second round, after the first: same batches
-        m = pd.read_parquet(more)
-        p = pd.concat([p, m[m.error.isna() & ~m["copy"]][p.columns.intersection(m.columns)]])
-    return p.reset_index(drop=True)
+    return p[p.skipped == ""].reset_index(drop=True)
 
 
 def recordings(cfg: dict, root: Path) -> pd.DataFrame:
-    """Usable recordings of both rounds (the second round, ooty_audio/more.py, is training recordings only)."""
     m = pd.read_parquet(root / cfg["work"] / "manifest.parquet")
-    if (more := root / cfg["work"] / "manifest_more.parquet").exists():
-        m = pd.concat(
-            [m, pd.read_parquet(more)[m.columns.intersection(pd.read_parquet(more).columns)]], ignore_index=True
-        )
-    return m[m.error.isna() & ~m["copy"].astype(bool)].reset_index(drop=True)
+    return m[m.error.isna() & ~m["copy"]].reset_index(drop=True)
 
 
 def embed(cfg: dict, root: Path, what: str) -> dict:

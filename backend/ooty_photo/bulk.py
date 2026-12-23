@@ -13,11 +13,9 @@ import pandas as pd
 
 from ooty_photo import data as D
 
-ROUNDS = {"bulk": ("manifest_bulk.parquet", 3), "bulk2": ("manifest_bulk2.parquet", 4)}
 
-
-def plan(cfg: dict, root: Path, name: str = "bulk") -> pd.DataFrame:
-    b, rng = cfg[name], np.random.default_rng(cfg["seed"] + ROUNDS[name][1])
+def plan(cfg: dict, root: Path) -> pd.DataFrame:
+    b, rng = cfg["bulk"], np.random.default_rng(cfg["seed"] + 3)
     x = D.catalogue(cfg, root)
     first = D.choose(x, cfg)
     used = pd.concat([first, D.extend(x, first, cfg)], ignore_index=True)
@@ -25,10 +23,6 @@ def plan(cfg: dict, root: Path, name: str = "bulk") -> pd.DataFrame:
     x = x.assign(split=x.camera.map(D.split_cameras(sorted(x.camera.unique()), cfg["split"], cfg["seed"])))
     held = set(used[used.split.isin(["val", "test", "final"])].camera)
     seen = set(used.source + used.seq_id.astype(str))
-    for earlier, _ in (v for k, v in ROUNDS.items() if k != name):  # never a visit another bulk round took
-        if (f := root / cfg["work"] / earlier).exists():
-            e = pd.read_parquet(f)
-            seen |= set(e.source + e.seq_id.astype(str))
     x = x[(x.split == "train") & ~x.camera.isin(held) & ~(x.source + x.seq_id.astype(str)).isin(seen)]
     out = [
         D.take(x[x.label.isin(labels)], b["per_class"], b["per_camera"], rng).assign(
@@ -41,10 +35,6 @@ def plan(cfg: dict, root: Path, name: str = "bulk") -> pd.DataFrame:
     return got.assign(visit=got.id, extra=False)
 
 
-def download(cfg: dict, root: Path, limit: int | None = None, name: str = "bulk") -> pd.DataFrame:
-    p = D.with_source(plan(cfg, root, name), cfg)
-    return D.save(p.head(limit) if limit else p, cfg, root, ROUNDS[name][0])
-
-
-def download2(cfg: dict, root: Path, limit: int | None = None) -> pd.DataFrame:
-    return download(cfg, root, limit, "bulk2")
+def download(cfg: dict, root: Path, limit: int | None = None) -> pd.DataFrame:
+    p = D.with_source(plan(cfg, root), cfg)
+    return D.save(p.head(limit) if limit else p, cfg, root, "manifest_bulk.parquet")

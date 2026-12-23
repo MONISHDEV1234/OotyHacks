@@ -102,8 +102,3 @@ rules:                                # every choice and threshold is made on va
   keep_window: 0.3                    # a training window stays if it is this likely compared with the best of its recording
   noise_rejected: 0.95                # share of validation noise the "noise" rule must catch; higher loses real animals
   right_when_named: 0.95              # name a species only if about this share of names is right
-more:                                 # second round of training recordings (ooty_audio/more.py): training recordists only
-  most: 3000                          # records looked at per known species
-  per_class: 220                      # extra recordings per known species, at most
-  per_recordist: 8                    # counting the first round's
-  extra_gb: 2.5
