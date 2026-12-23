@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pandas as pd
-
 from ooty_data.build.splits import (
     assign_groups_to_splits,
     build_audio_species_splits,
@@ -155,7 +154,6 @@ def test_split_hash_order_invariant() -> None:
 
 def test_find_group_leaks() -> None:
     import pandas as pd
-
     from ooty_data.build.splits import find_group_leaks
 
     # Different species sharing a recordist across splits is allowed
@@ -178,7 +176,6 @@ def test_find_group_leaks() -> None:
 
 def test_select_clips_round_robin_max_per_group() -> None:
     import pandas as pd
-
     from ooty_data.build.splits import select_clips_round_robin
 
     rows = [{"item_id": f"a_{i}", "group_id": "rec_big", "quality_grade": "research", "duration_s": 10.0} for i in range(25)]
@@ -193,7 +190,6 @@ def test_select_clips_round_robin_max_per_group() -> None:
 
 def test_find_duplicate_media() -> None:
     import pandas as pd
-
     from ooty_data.build.splits import find_duplicate_media
 
     df = pd.DataFrame([

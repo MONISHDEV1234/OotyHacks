@@ -6,7 +6,7 @@ description = "Beyond the Canopy data extraction and multimodal biodiversity dis
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "backend"]
 
 [tool.ruff]
 line-length = 120

@@ -1,3 +1,5 @@
+# torch, torchaudio and torchvision are CUDA 12.8 builds, which are only on PyTorch's own index
+--extra-index-url https://download.pytorch.org/whl/cu128
 absl-py==2.5.1
 accelerate==1.16.0
 aiohappyeyeballs==2.7.1
