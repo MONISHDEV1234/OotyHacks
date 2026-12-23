@@ -10,6 +10,7 @@ from fastapi import APIRouter, Query, Request
 
 from api import schemas as S
 from api.deps import state, store, tau_conflict
+from api.ghost import report as ghost_report
 from api.http import ApiError, not_found, respond, respond_cached
 from api.store.base import BadCursor, ObsQuery
 
@@ -216,6 +217,15 @@ def metrics(request: Request):
     if m is None:
         raise ApiError(404, "No metrics exported yet")
     return respond(request, m, model=S.Metrics)
+
+
+@router.get("/ghost", response_model=S.GhostReport)
+def ghost(request: Request):
+    s = request.app.state.settings
+    r = ghost_report(s.path(s.paths.ghost))
+    if r is None:
+        raise ApiError(404, "No Ghost Population results yet: run `python -m ooty_ghost run`, then `evaluate`")
+    return respond(request, r, model=S.GhostReport)
 
 
 # ---------------------------------------------------------------- inbox (read side, shared with overview)

@@ -156,13 +156,20 @@ def run_context(data: Path, media: list[dict], reference: list[dict] | None, reg
     try:
         existing = read_parquet(silver / "registry.parquet") if (silver / "registry.parquet").exists() else []
         registry, rrep = cx.build_registry(media, con, dem, iucn, endemics, reference, existing)
+        facts, near, given = cx.load_facts(data)
+        if facts:
+            registry = cx.apply_facts(registry, facts)
+            rrep |= cx.count_known(registry)
         write_parquet(silver / "registry.parquet", registry)
         rep = {"registry": rrep}
         if registry_only:
             return rep
-        sites, srep = cx.build_sites(media, dem)
+        sites, srep = cx.build_sites(media, dem, given=given)
+        for m in media:
+            has = m.get("lat") is not None and m.get("lon") is not None
+            m["elevation_m"] = cx.dem_lookup(dem, m["lat"], m["lon"]) if has else None
         write_parquet(silver / "sites.parquet", sites)
-        nearby = cx.build_nearby(registry, sites, con)
+        nearby = cx.build_nearby(registry, sites, con) + near
         write_parquet(silver / "nearby.parquet", nearby)
         scapes, screp = cx.build_soundscapes(media, sites)
         write_parquet(silver / "soundscapes.parquet", scapes)

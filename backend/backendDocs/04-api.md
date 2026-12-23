@@ -107,6 +107,7 @@ Returns `Page<ObservationSummary>` (summary columns only — never the JSON blob
 | `GET /api/trends?site&from&to` | DuckDB aggregations: richness by elevation band (250 m bands) × month; activity by hour × bucket; richness by elevation (100 m bins); weather vs detections (if organiser metadata has weather; else empty list); anomalies = observations with any ecology flag, top 50 by priority; IUCN counts of detected known species. Cached per filter |
 | `GET /api/data-health` | `gold/app/data_health.json` + live intake stages |
 | `GET /api/metrics` | `gold/ml/metrics.json` passed through (validated) |
+| `GET /api/ghost` | Ghost Population report from `gold/ghost/*.json` (`python -m ooty_ghost run`, then `evaluate`); 404 until built |
 
 ### Live analysis (`06` for the queue)
 | Endpoint | Behaviour |

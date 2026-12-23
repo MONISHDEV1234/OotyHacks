@@ -18,6 +18,9 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 | `make api` | `uvicorn api.main:app --reload --host 127.0.0.1 --port 8000` (dev, `OOTY_API_MODE` from config) |
 | `make api-fixtures` | Same with `OOTY_API_MODE=fixtures OOTY_MODELS=stub` |
 | `make pipeline` | `python -m ooty_data silver && python -m ooty_data gold` |
+| `python -m ooty_models archive` | Held-out photos and recordings of the region, with public facts on places and species → `data/manifests`, `data/bronze` (needs the network once) |
+| `python -m ooty_models export` | Results of the trained models → `data/gold/ml/`; run after `ooty_data silver`, before `ooty_data gold` |
+| `corepack pnpm run build:api` (in `frontend/web`) | The pages for the real API; start it with `OOTY_API_MODE=gold OOTY_MODELS=real` |
 | `make stub-export` | `python -m ooty_models_stub export` → fake `data/gold/ml/` |
 | `make rehearse` | `python -m ooty_data silver && python -m ooty_models_stub rehearse && python -m ooty_data gold`: the whole pipeline on A's real downloads with stub results (labels, not a model) |
 | `make health` | A's `python -m ooty_data verify` (when built) + `python -m api.demo`: gold manifest, media folder size, models, heroes and their media, snapshot freshness, Chromium (exit 1 on any ✘) |

@@ -1,0 +1,69 @@
+# What the dashboard shows from the three models (python -m ooty_models archive|export). Paths from repo root.
+seed: 2026
+user_agent: ooty-hacks-research/0.1
+workers: 4
+# The archive: photos and recordings that no model was trained or tuned on, from the Western Ghats and South India
+# (lat, lat, lon, lon). Camera-trap photos have no published position, so they are scored but cannot be placed.
+region: [8.0, 21.0, 72.5, 78.5]
+# Sites are districts: iNaturalist blurs the position of threatened animals by up to about 30 km, so nothing finer is true
+blurred_above_m: 1000
+gbif:
+  occurrence: https://api.gbif.org/v1/occurrence
+  species: https://api.gbif.org/v1/species
+elevation:
+  tiles: https://copernicus-dem-90m.s3.amazonaws.com   # Copernicus DEM GLO-90, about 5 MB per square degree
+  per_species: 200                    # points with a position known to 1 km, for the elevation range
+clusters:                             # groups of unfamiliar items; the settings are chosen on validation unknowns only
+  dims: [16, 32]
+  distance: [0.4, 0.5, 0.6, 0.7, 0.8]
+  smallest: 3
+thresholds:                           # the lines of frontend/frontendDocs/05: each model's own cut is placed on them
+  tau_noise: 0.6
+  tau_novel: 0.62
+  tau_conflict: 0.35
+  tau_uncertainty: 0.5
+  tau_margin: 0.1
+lambda: 0.5
+species:                              # key: [name shown, scientific name]; a class may be a genus
+  sambar: [Sambar, Rusa unicolor]
+  wild_boar: [Wild boar, Sus scrofa]
+  muntiacus: [Muntjac, Muntiacus]
+  asian_elephant: [Asian elephant, Elephas maximus]
+  tiger: [Tiger, Panthera tigris]
+  asian_palm_civet: [Asian palm civet, Paradoxurus hermaphroditus]
+  pig_tailed_macaque: [Pig-tailed macaque, Macaca nemestrina]
+  stump_tailed_macaque: [Stump-tailed macaque, Macaca arctoides]
+  masked_palm_civet: [Masked palm civet, Paguma larvata]
+  crab_eating_mongoose: [Crab-eating mongoose, Urva urva]
+  ferret_badger: [Ferret-badger, Melogale]
+  hog_badger: [Hog badger, Arctonyx collaris]
+  silver_pheasant: [Silver pheasant, Lophura nycthemera]
+  red_junglefowl: [Red junglefowl, Gallus gallus]
+  great_argus: [Great argus, Argusianus argus]
+  sun_bear: [Sun bear, Helarctos malayanus]
+  brush_tailed_porcupine: [Asiatic brush-tailed porcupine, Atherurus macrourus]
+  red_cheeked_squirrel: [Red-cheeked squirrel, Dremomys rufigenis]
+  malayan_tapir: [Malayan tapir, Tapirus indicus]
+  asiatic_golden_cat: [Asiatic golden cat, Catopuma temminckii]
+  nilgiri_tahr: [Nilgiri tahr, Nilgiritragus hylocrius]
+  nilgiri_langur: [Nilgiri langur, Semnopithecus johnii]
+  gaur: [Gaur, Bos gaurus]
+  bonnet_macaque: [Bonnet macaque, Macaca radiata]
+  indian_giant_squirrel: [Indian giant squirrel, Ratufa indica]
+  palm_squirrel: [Palm squirrel, Funambulus]
+  golden_jackal: [Golden jackal, Canis aureus]
+  asian_tree_squirrel: [Asian tree squirrel, Callosciurus]
+  asian_common_toad: [Asian common toad, Duttaphrynus melanostictus]
+  cricket_frog: [Cricket frog, Fejervarya]
+  asian_bullfrog: [Asian bullfrog, Hoplobatrachus]
+  whipping_frog: [Whipping frog, Polypedates]
+  green_tree_frog: [Asian green tree frog, Zhangixalus]
+  guenthers_frog: [Günther's frog, Sylvirana guentheri]
+  two_spotted_cricket: [Two-spotted cricket, Gryllus bimaculatus]
+  field_cricket: [Field cricket, Teleogryllus]
+  tree_cricket: [Tree cricket, Oecanthus]
+  mole_cricket: [Mole cricket, Gryllotalpa]
+  mecopoda_katydid: [Mecopoda katydid, Mecopoda]
+  black_cicada: [Black cicada, Cryptotympana]
+  minmin_cicada: [Min-min cicada, Hyalessa maculaticollis]
+  platypleura_cicada: [Platypleura cicada, Platypleura]

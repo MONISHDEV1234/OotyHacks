@@ -95,8 +95,8 @@ def build_gold(
     from ooty_data.gold.refine import apply_box_coverage, embedding_duplicates
 
     emb_dups, emb_cross = embedding_duplicates(ml, media, {mid for r in results for mid in r["media_ids"]} & set(media))
-    if emb_dups:
-        results = [r for r in results if not all(mid in emb_dups for mid in r["media_ids"])]
+    copies = {r["obs_id"] for r in results if all(mid in emb_dups for mid in r["media_ids"])}
+    results = [r for r in results if r["obs_id"] not in copies]
     write_json(
         data / "review" / "embedding_duplicates.json", [{"media_id": k, **v} for k, v in sorted(emb_dups.items())]
     )
@@ -194,7 +194,9 @@ def build_gold(
         boxes=boxes,
         regions=read_parquet(ml / "regions.parquet") if (ml / "regions.parquet").exists() else [],
         clusters=read_parquet(ml / "clusters.parquet") if (ml / "clusters.parquet").exists() else [],
-        map_points=read_parquet(ml / "map.parquet") if (ml / "map.parquet").exists() else [],
+        map_points=[p for p in read_parquet(ml / "map.parquet") if p["obs_id"] not in copies]
+        if (ml / "map.parquet").exists()
+        else [],
         anchors=read_json(ml / "anchors.json") if (ml / "anchors.json").exists() else [],
         soundscapes=soundscapes,
         soundscape_detections=read_parquet(ml / "soundscape_detections.parquet")

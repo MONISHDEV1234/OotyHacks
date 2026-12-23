@@ -1204,6 +1204,330 @@
     "title": "Fusion",
     "type": "object"
    },
+   "GhostCheck": {
+    "additionalProperties": false,
+    "properties": {
+     "loss_probability": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Loss Probability",
+      "type": "number"
+     },
+     "present_now_probability": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Present Now Probability",
+      "type": "number"
+     },
+     "species_id": {
+      "title": "Species Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "species_id",
+     "present_now_probability",
+     "loss_probability"
+    ],
+    "title": "GhostCheck",
+    "type": "object"
+   },
+   "GhostRegion": {
+    "additionalProperties": false,
+    "properties": {
+     "expected_losses_unlabelled_sites": {
+      "title": "Expected Losses Unlabelled Sites",
+      "type": "number"
+     },
+     "mean_site_value": {
+      "title": "Mean Site Value",
+      "type": "number"
+     },
+     "region": {
+      "title": "Region",
+      "type": "string"
+     }
+    },
+    "required": [
+     "region",
+     "mean_site_value",
+     "expected_losses_unlabelled_sites"
+    ],
+    "title": "GhostRegion",
+    "type": "object"
+   },
+   "GhostReport": {
+    "additionalProperties": false,
+    "properties": {
+     "budget": {
+      "title": "Budget",
+      "type": "integer"
+     },
+     "data_fixes": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Data Fixes",
+      "type": "object"
+     },
+     "made_at": {
+      "title": "Made At",
+      "type": "string"
+     },
+     "misleading_trends": {
+      "title": "Misleading Trends",
+      "type": "integer"
+     },
+     "periods": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Periods",
+      "type": "array"
+     },
+     "regions": {
+      "items": {
+       "$ref": "#/components/schemas/GhostRegion"
+      },
+      "title": "Regions",
+      "type": "array"
+     },
+     "score": {
+      "$ref": "#/components/schemas/GhostScore"
+     },
+     "site_changes": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Site Changes",
+      "type": "object"
+     },
+     "species": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "title": "Species",
+      "type": "object"
+     },
+     "spent": {
+      "title": "Spent",
+      "type": "integer"
+     },
+     "trends": {
+      "items": {
+       "$ref": "#/components/schemas/GhostTrend"
+      },
+      "title": "Trends",
+      "type": "array"
+     },
+     "visits": {
+      "items": {
+       "$ref": "#/components/schemas/GhostVisit"
+      },
+      "title": "Visits",
+      "type": "array"
+     }
+    },
+    "required": [
+     "species",
+     "periods",
+     "score",
+     "site_changes",
+     "misleading_trends",
+     "trends",
+     "budget",
+     "spent",
+     "visits",
+     "regions",
+     "data_fixes",
+     "made_at"
+    ],
+    "title": "GhostReport",
+    "type": "object"
+   },
+   "GhostScore": {
+    "additionalProperties": false,
+    "description": "Tested on labelled sites that were left out of the fit.",
+    "properties": {
+     "accuracy": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Accuracy",
+      "type": "number"
+     },
+     "accuracy_high": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Accuracy High",
+      "type": "number"
+     },
+     "accuracy_low": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Accuracy Low",
+      "type": "number"
+     },
+     "best_simple_rule": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Best Simple Rule",
+      "type": "number"
+     },
+     "labelled_sites": {
+      "title": "Labelled Sites",
+      "type": "integer"
+     },
+     "labels": {
+      "title": "Labels",
+      "type": "integer"
+     },
+     "losses_correct": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Losses Correct",
+      "type": "number"
+     },
+     "losses_found": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Losses Found",
+      "type": "number"
+     },
+     "real_losses": {
+      "title": "Real Losses",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "labels",
+     "labelled_sites",
+     "accuracy",
+     "accuracy_low",
+     "accuracy_high",
+     "best_simple_rule",
+     "real_losses",
+     "losses_found",
+     "losses_correct"
+    ],
+    "title": "GhostScore",
+    "type": "object"
+   },
+   "GhostTrend": {
+    "additionalProperties": false,
+    "properties": {
+     "change_high": {
+      "title": "Change High",
+      "type": "number"
+     },
+     "change_low": {
+      "title": "Change Low",
+      "type": "number"
+     },
+     "corrected_by_period": {
+      "items": {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "title": "Corrected By Period",
+      "type": "array"
+     },
+     "corrected_change": {
+      "title": "Corrected Change",
+      "type": "number"
+     },
+     "region": {
+      "title": "Region",
+      "type": "string"
+     },
+     "seen_by_period": {
+      "items": {
+       "maximum": 1.0,
+       "minimum": 0.0,
+       "type": "number"
+      },
+      "title": "Seen By Period",
+      "type": "array"
+     },
+     "seen_change": {
+      "title": "Seen Change",
+      "type": "number"
+     },
+     "seen_trend_misleading": {
+      "title": "Seen Trend Misleading",
+      "type": "boolean"
+     },
+     "sites": {
+      "title": "Sites",
+      "type": "integer"
+     },
+     "species_id": {
+      "title": "Species Id",
+      "type": "string"
+     },
+     "verdict": {
+      "enum": [
+       "decline",
+       "increase",
+       "no_clear_change"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     }
+    },
+    "required": [
+     "region",
+     "species_id",
+     "sites",
+     "seen_change",
+     "corrected_change",
+     "change_low",
+     "change_high",
+     "verdict",
+     "seen_trend_misleading",
+     "seen_by_period",
+     "corrected_by_period"
+    ],
+    "title": "GhostTrend",
+    "type": "object"
+   },
+   "GhostVisit": {
+    "additionalProperties": false,
+    "properties": {
+     "check_first": {
+      "items": {
+       "$ref": "#/components/schemas/GhostCheck"
+      },
+      "title": "Check First",
+      "type": "array"
+     },
+     "cost": {
+      "title": "Cost",
+      "type": "integer"
+     },
+     "region": {
+      "title": "Region",
+      "type": "string"
+     },
+     "site_id": {
+      "title": "Site Id",
+      "type": "string"
+     },
+     "value": {
+      "title": "Value",
+      "type": "number"
+     }
+    },
+    "required": [
+     "site_id",
+     "region",
+     "cost",
+     "value",
+     "check_first"
+    ],
+    "title": "GhostVisit",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -1738,6 +2062,17 @@
       "title": "P Noise",
       "type": "number"
      },
+     "sure": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sure"
+     },
      "true_bucket": {
       "anyOf": [
        {
@@ -2092,6 +2427,20 @@
       "title": "Lambda",
       "type": "number"
      },
+     "models": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/ModelCard"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Models"
+     },
      "open_set": {
       "$ref": "#/components/schemas/OpenSetMetrics"
      },
@@ -2221,6 +2570,86 @@
     "title": "ModalityPresence",
     "type": "object"
    },
+   "ModelCard": {
+    "additionalProperties": false,
+    "description": "One trained model in its own final test. Numbers are copied from the model's own metrics file.",
+    "properties": {
+     "id": {
+      "enum": [
+       "photo",
+       "audio",
+       "ghost"
+      ],
+      "title": "Id",
+      "type": "string"
+     },
+     "scores": {
+      "items": {
+       "$ref": "#/components/schemas/ModelScore"
+      },
+      "title": "Scores",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "scores"
+    ],
+    "title": "ModelCard",
+    "type": "object"
+   },
+   "ModelScore": {
+    "additionalProperties": false,
+    "properties": {
+     "high": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "High"
+     },
+     "key": {
+      "title": "Key",
+      "type": "string"
+     },
+     "low": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Low"
+     },
+     "n": {
+      "title": "N",
+      "type": "integer"
+     },
+     "value": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Value",
+      "type": "number"
+     }
+    },
+    "required": [
+     "key",
+     "value",
+     "n"
+    ],
+    "title": "ModelScore",
+    "type": "object"
+   },
    "NameFlag": {
     "additionalProperties": false,
     "properties": {
@@ -2304,6 +2733,17 @@
      "lat": {
       "title": "Lat",
       "type": "number"
+     },
+     "location_blur_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location Blur M"
      },
      "lon": {
       "title": "Lon",
@@ -2432,6 +2872,17 @@
      "id": {
       "title": "Id",
       "type": "string"
+     },
+     "location_blur_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Location Blur M"
      },
      "mini_spec_url": {
       "anyOf": [
@@ -4343,6 +4794,24 @@
      }
     },
     "summary": "Feedback"
+   }
+  },
+  "/api/ghost": {
+   "get": {
+    "operationId": "ghost_api_ghost_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GhostReport"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Ghost"
    }
   },
   "/api/health": {

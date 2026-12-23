@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 import yaml
+
 from ooty_audio import data
 
 CFG = yaml.safe_load((Path(__file__).parents[2] / "config" / "audio.yaml").read_text())

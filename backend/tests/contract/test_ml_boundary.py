@@ -1,7 +1,7 @@
 """backend/backendDocs/03 § 5: the same checks for the stub and (when installed) the real ooty_models."""
 
-import importlib.util
 import os
+from pathlib import Path
 
 import pytest
 
@@ -36,16 +36,19 @@ def test_stub_meets_the_contract(gold_ml, tmp_path, monkeypatch):
     assert detail["analyze rain"].startswith("noise/")  # the stub's documented file-name rule
 
 
-@pytest.mark.skipif(importlib.util.find_spec("ooty_models") is None, reason="real ooty_models not installed yet")
+ROOT = Path(__file__).parents[3]
+GOLD = Path(os.environ.get("OOTY_CONTRACT_GOLD_ML", ROOT / "data" / "gold" / "ml"))
+
+
+@pytest.mark.skipif(not (GOLD / "results.parquet").exists(), reason="no export of the real models on this machine")
 def test_real_models_meet_the_contract(tmp_path):
     import ooty_models as mod
 
-    gold = os.environ.get("OOTY_CONTRACT_GOLD_ML", "data/gold/ml")
     run_checks(
         mod.Models(),
         mod,
-        os.environ.get("OOTY_MODELS_DIR", "models"),
-        __import__("pathlib").Path(gold),
+        os.environ.get("OOTY_MODELS_DIR", str(ROOT / "models")),
+        GOLD,
         tmp_path / "work",
         device=os.environ.get("OOTY_DEVICE", "cuda"),
     )

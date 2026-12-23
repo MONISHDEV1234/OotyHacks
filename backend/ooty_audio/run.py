@@ -11,10 +11,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from ooty_data.io import write_json
 
 from ooty_audio import embed
 from ooty_audio.head import Bag, Head, is_group, measure, train, untrained
+from ooty_data.io import write_json
 
 
 def bag(cfg: dict, root: Path, name: str, m: pd.DataFrame) -> Bag:
