@@ -39,6 +39,7 @@ def make_settings(tmp: Path, n_obs: int = 120, render: bool = False, **kw):
             "ghost": tmp / "gold" / "ghost",
             "intake_status": tmp / "review" / "intake_stages.json",
             "cache": tmp / "cache",
+            "snapshot": tmp / "snapshot",
         },
         fixtures={"seed": 2026, "n_obs": n_obs, "render_media": render},
         **kw,

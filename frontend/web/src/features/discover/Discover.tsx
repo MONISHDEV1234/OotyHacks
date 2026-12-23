@@ -172,11 +172,11 @@ function ClusterCard({ c, i }: { c: Cluster; i: number }) {
   return (
     <Link to={`/discover/${c.id}`} data-story="cluster-card" className={`card rise block p-3.5 transition-colors hover:border-axis hover:bg-mist ${artefact ? 'bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,var(--color-hairline)_6px,var(--color-hairline)_7px)]' : ''}`} style={{ ['--i' as string]: i }}>
       <div className="flex items-center justify-between gap-2">
-        <p className="font-mono font-semibold">{c.id}</p>
+        <p className="truncate font-semibold">{c.taxonomy_placement ? `${c.taxonomy_placement.family}${c.taxonomy_placement.genus ? ` · ${c.taxonomy_placement.genus}?` : ''}` : t(artefact ? 'headline.noise' : 'discover.noPlacement')}</p>
         {artefact && <span className="chip">{t('discover.artefact')}?</span>}
         <PriorityPill score={c.priority.score} />
       </div>
-      <p className="truncate">{c.taxonomy_placement ? `${c.taxonomy_placement.family}${c.taxonomy_placement.genus ? ` · ${c.taxonomy_placement.genus}?` : ''}` : t(artefact ? 'headline.noise' : 'discover.noPlacement')}</p>
+      <p className="font-mono text-xs text-ink-2">{c.id}</p>
       <div className="mt-2 flex items-end justify-between gap-2">
         <p className="flex flex-wrap gap-1"><span className="chip">{t('discover.chipSize', { n: c.size })}</span><span className="chip">{t('discover.chipSites', { n: c.sites.length })}</span><span className="chip">{t('discover.chipNights', { n: c.nights })}</span></p>
         <Spark values={c.recurrence} />

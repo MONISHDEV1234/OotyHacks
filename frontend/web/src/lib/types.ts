@@ -114,7 +114,11 @@ export interface Metrics {
   ablations: { name: string; variant: string; metric: string; value: number }[];
   thresholds: Thresholds; lambda: number;
   item_scores: { id: string; novelty: number; is_unknown: boolean; is_noise: boolean; p_noise: number; sure?: boolean; true_bucket?: Bucket }[];
-  models?: { id: 'photo' | 'audio' | 'ghost'; scores: { key: string; value: number; low?: number; high?: number; n: number }[] }[];
+  models?: {
+    id: 'photo' | 'audio' | 'ghost';
+    scores: { key: string; value: number; low?: number; high?: number; n: number }[];
+    made_by?: { at: string; git_commit: string | null; git_dirty?: boolean | null; config_sha256: string; seed: number } | null;
+  }[];
 }
 export interface GhostTrend {
   region: string; species_id: string; sites: number; seen_change: number; corrected_change: number; change_low: number; change_high: number;

@@ -1,8 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { api } from './api';
+import type { ObservationSummary, Page } from './types';
 
 export const useApi = <T,>(path: string, enabled = true) => useQuery({ queryKey: [path], queryFn: () => api.get<T>(path), enabled });
+
+/** Every observation summary, page by page (the landing page and the overview share one cached copy). */
+export function useAllObservations() {
+  return useQuery({
+    queryKey: ['all-observations'],
+    queryFn: async () => {
+      const out: ObservationSummary[] = [];
+      for (let cursor: string | null = ''; cursor !== null;) {
+        const page: Page<ObservationSummary> = await api.get(`/observations?limit=200${cursor && `&cursor=${cursor}`}`);
+        out.push(...page.items);
+        cursor = page.next_cursor;
+      }
+      return out;
+    },
+  });
+}
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

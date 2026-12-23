@@ -5,7 +5,8 @@ export PYTHONPATH := $(CURDIR)/backend
 PYTEST = $(PY) -m pytest -c backend/pyproject.toml
 
 .PHONY: api api-fixtures demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse \
-        doctor metadata names splits audio noise images registry priors smartwilds weights adaption checks data-health ml-test ml-lint
+        doctor metadata names splits audio noise images registry priors smartwilds weights adaption checks data-health ml-test ml-lint \
+        train eval
 
 api:            ## dev server, mode from backend/config/api.yaml
 	$(PY) -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000 --workers 1
@@ -41,7 +42,7 @@ rehearse:       ## whole pipeline on the real downloads with stub results (label
 
 snapshot:         ## offline copy of the dashboard in frontend/web/dist-offline: saved results, no API or models
 	cd frontend/web && corepack pnpm run build:offline
-	$(PY) -m api.export_snapshot --out frontend/web/dist-offline/snapshot
+	$(PY) -m api.export_snapshot
 
 health:         ## backend checklist (gold, media, models, heroes, snapshot); A's `ooty_data verify` once it exists
 	@$(PY) -m ooty_data verify 2>/dev/null || echo "(ooty_data verify: extraction checks not built yet, owner A)"
@@ -49,6 +50,22 @@ health:         ## backend checklist (gold, media, models, heroes, snapshot); A'
 
 demo-check:     ## the demo checklist with real models, without serving
 	$(PY) -m api.demo --models real
+
+# --- served models (RULES § 7.3); the GPU laptop, with the downloads in data/ ---
+# train makes every choice on val; eval makes none, so running it again gives the same numbers.
+
+train:          ## fit the photo and sound heads (choices on val only), then the Ghost Population run
+	$(PY) -m ooty_photo fit
+	$(PY) -m ooty_audio fit
+	$(PY) -m ooty_ghost run
+
+eval:           ## score each served model on its held-out set, then export → data/gold/ml/metrics.json
+	@test -f data/photo/head.npz -a -f data/audio/head.npz || { echo "no trained heads in data/: run make train first"; exit 1; }
+	@git diff --quiet HEAD -- 2>/dev/null || echo "note: tracked files differ from HEAD; the records will say git_dirty: true"
+	$(PY) -m ooty_photo evaluate
+	$(PY) -m ooty_audio evaluate
+	$(PY) -m ooty_ghost evaluate
+	$(PY) -m ooty_models export
 
 # --- data extraction + ML (our side; packages under backend/, run from the repo root) ---
 

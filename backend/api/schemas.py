@@ -506,11 +506,22 @@ class ModelScore(Model):
     n: int
 
 
+class MadeBy(Model):
+    """The run that wrote a model card's numbers (the `record` in the model's own metrics file)."""
+
+    at: str
+    git_commit: str | None
+    git_dirty: bool | None = None  # tracked files differed from git_commit; None = not recorded
+    config_sha256: str
+    seed: int
+
+
 class ModelCard(Model):
     """One trained model in its own final test. Numbers are copied from the model's own metrics file."""
 
     id: Literal["photo", "audio", "ghost"]
     scores: list[ModelScore]
+    made_by: MadeBy | None = None
 
 
 class Metrics(Model):

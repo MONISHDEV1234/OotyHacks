@@ -232,7 +232,9 @@ def _git_commit() -> str | None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m api.export_snapshot")
-    ap.add_argument("--out", type=Path, default=Path("frontend/web/dist-offline/snapshot"))
+    ap.add_argument(
+        "--out", type=Path, default=None, help="default: paths.snapshot (frontend/web/dist-offline/snapshot)"
+    )
     ap.add_argument("--media", choices=["subset", "all"], default="subset")
     ap.add_argument("--max-obs", type=int, default=2000)
     ap.add_argument("--mode", choices=["gold", "fixtures"], default="gold")
@@ -246,16 +248,17 @@ def main(argv: list[str] | None = None) -> int:
     from api.settings import load_settings
 
     s = load_settings(api_mode=a.mode, models="stub")
+    out = a.out or s.path(s.paths.snapshot)
     t = time.perf_counter()
     with TestClient(create_app(s)) as c:
         try:
-            m = export_snapshot(c, a.out, media_dir(s), load_demo(a.demo), a.media, a.max_obs, a.pdf)
+            m = export_snapshot(c, out, media_dir(s), load_demo(a.demo), a.media, a.max_obs, a.pdf)
         except SnapshotError as e:
             print(f"snapshot FAILED: {e}", file=sys.stderr)
             return 1
     print(
         f"snapshot ok: {m['files']} files, {m['bytes'] / 2**20:.1f} MB, gold {m['gold_version']}, "
-        f"{time.perf_counter() - t:.1f} s → {a.out}"
+        f"{time.perf_counter() - t:.1f} s → {out}"
     )
     return 0
 
