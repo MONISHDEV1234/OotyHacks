@@ -68,8 +68,8 @@ export const handlers = [
   http.get('/api/ghost', () => HttpResponse.json(db.ghost)),
   http.get('/api/metrics', () => HttpResponse.json(db.metrics)),
   http.post('/api/analyze', async ({ request }) => {
-    const file = (await request.formData()).get('file') as File | null;
-    const name = file?.name ?? '';
+    const sent = (await request.formData()).getAll('file') as File[];
+    const name = sent.length === 1 ? sent[0]!.name : '';
     const id = /rain/.test(name) ? db.observations.find((o) => o.fusion.bucket === 'noise' && o.audio)!.id
       : /\.(jpe?g|png|svg)$/i.test(name) ? db.observations.find((o) => o.image && !o.audio && o.fusion.bucket !== 'noise')!.id : HERO_OBS;
     const job = `job_${++jobs}`;

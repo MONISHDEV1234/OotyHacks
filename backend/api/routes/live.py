@@ -55,7 +55,7 @@ def _busy() -> ApiError:
 )
 async def analyze(
     request: Request,
-    file: Annotated[UploadFile, File()],
+    file: Annotated[list[UploadFile], File(description="One recording, one photo, or one of each")],
     site_id: Annotated[str | None, Form()] = None,
     lat: Annotated[float | None, Form()] = None,
     lon: Annotated[float | None, Form()] = None,
@@ -75,49 +75,55 @@ async def analyze(
     if site_id and not any(s["id"] == site_id for s in store(request).sites()):
         raise ApiError(422, f"Unknown site_id {site_id}")
 
+    if len(file) > 2:
+        raise ApiError(422, "Send one recording, one photo, or one of each")
+
     job_dir = cfg.path(cfg.paths.uploads) / f"up_{uuid.uuid4().hex[:12]}"
     job_dir.mkdir(parents=True, exist_ok=True)
     try:
-        head = await file.read(16)
-        kind = sniff(head)
-        if kind is None:
-            raise ApiError(415, "Unsupported file: send WAV, OGG, FLAC or MP3 audio, or a JPEG or PNG image")
-        modality, ext = kind
-        dest = job_dir / f"input.{ext}"
-        max_bytes = (lim.upload_mb if modality == "audio" else lim.image_max_mb) * 2**20
-        size = len(head)
-        with dest.open("wb") as out:
-            out.write(head)
-            while chunk := await file.read(1 << 20):
-                size += len(chunk)
-                if size > max_bytes:
-                    raise ApiError(413, f"File is larger than {max_bytes // 2**20} MB")
-                out.write(chunk)
-        _check_content(dest, modality, lim)
+        files = [await _store(f, job_dir, lim) for f in file]
+        if len({f["modality"] for f in files}) < len(files):
+            raise ApiError(422, "Two files must be one recording and one photo")
     except Exception:
         shutil.rmtree(job_dir, ignore_errors=True)
         raise
 
-    st = state(request)
-    obs_id = st.next_live_id()
-    media_id = f"{'aud' if modality == 'audio' else 'img'}_live_{uuid.uuid4().hex[:8]}"
-    params = {
-        "path": str(dest),
-        "modality": modality,
-        "obs_id": obs_id,
-        "media_id": media_id,
-        "original_name": re.sub(r"[^\w.\-]", "_", (file.filename or ""))[:80],
-        "site_id": site_id,
-        "lat": lat,
-        "lon": lon,
-        "recorded_at": recorded_at,
-    }
+    files.sort(key=lambda f: f["modality"])  # audio first: the order the fusion rules use
+    obs_id = state(request).next_live_id()
+    params = {"files": files, "obs_id": obs_id, "site_id": site_id, "lat": lat, "lon": lon, "recorded_at": recorded_at}
     try:
         job_id, pos = jobs(request).submit("analyze", params)
     except Busy as e:
         shutil.rmtree(job_dir, ignore_errors=True)
         raise _busy() from e
     return respond(request, {"job": job_id, "position": pos}, status=202, model=S.JobAccepted)
+
+
+async def _store(file: UploadFile, job_dir: Path, lim) -> dict:
+    """Check one uploaded file and write it to the job's folder."""
+    head = await file.read(16)
+    kind = sniff(head)
+    if kind is None:
+        raise ApiError(415, "Unsupported file: send WAV, OGG, FLAC or MP3 audio, or a JPEG or PNG image")
+    modality, ext = kind
+    name = uuid.uuid4().hex[:8]
+    dest = job_dir / f"{modality}_{name}.{ext}"
+    max_bytes = (lim.upload_mb if modality == "audio" else lim.image_max_mb) * 2**20
+    size = len(head)
+    with dest.open("wb") as out:
+        out.write(head)
+        while chunk := await file.read(1 << 20):
+            size += len(chunk)
+            if size > max_bytes:
+                raise ApiError(413, f"File is larger than {max_bytes // 2**20} MB")
+            out.write(chunk)
+    _check_content(dest, modality, lim)
+    return {
+        "path": str(dest),
+        "modality": modality,
+        "media_id": f"{'aud' if modality == 'audio' else 'img'}_live_{name}",
+        "original_name": re.sub(r"[^\w.\-]", "_", (file.filename or ""))[:80],
+    }
 
 
 def _check_content(path: Path, modality: str, lim) -> None:

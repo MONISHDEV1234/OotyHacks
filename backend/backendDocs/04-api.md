@@ -112,7 +112,7 @@ Returns `Page<ObservationSummary>` (summary columns only — never the JSON blob
 ### Live analysis (`06` for the queue)
 | Endpoint | Behaviour |
 |---|---|
-| `POST /api/analyze` | `multipart/form-data`: `file` + optional `site_id, lat, lon, recorded_at`. Validates (§ 06.3), stores to `data/uploads/<job>/`, enqueues `analyze`, returns `202 {job, position}`. 413/415/422 on bad input, 429 if the queue holds ≥ 5 jobs, 503 if models not ready |
+| `POST /api/analyze` | `multipart/form-data`: `file` (one recording, one photo, or one of each: two files of the same moment are judged together by the fusion rules) + optional `site_id, lat, lon, recorded_at`. Validates (§ 06.3), stores to `data/uploads/<job>/`, enqueues `analyze`, returns `202 {job, position}`. 413/415/422 on bad input, 429 if the queue holds ≥ 5 jobs, 503 if models not ready |
 | `GET /api/analyze/{job}/events` | SSE (`06` § 4). Replays past events of the job first, so reconnects never miss stages |
 | `GET /api/jobs/{job}` | `{job, kind, status, position, created_at, started_at, finished_at, error?, result_ref?}` |
 | `DELETE /api/jobs/{job}` | Cancel if queued; running jobs are cancelled at the next stage boundary |
