@@ -116,3 +116,14 @@ def test_resolve_device_respects_request():
     assert dev in ("cpu", "cuda")
     with pytest.raises(ValueError):
         resolve_device("tpu")
+
+
+def test_perch_agreement_gate():
+    from ooty_ml.perch_check import perch_agrees
+
+    mp = {"green_frog": [2], "uncovered": []}
+    logits = np.array([[9.0, 8.0, 1.0, 0.0, 7.0],   # window 1: birds on top, frog 4th
+                       [9.0, 0.0, 8.5, 0.0, 0.0]])  # window 2: frog 2nd
+    assert perch_agrees("green_frog", logits, mp, top_k=3)
+    assert not perch_agrees("green_frog", logits[:1], mp, top_k=3)  # only bird-dominated window
+    assert perch_agrees("uncovered", logits[:1], mp, top_k=1)  # species Perch lacks is not gated

@@ -155,6 +155,7 @@ pydub==0.25.1
 pygments==2.21.0
 pynndescent==0.8.1
 pyparsing==3.3.4
+pyshp==3.2.0
 pytest==9.2.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4

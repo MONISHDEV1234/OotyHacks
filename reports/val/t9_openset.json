@@ -4,6 +4,8 @@
     "threshold_score_type": "energy",
     "tau_known": 7.546087,
     "tau_unknown": 7.546087,
+    "perch_agreement_top_k": 3,
+    "perch_agreement_rule": "known only if a 5 s window's Perch 2 top-k contains the species (val: known right-and-known 0.800 -> 0.789, unknown flagged 0.810 -> 0.834)",
     "threshold_rule": "val grid search, balanced accuracy with ambiguous = half credit",
     "val_bucket_objective": 0.8326,
     "candidates": {
@@ -39,6 +41,8 @@
     "tau_known": -1.21914,
     "tau_unknown": -1.21914,
     "selection_rule": "highest leave-species-out AUROC on val (5 folds of held-out known species)",
+    "min_known_prob": 0.6,
+    "min_known_prob_rule": "known also needs calibrated prob >= this (strictest value costing <= 0.2 pt on val)",
     "threshold_rule": "leave-species-out OOF grid search, balanced accuracy with ambiguous = half credit",
     "val_bucket_objective": 0.8252,
     "candidates": {

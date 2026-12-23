@@ -51,7 +51,7 @@ def run_bench(cfg: MLConfig, *, n_images: int = 60, n_audio: int = 20, devices=(
             if torch.cuda.is_available():
                 torch.cuda.reset_peak_memory_stats()
             t0 = time.perf_counter()
-            df = predict_path(cfg, src, Path(td) / f"{dev}.parquet", device=dev)
+            df = predict_path(cfg, src, Path(td) / f"{dev}.parquet", device=dev, cache=False)
             dt = time.perf_counter() - t0
             preds[dev] = df.set_index("observation_id")
             img = df[df.modality == "image"]

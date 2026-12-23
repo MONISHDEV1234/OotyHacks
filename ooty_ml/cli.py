@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import json
 from pathlib import Path
 from typing import Sequence
@@ -10,7 +11,9 @@ from typing import Sequence
 from ooty_ml.config import load_ml_config
 from ooty_ml.evaluate import evaluate_split
 from ooty_ml.evaluate_predict import evaluate_via_predict
+from ooty_ml.groups import train_group_heads
 from ooty_ml.intake import run_intake
+from ooty_ml.lookalikes import build_lookalike_bank
 from ooty_ml.predict import predict_path
 from ooty_ml.stage_b import run_stage_b
 from ooty_ml.t0_t1 import run_t0, run_t1
@@ -24,6 +27,19 @@ from ooty_ml.t11_fusion import run_t11_fusion
 from ooty_ml.t12_taxonomy import run_t12_taxonomy
 from ooty_ml.t13_t14_discovery import run_t13_discovery, run_t14_discovery_loop_demo
 from ooty_ml.t17_export import run_t17_export
+
+
+def _build_context(cfg):
+    from ooty_ml.crosscheck import save_context
+    from ooty_ml.predict import _build_species_taxonomy_lookup
+
+    return {"context_dir": str(save_context(cfg, _build_species_taxonomy_lookup(cfg)[0]))}
+
+
+def _context_data(cfg):
+    from ooty_ml.context_data import run_context_data
+
+    return run_context_data(cfg)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -51,6 +67,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         ("t13", "Discovery clustering (GCD vs HDBSCAN) + emb-explorer export"),
         ("t14", "Discovery Loop few-shot demo"),
         ("t17", "Export models/registry.json"),
+        ("groups", "Train the animal-group heads (tree step 2; thresholds stay in groups/params.json)"),
+        ("lookalikes", "Embed the look-alike photos (bronze/lookalikes) into openset/image_lookalike_bank"),
+        ("context-data", "Download GBIF wild records + RESOLVE ecoregions for the context checks (online, once)"),
+        ("context", "Build the season / place / habitat context model (cross-check step 3)"),
         ("stage-b", "Run Stage B keep-if-better upgrades and write ablation.md"),
         ("run-stage-a", "Run T2-ab through T14 and T17 (never T15)"),
     ):
@@ -61,6 +81,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_pred.add_argument("--out", required=True)
     p_pred.add_argument("--meta", default=None)
     p_pred.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
+    p_pred.add_argument("--model-dir", default=None, help="use an adapted model folder from `intake`")
+    p_pred.add_argument("--no-cache", action="store_true", help="do not read or write the feature cache")
+    p_pred.add_argument("--early-stop", type=float, default=None,
+                        help="stop encoding long audio once a Perch-confirmed known reaches this probability")
+    p_pred.add_argument("--batch-size", type=int, default=32, help="images per BioCLIP batch")
 
     p_bench = sub.add_parser("bench", help="Time predict on a val sample on each device; check CPU/GPU agreement")
     p_bench.add_argument("--n-images", type=int, default=60)
@@ -76,9 +101,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="Copy the split's files under random names, run predict, and score that output (the T15 path)",
     )
+    p_eval.add_argument("--no-cache", action="store_true", help="via-predict: do not use the feature cache")
+    p_eval.add_argument("--early-stop", type=float, default=None, help="via-predict: audio early stop probability")
 
-    p_in = sub.add_parser("intake", help="Organiser data intake, overlap check, B1/B2 adapt")
-    p_in.add_argument("--input", required=True)
+    p_in = sub.add_parser("intake", help="New dataset: overlap check, zero-shot (B1), adapt (B2), held-out B1 vs B2")
+    p_in.add_argument("--input", required=True, help="folder with audio/images and a labels CSV")
+    p_in.add_argument("--out", default=None, help="default reports/intake")
+    p_in.add_argument("--adapt-frac", type=float, default=0.25)
+    p_in.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
 
     p_gh = sub.add_parser("ghost", help="PS2 Ghost Population: bias-corrected occupancy, trends, field verification")
     p_gh.add_argument("--data", required=True, help="folder with the six Ghost Population CSVs")
@@ -136,6 +166,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         "t12": run_t12_taxonomy,
         "t13": run_t13_discovery,
         "t14": run_t14_discovery_loop_demo,
+        "groups": train_group_heads,
+        "context": _build_context,
+        "context-data": _context_data,
+        "lookalikes": build_lookalike_bank,
         "t17": run_t17_export,
         "stage-b": run_stage_b,
     }
@@ -156,19 +190,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(summary, indent=2))
         return 0
     if args.cmd == "predict":
+        if args.model_dir:
+            cfg = dataclasses.replace(cfg, ml_models_dir=Path(args.model_dir))
         df = predict_path(cfg, Path(args.input), Path(args.out), meta_csv=Path(args.meta) if args.meta else None,
-                          device=args.device)
+                          device=args.device, cache=not args.no_cache, early_stop=args.early_stop,
+                          batch_size=args.batch_size)
         print(f"Wrote {len(df)} predictions to {args.out}")
         return 0
     if args.cmd == "evaluate":
         if args.via_predict:
-            rep = evaluate_via_predict(cfg, split=args.split, out_dir=Path(args.out))
+            rep = evaluate_via_predict(cfg, split=args.split, out_dir=Path(args.out),
+                                       cache=not args.no_cache, early_stop=args.early_stop)
         else:
             rep = evaluate_split(cfg, split=args.split, out_dir=Path(args.out))
         print(json.dumps(rep, indent=2))
         return 0
     if args.cmd == "intake":
-        rep = run_intake(cfg, Path(args.input))
+        rep = run_intake(cfg, Path(args.input), out_dir=Path(args.out) if args.out else None,
+                         adapt_frac=args.adapt_frac, device=args.device)
         print(json.dumps(rep, indent=2))
         return 0
     return 1
