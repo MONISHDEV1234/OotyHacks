@@ -24,11 +24,11 @@ __pycache__/
 node_modules/
 dist/
 build/
-!ooty_data/build/
+!backend/ooty_data/build/
 coverage/
 playwright-report/
 test-results/
-web/shots/
+frontend/web/shots/
 # logs, OS and editor files
 *.log
 .DS_Store
@@ -39,5 +39,11 @@ Thumbs.db
 .claude/
 *.local.*
 
+# local progress logbook (RULES.md § 0.1): never pushed, anywhere in the repo
+progress.md
+
 # documents shared outside git
 *.pdf
+
+# generated snapshot (contains dataset media: never commit)
+frontend/web/public/snapshot/

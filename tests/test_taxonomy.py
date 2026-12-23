@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pandas as pd
-
 from ooty_data.build.taxonomy import TAXONOMY_COLUMNS, enrich_dataframe_taxonomy, sort_taxonomic
 
 

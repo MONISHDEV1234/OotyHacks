@@ -1,0 +1,292 @@
+"""Demo mode (backend/backendDocs/07 § 4): with OOTY_DEMO=1 the API prepares the stage path after the models are warm.
+
+1. checks: gold data (not fixtures), models ready, hero observations exist with their media on disk,
+   Chromium for PDFs, snapshot built from this gold version, upload samples present, retrain off
+2. pre-runs the rehearsed Discovery probe once (warms the ML caches)
+3. pre-computes one-at-a-time robustness sweeps for each hero (cached in SQLite, so the live click is ≤ 50 ms)
+4. prints a ready checklist and writes it to data/cache/demo_ready.json (+ the log)
+
+`python -m api.demo` runs the same checks in-process and exits 1 if any check fails (make health / make demo-check).
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import shutil
+import threading
+import time
+from pathlib import Path
+
+import yaml
+
+from api import schemas as S
+
+log = logging.getLogger("ooty.demo")
+OK, WARN, FAIL = "ok", "warn", "fail"
+MARK = {OK: "✔", WARN: "!", FAIL: "✘"}
+
+
+def load_demo(path: Path) -> dict:
+    return (yaml.safe_load(path.read_text()) or {}) if path.exists() else {}
+
+
+def _media_urls(obj, out: list) -> None:
+    if isinstance(obj, str) and obj.startswith("/media/"):
+        out.append(obj)
+    elif isinstance(obj, dict):
+        for v in obj.values():
+            _media_urls(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _media_urls(v, out)
+
+
+def sweep_requests(obs_id: str, grid: dict) -> list[dict]:
+    """One axis at a time (the UI's sliders move one at a time): baseline, each SNR, each blur, each drop."""
+    reqs = [{"obs_id": obs_id}]
+    reqs += [{"obs_id": obs_id, "snr_db": v} for v in grid.get("snr_db", [])]
+    reqs += [{"obs_id": obs_id, "blur_sigma": v} for v in grid.get("blur_sigma", []) if v]
+    reqs += [{"obs_id": obs_id, "drop": list(d)} for d in grid.get("drop", []) if d]
+    out, seen = [], set()
+    for r in reqs:
+        m = S.RobustnessRequest.model_validate(r).model_dump(mode="json", exclude_none=True)
+        k = json.dumps(m, sort_keys=True)
+        if k not in seen:
+            seen.add(k)
+            out.append(m)
+    return out
+
+
+class DemoPrep:
+    def __init__(self, app, demo: dict, wait_models_s: float = 120.0, job_timeout_s: float = 90.0):
+        self.app, self.demo = app, demo
+        self.wait_models_s, self.job_timeout_s = wait_models_s, job_timeout_s
+        self.checks: list[dict] = []
+        self.done = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="demo-prep", daemon=True)
+
+    def start(self) -> None:
+        self._thread.start()
+
+    def add(self, name: str, status: str, detail: str = "") -> None:
+        self.checks.append({"check": name, "status": status, "detail": detail})
+        (log.error if status == FAIL else log.warning if status == WARN else log.info)(
+            f"demo check: {name}: {status} {detail}"
+        )
+
+    @property
+    def ready(self) -> bool:
+        return self.done.is_set() and not any(c["status"] == FAIL for c in self.checks)
+
+    # ---------------------------------------------------------------- jobs
+    def _wait_job(self, job_id: str) -> str:
+        st = self.app.state.app_state
+        end = time.monotonic() + self.job_timeout_s
+        while time.monotonic() < end:
+            j = st.job(job_id)
+            if j and j["status"] in ("done", "error", "cancelled", "timeout"):
+                return j["status"]
+            time.sleep(0.1)
+        return "timeout"
+
+    def _submit(self, kind: str, payload: dict) -> str:
+        from api.jobs import Busy
+
+        while True:
+            try:
+                return self.app.state.jobs.submit(kind, payload)[0]
+            except Busy:
+                time.sleep(0.5)  # a live user job is queued: wait, never crowd it out
+
+    # ---------------------------------------------------------------- run
+    def _run(self) -> None:
+        try:
+            self._checks()
+        except Exception as e:  # noqa: BLE001
+            self.add("demo preparation", FAIL, f"{type(e).__name__}: {e}")
+        finally:
+            self._write()
+            self.done.set()
+
+    def _checks(self) -> None:
+        app, s = self.app, self.app.state.settings
+        st = app.state.store
+        runner = app.state.jobs
+
+        self.add(
+            "data",
+            OK if st.kind == "gold" else WARN,
+            f"gold {st.version()}" if st.kind == "gold" else "fixtures (mock data): run the gold build first",
+        )
+        man = s.path(s.paths.gold_app) / "manifest.json"
+        if st.kind == "gold" and man.exists():
+            m = json.loads(man.read_text())
+            self.add(
+                "gold manifest", OK, f"split {m.get('split_hash')}, rows {m.get('row_counts', {}).get('observations')}"
+            )
+        media = s.path(s.paths.media if st.kind == "gold" else s.paths.fixtures_media)
+        size = sum(f.stat().st_size for f in media.rglob("*") if f.is_file()) if media.exists() else 0
+        self.add("media folder", OK if size else WARN, f"{size / 2**20:.0f} MB in {media}")
+
+        end = time.monotonic() + self.wait_models_s
+        while not runner.models_ready and time.monotonic() < end and not runner.models_error:
+            time.sleep(0.2)
+        models_ok = runner.models_ready
+        if models_ok:
+            self.add(
+                "models",
+                OK if s.models == "real" else WARN,
+                "real ooty_models warm" if s.models == "real" else "stub models: live analysis is simulated",
+            )
+        else:
+            self.add("models", FAIL, runner.models_error or f"not ready after {self.wait_models_s:.0f} s")
+
+        heroes = list(self.demo.get("hero_observations") or [])
+        if not heroes:
+            self.add("hero observations", WARN, "none in backend/config/demo.yaml (pick them at H17)")
+        for oid in heroes:
+            obs = st.get_observation(oid)
+            if obs is None:
+                self.add(f"hero {oid}", FAIL, "not in the gold data")
+                continue
+            urls: list[str] = []
+            _media_urls(obs, urls)
+            missing = [u for u in urls if not (media / u.removeprefix("/media/")).is_file()]
+            self.add(
+                f"hero {oid}",
+                FAIL if missing else OK,
+                f"{len(missing)} media file(s) missing" if missing else f"{obs['fusion']['bucket']}, {len(urls)} media",
+            )
+
+        rp = self.demo.get("rehearsed_probe") or {}
+        pos = [p for p in rp.get("positive_ids") or [] if p]
+        if not pos:
+            self.add("rehearsed probe", WARN, "not configured")
+        elif not models_ok:
+            self.add("rehearsed probe", FAIL, "models not ready")
+        elif len(pos) < 3 or any(not st.exists(p) for p in pos):
+            self.add("rehearsed probe", FAIL, "needs ≥ 3 positive ids that exist in gold")
+        else:
+            import uuid
+
+            pid = f"prb_demo_{uuid.uuid4().hex[:6]}"
+            app.state.app_state.add_probe(
+                {"probe_id": pid, "name": rp.get("name") or "rehearsed", "positives": pos, "negatives": []},
+                status="queued",
+            )
+            t = time.perf_counter()
+            status = self._wait_job(
+                self._submit(
+                    "discovery",
+                    {"probe_id": pid, "name": rp.get("name") or "rehearsed", "positive_ids": pos, "negative_ids": []},
+                )
+            )
+            n = len(app.state.app_state.detections(pid))
+            self.add(
+                "rehearsed probe",
+                OK if status == "done" else FAIL,
+                f"{status} in {time.perf_counter() - t:.1f} s, {n} detections ({pid})",
+            )
+
+        grid = self.demo.get("robustness_grid") or {}
+        if heroes and grid and models_ok:
+            from api.state import robustness_key
+
+            total = cached = failed = 0
+            t = time.perf_counter()
+            for oid in heroes:
+                if not st.exists(oid):
+                    continue
+                for req in sweep_requests(oid, grid):
+                    total += 1
+                    if app.state.app_state.robustness_by_key(robustness_key(st.version(), req)):
+                        cached += 1
+                        continue
+                    import uuid
+
+                    status = self._wait_job(
+                        self._submit("robustness", {"request": req, "result_id": f"rob_demo_{uuid.uuid4().hex[:8]}"})
+                    )
+                    if status == "done":
+                        cached += 1
+                    else:
+                        failed += 1
+            self.add(
+                "robustness sweeps",
+                OK if not failed else FAIL,
+                f"{cached}/{total} cached ({time.perf_counter() - t:.1f} s)",
+            )
+
+        chromium = shutil.which(s.chromium) or (s.chromium if Path(s.chromium).is_file() else None)
+        self.add(
+            "dossier PDF",
+            OK if chromium else WARN,
+            chromium or "Chromium not found: dossiers open as HTML (print from the browser)",
+        )
+        snap = s.root / "web" / "public" / "snapshot" / "manifest.json"
+        if not snap.exists():
+            self.add("snapshot", WARN, "not built: run make snapshot (offline fallback)")
+        else:
+            sv = json.loads(snap.read_text()).get("gold_version")
+            self.add(
+                "snapshot",
+                OK if sv == st.version() else WARN,
+                "matches this gold" if sv == st.version() else f"built from {sv}, gold is now {st.version()}",
+            )
+        samples = [Path(p) for p in self.demo.get("upload_samples") or []]
+        missing = [str(p) for p in samples if not (p if p.is_absolute() else s.root / p).is_file()]
+        if samples:
+            self.add(
+                "upload samples", FAIL if missing else OK, f"missing: {missing}" if missing else f"{len(samples)} files"
+            )
+        self.add(
+            "background retrain",
+            OK if not s.retrain_enabled else WARN,
+            "off" if not s.retrain_enabled else "ON: a feedback burst could queue a 60 s retrain during the demo",
+        )
+
+    def _write(self) -> None:
+        s = self.app.state.settings
+        out = s.path(s.paths.cache) / "demo_ready.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        body = {
+            "ready": not any(c["status"] == FAIL for c in self.checks),
+            "checks": self.checks,
+            "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        }
+        out.write_text(json.dumps(body, indent=1, ensure_ascii=False))
+        print(self.report(), flush=True)
+
+    def report(self) -> str:
+        lines = ["", "── demo checklist " + "─" * 42]
+        lines += [f" {MARK[c['status']]} {c['check']:<22} {c['detail']}" for c in self.checks]
+        lines.append(" READY" if not any(c["status"] == FAIL for c in self.checks) else " NOT READY: fix the ✘ lines")
+        return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(prog="python -m api.demo", description="Run the demo checklist and exit.")
+    ap.add_argument("--demo", type=Path, default=Path("backend/config/demo.yaml"))
+    ap.add_argument("--models", choices=["stub", "real"], default=None)
+    a = ap.parse_args(argv)
+
+    from fastapi.testclient import TestClient
+
+    from api.main import create_app
+    from api.settings import load_settings
+
+    over = {"demo": True, "demo_config": a.demo}
+    if a.models:
+        over["models"] = a.models
+    s = load_settings(**over)
+    with TestClient(create_app(s)) as c:
+        prep = c.app.state.demo_prep
+        prep.done.wait(600)
+        return 0 if prep.ready else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

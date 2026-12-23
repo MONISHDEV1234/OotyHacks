@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+{% if base_href %}<base href="{{ base_href }}">{% endif %}
+<title>{{ L.title }} · {{ item_id }}</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  :root { --ink:#1d2321; --muted:#5b6662; --line:#d9dedb; --known:#2f7d4f; --unf:#7a4fb3; --amb:#b0761a; --noise:#6b7280; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.45 system-ui, "Noto Sans", "Noto Sans Tamil", sans-serif; color: var(--ink); margin: 0; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 6px; margin-bottom: 12px; }
+  h1 { font-size: 16pt; margin: 0; } h2 { font-size: 11.5pt; margin: 14px 0 6px; border-bottom: 1px solid var(--line); }
+  .muted { color: var(--muted); } .mono { font-family: ui-monospace, monospace; }
+  table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { width: 34%; font-weight: 600; color: var(--muted); }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; color: #fff; font-weight: 600; }
+  .known { background: var(--known); } .unfamiliar { background: var(--unf); } .ambiguous { background: var(--amb); } .noise { background: var(--noise); }
+  .gallery { display: flex; gap: 8px; flex-wrap: wrap; } .gallery figure { margin: 0; flex: 1 1 45%; }
+  .gallery img { width: 100%; border: 1px solid var(--line); } figcaption { font-size: 8.5pt; color: var(--muted); }
+  .clock { display: grid; grid-template-columns: repeat(24, 1fr); gap: 1px; } .clock div { text-align: center; font-size: 7.5pt; border: 1px solid var(--line); }
+  .exs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .exs img { width: 100%; }
+  footer { margin-top: 16px; font-size: 8.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ L.title }}: {{ L[kind] }} <span class="mono">{{ item_id }}</span></h1>
+  <div class="muted">{{ gold_version }}{% if L.lang_fallback %} · {{ L.lang_fallback }}{% endif %}</div>
+</header>
+
+{% if kind == "observation" %}
+<h2>{{ L.where_when }}</h2>
+<table>
+  <tr><th>{{ L.site }}</th><td>{{ site_name }} <span class="mono muted">{{ obs.site_id }}</span></td></tr>
+  <tr><th>{{ L.recorded }}</th><td class="mono">{{ obs.recorded_at }}</td></tr>
+  <tr><th>{{ L.elevation }}</th><td>{{ obs.elevation_m }}</td></tr>
+</table>
+
+<h2>{{ L.bucket }}</h2>
+<table>
+  <tr><th>{{ L.bucket }}</th><td><span class="pill {{ obs.fusion.bucket }}">{{ obs.fusion.bucket }}</span> · {{ L.reason }}: {{ obs.fusion.reason }}</td></tr>
+  {% if obs.fusion.bucket == "known" and obs.fusion.top %}
+  <tr><th>{{ obs.fusion.top[0].species.common }}</th><td><i>{{ obs.fusion.top[0].species.scientific }}</i> · {{ L.confidence }} {{ obs.fusion.top[0].p | p2 }} · {{ L.band }} {{ obs.fusion.top[0].p | band }}</td></tr>
+  {% elif obs.fusion.bucket == "unfamiliar" and obs.fusion.closest_known %}
+  <tr><th>{{ L.closest }}</th><td>{{ obs.fusion.closest_known.species.common }} · {{ L.similarity }} {{ obs.fusion.closest_known.similarity | p2 }}</td></tr>
+  {% elif obs.fusion.bucket == "ambiguous" and obs.fusion.prediction_set %}
+  <tr><th>{{ L.candidates }}</th><td>{% for k in obs.fusion.prediction_set %}{{ species_names.get(k, k) }}{% if not loop.last %} or {% endif %}{% endfor %}</td></tr>
+  {% endif %}
+  {% if obs.fusion.prediction_set %}<tr><th>{{ L.prediction_set }}</th><td class="mono">{{ obs.fusion.prediction_set | join(", ") }}</td></tr>{% endif %}
+</table>
+
+<h2>{{ L.evidence }}</h2>
+<div class="gallery">
+  {% if obs.audio %}
+  <figure><img src="{{ obs.audio.spectrogram_url }}" alt="spectrogram">
+    <figcaption>{{ L.audio }} · {{ L.quality }} {{ obs.audio.quality | p2 }} · {{ L.weight }} {{ obs.fusion.weights.get("audio") | p2 }} · <span class="mono">{{ obs.audio.clip_url }}</span></figcaption></figure>
+  {% else %}<figure><figcaption>{{ L.audio }}: {{ L.modality_missing }}</figcaption></figure>{% endif %}
+  {% if obs.image %}
+  <figure><img src="{{ obs.image.url }}" alt="camera-trap frame">
+    <figcaption>{{ L.image }} · {{ L.quality }} {{ obs.image.quality | p2 }} · {{ L.weight }} {{ obs.fusion.weights.get("image") | p2 }} · {{ obs.image.boxes | length }} box(es)</figcaption></figure>
+  {% else %}<figure><figcaption>{{ L.image }}: {{ L.modality_missing }}</figcaption></figure>{% endif %}
+</div>
+
+{% if obs.taxonomy_placement %}
+<h2>{{ L.taxonomy }}</h2>
+<table>
+  <tr><th>{{ obs.taxonomy_placement.family }}</th><td>{{ obs.taxonomy_placement.family_p | p2 }} ({{ obs.taxonomy_placement.source }})</td></tr>
+  {% if obs.taxonomy_placement.genus %}<tr><th><i>{{ obs.taxonomy_placement.genus }}</i></th><td>{{ obs.taxonomy_placement.genus_p | p2 }}</td></tr>{% endif %}
+</table>
+{% endif %}
+
+<h2>{{ L.ecology }}</h2>
+<table>
+  <tr><th>{{ L.plausibility }}</th><td>{{ obs.ecology.plausibility | p2 }}</td></tr>
+  <tr><th>{{ L.flags }}</th><td>{{ obs.ecology.flags | join(", ") if obs.ecology.flags else L.none }}</td></tr>
+</table>
+
+{% if obs.references %}
+<h2>{{ L.references }}</h2>
+<table>{% for r in obs.references %}<tr><th>{{ r.species.common }} ({{ r.kind }})</th><td>{{ L.similarity }} {{ r.similarity | p2 }}</td></tr>{% endfor %}</table>
+{% endif %}
+
+{% if obs.priority %}{% set pr = obs.priority %}{% include "_priority.html" %}{% endif %}
+
+<h2>{{ L.summary }}</h2>
+<p>{{ summary_text }}</p>
+<p class="muted">{{ L.source_adaption if obs.explanation.source == "adaption" else L.source_template }}</p>
+{% endif %}
+
+{% if kind == "cluster" %}
+<h2>{{ L.cluster }}</h2>
+<table>
+  <tr><th>{{ L.size }}</th><td>{{ cluster.size }}</td></tr>
+  <tr><th>{{ L.sites }}</th><td class="mono">{{ cluster.sites | join(", ") }}</td></tr>
+  <tr><th>{{ L.nights }}</th><td>{{ cluster.nights }}</td></tr>
+  {% if cluster.taxonomy_placement %}<tr><th>{{ L.taxonomy }}</th><td>{{ cluster.taxonomy_placement.family }} {{ cluster.taxonomy_placement.family_p | p2 }}</td></tr>{% endif %}
+</table>
+<h2>{{ L.activity }}</h2>
+<div class="clock">{% for n in cluster.hour_histogram %}<div><b>{{ loop.index0 }}</b><br>{{ n }}</div>{% endfor %}</div>
+<h2>{{ L.exemplars }}</h2>
+<div class="exs">{% for e in cluster.exemplars[:8] %}<figure>{% if e.thumb_url %}<img src="{{ e.thumb_url }}" alt="">{% elif e.mini_spec_url %}<img src="{{ e.mini_spec_url }}" alt="">{% endif %}<figcaption class="mono">{{ e.id }}</figcaption></figure>{% endfor %}</div>
+{% set pr = cluster.priority %}{% include "_priority.html" %}
+{% endif %}
+
+{% if kind == "probe" %}
+<h2>{{ L.probe }}: {{ probe.name }}</h2>
+<table>
+  <tr><th>{{ L.positives }}</th><td>{{ probe.positives | length }}</td></tr>
+  {% if probe.threshold is not none %}<tr><th>{{ L.threshold }}</th><td>{{ probe.threshold | p2 }}</td></tr>{% endif %}
+  {% if probe.val_auc is not none %}<tr><th>{{ L.val_auc }}</th><td>{{ probe.val_auc | p2 }}</td></tr>{% endif %}
+</table>
+<h2>{{ L.detections }}</h2>
+<table>{% for d in detections[:20] %}<tr><th class="mono">{{ d.obs.id }}</th><td>{{ L.score }} {{ d.score | p2 }} · <span class="mono">{{ d.obs.site_id }}</span></td></tr>{% endfor %}</table>
+<h2>{{ L.by_site }}</h2>
+<table>{% for s in by_site %}<tr><th class="mono">{{ s.site_id }}</th><td>{{ s.count }}</td></tr>{% endfor %}</table>
+{% endif %}
+
+<h2>{{ L.licences }}</h2>
+<table>{% for oid, items in licences.items() %}{% for m in items %}<tr><th class="mono">{{ m.media_id }}</th><td>{{ m.licence }} · {{ m.attribution }}</td></tr>{% endfor %}{% endfor %}</table>
+
+<footer>{{ L.footer }}</footer>
+</body>
+</html>
