@@ -8,7 +8,7 @@ import { axis, Chart } from '@/components/ui/Chart';
 import { Card, PageTitle } from '@/components/ui/layout';
 import { Query, Skeleton } from '@/components/ui/states';
 import { BUCKET, BUCKETS, INK } from '@/lib/buckets';
-import { count, date, siteName, time } from '@/lib/format';
+import { clipUrl, count, date, siteName, time } from '@/lib/format';
 import { useApi } from '@/lib/hooks';
 import { audio, usePlayer } from '@/lib/player';
 import type { Cluster, MapPoints, Observation, ObservationSummary } from '@/lib/types';
@@ -188,7 +188,7 @@ function ClusterCard({ c, i }: { c: Cluster; i: number }) {
 function Detail({ c }: { c: Cluster }) {
   const { t } = useTranslation();
   const q = useApi<Cluster & { members: ObservationSummary[] }>(`/clusters/${c.id}`);
-  const clips = c.exemplars.filter((e) => e.mini_spec_url).map((e) => ({ id: e.id, url: e.mini_spec_url!.replace('/spec/', '/audio/').replace('.webp', '.wav') }));
+  const clips = c.exemplars.filter((e) => e.mini_spec_url).map((e) => ({ id: e.id, url: clipUrl(e.mini_spec_url!) }));
   const [at, setAt] = useState<number | null>(null);
   const play = usePlayer((s) => s.play);
 

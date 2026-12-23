@@ -9,7 +9,7 @@ import { PageTitle } from '@/components/ui/layout';
 import { EmptyState, PanelError, Skeleton } from '@/components/ui/states';
 import { api } from '@/lib/api';
 import { BUCKETS } from '@/lib/buckets';
-import { count, date, siteName, time } from '@/lib/format';
+import { clipUrl, count, date, siteName, time } from '@/lib/format';
 import { usePlayer } from '@/lib/player';
 import { useApi } from '@/lib/hooks';
 import type { ObservationSummary, Overview, Page } from '@/lib/types';
@@ -106,7 +106,7 @@ function Rows({ rows, grid, more, open }: { rows: ObservationSummary[]; grid: bo
   const lastIndex = items.at(-1)?.index ?? 0;
   useEffect(() => { if (lastIndex >= Math.ceil(rows.length / cols) - 4) more(); }, [lastIndex, rows.length, cols, more]);
 
-  const play = (s: ObservationSummary) => s.mini_spec_url && void toggle(s.mini_spec_url.replace('/spec/', '/audio/').replace('.webp', '.wav'), s.id);
+  const play = (s: ObservationSummary) => s.mini_spec_url && void toggle(clipUrl(s.mini_spec_url), s.id);
 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {

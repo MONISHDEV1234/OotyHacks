@@ -85,6 +85,8 @@ def test_gold_mode_endpoints(gold_client):
         if not cur:
             break
     assert len(seen) == len(set(seen)) == 40
+    # part of an id finds it ("_" is a wildcard in LIKE unless escaped)
+    assert seen[0] in [x["id"] for x in c.get(f"/api/observations?q={seen[0][:-1]}&limit=200").json()["items"]]
     obs = c.get(f"/api/observations/{seen[0]}").json()
     S.Observation.model_validate(obs)
     media = obs.get("audio") or obs.get("image")
