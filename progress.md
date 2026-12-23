@@ -292,3 +292,5 @@ Other: `intake` now copies `groups/` and `context/`, and turns the group step of
 
 ### Plain-language summary
 The model now says "I don't know this one" much more honestly. Birds are no longer called frogs; photos of deer, bison, cattle and goats from outside India are recognised as "not on our list" (wrongly named 22 % → 1.4 %); every answer comes with a short "why"; place, season and sound-vs-camera checks catch wrong names (on SmartWilds every wrongly named photo is now caught). The new empty-frame idea was tested and dropped because it hid animals that stood still. Known-species accuracy on val is unchanged (within 0.2 pt). Still to fix: placing unfamiliar animals into the right group on foreign data (US frogs/horses), and the empty-frame filter (needs labelled frames from many cameras).
+
+**PR:** https://github.com/veereshmulge0808/OotyHacks/pull/7 (from `MONISHDEV1234:ml-trial`, mergeable). Waiting for your OK to close #5 and #6 as replaced.
