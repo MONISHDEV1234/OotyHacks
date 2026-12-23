@@ -11,13 +11,14 @@ python -m api.export_snapshot --out frontend/web/public/snapshot [--media subset
 2. Fetches, in this order, and writes each response to `<out>/<path>.json`, where `<path>` is the API path **without** `/api/` and the query keys are sorted and encoded as `__k=v` (e.g. `observations__bucket=unfamiliar__sort=priority.json`, `observations/obs_000123.json`). That way the frontend's snapshot build only swaps the `/api/` prefix for `/snapshot/`. Observation pages use snapshot-local cursors `s2`, `s3` (real cursors are base64url and may contain `__`); the UI sends `next_cursor` back unchanged, so it asks for exactly the right file. Every `/media/…` URL in the JSON and in the dossier HTML is rewritten to `/snapshot/media/…`:
    - `/api/health` (rewritten to `mode: "snapshot"`, `models_ready: false`)
    - `/api/overview`, `/api/trends`, `/api/data-health`, `/api/metrics`, `/api/map`, `/api/clusters`, `/api/inbox`, `/api/soundscapes`, `/api/pulse`, `/api/candidates` (if enabled)
+   - `/api/ghost` when the Ghost Population results exist; before `python -m ooty_ghost run` + `evaluate` it answers 404, which is recorded in the manifest as `absent` (the page shows the same "not run yet" state offline), not as an error
    - `/api/observations` for each **preset filter** the UI offers (all, each bucket, each modality, conflict, sort by priority) — first 3 pages each
    - `/api/observations/{id}` for: every inbox item, every cluster exemplar, every hero observation (`backend/config/demo.yaml`), the top 200 by priority, up to `--max-obs`
    - `/api/clusters/{id}` and `/api/soundscapes/{id}` for all
    - `/api/discovery/probes` and `/api/discovery/probes/{id}` for every probe in app state (run the rehearsed probe before exporting). The Robustness Lab is a POST, so it is not in the snapshot: the UI's what-if uses browser maths offline.
    - `/api/dossier/observation/{id}` (HTML) for hero observations and `/api/dossier/cluster/{id}` for every cluster; `--pdf` also pre-renders hero PDFs (needs Chromium).
 3. Copies every `/media/...` URL referenced in those responses into `<out>/media/` (`--media subset`) or the whole media folder (`all`).
-4. Writes `<out>/manifest.json`: `{built_at, gold_version, store, git_commit, files, bytes, endpoints: [...], media_files, missing: [...], errors: [...]}`. `frontend/web/public/snapshot/` is git-ignored (it holds dataset media that must not be re-hosted).
+4. Writes `<out>/manifest.json`: `{built_at, gold_version, store, git_commit, files, bytes, endpoints: [...], media_files, missing: [...], errors: [...], absent: [...]}`. `frontend/web/public/snapshot/` is git-ignored (it holds dataset media that must not be re-hosted).
 5. **Fails** (exit 1) if any referenced media file is missing, if total size > 2 GB, or if any request does not return 200. `--mode fixtures` builds a snapshot from fixtures for frontend work; measured: 100 fixture observations → 524 files, 16 MB, 27 s.
 
 POST/PATCH/SSE endpoints don't exist in the snapshot: the UI shows the live-analysis and feedback actions as "available in live mode" (the frontend reads `health.mode`).

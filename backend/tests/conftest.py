@@ -36,6 +36,7 @@ def make_settings(tmp: Path, n_obs: int = 120, render: bool = False, **kw):
             "web_dist": tmp / "dist",
             "gold_app": tmp / "gold" / "app",
             "gold_ml": tmp / "gold" / "ml",
+            "ghost": tmp / "gold" / "ghost",
             "intake_status": tmp / "review" / "intake_stages.json",
             "cache": tmp / "cache",
         },
