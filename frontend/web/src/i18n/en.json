@@ -352,6 +352,15 @@
   "errLength": "Audio must be 60 seconds or shorter."
  },
  "stage": {
+  "received": "File received",
+  "quality": "Quality check",
+  "noise_gate": "Animal or noise?",
+  "embeddings": "Reading features",
+  "open_set": "Known or unfamiliar?",
+  "fusion": "Weighing the evidence",
+  "ecology": "Place and season check",
+  "taxonomy": "Closest relatives",
+  "explanation": "Writing the explanation",
   "aria": "3D view of the animal, moving with the sound",
   "hint": "Drag to turn · not to scale",
   "noWebgl": "3D view needs WebGL, which this browser has turned off.",
