@@ -41,7 +41,7 @@ data/media/**                    spectrograms, tiles, thumbnails, clips, isolate
 |---|---|---|---|
 | `fixtures` | `frontend/web/src/mocks/fixtures/*.json` + `data/mock_media/` | `ooty_models_stub` | Before real data exists; frontend integration |
 | `gold` | `data/gold/app/*` + `data/media/` | `ooty_models` (or stub if `OOTY_MODELS=stub`) | Normal and demo |
-| `snapshot` | No API at all: `frontend/web/public/snapshot/*` written by `export_snapshot` | none | Fallback if the backend fails on stage (`07`) |
+| `snapshot` | No API at all: `frontend/web/dist-offline`, built by `make snapshot` | none | Fallback if the backend fails on stage (`07`) |
 
 All three implement one `DataStore` interface (`04` § 2), so endpoint code never branches on mode.
 

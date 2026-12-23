@@ -6,6 +6,7 @@ import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useSearch
 import { ErrorBoundary } from '@/components/ui/states';
 import Story from '@/features/story/Story';
 import { useApi } from '@/lib/hooks';
+import { OFFLINE } from '@/lib/offline';
 import { usePlayer } from '@/lib/player';
 
 const NAV = [
@@ -86,6 +87,7 @@ export default function Shell() {
               <input name="q" className="field w-44 bg-white/5! border-white/10! pl-8! transition-[width] duration-300 focus:w-64" placeholder={t('top.search')} aria-label={t('top.search')} />
             </form>
             {import.meta.env.VITE_MOCKS === '1' && <span className="whitespace-nowrap rounded-md border border-status-warning/40 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-status-warning" title={t('mock.ribbon')}>{t('mock.short')}</span>}
+            {OFFLINE && <span className="whitespace-nowrap rounded-md border border-status-warning/40 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-status-warning" title={t('offline.ribbon')}>{t('offline.short')}</span>}
             <span className={`size-2 rounded-full ${health.error ? 'bg-status-critical' : 'bg-status-good'}`} title={health.error ? t('top.offline') : (health.data?.mode ?? '…')} role="img" aria-label={health.error ? t('top.offline') : `API ${health.data?.mode ?? ''}`} />
             <button className="btn !px-3 !py-1.5" onClick={toggleLanguage} aria-label={t('top.language')}>{i18n.language === 'ta' ? 'EN' : 'த'}</button>
           </div>

@@ -39,8 +39,9 @@ pipeline:       ## silver then gold
 rehearse:       ## whole pipeline on the real downloads with stub results (labels, not a model)
 	$(PY) -m ooty_data silver && $(PY) -m ooty_models_stub rehearse && $(PY) -m ooty_data gold
 
-snapshot:
-	$(PY) -m api.export_snapshot --out frontend/web/public/snapshot
+snapshot:         ## offline copy of the dashboard in frontend/web/dist-offline: saved results, no API or models
+	cd frontend/web && corepack pnpm run build:offline
+	$(PY) -m api.export_snapshot --out frontend/web/dist-offline/snapshot
 
 health:         ## backend checklist (gold, media, models, heroes, snapshot); A's `ooty_data verify` once it exists
 	@$(PY) -m ooty_data verify 2>/dev/null || echo "(ooty_data verify: extraction checks not built yet, owner A)"

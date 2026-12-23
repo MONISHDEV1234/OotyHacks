@@ -224,7 +224,7 @@ class DemoPrep:
             OK if chromium else WARN,
             chromium or "Chromium not found: dossiers open as HTML (print from the browser)",
         )
-        snap = s.root / "web" / "public" / "snapshot" / "manifest.json"
+        snap = s.root / "frontend" / "web" / "dist-offline" / "snapshot" / "manifest.json"
         if not snap.exists():
             self.add("snapshot", WARN, "not built: run make snapshot (offline fallback)")
         else:

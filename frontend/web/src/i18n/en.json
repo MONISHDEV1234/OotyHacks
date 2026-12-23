@@ -22,6 +22,11 @@
   "ribbon": "MOCK DATA",
   "short": "Mock data"
  },
+ "offline": {
+  "ribbon": "Saved results, read without the live system",
+  "short": "Offline copy",
+  "action": "This needs the live system. The offline copy only shows saved results."
+ },
  "bucket": {
   "known": "Known species",
   "unfamiliar": "Unfamiliar biological",

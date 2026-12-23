@@ -26,7 +26,7 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 | `make health` | A's `python -m ooty_data verify` (when built) + `python -m api.demo`: gold manifest, media folder size, models, heroes and their media, snapshot freshness, Chromium (exit 1 on any ✘) |
 | `make demo-check` | Same checklist with `--models real`, without serving |
 | `make test` / `make perf` | `pytest -q -m "not perf"` / `pytest -q -m perf` |
-| `make snapshot` | `python -m api.export_snapshot --out frontend/web/public/snapshot` |
+| `make snapshot` | Offline copy in `frontend/web/dist-offline`: `pnpm run build:offline`, then `python -m api.export_snapshot` |
 | `make demo` | Build web, then `OOTY_DEMO=1 OOTY_MODELS=real uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1` |
 | `make lint` | `ruff check . && ruff format --check .` |
 
@@ -57,7 +57,7 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 | Media 404 | Gold rebuilt but media not rendered | `python -m ooty_data gold --only media` |
 | Organiser files in an unexpected layout | — | Extend `backend/config/organiser_map.yaml` (globs, CSV joins); never rename their files |
 | Wi-Fi down | — | Nothing in the backend needs network at runtime; pipeline uses `OOTY_OFFLINE=1` caches |
-| Laptop dies on stage | — | Second laptop: `frontend/web/dist` from USB with the snapshot, `python -m http.server -d dist` |
+| Laptop dies on stage | — | Second laptop: `frontend/web/dist-offline` from USB, `pnpm exec vite preview --outDir dist-offline` (07 § 3) |
 | SQLite "database is locked" | A second process opened it | Run only one API process; stop the other |
 
 ## 5. Who to call
