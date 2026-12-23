@@ -1,8 +1,7 @@
 {
  "nav": {
   "main": "Main navigation",
-  "collapse": "Collapse navigation",
-  "overview": "Overview",
+  "menu": "Menu",
   "observations": "Observations",
   "sites": "Sites",
   "feed": "Feed",
@@ -18,12 +17,11 @@
  "home": {
   "scroll": "Explore",
   "explore": "Explore",
-  "exploreSub": "Every page, grouped by what you want to do.",
   "groups": {
-   "see": "See what was recorded",
-   "find": "Find the unknowns",
-   "read": "Read the ecology",
-   "check": "Check the evidence"
+   "see": "Recordings",
+   "find": "Discovery",
+   "read": "Ecology",
+   "check": "Evidence"
   },
   "blurb": {
    "observations": "The counts, and every observation as a dot by bucket, night or site.",
@@ -182,11 +180,6 @@
   "demo": "Guided demo",
   "sites": "Recording sites",
   "sitesNote": "Highest first · bar shows observations",
-  "chipAudio": "Audio",
-  "chipImage": "Photos",
-  "chipOpen": "Open-set",
-  "chipSites": "{{n}} sites",
-  "chipNights": "{{n}} days",
   "title": "Discover unknowns",
   "sitesMore": "{{n}} busiest of {{all}} sites"
  },
@@ -407,7 +400,6 @@
   "noiseNote": "No animal: rain, wind or a false trigger.",
   "listen": "Listen",
   "pause": "Pause",
-  "featured": "Hear a call",
   "idle": "Waiting for a call…",
   "now": "Calling now",
   "noAudio": "No audio for this observation; the model is idle.",
