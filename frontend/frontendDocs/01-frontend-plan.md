@@ -120,7 +120,7 @@ Bucket and chart colours are already validated: see `03-design-system.md`.
 ## Screens and features
 | Route / feature | What it does | PS §5 / judging link | Tier | Wave |
 |---|---|---|---|---|
-| `/` Landing | Full-screen hologram forest, a two-word headline, "Review the unfamiliar" and "Guided demo"; Explore: every page in four groups | first impression, navigation | P0 | 1 |
+| `/` Landing | Full-screen hologram forest, a two-word headline, "Review the unfamiliar" and "Guided demo"; a Tutorial button (top right) opens a 4-page window over a blurred page on how to get around, each page framed in green, orange, purple or black; Explore: every page in four groups | first impression, navigation | P0 | 1 |
 | `/observations` Observations | KPI row (processed, unfamiliar, new clusters, top priority, data-health score); every observation as a dot (by bucket, night or site). `/overview` redirects here | scale, buckets | P0 | 1 |
 | `/sites` Sites | Every recording site, highest first: observations, nights, last recording, split by bucket; opens the Feed for that site. The trend charts live on Ecology; the top priorities are the Inbox | where, how much | P0 | 1 |
 | `/feed` Triage feed | Virtualised list and gallery; bucket-first headlines; modality icons; URL filters (bucket, modality, site, date, confidence, missing, conflict); `j`/`k`/`Enter`/`Space` keys | species results, camera traps | P0 | 1 |

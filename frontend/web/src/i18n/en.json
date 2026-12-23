@@ -37,6 +37,38 @@
    "trust": "How the models handle species they never saw."
   }
  },
+ "tutorial": {
+  "open": "Tutorial",
+  "step": "{{n}} of {{total}}",
+  "pages": "Tutorial pages",
+  "next": "Next",
+  "back": "Back",
+  "done": "Done",
+  "close": "Close the tutorial",
+  "demo": "Guided demo",
+  "p1": {
+   "title": "Welcome to Shola",
+   "body": "Shola listens to forest recordings and camera-trap photos from the Nilgiris, and sorts each one into one of four buckets:",
+   "next": "The next pages show how to find your way around."
+  },
+  "p2": {
+   "title": "Getting around",
+   "menus": "Four menus at the top hold every page: Recordings, Discovery, Ecology and Evidence.",
+   "logo": "The Shola logo always brings you back to this page.",
+   "search": "Search for a species, or type an observation id (obs_…) to open it.",
+   "keys": "Press ? for keyboard shortcuts, for example g then f to open the Feed."
+  },
+  "p3": {
+   "title": "Where to start",
+   "body": "Pick one to begin:"
+  },
+  "p4": {
+   "title": "Check the evidence",
+   "open": "Open any observation to hear its sound, see its photo and read why it landed in its bucket.",
+   "trust": "Data health shows how the data was cleaned. Trust shows how the models handle species they never saw.",
+   "demo": "New here? The guided demo walks you through the main story, step by step."
+  }
+ },
  "top": {
   "search": "Species or observation ID",
   "offline": "offline",
