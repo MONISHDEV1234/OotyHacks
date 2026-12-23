@@ -23,8 +23,8 @@ function useAll() {
     queryKey: ['all-observations'],
     queryFn: async () => {
       const out: ObservationSummary[] = [];
-      for (let cursor: string | null = '0'; cursor !== null;) {
-        const page: Page<ObservationSummary> = await api.get(`/observations?limit=200&cursor=${cursor}`);
+      for (let cursor: string | null = ''; cursor !== null;) {
+        const page: Page<ObservationSummary> = await api.get(`/observations?limit=200${cursor && `&cursor=${cursor}`}`);
         out.push(...page.items);
         cursor = page.next_cursor;
       }
@@ -57,7 +57,8 @@ function Board({ d, rows }: { d: Data; rows: ObservationSummary[] }) {
   const unfamiliar = rows.filter((r) => r.bucket === 'unfamiliar').length;
   const top = d.top_priorities[0]?.priority.score ?? 0;
   const maxCount = Math.max(...d.sites.map((s) => s.count), 1);
-  const sites = [...d.sites].sort((a, b) => b.elevation_m - a.elevation_m);
+  const busiest = [...d.sites].sort((a, b) => b.count - a.count).slice(0, 12);
+  const sites = busiest.sort((a, b) => b.elevation_m - a.elevation_m);
 
   return (
     <div className="space-y-6">
@@ -120,7 +121,7 @@ function Board({ d, rows }: { d: Data; rows: ObservationSummary[] }) {
               </li>
             ))}
           </ul>
-          <p className="tag mt-3">{t('overview.sitesNote')}</p>
+          <p className="tag mt-3">{t('overview.sitesNote')}{d.sites.length > sites.length && ` · ${t('overview.sitesMore', { n: sites.length, all: d.sites.length })}`}</p>
         </Card>
       </div>
 

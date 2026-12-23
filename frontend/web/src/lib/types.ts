@@ -52,14 +52,14 @@ export interface Reference { kind: 'audio' | 'image'; species: Species; url: str
 export type InboxStatus = 'new' | 'investigating' | 'confirmed_known' | 'candidate_new' | 'artefact';
 
 export interface Observation {
-  id: string; site_id: string; lat: number; lon: number; elevation_m: number; recorded_at: string;
+  id: string; site_id: string; lat: number; lon: number; elevation_m: number; location_blur_m?: number; recorded_at: string;
   audio?: AudioEvidence; image?: ImageEvidence; tabular?: ModalityOpinion;
   fusion: Fusion; ecology: Ecology; taxonomy_placement?: TaxonomyPlacement;
   cluster_id?: string; priority?: PriorityBreakdown; explanation: Explanation; references: Reference[];
   review?: { status: InboxStatus; note?: string; by?: string; at?: string };
 }
 export interface ObservationSummary {
-  id: string; site_id: string; recorded_at: string; elevation_m: number;
+  id: string; site_id: string; recorded_at: string; elevation_m: number; location_blur_m?: number;
   bucket: Bucket; headline_species?: Species; p?: number; band?: Band;
   modalities: Partial<Record<Modality, { present: boolean; weight: number }>>;
   conflict: number; thumb_url?: string; mini_spec_url?: string; priority?: number;
@@ -113,7 +113,21 @@ export interface Metrics {
   robustness: { snr_db: number; open_f1: number; known_f1: number }[];
   ablations: { name: string; variant: string; metric: string; value: number }[];
   thresholds: Thresholds; lambda: number;
-  item_scores: { id: string; novelty: number; is_unknown: boolean; is_noise: boolean; p_noise: number; true_bucket?: Bucket }[];
+  item_scores: { id: string; novelty: number; is_unknown: boolean; is_noise: boolean; p_noise: number; sure?: boolean; true_bucket?: Bucket }[];
+  models?: { id: 'photo' | 'audio' | 'ghost'; scores: { key: string; value: number; low?: number; high?: number; n: number }[] }[];
+}
+export interface GhostTrend {
+  region: string; species_id: string; sites: number; seen_change: number; corrected_change: number; change_low: number; change_high: number;
+  verdict: 'decline' | 'increase' | 'no_clear_change'; seen_trend_misleading: boolean; seen_by_period: number[]; corrected_by_period: number[];
+}
+export interface GhostReport {
+  species: Record<string, string>; periods: string[];
+  score: { labels: number; labelled_sites: number; accuracy: number; accuracy_low: number; accuracy_high: number; best_simple_rule: number;
+    real_losses: number; losses_found: number; losses_correct: number };
+  site_changes: Record<string, number>; misleading_trends: number; trends: GhostTrend[]; budget: number; spent: number;
+  visits: { site_id: string; region: string; cost: number; value: number; check_first: { species_id: string; present_now_probability: number; loss_probability: number }[] }[];
+  regions: { region: string; mean_site_value: number; expected_losses_unlabelled_sites: number }[];
+  data_fixes: Record<string, number>; made_at: string;
 }
 export type Stage = 'received' | 'quality' | 'noise_gate' | 'embeddings' | 'open_set' | 'fusion' | 'ecology' | 'taxonomy' | 'explanation' | 'done';
 export interface AnalyzeEvent { job: string; stage: Stage; status: 'started' | 'done' | 'error'; ms?: number; detail?: string; observation_id?: string }

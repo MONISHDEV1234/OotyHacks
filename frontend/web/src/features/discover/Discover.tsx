@@ -8,7 +8,7 @@ import { axis, Chart } from '@/components/ui/Chart';
 import { Card, PageTitle } from '@/components/ui/layout';
 import { Query, Skeleton } from '@/components/ui/states';
 import { BUCKET, BUCKETS, INK } from '@/lib/buckets';
-import { count, date, time } from '@/lib/format';
+import { count, date, siteName, time } from '@/lib/format';
 import { useApi } from '@/lib/hooks';
 import { audio, usePlayer } from '@/lib/player';
 import type { Cluster, MapPoints, Observation, ObservationSummary } from '@/lib/types';
@@ -147,7 +147,7 @@ function PointCard({ id, onClose }: { id: string; onClose: () => void }) {
       {!id.startsWith('obs') ? <p className="text-ink-2">{t('discover.unlinked')}</p> : !q.data ? <Skeleton /> : (
         <div className="space-y-2">
           <BucketBadge bucket={q.data.fusion.bucket} />
-          <p className="font-mono text-xs">{q.data.id} · {q.data.site_id} · {date(q.data.recorded_at)} {time(q.data.recorded_at)}</p>
+          <p className="font-mono text-xs">{q.data.id} · {siteName(q.data.site_id)} · {date(q.data.recorded_at)} {time(q.data.recorded_at)}</p>
           <img src={q.data.audio?.spectrogram_url ?? q.data.image?.thumb_url} alt="" className="h-20 w-full rounded-control object-cover" />
           <Link className="btn" to={`/obs/${id}`} viewTransition>{t('discover.open')} →</Link>
         </div>
@@ -176,7 +176,7 @@ function ClusterCard({ c, i }: { c: Cluster; i: number }) {
         {artefact && <span className="chip">{t('discover.artefact')}?</span>}
         <PriorityPill score={c.priority.score} />
       </div>
-      <p className="truncate">{c.taxonomy_placement ? `${c.taxonomy_placement.family}${c.taxonomy_placement.genus ? ` · ${c.taxonomy_placement.genus}?` : ''}` : t('headline.noise')}</p>
+      <p className="truncate">{c.taxonomy_placement ? `${c.taxonomy_placement.family}${c.taxonomy_placement.genus ? ` · ${c.taxonomy_placement.genus}?` : ''}` : t(artefact ? 'headline.noise' : 'discover.noPlacement')}</p>
       <div className="mt-2 flex items-end justify-between gap-2">
         <p className="flex flex-wrap gap-1"><span className="chip">{t('discover.chipSize', { n: c.size })}</span><span className="chip">{t('discover.chipSites', { n: c.sites.length })}</span><span className="chip">{t('discover.chipNights', { n: c.nights })}</span></p>
         <Spark values={c.recurrence} />
@@ -213,7 +213,7 @@ function Detail({ c }: { c: Cluster }) {
   return (
     <div className="space-y-3">
       <Card tag={t('discover.clusterTag')} title={c.id} story="cluster-card" aside={<Link to="/discover" aria-label={t('player.close')}><X size={16} /></Link>}>
-        <p>{c.taxonomy_placement ? t('discover.placement', { family: c.taxonomy_placement.family, genus: c.taxonomy_placement.genus ?? '—' }) : t('headline.noise')}</p>
+        <p>{c.taxonomy_placement ? t('discover.placement', { family: c.taxonomy_placement.family, genus: c.taxonomy_placement.genus ?? '—' }) : t(c.artefact_p >= 0.5 ? 'headline.noise' : 'discover.noPlacement')}</p>
         <p className="font-mono text-xs text-ink-2">{t('discover.stats', { size: c.size, sites: c.sites.length, nights: c.nights })} · {c.sites.join(', ')}</p>
         <div className="my-2 flex items-end justify-between"><span className="tag">{t('discover.recurrence')}</span><Spark values={c.recurrence} /></div>
         <p className="font-mono text-xs">{t('discover.purity')} {c.bio_purity.toFixed(2)} · {t('discover.artefactP')} {c.artefact_p.toFixed(2)}</p>
@@ -237,7 +237,7 @@ function Detail({ c }: { c: Cluster }) {
       <Card i={2} tag={t('discover.hourTag')}><Chart height={130} label={t('discover.hourTag')} option={hours} /></Card>
       <Card i={3} tag={t('discover.members')}>
         <ul className="max-h-48 overflow-auto font-mono text-xs">
-          {q.data?.members.map((x) => <li key={x.id}><Link to={`/obs/${x.id}`} viewTransition className="flex justify-between border-b border-hairline py-1 hover:bg-plane"><span>{x.id}</span><span>{x.site_id} · {date(x.recorded_at)} {time(x.recorded_at)}</span></Link></li>)}
+          {q.data?.members.map((x) => <li key={x.id}><Link to={`/obs/${x.id}`} viewTransition className="flex justify-between border-b border-hairline py-1 hover:bg-plane"><span>{x.id}</span><span>{siteName(x.site_id)} · {date(x.recorded_at)} {time(x.recorded_at)}</span></Link></li>)}
         </ul>
       </Card>
     </div>

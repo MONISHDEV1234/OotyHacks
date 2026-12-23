@@ -81,12 +81,13 @@ interface Reference { kind: 'audio' | 'image'; species: Species; url: string; th
 
 interface Observation {
   id: string; site_id: string; lat: number; lon: number; elevation_m: number; recorded_at: string;
+  location_blur_m?: number;            // the published position is only true to this many metres (> 1 km); elevation_m is then the site's
   audio?: AudioEvidence; image?: ImageEvidence; tabular?: ModalityOpinion;
   fusion: Fusion; ecology: Ecology; taxonomy_placement?: TaxonomyPlacement;
   cluster_id?: string; priority?: PriorityBreakdown; explanation: Explanation; references: Reference[];
   review?: { status: InboxStatus; note?: string; by?: string; at?: string };
 }
-type ObservationSummary = Pick<Observation, 'id'|'site_id'|'recorded_at'|'elevation_m'> & {
+type ObservationSummary = Pick<Observation, 'id'|'site_id'|'recorded_at'|'elevation_m'|'location_blur_m'> & {
   bucket: Bucket; headline_species?: Species; p?: number; band?: Band;
   modalities: Partial<Record<Modality, { present: boolean; weight: number }>>;
   conflict: number; thumb_url?: string; mini_spec_url?: string; priority?: number;
@@ -136,7 +137,19 @@ interface Metrics {
   robustness: { snr_db: number; open_f1: number; known_f1: number }[];
   ablations: { name: string; variant: string; metric: string; value: number }[];
   thresholds: Thresholds; lambda: number;
-  item_scores: { id: string; novelty: number; is_unknown: boolean; is_noise: boolean; p_noise: number; true_bucket?: Bucket }[]; // test set, for the threshold slider
+  item_scores: { id: string; novelty: number; is_unknown: boolean; is_noise: boolean; p_noise: number; sure?: boolean; true_bucket?: Bucket }[]; // test set, for the threshold slider; sure = the model would give a name
+  models?: { id: 'photo'|'audio'|'ghost'; scores: { key: string; value: number; low?: number; high?: number; n: number }[] }[]; // each model in its own final test
+}
+interface GhostReport {                // Ghost Population, unlabelled sites unless said otherwise
+  species: Record<string, string>; periods: string[]; made_at: string;       // species id → guild
+  score: { labels: number; labelled_sites: number; accuracy: number; accuracy_low: number; accuracy_high: number; best_simple_rule: number;
+    real_losses: number; losses_found: number; losses_correct: number };     // labelled sites, each left out of the fit
+  site_changes: Record<string, number>; misleading_trends: number; data_fixes: Record<string, number>;
+  trends: { region: string; species_id: string; sites: number; seen_change: number; corrected_change: number; change_low: number; change_high: number;
+    verdict: 'decline'|'increase'|'no_clear_change'; seen_trend_misleading: boolean; seen_by_period: number[]; corrected_by_period: number[] }[];
+  budget: number; spent: number; regions: { region: string; mean_site_value: number; expected_losses_unlabelled_sites: number }[];
+  visits: { site_id: string; region: string; cost: number; value: number;
+    check_first: { species_id: string; present_now_probability: number; loss_probability: number }[] }[];
 }
 interface Thresholds { tau_noise: number; tau_novel: number; tau_conflict: number; tau_uncertainty: number; tau_margin: number }
 ```
@@ -163,6 +176,7 @@ Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; the final event has 
 | `PATCH /api/inbox/{id}` | `InboxItem` | Body `{ status?, note? }` |
 | `POST /api/feedback` | `{ accepted: true, retrain_job?: string }` | Body `{ obs_id, action: 'confirm'|'relabel'|'noise', species_key? }` (P2: triggers head retraining) |
 | `GET /api/trends` · `/api/data-health` · `/api/metrics` | `Trends` · `DataHealth` · `Metrics` | |
+| `GET /api/ghost` | `GhostReport` | 404 with a hint until the Ghost Population results are built |
 | `POST /api/analyze` | `{ job }` | `multipart/form-data`: `file` (audio ≤ 60 s: wav/ogg/mp3/flac; or image ≤ 10 MB: jpg/png), optional `site_id`, `lat`, `lon`, `recorded_at` |
 | `GET /api/analyze/{job}/events` | SSE stream of `AnalyzeEvent` | |
 | `GET /media/*` | files | `Cache-Control: max-age=86400` |

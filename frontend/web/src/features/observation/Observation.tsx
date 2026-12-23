@@ -8,7 +8,7 @@ import { Seal } from '@/components/evidence/Seal';
 import { Card } from '@/components/ui/layout';
 import { EmptyState, ErrorBoundary, PanelError, Skeleton } from '@/components/ui/states';
 import { api, ApiError } from '@/lib/api';
-import { date, metres, pct, sim, time } from '@/lib/format';
+import { date, metres, pct, sim, siteName, time } from '@/lib/format';
 import { useApi } from '@/lib/hooks';
 import { usePlayer } from '@/lib/player';
 import type { Bucket, Metrics, ModalityOpinion, Observation as Obs, Species } from '@/lib/types';
@@ -59,7 +59,7 @@ function Board({ o, m }: { o: Obs; m: Metrics }) {
         <div>
           <h1 className="font-mono text-2xl font-semibold tracking-tight">{o.id}</h1>
         </div>
-        <p className="font-mono text-xs text-ink-2">{o.site_id}<br />{date(o.recorded_at)} · {time(o.recorded_at)} IST · {metres(o.elevation_m)}</p>
+        <p className="font-mono text-xs text-ink-2">{siteName(o.site_id)}<br />{date(o.recorded_at)} · {time(o.recorded_at)} IST {o.site_id === 'site_upload' ? null : o.location_blur_m === undefined ? ` · ${metres(o.elevation_m)}` : <><br />{t('obs.blurred', { km: Math.round(o.location_blur_m / 1000) })}</>}</p>
         <span key={f.bucket} className="stamp inline-block"><BucketBadge bucket={f.bucket} size="lg" /></span>
         <PriorityPill score={o.priority?.score} />
         <div className="ml-auto flex flex-wrap gap-2">
@@ -171,6 +171,7 @@ function Ecology({ o }: { o: Obs }) {
   const e = o.ecology;
   const [lo, hi] = e.species_elev_range_m ?? [0, 0];
   const x = (m: number) => `${Math.min(100, Math.max(0, (m / 2700) * 100))}%`;
+  if (o.site_id === 'site_upload') return <Card i={5} tag={t('obs.tagEcology')} title={t('obs.noPlace')}><p className="text-ink-2">{t('obs.noPlaceHint')}</p></Card>;
   const iucn: Species['iucn'] = o.fusion.top[0]?.species.iucn ?? o.fusion.closest_known?.species.iucn;
   return (
     <Card i={5} tag={t('obs.tagEcology')} title={t('obs.plausibility', { p: pct(e.plausibility) })} aside={iucn && <span className="rounded border border-ink-1 px-1.5 font-mono text-xs">IUCN {iucn}</span>}>
