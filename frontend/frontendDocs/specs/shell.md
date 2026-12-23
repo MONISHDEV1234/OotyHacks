@@ -6,7 +6,7 @@
 
 **Goal** — the frame every screen lives in: navigation, global status and language.
 
-**Layout** — left nav (240 px, collapsible to 64 px): Overview · Feed · Discover · Inbox · Soundscapes · Live analysis · Ecology · Data health · Trust. Top bar (56 px): app name "Shola", global search (species or observation ID → result list), bucket legend (4 badges), EN/தமிழ் toggle, API status pill (`/api/health`: live / snapshot / mock), organiser-intake pill (from `/api/overview.intake`).
+**Layout** — top nav in four groups with dividers, from `src/app/pages.ts` (the landing page's Explore section uses the same list): Overview · Feed · Soundscapes | Discover · Inbox · Live analysis | Ecology · Ghost Population | Data health · Trust. The logo goes to the landing page `/`. Page code is preloaded when the browser is idle; a 2 px line shows only if a page takes longer than 120 ms to open; on navigation only the page content cross-fades (the header and the forest stay still). Top bar (56 px): app name "Shola", global search (species or observation ID → result list), bucket legend (4 badges), EN/தமிழ் toggle, API status pill (`/api/health`: live / snapshot / mock), organiser-intake pill (from `/api/overview.intake`).
 
 **States** — API unreachable: status pill red + banner "Showing snapshot data" if the snapshot exists, otherwise "API offline — retrying".
 

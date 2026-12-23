@@ -120,7 +120,8 @@ Bucket and chart colours are already validated: see `03-design-system.md`.
 ## Screens and features
 | Route / feature | What it does | PS §5 / judging link | Tier | Wave |
 |---|---|---|---|---|
-| `/` Overview | KPI row (processed, bucket split per modality, new clusters, top priority, data-health score); site map; trends strip (elevation × month heatmap, activity by hour); top-5 priorities; organiser-intake card | trends, priorities | P0 | 1 |
+| `/` Landing | Full-screen hologram forest, headline, "Review the unfamiliar" and "Guided demo", hear a call; Explore: every page in four groups | first impression, navigation | P0 | 1 |
+| `/overview` Overview | KPI row (processed, unfamiliar, new clusters, top priority, data-health score); every observation as a dot (by bucket, night or site); top-5 priorities; recording sites. The trend charts live on Ecology | trends, priorities | P0 | 1 |
 | `/feed` Triage feed | Virtualised list and gallery; bucket-first headlines; modality icons; URL filters (bucket, modality, site, date, confidence, missing, conflict); `j`/`k`/`Enter`/`Space` keys | species results, camera traps | P0 | 1 |
 | `/obs/:id` **Evidence board** | Details below | spectrograms, camera traps, confidence, explanation | P0 | 1 |
 | `/discover` **Discovery** | Embedding (UMAP) map coloured by cluster/bucket/site/hour; known-species anchors; artefact clusters greyed; hover mini-spectrogram; lasso summary; cluster cards (size, sites × nights, recurrence sparkline, purity, artefact probability, taxonomy, traits); cluster detail with an exemplar grid, "listen to the cluster", hour histogram, site map | unknown clusters | P0 | 1 |

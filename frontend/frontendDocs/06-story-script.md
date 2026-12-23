@@ -5,7 +5,7 @@ Story mode (`?story=1`) walks judges through one discovery from raw signal to sc
 ## The narrative: "A strange call at dawn"
 | # | Route (deep link) | Spotlight | Caption (≤ 25 words, read aloud) | Requirement shown |
 |---|---|---|---|---|
-| 1 | `/` | KPI row + bucket split | "Every night the Nilgiris record thousands of sounds and frames. Most are wind, rain or empty frames — the system sorts them first." | A, E, §5 |
+| 1 | `/overview` | KPI row + bucket split | "Every night the Nilgiris record thousands of sounds and frames. Most are wind, rain or empty frames — the system sorts them first." | A, E, §5 |
 | 2 | `/feed?bucket=unfamiliar` | Top row of the feed | "These are signals that are clearly biological, but match no species we know. We refuse to force a label on them." | E |
 | 3 | `/obs/{HERO_OBS}` | Decision card + `ClosestKnown` | "Closest known is the Malabar Whistling-Thrush at 0.41 similarity — far below our 0.62 threshold. So: unfamiliar, not misclassified." | E, F |
 | 4 | `/obs/{HERO_OBS}` (isolated audio playing) | Spectrogram + Raw↔Isolated toggle | "Here is what the model actually heard, with rain removed. The highlighted band drove the decision." | B, F |

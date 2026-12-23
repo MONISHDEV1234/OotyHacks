@@ -13,6 +13,29 @@
   "trust": "Trust",
   "ghost": "Ghost Population"
  },
+ "home": {
+  "scroll": "Explore",
+  "explore": "Explore",
+  "exploreSub": "Every page, grouped by what you want to do.",
+  "groups": {
+   "see": "See what was recorded",
+   "find": "Find the unknowns",
+   "read": "Read the ecology",
+   "check": "Check the evidence"
+  },
+  "blurb": {
+   "overview": "Counts, where to look first, and every observation as a dot.",
+   "feed": "Every observation, sorted into its bucket.",
+   "soundscapes": "Long recordings at a glance; click a mark to hear it.",
+   "discover": "Recurring unknown signals, grouped into clusters.",
+   "inbox": "What deserves field time first, and why.",
+   "analyze": "Drop a clip or a photo and watch each stage.",
+   "ecology": "Elevation, season and weather around the detections.",
+   "ghost": "Gone, or only missed by the sensors?",
+   "data": "What was cleaned, removed, or still needs care.",
+   "trust": "How the models handle species they never saw."
+  }
+ },
  "top": {
   "search": "Species or observation ID",
   "offline": "offline",
@@ -118,7 +141,7 @@
  },
  "help": {
   "title": "Keyboard shortcuts",
-  "jump": "Go to overview, feed, discover, inbox",
+  "jump": "Go to home, overview, feed, discover, inbox",
   "move": "Next / previous row",
   "open": "Open",
   "play": "Play / pause",
@@ -162,7 +185,8 @@
   "chipSites": "{{n}} sites",
   "chipNights": "{{n}} days",
   "title": "Discover unknowns",
-  "sitesMore": "{{n}} busiest of {{all}} sites"
+  "sitesMore": "{{n}} busiest of {{all}} sites",
+  "sub": "Counts, where to look first, and every observation as a dot."
  },
  "kpi": {
   "processed": "Processed",
