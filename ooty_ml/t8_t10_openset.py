@@ -13,7 +13,15 @@ from sklearn.metrics import roc_auc_score
 
 from ooty_ml.config import MLConfig
 from ooty_ml.encoders import l2_normalize
-from ooty_ml.scoring import open_set_score, pick_bucket_thresholds
+from ooty_ml.openset_lso import lso_scores
+from ooty_ml.scoring import (
+    FEATURE_SCORES,
+    fit_feature_model,
+    open_set_score,
+    pick_bucket_thresholds,
+    save_feature_model,
+    set_feature_z,
+)
 from ooty_ml.t4_t5_heads import train_audio_heads
 from ooty_ml.t6_t7_noise_calib import _softmax, run_t7_calibration
 
@@ -219,21 +227,39 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
     knn_k_i = open_set_score("cosine_knn", Lk_i, T_i, emb=Ek_i, bank=bank_i)
     knn_u_i = open_set_score("cosine_knn", Lu_i, T_i, emb=Eu_i, bank=bank_i)
 
+    # feature-space scores (relative Mahalanobis, kNN + rel-Mahalanobis) on the full train-known bank
+    y_tr_i = img_idx.loc[tr_k_i.values, "species_key"].astype(str).to_numpy()
+    fm_i = set_feature_z(fit_feature_model(X_img[tr_k_i.values], y_tr_i), Ek_i)
     img_cands = {
         "msp": (msp_k_i, msp_u_i),
         "energy": (eng_k_i, eng_u_i),
         "cosine_knn": (knn_k_i, knn_u_i),
     }
+    for st in FEATURE_SCORES:
+        img_cands[st] = (open_set_score(st, Lk_i, T_i, emb=Ek_i, feat_model=fm_i),
+                         open_set_score(st, Lu_i, T_i, emb=Eu_i, feat_model=fm_i))
+    # choose by leave-species-out on val (many pseudo-unknown species), not by the few real val unknowns
+    lso = lso_scores(X_img[tr_k_i.values], y_tr_i, Ek_i, va_k_i["species_key"].astype(str).to_numpy(), Eu_i,
+                     list(img_cands), seed=cfg.seed)
     img_scores = {}
     for name, (sk, su) in img_cands.items():
         all_s = np.concatenate([sk, su])
         img_scores[name] = {
             "auroc": round(float(roc_auc_score(y_os_i, all_s)), 4),
             "fpr95": round(_fpr_at_95_tpr(y_os_i, all_s), 4),
+            "lso_auroc": lso[name]["lso_auroc"],
+            "lso_auroc_std": lso[name]["lso_auroc_std"],
         }
-    best_i = max(img_scores.keys(), key=lambda k: img_scores[k]["auroc"])
-    thr_i = pick_bucket_thresholds(*img_cands[best_i])
+    best_i = max(img_scores.keys(), key=lambda k: img_scores[k]["lso_auroc"])
+    if best_i in FEATURE_SCORES or best_i == "cosine_knn":
+        # same units as deployment: thresholds on pooled out-of-fold knowns vs (pseudo + real) unknowns
+        thr_i = pick_bucket_thresholds(lso[best_i]["known_oof"], lso[best_i]["unknown_oof"])
+        img_thr_rule = "leave-species-out OOF grid search, balanced accuracy with ambiguous = half credit"
+    else:
+        thr_i = pick_bucket_thresholds(*img_cands[best_i])
+        img_thr_rule = "val grid search, balanced accuracy with ambiguous = half credit"
     tau_ki, tau_ui = thr_i["tau_known"], thr_i["tau_unknown"]
+    save_feature_model(os_dir / "image_feat_model.npz", fm_i)
 
     # Near vs far breakdown for image val_unknown
     va_u_kinds_i = va_u_i["unknown_kind"].astype(str).values if "unknown_kind" in va_u_i.columns else np.array(["far"] * len(va_u_i))
@@ -262,7 +288,8 @@ def run_t9_openset(cfg: MLConfig) -> dict[str, Any]:
         },
         "image": {
             "score_type": best_i, "threshold_score_type": best_i, "tau_known": tau_ki, "tau_unknown": tau_ui,
-            "threshold_rule": "val grid search, balanced accuracy with ambiguous = half credit",
+            "selection_rule": "highest leave-species-out AUROC on val (5 folds of held-out known species)",
+            "threshold_rule": img_thr_rule,
             "val_bucket_objective": thr_i["val_objective"], "candidates": img_scores, "near_vs_far": img_near_far,
         },
     }

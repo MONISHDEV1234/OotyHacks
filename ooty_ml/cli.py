@@ -60,6 +60,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_pred.add_argument("--input", required=True)
     p_pred.add_argument("--out", required=True)
     p_pred.add_argument("--meta", default=None)
+    p_pred.add_argument("--device", default="auto", choices=["auto", "cuda", "cpu"])
+
+    p_bench = sub.add_parser("bench", help="Time predict on a val sample on each device; check CPU/GPU agreement")
+    p_bench.add_argument("--n-images", type=int, default=60)
+    p_bench.add_argument("--n-audio", type=int, default=20)
+    p_bench.add_argument("--devices", default="cuda,cpu")
+    p_bench.add_argument("--out", default="reports/runtime")
 
     p_eval = sub.add_parser("evaluate", help="Evaluate on val or test split")
     p_eval.add_argument("--split", required=True, choices=["val", "test"])
@@ -73,8 +80,42 @@ def main(argv: Sequence[str] | None = None) -> int:
     p_in = sub.add_parser("intake", help="Organiser data intake, overlap check, B1/B2 adapt")
     p_in.add_argument("--input", required=True)
 
+    p_gh = sub.add_parser("ghost", help="PS2 Ghost Population: bias-corrected occupancy, trends, field verification")
+    p_gh.add_argument("--data", required=True, help="folder with the six Ghost Population CSVs")
+    p_gh.add_argument("--out", default="reports/ghost")
+    p_gh.add_argument("--folds", type=int, default=5)
+    p_gh.add_argument("--budget", type=float, default=30)
+    p_gh.add_argument("--min-per-region", type=int, default=2)
+    p_gh.add_argument("--seed", type=int, default=0)
+
+    p_ga = sub.add_parser("ghost-adapt", help="Convert predict output to Ghost Population detector_outputs.csv")
+    p_ga.add_argument("--preds", required=True, help="preds.parquet from `predict`")
+    p_ga.add_argument("--sessions", required=True, help="CSV: observation_id,survey_id")
+    p_ga.add_argument("--species-map", required=True, help="CSV: closest_known,species_id")
+    p_ga.add_argument("--out", required=True)
+    p_ga.add_argument("--threshold", type=float, default=0.5)
+
     args = parser.parse_args(list(argv) if argv is not None else None)
+    if args.cmd == "ghost":  # tabular, needs no encoders or ML config
+        from ooty_ml.ghost.run import run_ghost
+
+        res = run_ghost(args.data, args.out, folds=args.folds, seed=args.seed, budget=args.budget,
+                        min_per_region=args.min_per_region)
+        print(json.dumps({k: res[k] for k in ("chosen_variant", "occupancy_threshold", "loss_choice",
+                                              "field_selection_blind")}, indent=2))
+        return 0
+    if args.cmd == "ghost-adapt":
+        from ooty_ml.ghost.adapter import run_adapter
+
+        print(json.dumps(run_adapter(args.preds, args.sessions, args.species_map, args.out, args.threshold), indent=2))
+        return 0
     cfg = load_ml_config()
+    if args.cmd == "bench":
+        from ooty_ml.bench import run_bench
+
+        print(json.dumps(run_bench(cfg, n_images=args.n_images, n_audio=args.n_audio,
+                                   devices=tuple(args.devices.split(",")), out_dir=args.out), indent=2))
+        return 0
 
     simple_map = {
         "t0": run_t0,
@@ -115,7 +156,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(summary, indent=2))
         return 0
     if args.cmd == "predict":
-        df = predict_path(cfg, Path(args.input), Path(args.out), meta_csv=Path(args.meta) if args.meta else None)
+        df = predict_path(cfg, Path(args.input), Path(args.out), meta_csv=Path(args.meta) if args.meta else None,
+                          device=args.device)
         print(f"Wrote {len(df)} predictions to {args.out}")
         return 0
     if args.cmd == "evaluate":

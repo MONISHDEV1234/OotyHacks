@@ -34,36 +34,55 @@
     }
   },
   "image": {
-    "score_type": "msp",
-    "threshold_score_type": "msp",
-    "tau_known": 0.922911,
-    "tau_unknown": 0.922911,
-    "threshold_rule": "val grid search, balanced accuracy with ambiguous = half credit",
-    "val_bucket_objective": 0.8403,
+    "score_type": "knn_relmaha",
+    "threshold_score_type": "knn_relmaha",
+    "tau_known": -1.21914,
+    "tau_unknown": -1.21914,
+    "selection_rule": "highest leave-species-out AUROC on val (5 folds of held-out known species)",
+    "threshold_rule": "leave-species-out OOF grid search, balanced accuracy with ambiguous = half credit",
+    "val_bucket_objective": 0.8252,
     "candidates": {
       "msp": {
         "auroc": 0.873,
-        "fpr95": 0.7877
+        "fpr95": 0.7877,
+        "lso_auroc": 0.8299,
+        "lso_auroc_std": 0.0258
       },
       "energy": {
         "auroc": 0.8612,
-        "fpr95": 0.7181
+        "fpr95": 0.7181,
+        "lso_auroc": 0.829,
+        "lso_auroc_std": 0.0213
       },
       "cosine_knn": {
         "auroc": 0.8188,
-        "fpr95": 0.6633
+        "fpr95": 0.6633,
+        "lso_auroc": 0.8607,
+        "lso_auroc_std": 0.0832
+      },
+      "rel_maha": {
+        "auroc": 0.9028,
+        "fpr95": 0.6783,
+        "lso_auroc": 0.868,
+        "lso_auroc_std": 0.0442
+      },
+      "knn_relmaha": {
+        "auroc": 0.898,
+        "fpr95": 0.5854,
+        "lso_auroc": 0.8938,
+        "lso_auroc_std": 0.0445
       }
     },
     "near_vs_far": {
       "near": {
         "n": 134,
-        "auroc": 0.8633,
-        "fpr95": 0.7761
+        "auroc": 0.9205,
+        "fpr95": 0.4403
       },
       "far": {
         "n": 469,
-        "auroc": 0.8757,
-        "fpr95": 0.791
+        "auroc": 0.8916,
+        "fpr95": 0.6269
       }
     }
   }
