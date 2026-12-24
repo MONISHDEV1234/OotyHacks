@@ -108,3 +108,14 @@ def test_hot_reload(gold_client, built):
     os.utime(man, (time.time() + 5, time.time() + 5))
     assert reload_if_changed(app) and app.state.store.version() != old
     assert gold_client.get("/api/health").json()["ml_export"] == "ok"
+
+
+def test_adaption_quality_is_a_share(tmp_path):
+    from ooty_data.gold.data_health import _share, build_data_health
+
+    assert [_share(v) for v in (0.61, 61, "84", 140, -3)] == [0.61, 0.61, 0.84, 1.0, 0.0]
+    ad = tmp_path / "bronze" / "adaption"
+    ad.mkdir(parents=True)
+    (ad / "adaptive_report.json").write_text('{"before": 61, "after": 84, "metric": "quality"}')
+    q = build_data_health(tmp_path)["adaption_quality"]
+    assert (q["before"], q["after"]) == (0.61, 0.84)

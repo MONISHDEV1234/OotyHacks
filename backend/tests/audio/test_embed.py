@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import shutil
 import wave
 from types import SimpleNamespace
 
@@ -11,6 +12,8 @@ import pandas as pd
 import pytest
 
 from ooty_audio import embed
+
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg is not installed")
 
 RATE = 32000
 
@@ -29,6 +32,7 @@ def tone(hz: float, seconds: float, rate: int = RATE, amp: float = 0.5) -> np.nd
     return (amp * np.sin(2 * np.pi * hz * np.arange(int(rate * seconds)) / rate)).astype(np.float32)
 
 
+@needs_ffmpeg
 @pytest.mark.parametrize("as_file", [True, False])
 def test_decode_keeps_pitch_and_length_at_the_new_rate(tmp_path, as_file):
     raw = wav(tone(1000, 2, 44100), 44100)
@@ -38,6 +42,7 @@ def test_decode_keeps_pitch_and_length_at_the_new_rate(tmp_path, as_file):
     assert abs(np.abs(np.fft.rfft(a)).argmax() * RATE / len(a) - 1000) < 2
 
 
+@needs_ffmpeg
 def test_decode_stops_at_the_limit_and_refuses_junk():
     assert len(embed.decode(wav(tone(500, 4), RATE), RATE, 1)) == RATE
     with pytest.raises(ValueError, match="no sound"):
@@ -73,6 +78,7 @@ def test_labels_match_whole_names_only():
         embed.Perch.match(names, ["cuon"])
 
 
+@needs_ffmpeg
 def test_a_stopped_run_goes_on_and_an_unreadable_file_is_reported(tmp_path, monkeypatch):
     seen = []
 

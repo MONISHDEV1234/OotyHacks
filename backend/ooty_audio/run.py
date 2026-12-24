@@ -4,9 +4,6 @@ from __future__ import annotations
 
 import copy
 import hashlib
-import json
-import subprocess
-from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +11,7 @@ import pandas as pd
 
 from ooty_audio import embed
 from ooty_audio.head import Bag, Head, is_group, measure, train, untrained
+from ooty_data.core.runrecord import model_record
 from ooty_data.io import write_json
 
 
@@ -37,15 +35,12 @@ def load(cfg: dict, root: Path) -> tuple[pd.DataFrame, Bag]:
 
 
 def record(cfg: dict, root: Path) -> dict:
-    r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=False)
-    return {
-        "at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "git_commit": r.stdout.strip() or None,
-        "config_sha256": hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest(),
-        "manifest_sha256": hashlib.sha256((root / cfg["work"] / "manifest.parquet").read_bytes()).hexdigest(),
-        "encoder_sha256": cfg["encoder"]["sha256"],
-        "seed": cfg["seed"],
-    }
+    return model_record(
+        cfg,
+        root,
+        manifest_sha256=hashlib.sha256((root / cfg["work"] / "manifest.parquet").read_bytes()).hexdigest(),
+        encoder_sha256=cfg["encoder"]["sha256"],
+    )
 
 
 def noisy(cfg: dict, root: Path, m: pd.DataFrame, h: Head, split: str, name: str) -> dict:

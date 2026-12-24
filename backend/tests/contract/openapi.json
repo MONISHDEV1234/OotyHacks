@@ -2273,6 +2273,54 @@
     "title": "KnownMetrics",
     "type": "object"
    },
+   "MadeBy": {
+    "additionalProperties": false,
+    "description": "The run that wrote a model card's numbers (the `record` in the model's own metrics file).",
+    "properties": {
+     "at": {
+      "title": "At",
+      "type": "string"
+     },
+     "config_sha256": {
+      "title": "Config Sha256",
+      "type": "string"
+     },
+     "git_commit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Git Commit"
+     },
+     "git_dirty": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Git Dirty"
+     },
+     "seed": {
+      "title": "Seed",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "at",
+     "git_commit",
+     "config_sha256",
+     "seed"
+    ],
+    "title": "MadeBy",
+    "type": "object"
+   },
    "ManualInboxCreate": {
     "additionalProperties": false,
     "properties": {
@@ -2582,6 +2630,16 @@
       ],
       "title": "Id",
       "type": "string"
+     },
+     "made_by": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MadeBy"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "scores": {
       "items": {

@@ -32,3 +32,8 @@ A platform that analyses wildlife audio, camera-trap images and ecological data.
 | F6 | Self-supervised pattern discovery & clustering |
 | F7 | Ecological intelligence & explainability |
 | F8 | Interactive dashboard |
+
+## Models and where the numbers come from
+The dashboard serves the models in `backend/`: `ooty_photo` (camera traps and photos), `ooty_audio` (sounds) and `ooty_ghost` (Ghost Population), joined by `ooty_models` (live analysis, fusion, discovery, export). Their numbers come only from `make eval`, which writes `data/gold/ml/metrics.json` with the git commit, config, split and seed, and they are what the Trust page shows. The root `ooty_ml/` folder is a separate research pipeline; its results in `reports/` are not the served models' and are not quoted as the product's (RULES § 7.8).
+
+Checks: `make lint`, `make test` (backend, then the data/ML tests; those that need PyTorch run only where it is installed) and `pnpm verify` in `frontend/web`. CI runs the same on every push and pull request (`.github/workflows/ci.yml`).

@@ -1,5 +1,7 @@
+import os
 import re
 import shutil
+import subprocess
 
 import pytest
 
@@ -92,10 +94,22 @@ def test_dossier_pdf_without_chromium_is_a_clear_501(client):
         s.chromium = old
 
 
-@pytest.mark.skipif(not (shutil.which("chromium") or shutil.which("chromium-browser")), reason="no Chromium")
+def _chromium() -> str | None:
+    """A Chromium that really starts: Ubuntu's chromium-browser can be a stub that only asks for a snap."""
+    for name in (os.environ.get("OOTY_CHROMIUM"), "chromium", "google-chrome", "chromium-browser"):
+        path = name and shutil.which(name)
+        if path and subprocess.run([path, "--version"], capture_output=True, timeout=20, check=False).returncode == 0:
+            return path
+    return None
+
+
+CHROMIUM = _chromium()
+
+
+@pytest.mark.skipif(CHROMIUM is None, reason="no working Chromium")
 def test_dossier_pdf_renders_and_caches(client):
     s = client.app.state.settings
-    s.chromium = shutil.which("chromium") or shutil.which("chromium-browser")
+    s.chromium = CHROMIUM
     oid = client.get("/api/observations?limit=1").json()["items"][0]["id"]
     r = client.get(f"/api/dossier/observation/{oid}?format=pdf")
     assert r.status_code == 200 and r.content[:5] == b"%PDF-"
