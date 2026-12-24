@@ -16,7 +16,6 @@
   "ghost": "Ghost Population"
  },
  "home": {
-  "scroll": "See example answers",
   "lede": "VANA names the animals it knows from sounds and photos. When it meets one it does not know, it says so.",
   "answers": {
    "title": "Four possible answers",
@@ -209,10 +208,6 @@
   "chart": "Chart"
  },
  "intake": {
-  "waiting": "Organiser data: waiting",
-  "running": "Organiser data: ingesting",
-  "done": "Organiser data: ready",
-  "failed": "Organiser data: failed",
   "stage": {
    "waiting": "waiting",
    "running": "running",
@@ -237,32 +232,13 @@
   "close": "Close"
  },
  "overview": {
-  "eyebrow": "NILGIRIS · FIELD SIGNAL DESK",
-  "lede": "{{signals}} signals from {{obs}} observations, sorted before anyone is asked to listen.",
   "cta": "Review the unfamiliar",
-  "gateNoise": "NOISE GATE",
-  "gateOpen": "OPEN-SET GATE",
-  "sortAria": "Signals sorted into buckets: known {{known}}, unfamiliar {{unfamiliar}}, ambiguous {{ambiguous}}, noise {{noise}}",
-  "map": "Site map",
-  "mapNote": "Schematic ridges from site elevations — not a survey map · move the pointer to make a sound",
-  "tagSplit": "What",
-  "split": "Buckets by modality",
-  "tagPriority": "Look here first",
-  "top": "Look here first",
-  "tagTrend": "Pattern",
   "heat": "Species by elevation and month",
   "hours": "Activity by hour",
-  "line1": "Not every call",
-  "line2": "has a name yet.",
-  "sortTag": "Every signal, sorted",
-  "sortTitle": "Through two gates, into four buckets",
   "h1": "{{n}} observations from the Nilgiris.",
   "h2": "{{u}} are clearly biological, yet match no species we know.",
   "demo": "Guided demo",
-  "sites": "Recording sites",
-  "sitesNote": "Highest first · bar shows observations",
-  "title": "Discover unknowns",
-  "sitesMore": "{{n}} busiest of {{all}} sites"
+  "title": "Discover unknowns"
  },
  "observations": {
   "sub": "Everything recorded so far, at a glance."
@@ -281,28 +257,19 @@
   "share": "{{p}} unfamiliar",
   "seen": "{{n}} observations",
   "observations": "Observations",
-  "nights": "Nights",
   "nightsN": "{{n}} nights",
   "lastOn": "last on {{d}}",
-  "last": "Last recording",
   "open": "Open",
   "splitAria": "Observations by bucket: {{split}}",
   "empty": "No recording sites yet"
  },
  "kpi": {
-  "processed": "Processed",
-  "observations": "observations",
-  "unfamiliar": "Unfamiliar",
-  "signals": "signals",
   "clusters": "New groups of unknowns",
-  "clustersHint": "recurring unknowns",
   "sites": "Recording sites",
   "unfamiliarObs": "Unfamiliar"
  },
  "feed": {
-  "tag": "Triage",
   "sub": "Every observation, sorted into one of four buckets.",
-  "total": "{{n}} observations",
   "list": "List view",
   "grid": "Gallery view",
   "modality": "Modality",
@@ -333,34 +300,27 @@
   "lastDays": "Last {{n}} days"
  },
  "obs": {
-  "tag": "Evidence board",
   "notFound": "Observation not found",
   "confirm": "Confirm",
   "noise": "Mark noise",
   "saved": "Saved for review",
-  "tagAudio": "Listen",
   "audio": "Audio evidence",
-  "tagImage": "Look",
   "image": "Photo evidence",
-  "tagRefs": "Compare",
   "refs": "Compare with known recordings",
   "refsSub": "The closest reference recordings and photos the models know.",
   "similar": "{{s}} similar",
   "sources": "What each source says",
-  "tagDecision": "Decision",
   "tagEcology": "Place and season",
   "plausible": "plausible at this place and height",
   "tagTaxonomy": "Closest family",
   "tagExplain": "Why this answer",
   "candidates": "Candidates: {{a}} or {{b}}",
-  "candidate": "Candidate {{n}}: {{name}}",
   "resolve": "What would settle it:",
   "cooccur": "Two different animals may both be present.",
   "cluster": "See the group it belongs to",
   "modTop": "The best matches.",
   "modNear": "Nearest known species. None of them is a match.",
   "modCandidates": "Candidates only, not an identification.",
-  "plausibility": "Plausibility here: {{p}}",
   "elev": "Here {{here}} · usual range {{lo}} to {{hi}}",
   "records": "Nearby records: {{n}}",
   "month": "month prior {{p}}",
@@ -418,7 +378,6 @@
   "note": "What-if (recomputed in your browser, uncalibrated)"
  },
  "discover": {
-  "tag": "Unknown discovery",
   "sub": "Each dot is one signal, close to the ones it resembles. Orange groups resemble nothing we know: worth a visit.",
   "title": {
    "sounds": "{{n}} sounds from {{sites}} sites",
@@ -437,7 +396,6 @@
   "hours": "Hours",
   "from": "From hour",
   "to": "To hour",
-  "points": "{{n}} signals",
   "aria": "Embedding map of signals",
   "other": "Other signals",
   "point": "Signal",
@@ -448,7 +406,6 @@
   "unlinked": "Background point with no linked observation.",
   "open": "Open evidence board",
   "none": "No new clusters yet — unfamiliar signals will gather here.",
-  "stats": "{{size}} signals · {{sites}} sites · {{nights}} nights",
   "placement": "Probably family {{family}}, genus {{genus}}",
   "placementFamily": "Probably family {{family}}",
   "recurrence": "Recurrence by night",
@@ -458,13 +415,10 @@
   "exemplars": "Examples",
   "hourTag": "When it was heard or seen",
   "members": "Everything in this group",
-  "chipSize": "{{n}} signals",
-  "chipSites": "{{n}} sites",
   "chipNights": "{{n}} nights",
   "noPlacement": "Unfamiliar: no family suggested"
  },
  "inbox": {
-  "tag": "Scientist's queue",
   "sub": "What deserves a field visit first, and why. Click a row for the reasons.",
   "rerank": "Sort by score",
   "csv": "Download",
@@ -476,7 +430,6 @@
   "note": "Field note",
   "keys": "j / k move · s change status · n note · Enter details",
   "kind": {
-   "observation": "Observation",
    "cluster": "Cluster"
   },
   "h": {
@@ -488,7 +441,6 @@
   }
  },
  "sound": {
-  "tag": "Long recordings",
   "sub": "Minutes of forest at a glance, and who is calling when.",
   "timeline": "Who calls when",
   "how": "Click a mark, or anywhere on the picture, to hear it from there.",
@@ -497,11 +449,9 @@
   "minimap": "Jump within the recording"
  },
  "analyze": {
-  "tag": "Live",
   "sub": "Drop in a sound, a photo, or one of each from the same moment. The answer comes back in seconds.",
   "browse": "Choose files",
   "where": "Where and when it was recorded (optional)",
-  "input": "Input",
   "drop": "Drop a recording or a photo here",
   "release": "Drop it here",
   "more": "Add the other half, or replace a file",
@@ -527,7 +477,6 @@
   "pipeline": "What happens to it",
   "leansTo": "closest to {{name}} ({{p}})",
   "weight": "weight {{w}}",
-  "result": "Result",
   "errType": "{{name}} is not a supported file type.",
   "errSize": "Images must be 10 MB or smaller.",
   "errLength": "Audio must be 60 seconds or shorter."
@@ -582,9 +531,7 @@
   }
  },
  "trust": {
-  "tag": "Measured",
   "sub": "Species were hidden from training to see whether the system admits it does not know them.",
-  "thresholdTag": "Try it",
   "threshold": "Where should “unknown” begin?",
   "thresholdSub": "Drag the line. Everything to its right counts as unfamiliar, and the results update at once.",
   "beyond": "counts as unfamiliar",
@@ -613,10 +560,6 @@
   "fpr": "false positive rate",
   "knownF1": "Known F1",
   "ablations": "What each part adds",
-  "component": "Component",
-  "variant": "Variant",
-  "metric": "Metric",
-  "value": "Value",
   "leakage": "“Unknown” means unknown to our trained heads, not necessarily to the pretrained encoders.",
   "set": {
    "known": "test-known",
@@ -625,9 +568,7 @@
    "mixed": "test-known + unknown",
    "unknowns": "test-unknown",
    "discovery": "discovery set"
-  },
-  "meaning": "What it means",
-  "measuredOn": "Measured on"
+  }
  },
  "data": {
   "tag": "Pipeline",
