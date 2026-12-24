@@ -1,4 +1,4 @@
-"""Validate an ML export before anything is built from it (backend/backendDocs/03 § 2.3)."""
+"""Validate an ML export before anything is built from it."""
 
 from __future__ import annotations
 

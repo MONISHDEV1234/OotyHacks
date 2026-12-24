@@ -1,4 +1,4 @@
-# backend/backendDocs/08 § 1. Environment variables (OOTY_*) override these.
+# Environment variables (OOTY_*) override these.
 mode: fixtures                # fixtures | gold      (snapshot needs no API)
 models: stub                  # stub | real
 host: 127.0.0.1

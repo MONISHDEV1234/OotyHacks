@@ -1,4 +1,4 @@
-"""python -m api.export_snapshot: static copy of every GET + the media it uses (backend/backendDocs/07 § 2).
+"""python -m api.export_snapshot: static copy of every GET + the media it uses.
 
 File names: the API path without "/api/", e.g. /api/observations/obs_000123 → <out>/observations/obs_000123.json.
 <out>/observations.json holds every observation in one list; the offline build (web/src/lib/offline.ts) filters

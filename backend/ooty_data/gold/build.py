@@ -1,4 +1,4 @@
-"""Gold builder (backend/backendDocs/02 § 4): ML export + silver → data/gold/app/* + data/media/**."""
+"""Gold builder: ML export + silver → data/gold/app/* + data/media/**."""
 
 from __future__ import annotations
 

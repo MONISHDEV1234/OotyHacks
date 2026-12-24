@@ -1,4 +1,4 @@
-"""Gold refinements that need the ML export (backend/backendDocs/02 § 4).
+"""Gold refinements that need the ML export.
 
 apply_box_coverage   q_image = blur·brightness_ok·(0.5 + 0.5·min(coverage/0.05, 1)) with coverage = Σ animal box
                      area / frame area (boxes in pixels, 03 § 2), capped 0–1. Only when boxes.parquet exists: then

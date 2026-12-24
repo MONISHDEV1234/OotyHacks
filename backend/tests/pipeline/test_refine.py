@@ -1,4 +1,4 @@
-"""Gold refinements: box coverage → q_image, embedding near-duplicates (backend/backendDocs/02 § 4)."""
+"""Gold refinements: box coverage → q_image, embedding near-duplicates."""
 
 import numpy as np
 import pytest

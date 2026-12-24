@@ -102,7 +102,7 @@ def tile(cfg: dict, root: Path, south: int, west: int) -> np.ndarray | None:
 
 
 def elevations(cfg: dict, root: Path, points: set[tuple[float, float]]) -> dict[tuple[float, float], float]:
-    """Height above sea of every point, from the Copernicus 90 m tiles (docs/dataExtraction/sources/D7, fallback)."""
+    """Height above sea of every point, from the Copernicus 90 m tiles."""
     by_tile = defaultdict(list)
     for a, b in points:
         by_tile[math.floor(a), math.floor(b)].append((a, b))

@@ -1,4 +1,4 @@
-"""Live analysis, jobs and SSE (backend/backendDocs/06), Discovery Loop and Robustness Lab (04 § 4)."""
+"""Live analysis, jobs and SSE, Discovery Loop and Robustness Lab (04 § 4)."""
 
 from __future__ import annotations
 

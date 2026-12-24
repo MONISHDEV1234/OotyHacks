@@ -1,4 +1,4 @@
-"""Demo mode (backend/backendDocs/07 § 4): with OOTY_DEMO=1 the API prepares the stage path after the models are warm.
+"""Demo mode: with OOTY_DEMO=1 the API prepares the stage path after the models are warm.
 
 1. checks: gold data (not fixtures), models ready, hero observations exist with their media on disk,
    the Trust numbers measured by make eval on the code being served, trained heads, Ghost results,
@@ -76,7 +76,7 @@ def sweep_requests(obs_id: str, grid: dict) -> list[dict]:
     return out
 
 
-# What each served model's numbers depend on (RULES § 7.3): a change here after `make eval` means re-measure.
+# What each served model's numbers depend on: a change here after `make eval` means re-measure.
 MODEL_CODE = {
     "photo": ("backend/ooty_photo", "backend/config/photo.yaml"),
     "audio": ("backend/ooty_audio", "backend/config/audio.yaml"),

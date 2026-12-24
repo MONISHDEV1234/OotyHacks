@@ -1,4 +1,4 @@
-"""RULES § 7.3: a model's numbers say which code, settings and seed made them, and whether the code was edited."""
+"""A model's numbers say which code, settings and seed made them, and whether the code was edited."""
 
 import json
 import subprocess

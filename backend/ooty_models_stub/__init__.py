@@ -1,4 +1,4 @@
-"""Deterministic stand-in for `ooty_models` (backend/backendDocs/03 § 3–4). No real model code.
+"""Deterministic stand-in for `ooty_models`. No real model code.
 
 Rules: file names containing `rain` → noise, `unknown` → unfamiliar, `blurry` → ambiguous/low_quality,
 otherwise known. Stage delay from OOTY_STUB_DELAY (seconds, default 0.15).
@@ -340,7 +340,7 @@ class StubModels:
 def load_models(kind: str = "stub", world=None):
     """Factory used by the API (`OOTY_MODELS=stub|real`)."""
     if kind == "real":
-        import ooty_models  # the ML owner's package (backend/backendDocs/03 § 3)
+        import ooty_models  # the ML owner's package
 
         return ooty_models.Models()
     return StubModels(world=world)

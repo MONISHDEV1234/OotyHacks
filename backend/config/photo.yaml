@@ -111,7 +111,7 @@ more:                               # second round: more training photos, and a 
       whistling_thrush: [blue_whistling_thrush, myophonus caerulus]
       scaly_thrush: [scaly_thrush]
       laughingthrush: [necklaced_laughingthrush_sp, rufous_cheeked_laughingthrush]
-inat:                               # Nilgiri species: iNaturalist photos via GBIF (docs/dataExtraction/sources/D5-inat-endemics.md)
+inat:                               # Nilgiri species: iNaturalist photos via GBIF
   search: https://api.gbif.org/v1/occurrence/search
   dataset: 50c9509d-22c7-4a22-a47d-8c48425ef4a7
   country: IN

@@ -1,4 +1,4 @@
-"""T11 — Evidential fusion (TMC x QMF x quality) + bucket rules matching frontendDocs/05-fusion-and-buckets.md."""
+"""T11 — Evidential fusion (TMC x QMF x quality) + bucket rules."""
 
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def fuse_modalities(
     tau_uncertainty: float,
     tau_margin: float,
 ) -> dict[str, Any]:
-    """Pure-Python TMC + QMF + bucket decision matching frontendDocs/05-fusion-and-buckets.md."""
+    """Pure-Python TMC + QMF + bucket decision."""
     present = [m for m in modalities if m.get("present", False)]
     if not present or all(float(m.get("q_m", 0.0)) < 0.15 for m in present):
         return {

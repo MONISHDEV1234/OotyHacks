@@ -1,6 +1,6 @@
 """Deterministic species and grouped clip/frame split builder (E1b).
 
-Pure functions implement the algorithm in dataExtraction/04-names-and-splits.md.
+Pure functions: the same input and seed always give the same split.
 """
 
 from __future__ import annotations

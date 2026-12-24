@@ -1,4 +1,4 @@
-"""Organiser data intake (backend/backendDocs/02 § 3, docs/dataExtraction/sources/O1). Stages:
+"""Organiser data intake. Stages:
 
 copy → inventory → profile → map → split. Raw files are copied read-only and never changed. `map` turns
 their files into bronze manifest rows (data/manifests/organiser.parquet) so the normal silver steps run on

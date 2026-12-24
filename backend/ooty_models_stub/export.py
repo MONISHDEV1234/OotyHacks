@@ -1,4 +1,4 @@
-"""`python -m ooty_models_stub export`: a full fake ML export (backend/backendDocs/03 § 2) plus silver-shaped
+"""`python -m ooty_models_stub export`: a full fake ML export plus silver-shaped
 inputs and raw synthetic files, so `python -m ooty_data gold` and GoldStore run before real models exist."""
 
 from __future__ import annotations

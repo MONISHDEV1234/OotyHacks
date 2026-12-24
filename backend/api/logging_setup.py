@@ -1,4 +1,4 @@
-"""JSON Lines logs to data/logs/api.jsonl (rotating 10 MB × 5) + readable console (backend/backendDocs/08 § 2)."""
+"""JSON Lines logs to data/logs/api.jsonl (rotating 10 MB × 5) + readable console."""
 
 from __future__ import annotations
 

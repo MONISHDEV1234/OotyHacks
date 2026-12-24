@@ -1,4 +1,4 @@
-"""Silver step `context`: the reference tables the gold build joins (backend/backendDocs/02 § 1, § 4).
+"""Silver step `context`: the reference tables the gold build joins.
 
   registry.parquet    species: names, taxonomy, GBIF records in the box, DEM elevation range (records with
                       coordinate uncertainty ≤ 1 km), 12 monthly record counts, IUCN code, endemic flag,
@@ -9,7 +9,7 @@
   soundscapes.parquet long recordings shown in the soundscape view (role soundscape_demo, or organiser audio
                       ≥ 120 s), only with a site and a start time
 
-Inputs (A's bronze, docs/dataExtraction/sources D3, D6, D7): data/bronze/gbif/<key>/<key>.csv (tab-separated, all
+Inputs: data/bronze/gbif/<key>/<key>.csv (tab-separated, all
 text), data/bronze/iucn/categories.parquet (or iucn/*.json), data/bronze/dem/elevation.parquet, the
 `endemics` list in backend/config/splits.yaml, and data/bronze/species_facts/ (species, nearby, sites) as prepared by
 `python -m ooty_models archive`. Every input is optional: what is missing is reported, never invented.
@@ -127,7 +127,7 @@ def load_iucn(data: Path) -> dict[int, str]:
 def load_endemics(root: Path) -> set[str]:
     for p in (
         root / "backend" / "config" / "splits.yaml",
-        root / "docs" / "dataExtraction" / "config-examples" / "splits.example.yaml",
+        root / "config" / "splits.yaml",
     ):
         if p.exists():
             cfg = yaml.safe_load(p.read_text()) or {}

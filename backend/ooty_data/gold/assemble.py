@@ -1,7 +1,7 @@
-"""Turn ML-shaped results + silver context into contract objects (frontend/frontendDocs/04).
+"""Turn ML-shaped results + silver context into contract objects.
 
 One code path for both the fixtures store and the gold builder, so they can't drift.
-Input is a `Bundle` of plain dicts (the shapes of backend/backendDocs/03 § 2 and 02 § 1);
+Input is a `Bundle` of plain dicts;
 output is a dict of JSON-ready dicts validated against api.schemas.
 """
 
@@ -42,7 +42,7 @@ class Bundle:
     species: list[dict]  # key, common, scientific, gbif_key, iucn, family, genus, elev_range, months
     sites: list[dict]  # id, name, lat, lon, elevation_m
     media: list[dict]  # silver media + quality (+ urls filled by media rendering)
-    results: list[dict]  # backend/backendDocs/03 § 2.1
+    results: list[dict]  # one row per observation
     boxes: list[dict] = field(default_factory=list)
     regions: list[dict] = field(default_factory=list)
     clusters: list[dict] = field(default_factory=list)

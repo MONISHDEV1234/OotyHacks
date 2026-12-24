@@ -4,7 +4,7 @@
 #   runtime  (default)  full platform: FastAPI + the built React dashboard
 #   ghost               slim image for the 12th-hour bonus mission, tabular only
 #
-# The trained models with the dashboard, in one command (docs/MODEL_GUIDE.md):
+# The trained models with the dashboard, in one command:
 #   docker compose up --build                    # http://localhost:8000, on the processor
 #   docker compose -f compose.yaml -f compose.gpu.yaml up --build      # on an NVIDIA card
 #
@@ -106,7 +106,7 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
     CMD python -c "import urllib.request,sys; \
 sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status==200 else 1)"
 
-# One worker: the ML models are loaded once per process (RULES section 7.5).
+# One worker: the ML models are loaded once per process.
 CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
 
 

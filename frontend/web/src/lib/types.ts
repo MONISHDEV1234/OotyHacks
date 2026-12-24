@@ -1,4 +1,4 @@
-// Mirrors frontendDocs/04-data-contract.md §2. Hand-written until the API publishes OpenAPI
+// Mirrors backend/api/schemas.py. Hand-written until the API publishes OpenAPI
 // (then `api-types.ts` is generated and this file re-exports from it).
 export type Bucket = 'known' | 'unfamiliar' | 'ambiguous' | 'noise';
 export type Modality = 'audio' | 'image' | 'tabular';

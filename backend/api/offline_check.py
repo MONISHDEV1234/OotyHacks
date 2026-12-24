@@ -2,7 +2,7 @@
 
 Inside this process any connection or name lookup that leaves the machine is refused and written down, so a hidden
 download fails here and not on stage. Programs we start (ffmpeg, Chromium) and the browser are outside this guard: the
-run with the Wi-Fi switched off, after a restart, stays the final test (backend/backendDocs/10-runbook.md).
+run with the Wi-Fi switched off, after a restart, stays the final test.
 """
 
 from __future__ import annotations

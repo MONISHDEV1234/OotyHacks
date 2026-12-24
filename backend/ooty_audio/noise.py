@@ -16,7 +16,7 @@ from scipy.special import softmax
 from ooty_audio.head import Bag, Head, is_group
 
 OTHER = "other"
-ALERTS = ("chainsaw", "engine")  # these become human-noise alerts (backend/backendDocs/03 § 2.1)
+ALERTS = ("chainsaw", "engine")  # these become human-noise alerts
 FILE = "noise_kind.npz"
 
 

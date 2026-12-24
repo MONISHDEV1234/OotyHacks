@@ -1,4 +1,4 @@
-"""Silver step 3: de-duplication (backend/backendDocs/02 § 2.3).
+"""Silver step 3: de-duplication.
 
 Exact (sha256); image near-dup (pHash Hamming ≤ 4); audio near-dup (window fingerprints: ≥ 80 % of one clip's
 windows have a counterpart within Hamming 6). Cross-split duplicates are reported, never auto-fixed."""

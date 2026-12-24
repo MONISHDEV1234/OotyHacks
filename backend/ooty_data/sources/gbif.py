@@ -36,7 +36,7 @@ def bbox_to_wkt(bbox: dict[str, float]) -> str:
 
 
 def build_gbif_predicate(bbox: dict[str, float] | None = None) -> dict[str, Any]:
-    """Exact predicate from dataExtraction/sources/D3-gbif-registry.md."""
+    """The exact download predicate."""
     box = bbox or DEFAULT_BBOX
     return {
         "type": "and",

@@ -1,4 +1,4 @@
-"""Latency at event scale (backend/backendDocs/09 § 3). Not in the default run: `make perf`.
+"""Latency at event scale. Not in the default run: `make perf`.
 
 Builds a 20k-observation gold app from the stub world without media (media cost is measured separately), then
 scales observations.parquet to 100k rows inside DuckDB (copies with new ids) for the list-query target, which

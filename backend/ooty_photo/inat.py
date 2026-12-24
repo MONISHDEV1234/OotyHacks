@@ -1,6 +1,6 @@
 """Nilgiri species that no open camera-trap collection has: research-grade iNaturalist photos, found through GBIF.
 
-Rules from docs/dataExtraction/sources/D5-inat-endemics.md: one photo per record, the photo's own licence, few per
+Rules: one photo per record, the photo's own licence, few per
 photographer, split by photographer. Final photos are newer than the frozen network's own training data.
 """
 

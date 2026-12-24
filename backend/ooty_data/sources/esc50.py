@@ -16,7 +16,7 @@ from ooty_data.core.verify import sha256_file, verify_audio
 from ooty_data.sources._common import make_client
 from ooty_data.sources.base import Item, RunOptions, RunResult
 
-# Category -> (group, role, subgroup) per dataExtraction/sources/D2-esc50.md
+# Category -> (group, role, subgroup)
 ESC50_REGROUP: dict[str, tuple[str, str, str]] = {
     # Animals (targets 0-9) -> probe
     "dog": ("animals", "probe", "mammal"),

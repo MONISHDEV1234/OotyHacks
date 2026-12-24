@@ -1,4 +1,4 @@
-"""Small Parquet/JSON helpers with atomic writes (backend/backendDocs/02 § 4)."""
+"""Small Parquet/JSON helpers with atomic writes."""
 
 from __future__ import annotations
 

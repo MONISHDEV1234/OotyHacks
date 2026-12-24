@@ -1,4 +1,4 @@
-"""The trained models behind the dashboard: batch export and the live functions of backend/backendDocs/03."""
+"""The trained models behind the dashboard: batch export and the live functions."""
 
 from ooty_models_stub import Detection, ModelError, ObservationResult, Perturbation, Probe, StageEvent
 

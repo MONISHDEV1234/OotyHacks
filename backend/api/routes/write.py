@@ -1,4 +1,4 @@
-"""Inbox and feedback writes (backend/backendDocs/04 § 4). Persist to SQLite only."""
+"""Inbox and feedback writes. Persist to SQLite only."""
 
 from __future__ import annotations
 

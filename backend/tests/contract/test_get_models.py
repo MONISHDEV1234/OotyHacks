@@ -123,4 +123,4 @@ def test_the_committed_lock_file():
     assert f"/{lock['repo']}/releases/download/{lock['bundle']['tag']}/" in lock["bundle"]["url"]
     for pattern in g.TRAINED:
         assert any(Path(n).match(pattern) for n in lock["trained"]), pattern
-    assert not any("ghost" in n for n in lock["trained"])  # organiser data stays inside the team (RULES § 5)
+    assert not any("ghost" in n for n in lock["trained"])  # organiser data stays inside the team

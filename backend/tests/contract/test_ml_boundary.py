@@ -1,4 +1,4 @@
-"""backend/backendDocs/03 § 5: the same checks for the stub and (when installed) the real ooty_models."""
+"""The same checks for the stub and (when installed) the real ooty_models."""
 
 import os
 from pathlib import Path

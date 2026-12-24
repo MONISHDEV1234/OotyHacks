@@ -1,4 +1,4 @@
-"""The API never writes to the gold folder (backend/backendDocs/05 § 1, 09): gold is made read-only on disk, every read
+"""The API never writes to the gold folder: gold is made read-only on disk, every read
 and write endpoint is exercised, and the folder must be byte-for-byte unchanged afterwards."""
 
 import hashlib

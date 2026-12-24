@@ -1,4 +1,4 @@
-"""Rehearsal export: stub ML results for the REAL silver media (backend/backendDocs/03 § 4, 10).
+"""Rehearsal export: stub ML results for the REAL silver media.
 
 `python -m ooty_models_stub rehearse --data data` writes data/gold/ml/ in exactly the contract format (03 § 2)
 for the media A downloaded and silver cleaned, so silver → gold → API → dashboard can be rehearsed end to end

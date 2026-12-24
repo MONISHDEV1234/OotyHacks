@@ -1,5 +1,5 @@
 # The trained models with the dashboard: docker compose up --build, then http://localhost:8000
-# Guide: docs/MODEL_GUIDE.md. On an NVIDIA card, add compose.gpu.yaml.
+# On an NVIDIA card, add compose.gpu.yaml.
 name: ooty
 
 x-app: &app

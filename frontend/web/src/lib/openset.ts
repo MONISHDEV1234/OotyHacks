@@ -1,4 +1,4 @@
-// frontendDocs/05 §7: rules 2–3 re-run over the test-set scores. Used by the slider and by the mock metrics,
+// Bucket rules 2–3 re-run over the test-set scores. Used by the slider and by the mock metrics,
 // so the values at the default threshold are identical by construction.
 import { BUCKETS } from './buckets';
 import type { Bucket, Metrics } from './types';

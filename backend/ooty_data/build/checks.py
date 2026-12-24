@@ -1,4 +1,4 @@
-"""Acceptance checks (dataExtraction/06-acceptance-checks.md)."""
+"""Acceptance checks."""
 
 from __future__ import annotations
 

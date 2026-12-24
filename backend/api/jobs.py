@@ -1,4 +1,4 @@
-"""One GPU worker, prioritised job queue, persisted events, SSE fan-out (backend/backendDocs/06)."""
+"""One GPU worker, prioritised job queue, persisted events, SSE fan-out."""
 
 from __future__ import annotations
 

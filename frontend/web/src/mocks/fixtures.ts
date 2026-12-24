@@ -1,5 +1,5 @@
 // Deterministic mock data (seed 2026). Every bucket is produced by running lib/fusion.ts on the generated
-// evidence, so the data obeys frontendDocs/05. All of it is invented and shown under the MOCK DATA ribbon.
+// evidence, so the data obeys the fusion rules. All of it is invented and shown under the MOCK DATA ribbon.
 import { decide } from '@/lib/fusion';
 import { bandOf } from '@/lib/format';
 import { DEFAULT_SPEC } from '@/lib/mel';
