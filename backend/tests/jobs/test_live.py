@@ -197,6 +197,7 @@ def test_place_check_withdraws_name(client, monkeypatch):
     assert seen == {"lat": -15.8, "lon": -47.9}  # the uploader's location reaches the model
     assert obs["fusion"]["bucket"] == "ambiguous" and "range_anomaly" in obs["ecology"]["flags"]
     assert "does not fit the place" in obs["explanation"]["en"] and "13970 km" in obs["explanation"]["en"]
+    assert "flag only" not in obs["explanation"]["en"]  # here the check did change the answer
 
 
 def test_place_check_covers_a_pair(client, monkeypatch):

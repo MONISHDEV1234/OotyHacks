@@ -401,7 +401,9 @@ def template_explanation(obs: dict, sp: dict, wrong_place: bool = False) -> dict
             }
         )
         parts.append(
-            "Ecology flag: " + ", ".join(x.replace("_", " ") for x in obs["ecology"]["flags"]) + " (flag only)."
+            "Ecology flag: "
+            + ", ".join(x.replace("_", " ") for x in obs["ecology"]["flags"])
+            + ("." if wrong_place else " (flag only).")
         )
     return {"en": " ".join(parts), "evidence": ev, "source": "template"}
 

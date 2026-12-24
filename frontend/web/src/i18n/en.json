@@ -295,7 +295,7 @@
   "elev": "Here {{here}} · usual range {{lo}} to {{hi}}",
   "records": "Nearby records: {{n}}",
   "month": "month prior {{p}}",
-  "flagOnly": "Ecology only flags. It never changes the bucket.",
+  "flagOnly": "Ecology raises flags. It changes an answer only when an upload's location is far from every wild record of the species.",
   "family": "family",
   "genus": "genus",
   "byAdaption": "Written with Adaption, checked against the data",

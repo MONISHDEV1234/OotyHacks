@@ -48,7 +48,7 @@ LABELS = {
         "quality": "Quality",
         "weight": "Fusion weight",
         "taxonomy": "Deepest confident placement",
-        "ecology": "Ecology check (flags only, never changes the bucket)",
+        "ecology": "Ecology check (flags; only a location far from every wild record changes an answer)",
         "plausibility": "Plausibility",
         "flags": "Flags",
         "none": "none",
