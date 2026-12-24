@@ -197,3 +197,31 @@ def test_place_check_withdraws_name(client, monkeypatch):
     assert seen == {"lat": -15.8, "lon": -47.9}  # the uploader's location reaches the model
     assert obs["fusion"]["bucket"] == "ambiguous" and "range_anomaly" in obs["ecology"]["flags"]
     assert "does not fit the place" in obs["explanation"]["en"] and "13970 km" in obs["explanation"]["en"]
+
+
+def test_place_check_covers_a_pair(client, monkeypatch):
+    """Sound and photo sent together: the location check runs on the name they give together."""
+    from ooty_models_stub import StubModels
+
+    asked = []
+
+    def far(self, row, meta, kinds):
+        asked.append((row["bucket"], meta["lat"], meta["lon"], kinds))
+        row.update(
+            bucket="ambiguous",
+            reason="conflict",
+            place_flag="range_anomaly",
+            place_km=13970,
+            prediction_set=[t["species_key"] for t in row["fused_top"][:2]],
+        )
+
+    monkeypatch.setattr(StubModels, "place_check", far, raising=False)
+    files = [
+        ("file", ("frog_call.wav", wav_bytes(), "audio/wav")),
+        ("file", ("frog.jpg", jpg_bytes(), "image/jpeg")),
+    ]
+    job = client.post("/api/analyze", files=files, data={"lat": "-15.8", "lon": "-47.9"}).json()["job"]
+    obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
+    S.Observation.model_validate(obs)
+    assert len(asked) == 1 and asked[0][1:] == (-15.8, -47.9, ("audio", "image"))
+    assert obs["fusion"]["bucket"] == "ambiguous" and "range_anomaly" in obs["ecology"]["flags"]

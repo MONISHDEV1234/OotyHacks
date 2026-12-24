@@ -91,6 +91,8 @@ def make_handlers(c: Ctx) -> dict:
         if both:
             m = c.get_store().metrics()
             row = join_rows(rows, m["lambda"], Thresholds(**m["thresholds"]))
+            if check := getattr(c.get_models(), "place_check", None):  # on the name the two files give together
+                check(row, metas[0], tuple(x["modality"] for x in p["files"]))
             steps.setdefault("fusion", {"ms": 0})["detail"] = [f"sound and photo, conflict {row['conflict']:.2f}"]
             for stage in sorted(steps, key=ORDER.index):
                 tr.to(stage, "done", ms=steps[stage]["ms"], detail=" · ".join(steps[stage]["detail"]) or None)
