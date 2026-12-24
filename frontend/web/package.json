@@ -1,5 +1,5 @@
 {
-  "name": "shola-discovery-studio",
+  "name": "vana",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -9,6 +9,7 @@
     "dev:api": "vite --mode live",
     "build": "vite build --mode mock",
     "build:api": "vite build --mode live",
+    "build:offline": "vite build --mode offline",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

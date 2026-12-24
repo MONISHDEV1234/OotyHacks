@@ -1,4 +1,5 @@
 import { delay, http, HttpResponse } from 'msw';
+import { filterObservations } from '@/lib/filter';
 import type { AnalyzeEvent, InboxStatus } from '@/lib/types';
 import { analyzeScript, build, HERO_OBS, summary } from './fixtures';
 import { attribution, frame, regionOf, spectrogram, synth, wav, type Scene } from './media';
@@ -26,17 +27,7 @@ export const handlers = [
   http.get('/api/overview', () => HttpResponse.json({ ...db.overview, top_priorities: db.inbox.slice(0, 5) })),
   http.get('/api/observations', ({ request }) => {
     const q = new URL(request.url).searchParams;
-    const buckets = q.getAll('bucket'), modality = q.get('modality'), site = q.get('site'), missing = q.get('missing');
-    const from_ = q.get('from'), to = q.get('to');
-    const conf = Number(q.get('conf_min') ?? 0), text = q.get('q')?.toLowerCase(), sort = q.get('sort') ?? 'time';
-    const rows = db.summaries.filter((s) =>
-      (!buckets.length || buckets.includes(s.bucket)) && (!site || s.site_id === site) &&
-      (!from_ || s.recorded_at.slice(0, 10) >= from_) && (!to || s.recorded_at.slice(0, 10) <= to) &&
-      (!modality || s.modalities[modality as 'audio']?.present) && (!missing || !s.modalities[missing as 'audio']?.present) &&
-      (!conf || (s.p ?? 0) >= conf) && (q.get('conflict') !== 'true' || s.conflict >= db.metrics.thresholds.tau_conflict) &&
-      (!text || s.id.includes(text) || s.headline_species?.common.toLowerCase().includes(text) || s.headline_species?.scientific.toLowerCase().includes(text)));
-    if (sort === 'priority') rows.sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
-    if (sort === 'confidence') rows.sort((a, b) => (b.p ?? -1) - (a.p ?? -1));
+    const rows = filterObservations(db.summaries, q, db.metrics.thresholds.tau_conflict);
     const from = Number(q.get('cursor') ?? 0), limit = Math.min(200, Number(q.get('limit') ?? 100));
     return HttpResponse.json({ items: rows.slice(from, from + limit), next_cursor: from + limit < rows.length ? String(from + limit) : null, total: rows.length });
   }),

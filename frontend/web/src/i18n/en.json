@@ -1,8 +1,9 @@
 {
  "nav": {
   "main": "Main navigation",
-  "collapse": "Collapse navigation",
-  "overview": "Overview",
+  "menu": "Menu",
+  "observations": "Observations",
+  "sites": "Sites",
   "feed": "Feed",
   "discover": "Discover",
   "inbox": "Inbox",
@@ -13,14 +14,74 @@
   "trust": "Trust",
   "ghost": "Ghost Population"
  },
+ "home": {
+  "scroll": "Explore",
+  "explore": "Explore",
+  "groups": {
+   "see": "Recordings",
+   "find": "Discovery",
+   "read": "Ecology",
+   "check": "Evidence"
+  },
+  "blurb": {
+   "observations": "The counts, and every observation as a dot by bucket, night or site.",
+   "sites": "Each recording site: how much it heard, of what kind, and when.",
+   "feed": "Every observation, sorted into its bucket.",
+   "soundscapes": "Long recordings at a glance; click a mark to hear it.",
+   "discover": "Recurring unknown signals, grouped into clusters.",
+   "inbox": "What deserves field time first, and why.",
+   "analyze": "Drop a clip or a photo and watch each stage.",
+   "ecology": "Elevation, season and weather around the detections.",
+   "ghost": "Gone, or only missed by the sensors?",
+   "data": "What was cleaned, removed, or still needs care.",
+   "trust": "How the models handle species they never saw."
+  }
+ },
+ "tutorial": {
+  "open": "Tutorial",
+  "step": "{{n}} of {{total}}",
+  "pages": "Tutorial pages",
+  "next": "Next",
+  "back": "Back",
+  "done": "Done",
+  "close": "Close the tutorial",
+  "demo": "Guided demo",
+  "p1": {
+   "title": "Welcome to VANA",
+   "body": "VANA (Visual and Acoustic Nature Analysis) listens to forest recordings and camera-trap photos from the Nilgiris, and sorts each one into one of four buckets:",
+   "next": "The next pages show how to find your way around."
+  },
+  "p2": {
+   "title": "Getting around",
+   "menus": "Four menus at the top hold every page: Recordings, Discovery, Ecology and Evidence.",
+   "logo": "The VANA name at the top left always brings you back to this page.",
+   "search": "Search for a species, or type an observation id (obs_…) to open it.",
+   "keys": "Press ? for keyboard shortcuts, for example g then f to open the Feed."
+  },
+  "p3": {
+   "title": "Where to start",
+   "body": "Pick one to begin:"
+  },
+  "p4": {
+   "title": "Check the evidence",
+   "open": "Open any observation to hear its sound, see its photo and read why it landed in its bucket.",
+   "trust": "Data health shows how the data was cleaned. Trust shows how the models handle species they never saw.",
+   "demo": "New here? The guided demo walks you through the main story, step by step."
+  }
+ },
  "top": {
-  "search": "Species or observation ID",
+  "search": "Search species or ID",
   "offline": "offline",
   "language": "Switch language"
  },
  "mock": {
   "ribbon": "MOCK DATA",
   "short": "Mock data"
+ },
+ "offline": {
+  "ribbon": "Saved results, read without the live system",
+  "short": "Offline copy",
+  "action": "This needs the live system. The offline copy only shows saved results."
  },
  "bucket": {
   "known": "Known species",
@@ -59,7 +120,8 @@
  "band": {
   "high": "High",
   "medium": "Medium",
-  "low": "Low"
+  "low": "Low",
+  "set": "Could also be"
  },
  "closest": {
   "line": "Closest known: {{name}} · {{sim}} (threshold {{threshold}}) — not a match",
@@ -118,7 +180,7 @@
  },
  "help": {
   "title": "Keyboard shortcuts",
-  "jump": "Go to overview, feed, discover, inbox",
+  "jump": "Go to home, observations, feed, discover, inbox",
   "move": "Next / previous row",
   "open": "Open",
   "play": "Play / pause",
@@ -156,13 +218,20 @@
   "demo": "Guided demo",
   "sites": "Recording sites",
   "sitesNote": "Highest first · bar shows observations",
-  "chipAudio": "Audio",
-  "chipImage": "Photos",
-  "chipOpen": "Open-set",
-  "chipSites": "{{n}} sites",
-  "chipNights": "{{n}} days",
   "title": "Discover unknowns",
   "sitesMore": "{{n}} busiest of {{all}} sites"
+ },
+ "observations": {
+  "sub": "The counts, and every observation as one dot. Group them by bucket, night or site."
+ },
+ "sites": {
+  "sub": "Every recording site, from the highest. Open one to see everything it heard.",
+  "observations": "Observations",
+  "nights": "Nights",
+  "last": "Last recording",
+  "open": "Open",
+  "splitAria": "Observations by bucket: {{split}}",
+  "empty": "No recording sites yet"
  },
  "kpi": {
   "processed": "Processed",
@@ -171,14 +240,12 @@
   "signals": "signals",
   "clusters": "New clusters",
   "clustersHint": "recurring unknowns",
-  "priority": "Top priority",
-  "health": "Data health",
-  "of100": "out of 100",
+  "sites": "Recording sites",
   "unfamiliarObs": "Unfamiliar observations"
  },
  "feed": {
   "tag": "Triage",
-  "sub": "Every observation lands in one bucket. j / k to move, Enter to open, Space to listen.",
+  "sub": "Every observation, sorted into one of four buckets.",
   "total": "{{n}} observations",
   "list": "List view",
   "grid": "Gallery view",
@@ -224,10 +291,9 @@
   "modTop": "Top matches",
   "modNear": "Nearest known (not a match)",
   "modCandidates": "Candidates",
-  "weightHint": "Fusion weight = quality × reliability",
   "plausibility": "Plausibility here: {{p}}",
   "elev": "Here {{here}} · usual range {{lo}} to {{hi}}",
-  "records": "{{n}} records nearby",
+  "records": "Nearby records: {{n}}",
   "month": "month prior {{p}}",
   "flagOnly": "Ecology only flags. It never changes the bucket.",
   "family": "family",
@@ -371,7 +437,6 @@
   "noiseNote": "No animal: rain, wind or a false trigger.",
   "listen": "Listen",
   "pause": "Pause",
-  "featured": "Hear a call",
   "idle": "Waiting for a call…",
   "now": "Calling now",
   "noAudio": "No audio for this observation; the model is idle.",
@@ -468,7 +533,6 @@
   "sub": "Elevation, season and weather around the detections.",
   "date": "Date",
   "anyDate": "All dates",
-  "filterNote": "Filters apply to the weather plots and the anomaly list.",
   "elev": "Richness by elevation",
   "rain": "Rain vs detections",
   "wind": "Wind vs detections",
@@ -477,7 +541,8 @@
   "anomaliesHint": "Flagged, never hidden — some may be discoveries",
   "elevation": "Elevation",
   "bucket": "Bucket",
-  "noWeather": "No weather records for this archive",
+  "all": "Show all {{n}}",
+  "fewer": "Show fewer",
   "hidden": "position not exact"
  },
  "story": {
@@ -557,6 +622,7 @@
   "title": "Ghost Population",
   "sub": "A species stops being detected. Is it gone, or did the sensors only miss it? A model separates the two and plans the field visits that settle it.",
   "none": "No Ghost Population results yet",
+  "noneHint": "They appear here once the model has run on this archive.",
   "changes": "{{n}} times a species stopped being detected at a site",
   "change": {
    "probable_real_loss": "Probably a real loss",

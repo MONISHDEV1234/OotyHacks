@@ -6,6 +6,7 @@ import { BucketBadge, ClosestKnown, Confidence, PriorityPill } from '@/component
 import { Card, PageTitle } from '@/components/ui/layout';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
+import { OFFLINE } from '@/lib/offline';
 import { pct } from '@/lib/format';
 import type { AnalyzeEvent, Metrics, Observation, Overview, Stage } from '@/lib/types';
 
@@ -92,7 +93,7 @@ export default function Analyze() {
             <form ref={form} className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void run(files); }}>
               <select name="site_id" className="field" aria-label={t('feed.site')}><option value="">{t('analyze.noSite')}</option>{sites.data?.sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
               <input name="recorded_at" type="datetime-local" className="field" aria-label={t('analyze.time')} />
-              <button className="btn btn-primary justify-center sm:col-span-2" disabled={!files.length || state === 'running'}>{state === 'running' ? t('analyze.running') : t('analyze.run')}</button>
+              <button className="btn btn-primary justify-center sm:col-span-2" disabled={OFFLINE || !files.length || state === 'running'}>{state === 'running' ? t('analyze.running') : t('analyze.run')}</button>
             </form>
             {import.meta.env.VITE_MOCKS === '1' && (
               <div className="mt-3">
@@ -102,6 +103,7 @@ export default function Analyze() {
                 </div>
               </div>
             )}
+            {OFFLINE && <p className="mt-2 text-sm text-status-warning">{t('offline.action')}</p>}
             {error && <p role="alert" className="mt-2 rounded-control border border-status-critical px-2 py-1">{error}</p>}
           </Card>
           {result && <Result id={result} />}

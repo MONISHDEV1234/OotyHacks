@@ -1,10 +1,9 @@
 """python -m api.export_snapshot: static copy of every GET + the media it uses (backend/backendDocs/07 § 2).
 
-File names: the API path without "/api/", query keys sorted, encoded as "__k=v":
-  /api/observations?sort=priority&bucket=unfamiliar → <out>/observations__bucket=unfamiliar__sort=priority.json
-  /api/observations/obs_000123                      → <out>/observations/obs_000123.json
-Media URLs "/media/…" are rewritten to "/snapshot/media/…" and the files copied to <out>/media/…, so the
-built SPA (api.ts reading /snapshot/… instead of /api/…) runs from any static server with no Python."""
+File names: the API path without "/api/", e.g. /api/observations/obs_000123 → <out>/observations/obs_000123.json.
+<out>/observations.json holds every observation in one list; the offline build (web/src/lib/offline.ts) filters
+and sorts it in the browser. Media URLs "/media/…" are rewritten to "/snapshot/media/…" and the files copied to
+<out>/media/…, so the pages run from a static server with no API, no database and no models."""
 
 from __future__ import annotations
 
@@ -24,14 +23,6 @@ IST = timezone(timedelta(hours=5, minutes=30))
 MAX_BYTES = 2 * 1024**3
 # Exported when they have results; a 404 (not run yet) is recorded in the manifest as absent, not an error.
 OPTIONAL = ("ghost",)
-PAGES_PER_PRESET = 3
-PRESETS = [
-    {},
-    {"sort": "priority"},
-    *({"bucket": b} for b in ("known", "unfamiliar", "ambiguous", "noise")),
-    *({"modality": m} for m in ("audio", "image")),
-    {"conflict": "true"},
-]
 MEDIA_PREFIX = "/media/"
 SNAP_MEDIA_PREFIX = "/snapshot/media/"
 
@@ -88,7 +79,7 @@ def export_snapshot(
     errors: list[str] = []
     absent: list[str] = []  # optional endpoints with no results yet: the page shows the same "not run yet" state
 
-    def get(url: str, kind: str = "json", as_url: str | None = None, transform=None, optional: bool = False):
+    def get(url: str, kind: str = "json", optional: bool = False):
         r = client.get(url)
         if optional and r.status_code == 404:
             absent.append(url)
@@ -96,13 +87,11 @@ def export_snapshot(
         if r.status_code != 200:
             errors.append(f"{url} → {r.status_code}")
             return None
-        name = file_name(as_url or url) + (".json" if kind == "json" else f".{kind}")
+        name = file_name(url) + (".json" if kind == "json" else f".{kind}")
         dest = out / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         if kind == "json":
             body = r.json()
-            if transform:
-                body = transform(body)
             if url == "/api/health":
                 body = {**body, "mode": "snapshot", "models_ready": False, "queue_length": 0, "gpu_worker": "stopped"}
             media_refs(body, refs)
@@ -137,32 +126,14 @@ def export_snapshot(
     for url in OPTIONAL:
         get(f"/api/{url}", optional=True)
 
-    # Pages: real cursors are base64url (may contain "__"), so the snapshot uses tokens s2, s3 instead.
-    # The UI sends next_cursor back verbatim, so it asks for exactly the file written here.
-    obs_ids: list[str] = []
-
-    def qs(q: dict) -> str:
-        return ("?" + "&".join(f"{k}={v}" for k, v in sorted(q.items()))) if q else ""
-
-    for preset in PRESETS:
-        cursor = None
-        for page_no in range(1, PAGES_PER_PRESET + 1):
-            real = {**preset, **({"cursor": cursor} if cursor else {})}
-            token = {**preset, **({"cursor": f"s{page_no}"} if page_no > 1 else {})}
-            nxt: dict = {}
-
-            def relink(body, page_no=page_no, nxt=nxt):
-                nxt["real"] = body.get("next_cursor")
-                last = page_no == PAGES_PER_PRESET or not body.get("next_cursor")
-                return {**body, "next_cursor": None if last else f"s{page_no + 1}"}
-
-            page = get("/api/observations" + qs(real), as_url="/api/observations" + qs(token), transform=relink)
-            if not page:
-                break
-            obs_ids += [x["id"] for x in page["items"]]
-            cursor = nxt.get("real")
-            if not cursor:
-                break
+    rows: list[dict] = []
+    cursor = ""
+    while cursor is not None:
+        r = client.get("/api/observations?limit=200" + (f"&cursor={cursor}" if cursor else ""))
+        if r.status_code != 200:
+            raise SnapshotError(f"/api/observations → {r.status_code}")
+        rows += r.json()["items"]
+        cursor = r.json()["next_cursor"]
 
     clusters = client.get("/api/clusters").json()
     inbox = client.get("/api/inbox").json()
@@ -173,13 +144,26 @@ def export_snapshot(
         detail = get(f"/api/clusters/{c['id']}")
         if detail:
             want += [e["id"] for e in detail["exemplars"]]
-    want += [x["id"] for x in top] + obs_ids
+    want += [x["id"] for x in top] + [x["id"] for x in rows]
     seen: set[str] = set()
+    names: dict[str, str] = {}  # what the server's search looks at: the names of every candidate species
     for oid in want:
         if oid in seen or len(seen) >= max_obs:
             continue
         seen.add(oid)
-        get(f"/api/observations/{oid}")
+        detail = get(f"/api/observations/{oid}")
+        if detail:
+            species = [t["species"] for t in detail["fusion"]["top"]]
+            names[oid] = " ".join(f"{x['key']} {x['common']} {x['scientific']}" for x in species).lower()
+    listing = {
+        "items": [{**x, "species_text": names.get(x["id"], "")} for x in rows],
+        "next_cursor": None,
+        "total": len(rows),
+    }
+    media_refs(listing, refs)
+    data = json.dumps(rewrite_media(listing), separators=(",", ":"), ensure_ascii=False).encode()
+    (out / "observations.json").write_bytes(data)
+    written["observations.json"] = len(data)
     for s in client.get("/api/soundscapes").json():
         get(f"/api/soundscapes/{s['id']}")
     for p in client.get("/api/discovery/probes").json():
@@ -248,7 +232,9 @@ def _git_commit() -> str | None:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m api.export_snapshot")
-    ap.add_argument("--out", type=Path, default=Path("frontend/web/public/snapshot"))
+    ap.add_argument(
+        "--out", type=Path, default=None, help="default: paths.snapshot (frontend/web/dist-offline/snapshot)"
+    )
     ap.add_argument("--media", choices=["subset", "all"], default="subset")
     ap.add_argument("--max-obs", type=int, default=2000)
     ap.add_argument("--mode", choices=["gold", "fixtures"], default="gold")
@@ -262,16 +248,17 @@ def main(argv: list[str] | None = None) -> int:
     from api.settings import load_settings
 
     s = load_settings(api_mode=a.mode, models="stub")
+    out = a.out or s.path(s.paths.snapshot)
     t = time.perf_counter()
     with TestClient(create_app(s)) as c:
         try:
-            m = export_snapshot(c, a.out, media_dir(s), load_demo(a.demo), a.media, a.max_obs, a.pdf)
+            m = export_snapshot(c, out, media_dir(s), load_demo(a.demo), a.media, a.max_obs, a.pdf)
         except SnapshotError as e:
             print(f"snapshot FAILED: {e}", file=sys.stderr)
             return 1
     print(
         f"snapshot ok: {m['files']} files, {m['bytes'] / 2**20:.1f} MB, gold {m['gold_version']}, "
-        f"{time.perf_counter() - t:.1f} s → {a.out}"
+        f"{time.perf_counter() - t:.1f} s → {out}"
     )
     return 0
 

@@ -13,7 +13,7 @@ Written by `python -m ooty_models export`. Atomic writes. Every file listed in `
 
 | File | Grain | Required columns / content |
 |---|---|---|
-| `registry.json` | — | `contract_version, export_id, created_at, git_commit, split_hash, seed, models: {name: revision}, thresholds: Thresholds, lambda, files: {name: sha256}` |
+| `registry.json` | — | `contract_version, export_id, created_at, git_commit, git_dirty (tracked files differed from the commit; null outside git), split_hash, seed, models: {name: revision}, thresholds: Thresholds, lambda, files: {name: sha256}` |
 | `emb/audio_perch.f16.npy` + `emb/audio_perch.index.parquet` | window | float16 `[N, 1536]`; index: `row, media_id, t0, t1, obs_id` |
 | `emb/image_bioclip.f16.npy` + `emb/image_bioclip.index.parquet` | crop | float16 `[M, 768]`; index: `row, media_id, box_id, obs_id` |
 | `emb/audio_clap.f16.npy` + index | 10 s window | Optional (taxonomy head) |

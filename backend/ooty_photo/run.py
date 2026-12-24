@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-import subprocess
-from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.special import softmax
 
+from ooty_data.core.runrecord import model_record
 from ooty_data.io import write_json
 from ooty_photo import embed
 from ooty_photo.data import fetch
@@ -111,15 +110,8 @@ def untrained(m: pd.DataFrame, x: np.ndarray, names: list[str], text: np.ndarray
 
 
 def record(cfg: dict, root: Path) -> dict:
-    r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=False)
     manifest = b"".join(p.read_bytes() for n in embed.MANIFESTS if (p := root / cfg["work"] / n).exists())
-    return {
-        "at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "git_commit": r.stdout.strip() or None,
-        "config_sha256": hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest(),
-        "manifest_sha256": hashlib.sha256(manifest).hexdigest(),
-        "seed": cfg["seed"],
-    }
+    return model_record(cfg, root, manifest_sha256=hashlib.sha256(manifest).hexdigest())
 
 
 def report(m: pd.DataFrame, x: np.ndarray, h: Head, split: str) -> dict:

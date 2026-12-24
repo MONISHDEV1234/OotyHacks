@@ -204,11 +204,17 @@ def build_data_health(data: Path) -> dict:
         a = read_json(ad)
         if {"before", "after", "metric"} <= set(a):
             out["adaption_quality"] = {
-                "before": float(a["before"]),
-                "after": float(a["after"]),
+                "before": _share(a["before"]),
+                "after": _share(a["after"]),
                 "metric": str(a["metric"]),
             }
     return out
+
+
+def _share(v: float | int | str) -> float:
+    """Quality scores go out as shares in [0, 1]; a report written in percent (61 → 0.61) is converted."""
+    x = float(v)
+    return min(1.0, max(0.0, x / 100 if x > 1 else x))
 
 
 def _worst(status: str, check: str | dict | None) -> str:

@@ -18,17 +18,27 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 | `make api` | `uvicorn api.main:app --reload --host 127.0.0.1 --port 8000` (dev, `OOTY_API_MODE` from config) |
 | `make api-fixtures` | Same with `OOTY_API_MODE=fixtures OOTY_MODELS=stub` |
 | `make pipeline` | `python -m ooty_data silver && python -m ooty_data gold` |
+| `make train` | `python -m ooty_photo fit`, `python -m ooty_audio fit` (every choice on val), `python -m ooty_ghost run` (GPU laptop, downloads in `data/`) |
+| `make eval` | `python -m ooty_photo evaluate`, `ooty_audio evaluate`, `ooty_ghost evaluate`, then `python -m ooty_models export` → `data/gold/ml/metrics.json`. The only source of reported numbers (RULES § 7.3); makes no choices, so a re-run gives the same numbers |
 | `python -m ooty_models archive` | Held-out photos and recordings of the region, with public facts on places and species → `data/manifests`, `data/bronze` (needs the network once) |
 | `python -m ooty_models export` | Results of the trained models → `data/gold/ml/`; run after `ooty_data silver`, before `ooty_data gold` |
 | `corepack pnpm run build:api` (in `frontend/web`) | The pages for the real API; start it with `OOTY_API_MODE=gold OOTY_MODELS=real` |
 | `make stub-export` | `python -m ooty_models_stub export` → fake `data/gold/ml/` |
 | `make rehearse` | `python -m ooty_data silver && python -m ooty_models_stub rehearse && python -m ooty_data gold`: the whole pipeline on A's real downloads with stub results (labels, not a model) |
-| `make health` | A's `python -m ooty_data verify` (when built) + `python -m api.demo`: gold manifest, media folder size, models, heroes and their media, snapshot freshness, Chromium (exit 1 on any ✘) |
+| `make health` | A's `python -m ooty_data verify` (when built) + `python -m api.demo`: gold manifest, media folder size, models, heroes and their media, measured numbers, trained heads, Ghost results, snapshot freshness, Chromium (exit 1 on any ✘) |
 | `make demo-check` | Same checklist with `--models real`, without serving |
 | `make test` / `make perf` | `pytest -q -m "not perf"` / `pytest -q -m perf` |
-| `make snapshot` | `python -m api.export_snapshot --out frontend/web/public/snapshot` |
+| `make snapshot` | Offline copy in `frontend/web/dist-offline`: `pnpm run build:offline`, then `python -m api.export_snapshot` |
 | `make demo` | Build web, then `OOTY_DEMO=1 OOTY_MODELS=real uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1` |
 | `make lint` | `ruff check . && ruff format --check .` |
+
+### Getting the demo laptop ready (the RTX 5050 laptop, with the downloads in `data/`)
+1. `git pull` on `main`; `make test` green.
+2. `make train` (only if model code, config or data changed since the last run), then `make eval`.
+3. `make pipeline`: silver, then gold, with the new export.
+4. Pick the hero observations and the rehearsed probe together; write them into `backend/config/demo.yaml` (`07` § 4).
+5. `make snapshot` (offline fallback).
+6. `make demo-check`: every line ✔, or a ! that the team has read and accepted. "measured numbers" must be ✔ before any number goes on a slide.
 
 ## 3. Event-day timeline (backend)
 | When | Backend does | Done when |
@@ -57,7 +67,7 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 | Media 404 | Gold rebuilt but media not rendered | `python -m ooty_data gold --only media` |
 | Organiser files in an unexpected layout | — | Extend `backend/config/organiser_map.yaml` (globs, CSV joins); never rename their files |
 | Wi-Fi down | — | Nothing in the backend needs network at runtime; pipeline uses `OOTY_OFFLINE=1` caches |
-| Laptop dies on stage | — | Second laptop: `frontend/web/dist` from USB with the snapshot, `python -m http.server -d dist` |
+| Laptop dies on stage | — | Second laptop: `frontend/web/dist-offline` from USB, `pnpm exec vite preview --outDir dist-offline` (07 § 3) |
 | SQLite "database is locked" | A second process opened it | Run only one API process; stop the other |
 
 ## 5. Who to call

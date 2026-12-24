@@ -138,7 +138,8 @@ interface Metrics {
   ablations: { name: string; variant: string; metric: string; value: number }[];
   thresholds: Thresholds; lambda: number;
   item_scores: { id: string; novelty: number; is_unknown: boolean; is_noise: boolean; p_noise: number; sure?: boolean; true_bucket?: Bucket }[]; // test set, for the threshold slider; sure = the model would give a name
-  models?: { id: 'photo'|'audio'|'ghost'; scores: { key: string; value: number; low?: number; high?: number; n: number }[] }[]; // each model in its own final test
+  models?: { id: 'photo'|'audio'|'ghost'; scores: { key: string; value: number; low?: number; high?: number; n: number }[];  // each model in its own final test
+    made_by?: { at: string; git_commit: string | null; git_dirty?: boolean | null; config_sha256: string; seed: number } | null }[]; // the run that wrote the numbers
 }
 interface GhostReport {                // Ghost Population, unlabelled sites unless said otherwise
   species: Record<string, string>; periods: string[]; made_at: string;       // species id → guild

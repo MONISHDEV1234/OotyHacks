@@ -3,7 +3,6 @@ Trust page. The networks' features were saved when the models were tested, so th
 
 from __future__ import annotations
 
-import subprocess
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime
@@ -15,6 +14,7 @@ import pandas as pd
 from ooty_audio import run as sound
 from ooty_audio.head import Bag, is_group
 from ooty_audio.head import Head as SoundHead
+from ooty_data.core.runrecord import git_state
 from ooty_data.gold.media import F_MAX, F_MIN, N_MELS, hz_to_mel, load_audio, mel_db, mel_to_hz
 from ooty_data.io import read_json, read_parquet, sha256_file, write_json, write_parquet
 from ooty_models.archive import read
@@ -176,8 +176,19 @@ def noisy_sounds(root: Path, th: Thresholds, lam: float, h: SoundHead) -> list[d
     return out
 
 
+def made_by(record: dict | None) -> dict | None:
+    """The run that wrote a model's numbers, from the `record` in its own metrics file.
+
+    Older Ghost results call the dirty flag `uncommitted_changes`; records written before the flag existed give None."""
+    if not record:
+        return None
+    dirty = record.get("git_dirty", record.get("uncommitted_changes"))
+    keep = ("at", "git_commit", "config_sha256", "seed")
+    return {**{k: record.get(k) for k in keep}, "git_dirty": dirty}
+
+
 def cards(root: Path) -> list[dict]:
-    """What each model scored in its own final test, copied from its own file."""
+    """What each model scored in its own final test, copied from its own file, with the run that produced it."""
 
     def one(key, v, n, ci=None):
         return {"key": key, "value": v, "n": n, **({"low": ci[0], "high": ci[1]} if ci else {})}
@@ -186,7 +197,7 @@ def cards(root: Path) -> list[dict]:
     p = read_json(data / "photo" / "metrics.json")
     a = read_json(data / "audio" / "metrics.json")
     c, n, s = p["final"]["camera_traps"], p["final"]["nilgiri_photos"], a["test"]
-    for name, k, u, rest in (
+    for name, k, u, rest, rec in (
         (
             "photo",
             c["known"],
@@ -200,8 +211,15 @@ def cards(root: Path) -> list[dict]:
                 ),
                 one("noise_rejected", c["empty"]["rejected"], c["empty"]["photos"]),
             ],
+            p.get("record"),
         ),
-        ("audio", s["known"], s["unknown"], [one("noise_rejected", s["noise"]["rejected"], s["noise"]["recordings"])]),
+        (
+            "audio",
+            s["known"],
+            s["unknown"],
+            [one("noise_rejected", s["noise"]["rejected"], s["noise"]["recordings"])],
+            a.get("record"),
+        ),
     ):
         size = k.get("photos") or k["recordings"]
         out.append(
@@ -219,6 +237,7 @@ def cards(root: Path) -> list[dict]:
                     one("unknown_named", u["wrongly_named"], u.get("photos") or u["recordings"]),
                     *rest,
                 ],
+                "made_by": made_by(rec),
             }
         )
     f = data / "gold" / "ghost" / "metrics.json"
@@ -239,6 +258,7 @@ def cards(root: Path) -> list[dict]:
                         "loss_correct", r["loss_first_to_last"]["precision"], round(r["loss_first_to_last"]["flagged"])
                     ),
                 ],
+                "made_by": made_by(g.get("record")),
             }
         )
     return out
@@ -507,7 +527,7 @@ def build(cfg: dict, root: Path) -> dict:
     write_parquet(ml / "soundscape_detections.parquet", [])
     write_parquet(ml / "references.parquet", refs)
     write_json(ml / "metrics.json", metrics)
-    git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=False)
+    git = git_state(root)
     files = [*FILES, *(f"emb/{n}{e}" for n in EMB.values() for e in (".f16.npy", ".index.parquet"))]
     split = sha256_file(data / "photo" / "photos.parquet")[:16] + sha256_file(data / "audio" / "manifest.parquet")[:16]
     write_json(
@@ -516,7 +536,8 @@ def build(cfg: dict, root: Path) -> dict:
             "contract_version": "1.1",
             "export_id": f"models-{len(results)}",
             "created_at": datetime.now(IST).isoformat(timespec="seconds"),
-            "git_commit": git.stdout.strip() or None,
+            "git_commit": git["git_commit"],
+            "git_dirty": git["git_dirty"],
             "seed": cfg["seed"],
             "split_hash": split,
             "models": {
