@@ -15,11 +15,11 @@
   "ghost": "Ghost Population"
  },
  "home": {
-  "scroll": "See real answers",
+  "scroll": "See example answers",
   "lede": "VANA names the animals it knows from sounds and photos. When it meets one it does not know, it says so.",
   "answers": {
    "title": "Four possible answers",
-   "sub": "One real result of each kind. Play the sound, or open any of them to see the evidence.",
+   "sub": "One result of each kind. Play the sound, or open any of them to see the evidence.",
    "try": "Try your own recording or photo",
    "known": "Named with {{p}} confidence. It matches a species the model was trained on.",
    "unfamiliar": "An animal, but none of the species it knows. The closest is {{name}}, and that is not a match.",
@@ -178,7 +178,10 @@
  },
  "state": {
   "error": "This panel could not load.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "notFound": "This page does not exist",
+  "notFoundHint": "Check the address, or start from the first page.",
+  "home": "First page"
  },
  "chart": {
   "table": "Table",

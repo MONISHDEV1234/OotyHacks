@@ -54,7 +54,7 @@ function Hero({ rows }: { rows: ObservationSummary[] }) {
   );
 }
 
-/** One real result of each kind, read in turn: scan, find, answer. */
+/** One result of each kind, read in turn: scan, find, answer. */
 function Answers({ rows }: { rows: ObservationSummary[] }) {
   const { t } = useTranslation();
   const picks = BUCKETS.map((b) => rows.find((r) => r.id === EXAMPLES[b]) ?? rows.find((r) => r.bucket === b)).filter((r) => !!r);
