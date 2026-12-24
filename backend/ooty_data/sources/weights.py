@@ -88,7 +88,7 @@ def fetch(cfg: Config, items: list[Item], opts: RunOptions) -> RunResult:
                 nbytes = sum(f.stat().st_size for f in dest_dir.rglob("*") if f.is_file())
             elif via:
                 rev = f"via:{via}"
-                status = "ok"
+                status = "skipped"  # nothing is downloaded here: `make models` gets the served networks
             res.record("model", status, nbytes)
         except Exception as e:
             status = "failed"

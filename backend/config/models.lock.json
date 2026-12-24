@@ -1,0 +1,434 @@
+{
+ "bundle": {
+  "bytes": 4815805,
+  "file": "ooty-models-54a39c99f2.zip",
+  "sha256": "26bddcd1216ff20275cfd0b75c0b04ec301a9cdc31b38efbfe67a0342074f94d",
+  "tag": "models-54a39c99f2",
+  "url": "https://github.com/Poorna36/OotyHacks/releases/download/models-54a39c99f2/ooty-models-54a39c99f2.zip"
+ },
+ "networks": {
+  "models/MDV6-yolov9-e-1280.pt": {
+   "bytes": 234123421,
+   "licence": "CC-BY-4.0 (Zenodo record)",
+   "sha256": "15909cd77250fbdde454ed3c67618cc85c396373da514c67b34e434d7b5a59fa",
+   "url": "https://zenodo.org/records/15398270/files/MDV6-yolov9-e-1280.pt?download=1"
+  },
+  "models/bioclip2/open_clip_config.json": {
+   "bytes": 534,
+   "licence": "MIT",
+   "sha256": "1bf947e96e943fe50efd5c3e26c37f843a2fa3c358967719a68c8a6d17ce68c8",
+   "url": "https://huggingface.co/imageomics/bioclip-2/resolve/2957b322090f9cb17ae72c71981c7218a28d81e0/open_clip_config.json"
+  },
+  "models/bioclip2/open_clip_model.safetensors": {
+   "bytes": 1710517724,
+   "licence": "MIT",
+   "sha256": "b7b2bf6fbc95799e42630e394cf95803892ab447c1a8ab629dbc82fbeaf7dfef",
+   "url": "https://huggingface.co/imageomics/bioclip-2/resolve/2957b322090f9cb17ae72c71981c7218a28d81e0/open_clip_model.safetensors"
+  },
+  "models/perch2/perch_v2.onnx": {
+   "bytes": 409148616,
+   "licence": "Apache-2.0",
+   "sha256": "bf0c8467a924cb074663970ca4a0ab1e143602121930209657d0dff5d5cefa1f",
+   "url": "https://huggingface.co/justinchuby/Perch-onnx/resolve/da88bf8c37c0b3068fc706fe509f633b9fbd28c1/perch_v2.onnx"
+  }
+ },
+ "repo": "Poorna36/OotyHacks",
+ "trained": {
+  "data/audio/head.npz": {
+   "bytes": 263280,
+   "sha256": "91a715a9f496a0cbff81b1519f8d8f8ebb906024a01fd89d371bcbb4ee27efa6"
+  },
+  "data/audio/noise_kind.npz": {
+   "bytes": 62642,
+   "sha256": "d96ff66c85ae8d89cc86639b09d2c613dc6f71cb01750e33314617253c622066"
+  },
+  "data/bronze/lila/meta/lila-taxonomy-mapping_release.csv": {
+   "bytes": 2080428,
+   "sha256": "3561ce6c3f23a7349dff63518072092e8ee2c478f262237bcd0a1db6d6aa2005"
+  },
+  "data/photo/head.npz": {
+   "bytes": 2961508,
+   "sha256": "c509773d35af5b06956b2cd7b09650ed4719dcfd2b9774ced16ca2a5812630f6"
+  },
+  "data/place/parts/audio__asian_bullfrog.mon.parquet": {
+   "bytes": 3398,
+   "sha256": "676606d10ad9208b44158066b1510e94d2a94d6b6ea0bec5276c6422fa5559af"
+  },
+  "data/place/parts/audio__asian_bullfrog.pts.parquet": {
+   "bytes": 38074,
+   "sha256": "56fb918f836b508a501312770bf9c21c3a3a6d19de665ffe2e69ead2fbf01130"
+  },
+  "data/place/parts/audio__asian_common_toad.mon.parquet": {
+   "bytes": 3727,
+   "sha256": "57981cf3420394b0b2bbcc56bf4fc653ec7a37b779f70ddf8d34129f0bdddc62"
+  },
+  "data/place/parts/audio__asian_common_toad.pts.parquet": {
+   "bytes": 29019,
+   "sha256": "b0a665d6fa1a42a7f55349cfd1a3f44b4af5d301df0d8f596a7b3cc9ed1b79ef"
+  },
+  "data/place/parts/audio__asian_tree_squirrel.mon.parquet": {
+   "bytes": 3703,
+   "sha256": "319bbfc80beb72f6b72f2ab892bf1e89c097cef388b4c1e39623cbb06e880935"
+  },
+  "data/place/parts/audio__asian_tree_squirrel.pts.parquet": {
+   "bytes": 46528,
+   "sha256": "d1c3bc7cf8365cc7b0c40dcbc9585085607f162aa5632f268eb5e0c127e57102"
+  },
+  "data/place/parts/audio__black_cicada.mon.parquet": {
+   "bytes": 3095,
+   "sha256": "d8d5e2a14f1b4855e15321c91ff49cdaec70f28f297847634eff234139fd3822"
+  },
+  "data/place/parts/audio__black_cicada.pts.parquet": {
+   "bytes": 42720,
+   "sha256": "d429f7c3d5f3794276a3fc1c8ee502b5df4ecf5b7e642bb983357cf523e8b63b"
+  },
+  "data/place/parts/audio__cricket_frog.mon.parquet": {
+   "bytes": 3404,
+   "sha256": "bff13c8e55bc02b7ddbd0790d78d541fee6ccf2965ea7c2cdbb2aca30dcf22c8"
+  },
+  "data/place/parts/audio__cricket_frog.pts.parquet": {
+   "bytes": 21439,
+   "sha256": "c42d684f6df03b600313a549687bbb0ecc16321282de0ac2284cb4f6298643c9"
+  },
+  "data/place/parts/audio__field_cricket.mon.parquet": {
+   "bytes": 3201,
+   "sha256": "7f89cab43f9556347dc5a97113a1a8e5055e9940833a9059c47ae09f6219dd1b"
+  },
+  "data/place/parts/audio__field_cricket.pts.parquet": {
+   "bytes": 48052,
+   "sha256": "fd2de22f5915b28d8c9b7f53fef18fcde52590340a647e7b73f18a9d62c5959c"
+  },
+  "data/place/parts/audio__golden_jackal.mon.parquet": {
+   "bytes": 3815,
+   "sha256": "e8e6d5d222a5a10758d23d2f72d11351a21ca0670a1ef4ff6d9356365e1c6ec6"
+  },
+  "data/place/parts/audio__golden_jackal.pts.parquet": {
+   "bytes": 28800,
+   "sha256": "177f8ba18c7535fca2342e80f4f5d61ee31c698767656e8c9ef3356f3dacb456"
+  },
+  "data/place/parts/audio__green_tree_frog.mon.parquet": {
+   "bytes": 3070,
+   "sha256": "beda6820500d62697142c0664ba96ea59b33e8f6ebafb34658f43011796445a8"
+  },
+  "data/place/parts/audio__green_tree_frog.pts.parquet": {
+   "bytes": 17940,
+   "sha256": "9be548fc5d2e595593a6eee3f99a3daa5d4dcf865303d11c335858a3b57f63db"
+  },
+  "data/place/parts/audio__guenthers_frog.mon.parquet": {
+   "bytes": 3047,
+   "sha256": "c5194439322eda131f920192e63964e665246514ce9d125e3a1861a59e669de0"
+  },
+  "data/place/parts/audio__guenthers_frog.pts.parquet": {
+   "bytes": 16319,
+   "sha256": "cf09f56b29bc5b8ffd4b2e59fdb04268150631f5eb195269fd9286dbb7b9916d"
+  },
+  "data/place/parts/audio__mecopoda_katydid.mon.parquet": {
+   "bytes": 2969,
+   "sha256": "abadf12c837e6243a5e268c1b061dc04ca5c6175f2cffc642baed5e908b69086"
+  },
+  "data/place/parts/audio__mecopoda_katydid.pts.parquet": {
+   "bytes": 30763,
+   "sha256": "255f6fd2ee9b171cd72da611df9b9c14b516c19029c028fde5c5d3dc030e3987"
+  },
+  "data/place/parts/audio__minmin_cicada.mon.parquet": {
+   "bytes": 2842,
+   "sha256": "5240f112de024ec67164270c28801fb3d7044dc6e434b732e54f45f6f97d9bd6"
+  },
+  "data/place/parts/audio__minmin_cicada.pts.parquet": {
+   "bytes": 27962,
+   "sha256": "411ba5eedc665a78e25d862ed8fc62a31b2a7a90b934493e61cc8b2768cc61c3"
+  },
+  "data/place/parts/audio__mole_cricket.mon.parquet": {
+   "bytes": 4039,
+   "sha256": "9fde7252a5020e067a9f5a99f0da9ad935da2da190dc2b0913b408edfa8e1c2f"
+  },
+  "data/place/parts/audio__mole_cricket.pts.parquet": {
+   "bytes": 43066,
+   "sha256": "1752b47c6eb72230edd459bea9dd9a3f37b7cf9630a0f45c7bd71d52e5dd2b93"
+  },
+  "data/place/parts/audio__muntiacus.mon.parquet": {
+   "bytes": 3502,
+   "sha256": "920bdeed631ca75c564fed9d12a43a0606d99ea421b79b81701fc66672033443"
+  },
+  "data/place/parts/audio__muntiacus.pts.parquet": {
+   "bytes": 33758,
+   "sha256": "d14ebc0bbed879d6a6c4f90b87fdcd0c0133ce9a324c8cdf6f1e258f9b128508"
+  },
+  "data/place/parts/audio__palm_squirrel.mon.parquet": {
+   "bytes": 3035,
+   "sha256": "1aa77e0c81336d0c4c404160f00a91cf30d034811e4e18a8d4d79ad71a56b3b5"
+  },
+  "data/place/parts/audio__palm_squirrel.pts.parquet": {
+   "bytes": 23844,
+   "sha256": "1aec3dc06f183643e96d191eedbc019369b18b8689b12d256c2fe0353d08aa8b"
+  },
+  "data/place/parts/audio__platypleura_cicada.mon.parquet": {
+   "bytes": 2959,
+   "sha256": "4d380e21ce4bcdaeabb986623badec8f19c7df3cdbe9958989e34402808f84ed"
+  },
+  "data/place/parts/audio__platypleura_cicada.pts.parquet": {
+   "bytes": 40446,
+   "sha256": "ede624ebedee7ca39104c4d8efbb3804b6e7aa7ea834f99f7788104b1b0e5e90"
+  },
+  "data/place/parts/audio__sambar.mon.parquet": {
+   "bytes": 3371,
+   "sha256": "07c3e98b7fd8dc72d8281ac090bb2ff7041682f628400fd5fa3cc658ac4a4afb"
+  },
+  "data/place/parts/audio__sambar.pts.parquet": {
+   "bytes": 25212,
+   "sha256": "12c728ec5e7763ba6c605babb23cb73716816f302663036f6f9ce7b295480b27"
+  },
+  "data/place/parts/audio__tree_cricket.mon.parquet": {
+   "bytes": 3911,
+   "sha256": "b4d7ad3e8f3e99d69f0db25ee5f3929741e2124eb0a5e5b787dd98d77fbab364"
+  },
+  "data/place/parts/audio__tree_cricket.pts.parquet": {
+   "bytes": 47710,
+   "sha256": "1939a841cd6dc2dc020444fbfcd0129928c62e6eb2597d69a6a0d9496314360d"
+  },
+  "data/place/parts/audio__two_spotted_cricket.mon.parquet": {
+   "bytes": 3644,
+   "sha256": "8a7e753af7a94d735138dc3d2811272eb7e261c1cdec999d1f8fb50bfdd63d15"
+  },
+  "data/place/parts/audio__two_spotted_cricket.pts.parquet": {
+   "bytes": 49041,
+   "sha256": "454cea06205d8ef34af1c862116d3dbf95e017aeaaa88771d588c5bedfd1c9e7"
+  },
+  "data/place/parts/audio__whipping_frog.mon.parquet": {
+   "bytes": 3664,
+   "sha256": "82b899c4b30ae4c5d174f17b7fcc22110a0694abcd3014772de59fa97974bbda"
+  },
+  "data/place/parts/audio__whipping_frog.pts.parquet": {
+   "bytes": 24480,
+   "sha256": "7b5aa0778587d721f7e12bc28a60346c877d63bfcd063578527a39411fa57eaf"
+  },
+  "data/place/parts/audio__wild_boar.mon.parquet": {
+   "bytes": 5187,
+   "sha256": "f84194e604d8d89567e2dc79227445169d728b5d7c2fb61e402945d6be93b24a"
+  },
+  "data/place/parts/audio__wild_boar.pts.parquet": {
+   "bytes": 39489,
+   "sha256": "7979dd7478fd03460aab33b9eb74af585c28faf89421d585f812389b2acd713e"
+  },
+  "data/place/parts/image__asian_elephant.mon.parquet": {
+   "bytes": 3141,
+   "sha256": "3fb39c54b4d9172bf815df1b47ca2027fa94d62ce143284f696829b3097c519d"
+  },
+  "data/place/parts/image__asian_elephant.pts.parquet": {
+   "bytes": 33583,
+   "sha256": "c540b8c3551b8e7b66729aa6fa28141d75c6b6438fa76c168ab2250ca83078a4"
+  },
+  "data/place/parts/image__asian_palm_civet.mon.parquet": {
+   "bytes": 3122,
+   "sha256": "8857c9d4fedf6ec8e2d7f9b44ae969f614831a67f58860d7f9cf55f88542012f"
+  },
+  "data/place/parts/image__asian_palm_civet.pts.parquet": {
+   "bytes": 30707,
+   "sha256": "a45418b430ac3bbb5a25a8ad394cdbd3de59b59fa813f5d97bce91854a32eaf7"
+  },
+  "data/place/parts/image__asiatic_golden_cat.mon.parquet": {
+   "bytes": 2245,
+   "sha256": "7428c6cb04635db571de352e5072283d2a2f7feb79527f8af826cfbb8c972711"
+  },
+  "data/place/parts/image__asiatic_golden_cat.pts.parquet": {
+   "bytes": 4632,
+   "sha256": "29b0aa6e265e779bf1c9003d78eb6d5027514dbdcd0e2343dabd03449eb2a2ec"
+  },
+  "data/place/parts/image__bonnet_macaque.mon.parquet": {
+   "bytes": 2766,
+   "sha256": "294057c9c8bfefa3cd19fb7077665920747063dacbfc628aca6fbd4f6c05948d"
+  },
+  "data/place/parts/image__bonnet_macaque.pts.parquet": {
+   "bytes": 11848,
+   "sha256": "d4282bdf87860c54c4fda21b56c418e8977cfb05bdb7d5de935860e60f8ec035"
+  },
+  "data/place/parts/image__brush_tailed_porcupine.mon.parquet": {
+   "bytes": 2245,
+   "sha256": "7428c6cb04635db571de352e5072283d2a2f7feb79527f8af826cfbb8c972711"
+  },
+  "data/place/parts/image__brush_tailed_porcupine.pts.parquet": {
+   "bytes": 4686,
+   "sha256": "e17ad152f81cf26c6fee0363fe2678bfeee75fa91bfeb193f61383ca1280bd24"
+  },
+  "data/place/parts/image__crab_eating_mongoose.mon.parquet": {
+   "bytes": 2898,
+   "sha256": "ae0fecce13726da987ce3ffb530875bb9a2e42794495bef05154950d76f8ca0a"
+  },
+  "data/place/parts/image__crab_eating_mongoose.pts.parquet": {
+   "bytes": 16211,
+   "sha256": "243f1bba5c91b58ab9155be6dc961881a758eb218f286122530bae67057c131a"
+  },
+  "data/place/parts/image__ferret_badger.mon.parquet": {
+   "bytes": 6359,
+   "sha256": "4adbc1698da37256e7db25897cece4be0c457eef0ce53a25210be99f674a4682"
+  },
+  "data/place/parts/image__ferret_badger.pts.parquet": {
+   "bytes": 36491,
+   "sha256": "296bfb35980d5c5b7e560c92b569fadf4019a15be3901f9d2088f2e6988b43ba"
+  },
+  "data/place/parts/image__gaur.mon.parquet": {
+   "bytes": 2922,
+   "sha256": "666a9017e7f40d33b75ce4be65a743960a2b2abefea2370b248e49cf65846c74"
+  },
+  "data/place/parts/image__gaur.pts.parquet": {
+   "bytes": 17416,
+   "sha256": "a616a0e0eeaaf47faac1357a0039c04423adb5ac6cfe3e571b6d530609f9de65"
+  },
+  "data/place/parts/image__great_argus.mon.parquet": {
+   "bytes": 2920,
+   "sha256": "81f7b9f2ac031760f3c874d2c09ec6fbaba1cd509dc0e2f87ee1f32d81057363"
+  },
+  "data/place/parts/image__great_argus.pts.parquet": {
+   "bytes": 16616,
+   "sha256": "079cee9d0efeb1b8adf43339572b33f0e265cf43144727447d5b0013d57306fd"
+  },
+  "data/place/parts/image__hog_badger.mon.parquet": {
+   "bytes": 2760,
+   "sha256": "f39f92d9aac88ffbdca7cd13b6d746bc09cf7a4e09666588fcb8cc04f77b2076"
+  },
+  "data/place/parts/image__hog_badger.pts.parquet": {
+   "bytes": 8386,
+   "sha256": "ee1920253cc87da61fa07a41f78775761ab2b6fed8b4cfe0c8a421138e936ff6"
+  },
+  "data/place/parts/image__indian_giant_squirrel.mon.parquet": {
+   "bytes": 2771,
+   "sha256": "a10d6340c5091691ce5cd1359dffc4ef3bb9f7a936c4ffa6a8fc7c715e2d3a14"
+  },
+  "data/place/parts/image__indian_giant_squirrel.pts.parquet": {
+   "bytes": 11930,
+   "sha256": "b299de3b9bb5f9ce0d77861e40382691fbe62cb186b271108bd8a859b6c88d40"
+  },
+  "data/place/parts/image__malayan_tapir.mon.parquet": {
+   "bytes": 2748,
+   "sha256": "a8cbefdcd632c580a6ebc975232c8afc6f21fa6a0478e0f98667df7e04812b50"
+  },
+  "data/place/parts/image__malayan_tapir.pts.parquet": {
+   "bytes": 7741,
+   "sha256": "bac04de5cfeb2874da74a8a00334a600966625bda2ec2513d64413749a7d4010"
+  },
+  "data/place/parts/image__masked_palm_civet.mon.parquet": {
+   "bytes": 3050,
+   "sha256": "64355e2f248a7a7f88baa016dae067592b13c1fcab8f83e874a2feea9868dad1"
+  },
+  "data/place/parts/image__masked_palm_civet.pts.parquet": {
+   "bytes": 26890,
+   "sha256": "0625806902f385df9fc614b896a513dbc7b1aa1c80347eb6364cf2d31e567ba3"
+  },
+  "data/place/parts/image__muntiacus.mon.parquet": {
+   "bytes": 3167,
+   "sha256": "6f1f3537e6fa81490bc3560c5963ae9811e2dd912d4bc9fc2978b1e374fc87fb"
+  },
+  "data/place/parts/image__muntiacus.pts.parquet": {
+   "bytes": 30171,
+   "sha256": "db63ac5e087688805905ca7441f0bb64a5fded6beace6212ee27569a0e124fd6"
+  },
+  "data/place/parts/image__nilgiri_langur.mon.parquet": {
+   "bytes": 2769,
+   "sha256": "ca40ee7b0acaadacac9b8353e222a8bbe585e66f3723286ee248c98320bc1500"
+  },
+  "data/place/parts/image__nilgiri_langur.pts.parquet": {
+   "bytes": 11762,
+   "sha256": "703246c0362414fe13f293ff48cd257fc739de9de275dac6e6737ed922e7e585"
+  },
+  "data/place/parts/image__nilgiri_tahr.mon.parquet": {
+   "bytes": 2762,
+   "sha256": "71fb3386c466e42800ba72f506ad6065960f403e0594d68859a00d6b463f0a21"
+  },
+  "data/place/parts/image__nilgiri_tahr.pts.parquet": {
+   "bytes": 12355,
+   "sha256": "a4064c755c5dde6caeda60b65b575430280b07944d917fd4610f2d4064aa0717"
+  },
+  "data/place/parts/image__pig_tailed_macaque.mon.parquet": {
+   "bytes": 2871,
+   "sha256": "8bede96c658ff95d6a096f769ae6797bcaa3625a48312e1b4f4e049622bbbe46"
+  },
+  "data/place/parts/image__pig_tailed_macaque.pts.parquet": {
+   "bytes": 20720,
+   "sha256": "787d906b58887732982fc5da7e47bb54345ec6ea130e37210e4c9dba817a8fe9"
+  },
+  "data/place/parts/image__red_cheeked_squirrel.mon.parquet": {
+   "bytes": 2841,
+   "sha256": "6fe2b8411288a3619fa1d4a59de77509126dc75107e7ed1344894c495955f5c7"
+  },
+  "data/place/parts/image__red_cheeked_squirrel.pts.parquet": {
+   "bytes": 11283,
+   "sha256": "0228ed8bb0751292a461591e1afc1f552254057f0e8d174012de1d67d2500ff2"
+  },
+  "data/place/parts/image__red_junglefowl.mon.parquet": {
+   "bytes": 5022,
+   "sha256": "14eaff19203a9926e901b57d77dc5682f73ba6fbe6ff5810576ec6f5eab61291"
+  },
+  "data/place/parts/image__red_junglefowl.pts.parquet": {
+   "bytes": 46090,
+   "sha256": "3cf994094a0b8565c07ae0b5ee8c66ae4d0619961887bb83b5e2b0942ec29e4f"
+  },
+  "data/place/parts/image__sambar.mon.parquet": {
+   "bytes": 3371,
+   "sha256": "07c3e98b7fd8dc72d8281ac090bb2ff7041682f628400fd5fa3cc658ac4a4afb"
+  },
+  "data/place/parts/image__sambar.pts.parquet": {
+   "bytes": 25212,
+   "sha256": "12c728ec5e7763ba6c605babb23cb73716816f302663036f6f9ce7b295480b27"
+  },
+  "data/place/parts/image__silver_pheasant.mon.parquet": {
+   "bytes": 3099,
+   "sha256": "2250e4811d8fb79aa9ee72a83ef7300125125f23241acc0b1522752c93b04cb6"
+  },
+  "data/place/parts/image__silver_pheasant.pts.parquet": {
+   "bytes": 26348,
+   "sha256": "7cb3e8d668c5397419f73494b4ff6174e5f0700eae289b584076f04be25b9cc7"
+  },
+  "data/place/parts/image__stump_tailed_macaque.mon.parquet": {
+   "bytes": 2841,
+   "sha256": "d830098fa09c349767e2ba61806af6efd46fbe9d133b9b4747a90082eab2dbf9"
+  },
+  "data/place/parts/image__stump_tailed_macaque.pts.parquet": {
+   "bytes": 17342,
+   "sha256": "373db95da4165f0583e8b1e850d441fd8bd71cb4624a78e8d0fa14cd6c33c226"
+  },
+  "data/place/parts/image__sun_bear.mon.parquet": {
+   "bytes": 2835,
+   "sha256": "97dd394f3775367a067bf78ee4b277ceb637c42e26f45de99139e768944eb563"
+  },
+  "data/place/parts/image__sun_bear.pts.parquet": {
+   "bytes": 15781,
+   "sha256": "ea39bdea08b85cd08e3196d1294568c0cfc3f43a43e35e49ad9759d71f7211de"
+  },
+  "data/place/parts/image__tiger.mon.parquet": {
+   "bytes": 2944,
+   "sha256": "08c0a69d4356cdd2888f7dff949b0de295ed60ed1dd27d209b385baf88f14015"
+  },
+  "data/place/parts/image__tiger.pts.parquet": {
+   "bytes": 17988,
+   "sha256": "553d9680b0b1a4b2216402e052f080bb7dc617a3762dbf57439ca250839286fa"
+  },
+  "data/place/parts/image__wild_boar.mon.parquet": {
+   "bytes": 5188,
+   "sha256": "f225be260438f1bfaed5b6cd4171e53e0512de8ce2f72ca5da1a2a939dd2f055"
+  },
+  "data/place/parts/image__wild_boar.pts.parquet": {
+   "bytes": 39494,
+   "sha256": "4502731f599c13e3c7cf88f63645a110581acc1840bcad4c36f2cf64b0d98c54"
+  },
+  "data/place/rules.json": {
+   "bytes": 114,
+   "sha256": "427a80c3ab96cc4af0d31185b4aac7006f3c9db01fe015841980bdd50674e174"
+  },
+  "data/taxon/family_at.json": {
+   "bytes": 72,
+   "sha256": "02ac1e84217811a429a579351fc90f013d4a7127a3516556ec1a03dc37fcb1c4"
+  },
+  "data/taxon/photo_families.npz": {
+   "bytes": 664308,
+   "sha256": "07b6c328308f3a92a2eaf35377badc36ee6ef4df81e18907ae87e25954b85dc7"
+  },
+  "data/taxon/taxa.json": {
+   "bytes": 8597,
+   "sha256": "aaa703fef6700cf1aa557aa0c1656a4bd5300dadd455851b09636e53615f6bc8"
+  },
+  "models/perch2/labels.csv": {
+   "bytes": 312716,
+   "sha256": "e4d5c0397d8fb08bf90c6b13a34810af53504faad927e472fcc567793c9de057"
+  }
+ }
+}

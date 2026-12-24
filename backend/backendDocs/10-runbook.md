@@ -17,7 +17,11 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 |---|---|
 | `make api` | `uvicorn api.main:app --reload --host 127.0.0.1 --port 8000` (dev, `OOTY_API_MODE` from config) |
 | `make api-fixtures` | Same with `OOTY_API_MODE=fixtures OOTY_MODELS=stub` |
+| `make api-real` | Same with `OOTY_API_MODE=fixtures OOTY_MODELS=real`: the real models answer in Live analysis, every other page shows made-up sample data. Needs only `make models` |
 | `make pipeline` | `python -m ooty_data silver && python -m ooty_data gold` |
+| `make models` | `python backend/get_models.py`: downloads the models named in `backend/config/models.lock.json` (networks from their publishers, our trained files from a GitHub release). Run after cloning and after every pull; only changed files are downloaded, and files you trained yourself are kept |
+| `make models-check` | Which model files are missing, old or changed on this computer (exit 1 if any) |
+| `make models-pack`, `make models-publish` | After training (`make train` packs by itself): bundle our trained files and update the lock file, then upload the bundle as a release. Commit the lock file with the code that needs it. The repository is public: never add organiser data (Ghost Population) to the bundle |
 | `make train` | `python -m ooty_photo fit`, `python -m ooty_audio fit` (every choice on val), `python -m ooty_ghost run` (GPU laptop, downloads in `data/`) |
 | `make eval` | `python -m ooty_photo evaluate`, `ooty_audio evaluate`, `ooty_ghost evaluate`, then `python -m ooty_models export` → `data/gold/ml/metrics.json`. The only source of reported numbers (RULES § 7.3); makes no choices, so a re-run gives the same numbers |
 | `python -m ooty_models archive` | Held-out photos and recordings of the region, with public facts on places and species → `data/manifests`, `data/bronze` (needs the network once) |
