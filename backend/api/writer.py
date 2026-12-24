@@ -18,59 +18,11 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from ooty_data.explain import check, facts, names_of
+from ooty_data.explain import EXAMPLES, SYSTEM, ask, check, facts, names_of, single_prompt
 
 log = logging.getLogger("ooty.writer")
 LOCAL = ("127.0.0.1", "localhost", "::1")
 SCHEMA = {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]}
-SYSTEM = """You write one short note for forest staff about one wildlife recording or photo.
-The facts are final. Use only them.
-Rules:
-- 2 or 3 plain sentences, in English. No lists, no headings.
-- Copy names and numbers exactly as given. Never add another number, species, animal, place or cause.
-- Do not explain, compare or judge the evidence. Do not say what the photo or the sound alone suggests.
-- outcome "known species": name the species, with its chance and the confidence word.
-- outcome "unfamiliar biological": say it is unfamiliar. If you mention closest_known, give its similarity and say it is
-  not a match.
-- outcome "ambiguous": use the word ambiguous and give the reason. If there are candidates, name all of them. Say what
-  would help.
-- outcome "noise or false trigger": say it is noise or a false trigger, with the chance.
-- An ecology flag is only a hint to check. Never call anything confirmed, certain or a new species."""
-
-
-# One finished example per outcome. The names in them are real, so a copied one is caught by the check.
-EXAMPLES = {
-    "known species": (
-        {"outcome": "known species", "species": "Nilgiri tahr", "chance": "88%", "confidence": "high",
-         "sound_evidence": "0.5 to 2.9 seconds, 2.0 to 3.1 kHz",
-         "ecology_flags": ["range anomaly"]},
-        "This is a Nilgiri tahr, with a chance of 88% and high confidence. The sound is at 0.5 to 2.9 seconds, 2.0 to 3.1 kHz. "
-        "There is a range anomaly flag, so the place is worth a second look.",
-    ),
-    "unfamiliar biological": (
-        {"outcome": "unfamiliar biological", "meaning": "does not match any species the models were trained on",
-         "closest_known": "Nilgiri tahr", "similarity": "0.35", "closest_known_is": "not a match",
-         "likely_family": "Bovidae", "family_chance": "71%", "ecology_flags": ["range anomaly", "never recorded here"]},
-        "This is an unfamiliar animal that does not match any species the models were trained on. The closest known "
-        "species is the Nilgiri tahr, with a similarity of 0.35, which is not a match. The likely family is Bovidae, "
-        "with a chance of 71%. There are ecology flags to check: range anomaly and never recorded here.",
-    ),
-    "ambiguous": (
-        {"outcome": "ambiguous", "reason": "the best two candidates are too close",
-         "candidates": ["Nilgiri tahr", "Sambar deer"],
-         "would_help": ["a photo and a recording together", "a clearer photo"]},
-        "This one is ambiguous, because the best two candidates are too close: Nilgiri tahr or Sambar deer. "
-        "A photo and a recording together, or a clearer photo, would help to decide.",
-    ),
-    "noise or false trigger": (
-        {"outcome": "noise or false trigger", "noise_chance": "82%", "sounds_like": ["wind"]},
-        "This is noise or a false trigger, with a chance of 82%. It sounds like wind.",
-    ),
-}  # fmt: skip
-
-
-def ask(fact: dict) -> str:
-    return "Facts:\n" + json.dumps(fact, ensure_ascii=False, indent=1)
 
 
 class WriterError(RuntimeError):
@@ -143,13 +95,16 @@ class Writer:
         return {"temperature": 0, "seed": 2026, "num_ctx": 2048, "num_predict": 220}
 
     def write(self, fact: dict, wrong: tuple[str, list[str]] | None = None, timeout: float | None = None) -> str:
-        shown, answer = EXAMPLES[fact["outcome"]]
-        chat = [
-            {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": ask(shown)},
-            {"role": "assistant", "content": json.dumps({"text": answer}, ensure_ascii=False)},
-            {"role": "user", "content": ask(fact)},
-        ]
+        if self.cfg.trained_with_adaption:  # asked exactly as in its training rows
+            chat = [{"role": "user", "content": single_prompt(fact)}]
+        else:
+            shown, answer = EXAMPLES[fact["outcome"]]
+            chat = [
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": ask(shown)},
+                {"role": "assistant", "content": json.dumps({"text": answer}, ensure_ascii=False)},
+                {"role": "user", "content": ask(fact)},
+            ]
         if wrong:
             chat += [
                 {"role": "assistant", "content": json.dumps({"text": wrong[0]}, ensure_ascii=False)},
@@ -208,6 +163,24 @@ def _pick(store, demo: Path, n: int) -> list[str]:
     return [o for o in dict.fromkeys(ids) if store.exists(o)]
 
 
+def _compare_rows(w: Writer, rows: Path, n: int | None) -> int:
+    """First answers only, no second try: this measures the model, not the safety net."""
+    from ooty_data.sources.adaption import known_names
+
+    names, good, t0 = known_names(), 0, time.perf_counter()
+    todo = [json.loads(line) for line in rows.read_text(encoding="utf-8").splitlines()][:n]
+    for r in todo:
+        try:
+            text = w.write(r["facts"])
+            bad = check(text, r["facts"], names)
+        except WriterError as e:
+            text, bad = "", [str(e)]
+        good += not bad
+        print(f"\n{'ok ' if not bad else 'BAD'} {text}" + (f"\n    {bad}" if bad else ""))
+    print(f"\n{good}/{len(todo)} right on the first answer in {time.perf_counter() - t0:.0f} s ({w.cfg.model})")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     from api.main import make_store
     from api.settings import load_settings
@@ -216,10 +189,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("do", choices=["try", "fill"])
     ap.add_argument("--n", type=int, default=None, help="try: samples (12); fill: highest priorities (200)")
     ap.add_argument("--model", help="another local model")
+    ap.add_argument("--trained", action="store_true", help="--model is the one Adaption trained")
+    ap.add_argument("--rows", type=Path, help="try: held-out facts (heldout.jsonl), to compare two models")
     a = ap.parse_args(argv)
     s = load_settings()
     if a.model:
         s.writer.model = a.model
+        s.writer.trained_with_adaption = a.trained
     if a.do == "fill" and s.api_mode != "gold":
         print("fill needs the gold data: OOTY_API_MODE=gold")
         return 1
@@ -231,6 +207,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"writer not ready: {why}")
         return 1
     w.cfg.timeout_s = max(w.cfg.timeout_s, 120)  # nobody is waiting on stage here
+    if a.rows:
+        return _compare_rows(w, a.rows, a.n)
     ids = _pick(st, s.path(s.demo_config), a.n or (200 if a.do == "fill" else 60))
     if a.do == "try":  # the same number of each outcome
         by: dict[str, list[str]] = {}

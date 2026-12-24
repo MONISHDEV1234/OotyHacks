@@ -121,6 +121,7 @@ weights:          ## download model weights into models/ (needs the network, onc
 	$(ONLINE) $(PY) -m ooty_data weights
 
 adaption:
+	$(PY) -m ooty_data adaption prepare
 	$(ONLINE) $(PY) -m ooty_data adaption estimate
 
 checks:

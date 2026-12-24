@@ -81,6 +81,8 @@ Backend owner (BE) for anything in `backend/api/`, `backend/ooty_data/` silver/g
 3. `make explain`: writes the stored explanations and rebuilds gold.
 4. With the models warm, `nvidia-smi` stays under 7 GB (RULES § 7.5). If not, set `writer.model: qwen3.5:2b`.
 
+The writer Adaption trains replaces the stock model only if it does better: `docs/dataExtraction/sources/D8-adaption-corpora.md`.
+
 **Then:**
 1. `make offline-check`: the whole app with every outside connection from the API process refused. All ✔ needed.
 2. Wi-Fi off, Bluetooth off, **restart the laptop**, `make demo`, and click through the demo path. The restart matters: it proves nothing was left over in memory or a cache.

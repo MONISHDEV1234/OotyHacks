@@ -95,7 +95,9 @@ def main(argv: list[str] | None = None) -> int:
     p_gbif.add_argument("--max-seconds", type=int, default=60)
 
     p_ad = sub.add_parser("adaption")
-    p_ad.add_argument("stage", choices=["estimate", "invent", "adaptive", "translate"])
+    p_ad.add_argument("stage", choices=adaption.STAGES)
+    p_ad.add_argument("--max-credits", type=float, help="adapt: the most you accept to spend")
+    p_ad.add_argument("--confirm-training", action="store_true", help="train: a person agreed to spend the credits")
     _add_common_flags(p_ad)
 
     p_org = sub.add_parser("organiser-ingest")
@@ -190,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
             return r.exit_code()
 
     if args.cmd == "adaption":
-        r = adaption.run_stage(cfg, args.stage, _opts(args))
+        r = adaption.run_stage(cfg, args.stage, _opts(args), args.max_credits, args.confirm_training)
         return r.exit_code()
 
     if args.cmd == "organiser-ingest":

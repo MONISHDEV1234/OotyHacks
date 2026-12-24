@@ -12,8 +12,8 @@ from fastapi.testclient import TestClient
 from api.main import create_app
 from api.offline_check import no_internet, run
 from api.settings import WriterCfg
-from api.writer import EXAMPLES, Writer
-from ooty_data.explain import check, facts, names_of, stored
+from api.writer import Writer
+from ooty_data.explain import EXAMPLES, check, facts, names_of, stored
 from tests.conftest import make_settings, wait_job, wait_ready
 from tests.jobs.test_live import wav_bytes
 
@@ -101,7 +101,8 @@ class Fake:
                 time.sleep(fake.delay)
                 if "messages" not in body:
                     return self._send({"done": True})
-                text = fake.say(json.loads(body["messages"][3]["content"].removeprefix("Facts:\n")))
+                asked = body["messages"][3 if len(body["messages"]) > 2 else 0]["content"].split("Facts:\n")[1]
+                text = fake.say(json.JSONDecoder().raw_decode(asked)[0])
                 content = text if isinstance(text, bytes) else json.dumps({"text": text})
                 try:
                     self._send({"message": {"content": content if isinstance(content, str) else content.decode()}})

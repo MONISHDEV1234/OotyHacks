@@ -33,7 +33,8 @@ ANIMALS = (
     "tortoise crocodile bird owl eagle hawk warbler thrush babbler barbet myna cricket cicada katydid grasshopper bee "
     "wasp beetle butterfly moth ant mantis dragonfly bat squirrel rat mouse shrew hare rabbit porcupine pangolin "
     "monkey macaque langur loris tiger leopard cat civet mongoose marten otter dog dhole wolf jackal fox hyena bear "
-    "elephant gaur buffalo cattle cow goat sheep tahr deer sambar chital muntjac chevrotain boar pig human person"
+    "elephant gaur buffalo cattle cow goat sheep tapir badger pheasant argus junglefowl "
+    "tahr deer sambar chital muntjac chevrotain boar pig human person"
 ).split()
 ANIMALS = {w for a in ANIMALS for w in (a, a + "s", a + "es")} | {"mice", "wolves", "butterflies", "people", "humans"}
 # The only words a text may use besides those in its facts. Without this list a fluent but made-up claim ("typical for
@@ -61,6 +62,62 @@ NOT_A_MATCH = r"\b(not a match|no match|does not match|not match)\b"
 NOISE = r"\b(noise|false trigger)\b"
 LONGEST, SHORTEST, SENTENCES = 520, 40, 5
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+SYSTEM = """You write one short note for forest staff about one wildlife recording or photo.
+The facts are final. Use only them.
+Rules:
+- 2 or 3 plain sentences, in English. No lists, no headings.
+- Copy names and numbers exactly as given. Never add another number, species, animal, place or cause.
+- Do not explain, compare or judge the evidence. Do not say what the photo or the sound alone suggests.
+- outcome "known species": name the species, with its chance and the confidence word.
+- outcome "unfamiliar biological": say it is unfamiliar. If you mention closest_known, give its similarity and say it is
+  not a match.
+- outcome "ambiguous": use the word ambiguous and give the reason. If there are candidates, name all of them. Say what
+  would help.
+- outcome "noise or false trigger": say it is noise or a false trigger, with the chance.
+- An ecology flag is only a hint to check. Never call anything confirmed, certain or a new species."""
+
+
+# One finished example per outcome. The names in them are real, so a copied one is caught by the check.
+EXAMPLES = {
+    "known species": (
+        {"outcome": "known species", "species": "Nilgiri tahr", "chance": "88%", "confidence": "high",
+         "sound_evidence": "0.5 to 2.9 seconds, 2.0 to 3.1 kHz",
+         "ecology_flags": ["range anomaly"]},
+        "This is a Nilgiri tahr, with a chance of 88% and high confidence. "
+        "The sound is at 0.5 to 2.9 seconds, 2.0 to 3.1 kHz. "
+        "There is a range anomaly flag, so the place is worth a second look.",
+    ),
+    "unfamiliar biological": (
+        {"outcome": "unfamiliar biological", "meaning": "does not match any species the models were trained on",
+         "closest_known": "Nilgiri tahr", "similarity": "0.35", "closest_known_is": "not a match",
+         "likely_family": "Bovidae", "family_chance": "71%", "ecology_flags": ["range anomaly", "never recorded here"]},
+        "This is an unfamiliar animal that does not match any species the models were trained on. The closest known "
+        "species is the Nilgiri tahr, with a similarity of 0.35, which is not a match. The likely family is Bovidae, "
+        "with a chance of 71%. There are ecology flags to check: range anomaly and never recorded here.",
+    ),
+    "ambiguous": (
+        {"outcome": "ambiguous", "reason": "the best two candidates are too close",
+         "candidates": ["Nilgiri tahr", "Sambar deer"],
+         "would_help": ["a photo and a recording together", "a clearer photo"]},
+        "This one is ambiguous, because the best two candidates are too close: Nilgiri tahr or Sambar deer. "
+        "A photo and a recording together, or a clearer photo, would help to decide.",
+    ),
+    "noise or false trigger": (
+        {"outcome": "noise or false trigger", "noise_chance": "82%", "sounds_like": ["wind"]},
+        "This is noise or a false trigger, with a chance of 82%. It sounds like wind.",
+    ),
+}  # fmt: skip
+
+
+def ask(fact: dict) -> str:
+    return "Facts:\n" + json.dumps(fact, ensure_ascii=False, indent=1)
+
+
+def single_prompt(fact: dict) -> str:
+    """The whole request in one message: how the Adaption training rows ask, and how that model is asked."""
+    return f"{SYSTEM}\n\n{ask(fact)}\n\nAnswer as JSON with one key, text."
 
 
 def _pct(p: float) -> str:

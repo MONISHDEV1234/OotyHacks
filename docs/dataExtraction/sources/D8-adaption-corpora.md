@@ -1,31 +1,44 @@
-# D8 — Adaption corpora (sponsor)
+# D8 — Adaption trains the field writer (sponsor)
 
 | Owner | Step | Size | Licence | Key needed |
 |---|---|---|---|---|
-| D | E11 (runs in the background all day) | MB | Ours; every row labelled synthetic | `ADAPTION_API_KEY` |
+| D | E11 (once, online) | MB | Rows: ours, all synthetic. Base model `Qwen/Qwen3.5-4B`: Apache-2.0 | `ADAPTION_API_KEY` |
 
 ## Why we use it
-Adaption works on text and tables, so we use it where the system speaks and where the data is messy — not for audio or images:
-1. **Explanation corpus** — 1,000 instruction pairs: input = one observation's structured evidence (bucket, scores, weights, conflict, ecology flags, taxonomy) → output = a short, grounded explanation. Used to generate and check the explanations the dashboard shows.
-2. **Preference pairs** — 500 pairs of (grounded explanation, flawed explanation that invents a species or a number). Used to test our grounding check and, if time allows, a small preference-tuning run.
-3. **Adaptive Data** on a sample of the raw GBIF table → a data-quality report **before → after** cleaning (shown on the Data health page).
-4. **Tamil** — UI strings and cached explanations translated to Tamil.
+Adaption is a cloud service for text, so it cannot run in the forest. It trains a small writer **once, online**; the result runs in Ollama on the laptop **with no internet**. The writer only words what our own models decided; it never decides (`backend/ooty_data/explain.py` checks every text).
 
-## Method (SDK calls are named as in the Adaption docs, docs.adaptionlabs.ai — confirm signatures on first use)
-1. `estimate=True` on each job first; record the credit cost in the run record. The free plan caps Invent at 5k rows per request.
-2. Seeds: 30 hand-written examples built from the frontend fixtures' `Observation` shape (`../../../frontend/frontendDocs/04-data-contract.md`), covering all four buckets, missing modalities and conflicts.
-3. Invent → 1,000 explanation pairs, then 500 preference pairs, in batches of 200 with outputs cached after each batch.
-4. Adaptive Data on a 50,000-row stratified sample of the raw D3 table (as soon as E6b lands).
-5. Translate `en.json` and the cached explanations → `ta.json` and `explanations_ta.jsonl`; a Tamil reader spot-checks the 30 most visible strings.
+## What is sent
+1,500 made-up rows: facts drawn at random from the *known* species of our two models, with a true sentence for them. All four outcomes, with and without sound, photo and ecology flags. **Never sent:** organiser data (RULES § 5.4), real observations, the species kept unknown for the thresholds or the test (§ 1.6). Another 100 rows stay on the laptop to compare the models.
 
-## Outputs (`data/bronze/adaption/`)
-`seeds.jsonl` · `explanations.jsonl` · `preference_pairs.jsonl` · `adaptive_report.json` (before/after scores, the issues found) · `ta.json` · `explanations_ta.jsonl` · `requests.jsonl` (request IDs, cost, timestamps — no keys).
+## Steps (from the repo root, `PYTHONPATH=backend`)
+Install the client once: `pip install adaption` (written against 0.21.0; needed only here, never by the app).
 
-## Rules
-- Every generated row carries `synthetic: true`, the request ID and the seed it came from.
-- **Grounding check** (automatic): every species name, number and place in an output must appear in its input JSON; rows that fail are dropped and counted.
-- Explanations shown in the app say "Written with Adaption, checked against the data".
-- If credits run low: smaller batches, keep what is cached, fall back to template explanations.
+| Command `python -m ooty_data adaption …` | Does | Credits |
+|---|---|---|
+| `prepare` | Writes `rows.jsonl` (1,500) and `heldout.jsonl` (100) | none |
+| `estimate` | Uploads the rows and prints the quote | none |
+| `adapt --max-credits N` | Adaption rewords the texts. Refused if the quote is above N | **yes** |
+| `collect` | Downloads them; a rewording that fails our check is replaced by our own sentence → `train.jsonl` | none |
+| `train --confirm-training` | Trains a LoRA on `train.jsonl` (on `rows.jsonl` if `adapt` was skipped) | **yes** |
+| `status` | Rounds done, best win rate | none |
+| `fetch` | Adapter → `models/vana-writer/` | none |
 
-## Checks
-1,000 + 500 rows (or the shortfall recorded) · grounding failures < 5% after filtering · Adaptive Data report present · Tamil strings render.
+A person says yes to each of the two spending steps. The API gives **no quote for training**: look up the price in the dashboard first. Run, dataset and quote are kept in `state.json`, so a step is not paid for twice.
+
+## Into Ollama (not tried yet: needs the trained adapter)
+`Modelfile` = the output of `ollama show --modelfile qwen3.5:4b`, so the chat format stays the same, changed as below; then `ollama create vana-writer -f Modelfile`.
+1. **Quick try:** `python llama.cpp/convert_lora_to_gguf.py models/vana-writer --base <Qwen3.5-4B folder>`, and add `ADAPTER ./<file>.gguf`. If Ollama refuses the adapter, go to 2.
+2. **Merge:** load the base and the adapter with `peft`, `merge_and_unload()`, save; `convert_hf_to_gguf.py`; `llama-quantize … Q4_K_M` (Ollama does not quantise on import); replace the `FROM` line with that file.
+
+## Use it only if it is better
+```
+python -m api.writer try --rows data/bronze/adaption/heldout.jsonl --model qwen3.5:4b
+python -m api.writer try --rows data/bronze/adaption/heldout.jsonl --model vana-writer --trained
+```
+It must be right on the first answer at least as often as the stock model, and a person must prefer 10 of its texts. Then set `writer.model: vana-writer` and `trained_with_adaption: true` in `backend/config/api.yaml`, and run `make explain`. If it is not in Ollama 3 hours before the deadline, the stock model stays and nobody says "trained by Adaption".
+
+## Outputs (`data/bronze/adaption/`, not in git)
+`rows.jsonl` · `heldout.jsonl` · `adapted_raw.jsonl` · `train.jsonl` · `state.json`
+
+## Not built
+Preference pairs, the before/after quality report on raw GBIF, and Tamil translation were planned here and are not in the code. Do not present them.
