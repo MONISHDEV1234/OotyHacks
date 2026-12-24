@@ -4,12 +4,16 @@
 #   runtime  (default)  full platform: FastAPI + the built React dashboard
 #   ghost               slim image for the 12th-hour bonus mission, tabular only
 #
-# Build and run the full platform (starts in fixtures/stub mode, needs no data or weights):
+# The trained models with the dashboard, in one command (docs/MODEL_GUIDE.md):
+#   docker compose up --build                    # http://localhost:8000, on the processor
+#   docker compose -f compose.yaml -f compose.gpu.yaml up --build      # on an NVIDIA card
+#
+# Without models (made-up sample data and a stand-in for the models):
 #   docker build -t ooty .
-#   docker run --rm -p 8000:8000 ooty            # http://localhost:8000
+#   docker run --rm -p 127.0.0.1:8000:8000 ooty
 #
 # With real gold data and model weights mounted from the host:
-#   docker run --rm -p 8000:8000 \
+#   docker run --rm --gpus all -p 127.0.0.1:8000:8000 \
 #     -v "$PWD/data:/app/data" -v "$PWD/models:/app/models" \
 #     -e OOTY_API_MODE=gold -e OOTY_MODELS=real ooty
 #
@@ -32,8 +36,8 @@ COPY frontend/web/package.json frontend/web/pnpm-lock.yaml ./
 RUN corepack install && pnpm install --frozen-lockfile
 
 COPY frontend/web/ ./
-# --mode mock builds a dashboard that runs off bundled fixtures; use build:api for a live backend
-RUN pnpm build
+# The pages that talk to the API of this image. (`pnpm build` makes the mock version, which never calls it.)
+RUN pnpm run build:api
 
 
 # ---------------------------------------------------------------- 2. build the python env
@@ -47,11 +51,13 @@ RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
 # requirements.lock carries its own --extra-index-url for the CUDA 12.8 torch wheels.
-# For a CPU-only or smaller image, build with:
-#   --build-arg REQS=requirements-cpu.txt
-ARG REQS=requirements.lock
+# --build-arg TORCH=cpu installs the same versions without the CUDA parts: a much smaller image, for any computer.
+ARG TORCH=cu128
 COPY requirements.lock requirements.txt ./
-RUN pip install --upgrade pip && pip install -r "$REQS"
+RUN if [ "$TORCH" = cpu ]; then \
+      sed -i -e '/^nvidia-.*-cu12==/d' -e '/^cuda-/d' -e '/^triton==/d' -e 's/cu128/cpu/' requirements.lock; \
+    fi \
+ && pip install --upgrade pip && pip install -r requirements.lock
 
 
 # ---------------------------------------------------------------- 3. runtime
