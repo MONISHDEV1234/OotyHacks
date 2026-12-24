@@ -145,7 +145,7 @@ def create_app(settings: Settings | None = None, store=None, models_factory=None
         runner.shutdown()
         app.state.app_state.close()
 
-    app = FastAPI(title="Shola API", version=CONTRACT_VERSION, lifespan=lifespan)
+    app = FastAPI(title="VANA API", version=CONTRACT_VERSION, lifespan=lifespan)
     app.state.settings = s
     install_errors(app)
     app.add_middleware(RequestContextMiddleware)

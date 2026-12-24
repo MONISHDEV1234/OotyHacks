@@ -1,4 +1,4 @@
-import { AudioLines, Check, Inbox, Pause, Play, VolumeX } from 'lucide-react';
+import { AudioLines, Check, Flag, Inbox, Pause, Play, VolumeX } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -184,7 +184,7 @@ function Ecology({ o }: { o: Obs }) {
         </>
       )}
       <p className="mt-2">{t('obs.records', { n: e.nearby_records })}{e.month_prior !== undefined && ` · ${t('obs.month', { p: pct(e.month_prior) })}`}</p>
-      {e.flags.map((fl) => <p key={fl} className="mt-1 rounded-control border border-status-warning px-2 py-1">⚑ {t(`flag.${fl}`)}</p>)}
+      {e.flags.map((fl) => <p key={fl} className="mt-1 flex items-center gap-1.5 rounded-control border border-status-warning px-2 py-1"><Flag size={13} className="shrink-0" aria-hidden />{t(`flag.${fl}`)}</p>)}
       <p className="tag mt-2">{t('obs.flagOnly')}</p>
     </Card>
   );
