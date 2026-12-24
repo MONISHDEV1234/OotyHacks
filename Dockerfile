@@ -65,11 +65,17 @@ RUN apt-get update \
 
 # PYTHONUTF8: read and write text as UTF-8 regardless of the container locale. Reports and
 # JSON files contain non-ASCII; a legacy code page raises UnicodeEncodeError.
+# OOTY_OFFLINE=1: model loaders read /app/models and never reach the network. A missing weight
+# becomes a clear error instead of a container that hangs trying to download. Override with
+# -e OOTY_OFFLINE=0 if you want the image to fetch weights on first run.
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUTF8=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONPATH=/app/backend
+    PYTHONPATH=/app/backend \
+    OOTY_OFFLINE=1 \
+    HF_HOME=/app/models/hf \
+    TORCH_HOME=/app/models/torch
 
 COPY --from=py-build /opt/venv /opt/venv
 

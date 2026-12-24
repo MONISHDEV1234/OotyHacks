@@ -5,7 +5,7 @@ Ooty Hacks 2026 · Mission 02 · full-repository review
 **Date:** 2026-12-24
 **Scope:** `backend/`, `ooty_ml/`, `frontend/web/`, `tests/`, `docs/`, config and packaging
 **Method:** every claim below was produced by running the code, not by reading it. Findings that could not be reproduced by execution are marked as such.
-**Status:** audit complete; **D1–D6 and D8 fixed in this branch**, D7 is a reasoned non-fix. Remaining work is in §10.
+**Status:** audit complete; **D1–D6, D8 and D9 fixed in this branch**, D7 is a reasoned non-fix. Remaining work is in §10.
 
 ### Summary
 
@@ -16,7 +16,7 @@ Ooty Hacks 2026 · Mission 02 · full-repository review
 | Frontend `pnpm verify` | clean | clean |
 | Ruff | clean | clean |
 
-Eight defects were confirmed, seven fixed. Three further findings from a first pass were **retracted** as artifacts of auditing on unpinned libraries (§6). The Ghost Population pipeline reproduces its committed results **bit-exactly** (§7), and the bonus mission's numeric constraints were verified by execution (§4).
+Nine defects were confirmed, eight fixed. Three further findings from a first pass were **retracted** as artifacts of auditing on unpinned libraries (§6). The Ghost Population pipeline reproduces its committed results **bit-exactly** (§7), and the bonus mission's numeric constraints were verified by execution (§4).
 
 ---
 
@@ -99,7 +99,7 @@ Verified by execution, not by reading:
 
 ## 5. Defects
 
-**Status: D1–D6 and D8 are fixed in this branch. D7 is a deliberate non-fix (reasoning below).**
+**Status: D1–D6, D8 and D9 are fixed in this branch. D7 is a deliberate non-fix (reasoning below).**
 Each entry keeps the original diagnosis so the fix can be reviewed against it.
 
 After the fixes, on this machine: `tests/` **55 passed**; `backend/tests` **167 passed, 4 failed**
@@ -176,6 +176,34 @@ Found while deriving `requirements.txt` from the actual imports:
 | `rapidfuzz` | `backend/ooty_data/silver/names.py:15` | taxonomy name matching fails |
 
 Neither appeared in `requirements.lock`, so a clean `pip install -r requirements.lock` produced an environment that could not boot the API. This is narrower than — and should not be confused with — the retracted claim in §6: the lock's other 236 pins were correct. Both have been added.
+
+### D9 — Model loading could silently reach the network at inference time — **FIXED**
+
+The bonus mission requires core processing to function offline. Audited layer by layer:
+
+| Layer | Network at runtime? |
+|---|---|
+| `backend/api/` (serving) | **None.** No `requests`/`httpx`/`urlopen` anywhere in the API package. |
+| Adaption (the sponsor AI service) | **None at runtime.** `backend/ooty_data/sources/adaption.py` only checks the key exists; the API just reads a stored `source: "adaption" \| "template"` label. Generation happens during data prep. |
+| `backend/ooty_data/sources/*` | Yes, and correctly so — GBIF, Kaggle, HF downloads are one-off extraction steps. |
+| **Model loaders** | **Yes — this was the gap.** |
+
+Two concrete problems:
+
+1. **`ooty_ml/encoders.py::load_bioclip2`** fell through to `"hf-hub:imageomics/bioclip-2"` whenever the local snapshot was missing. With no connection that is a hang, not an error.
+2. **`HF_HOME` / `TORCH_HOME` were never set on the inference path.** `ooty_data weights` downloads into `models/hf` and `models/torch`, but the loaders looked in the default user cache — so a machine that had already downloaded its weights could still try to fetch them again.
+
+(`load_clap_model` was already correct with `local_files_only=True`, and `backend/ooty_photo/embed.py` already used `local-dir:` with no hub fallback.)
+
+*Fix — an explicit toggle, offline by default:*
+
+- `ooty_ml/runtime.py` gains `is_offline()` and `apply_offline_mode(models_dir)`. The latter points `HF_HOME`/`TORCH_HOME` at `models/` so the download and inference halves agree, and in offline mode sets `HF_HUB_OFFLINE`, `TRANSFORMERS_OFFLINE` and `HF_DATASETS_OFFLINE`.
+- `load_bioclip2` and `load_megadetector` call it. A missing weight in offline mode now raises a message naming the path and the command to fix it, instead of attempting a download.
+- **`OOTY_OFFLINE` defaults to `1`.** Offline is the default state, not an opt-in — a demo should never block on the network.
+- The Makefile's download targets (`weights`, `audio`, `images`, `noise`, `registry`, `priors`, `smartwilds`, `adaption`) opt out via an `ONLINE = OOTY_OFFLINE=0` prefix, so data extraction still works unchanged.
+- Documented in `.env.example`; the Docker image sets `OOTY_OFFLINE=1`, `HF_HOME` and `TORCH_HOME`.
+
+Verified: toggle parses `0/false/no/off/""` as online and everything else as offline; backend suite unchanged at 167 passed.
 
 ---
 

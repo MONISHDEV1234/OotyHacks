@@ -53,6 +53,10 @@ demo-check:     ## the demo checklist with real models, without serving
 	$(PY) -m api.demo --models real
 
 # --- data extraction + ML (our side; packages under backend/, run from the repo root) ---
+#
+# Everything runs offline by default (OOTY_OFFLINE=1): the model loaders read models/ and never
+# download. The targets below genuinely need the internet, so they opt out with ONLINE.
+ONLINE = OOTY_OFFLINE=0
 
 doctor:
 	$(PY) -m ooty_data doctor
@@ -67,34 +71,34 @@ splits:
 	$(PY) -m ooty_data splits
 
 audio:
-	$(PY) -m ooty_data animalclap
-	$(PY) -m ooty_data gbif sounds
-	$(PY) -m ooty_data insectset
-	$(PY) -m ooty_data birdclef
+	$(ONLINE) $(PY) -m ooty_data animalclap
+	$(ONLINE) $(PY) -m ooty_data gbif sounds
+	$(ONLINE) $(PY) -m ooty_data insectset
+	$(ONLINE) $(PY) -m ooty_data birdclef
 
 noise:
-	$(PY) -m ooty_data esc50
+	$(ONLINE) $(PY) -m ooty_data esc50
 
 images:
-	$(PY) -m ooty_data wcs
-	$(PY) -m ooty_data lila
-	$(PY) -m ooty_data inat
+	$(ONLINE) $(PY) -m ooty_data wcs
+	$(ONLINE) $(PY) -m ooty_data lila
+	$(ONLINE) $(PY) -m ooty_data inat
 
 registry:
-	$(PY) -m ooty_data gbif fallback
+	$(ONLINE) $(PY) -m ooty_data gbif fallback
 
 priors:
-	$(PY) -m ooty_data iucn
-	$(PY) -m ooty_data dem
+	$(ONLINE) $(PY) -m ooty_data iucn
+	$(ONLINE) $(PY) -m ooty_data dem
 
 smartwilds:
-	$(PY) -m ooty_data smartwilds
+	$(ONLINE) $(PY) -m ooty_data smartwilds
 
-weights:
-	$(PY) -m ooty_data weights
+weights:          ## download model weights into models/ (needs the network, once)
+	$(ONLINE) $(PY) -m ooty_data weights
 
 adaption:
-	$(PY) -m ooty_data adaption estimate
+	$(ONLINE) $(PY) -m ooty_data adaption estimate
 
 checks:
 	$(PY) -m ooty_data checks
