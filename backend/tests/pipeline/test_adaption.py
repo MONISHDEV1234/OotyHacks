@@ -124,6 +124,7 @@ def test_whole_path(go):
     assert (go.models / "vana-writer" / "adapter_config.json").exists()
     held = {json.loads(x)["prompt"] for x in (go.folder / "heldout.jsonl").read_text().splitlines()}
     assert len(held) == 100
+    assert all(r["synthetic"] for rows in go.fake.sent.values() for r in rows)  # RULES § 1.9
     assert not held & {r["prompt"] for rows in go.fake.sent.values() for r in rows}
     assert "Definitely" not in (go.folder / "train.jsonl").read_text()  # the false rewording was dropped
 

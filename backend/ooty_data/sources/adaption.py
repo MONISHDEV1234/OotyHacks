@@ -231,7 +231,9 @@ def run_stage(
     if stage == "prepare":
         made = rows((opts.limit or ROWS) + HELD_OUT)
         _write(folder / "heldout.jsonl", made[:HELD_OUT])  # never sent: they compare the models afterwards
-        _write(folder / "rows.jsonl", [{k: r[k] for k in ("prompt", "completion")} for r in made[HELD_OUT:]])
+        _write(
+            folder / "rows.jsonl", [{k: r[k] for k in ("prompt", "completion", "synthetic")} for r in made[HELD_OUT:]]
+        )
         print(f"{len(made) - HELD_OUT} made-up rows to send, {HELD_OUT} kept back → {folder}")
         return res
     if not cfg.has_env("ADAPTION_API_KEY"):
@@ -288,7 +290,7 @@ def run_stage(
         if not cols:
             raise RuntimeError(f"unexpected columns {sorted(back[0]) if back else 'none'}: see adapted_raw.jsonl")
         p, q = cols[0]
-        good = [{"prompt": r[p], "completion": r[q]} for r in back if usable(r[p], r[q], names)]
+        good = [{"prompt": r[p], "completion": r[q], "synthetic": True} for r in back if usable(r[p], r[q], names)]
         own = [json.loads(x) for x in (folder / "rows.jsonl").read_text(encoding="utf-8").splitlines()]
         have = {r["prompt"] for r in good}
         mixed = good + [r for r in own if r["prompt"] not in have]  # a rejected rewording falls back to our own
