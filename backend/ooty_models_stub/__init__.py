@@ -209,7 +209,9 @@ class StubModels:
             "novelty": round(fo.novelty, 4),
             "p_noise": round(fo.p_noise, 4),
             "closest_known_key": true if fo.bucket == "unfamiliar" else None,
-            "closest_known_similarity": round(r.uniform(0.3, 0.55), 3) if fo.bucket == "unfamiliar" else None,
+            "closest_known_similarity": round((1 - fo.novelty) * r.uniform(0.92, 1.0), 3)
+            if fo.bucket == "unfamiliar"
+            else None,
             "would_resolve": fo.would_resolve,
             "co_occurrence_hint": fo.co_occurrence_hint,
             "taxonomy_json": None,

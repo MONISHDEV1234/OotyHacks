@@ -230,7 +230,7 @@ def rehearse(data: Path, include_train: bool = False, max_obs: int | None = None
         }
         if fo.bucket == "unfamiliar" and fused_top:
             row["closest_known_key"] = fused_top[0]["species_key"]
-            row["closest_known_similarity"] = round(_rng("sim", oid).uniform(0.3, 0.58), 3)
+            row["closest_known_similarity"] = round((1 - fo.novelty) * _rng("sim", oid).uniform(0.92, 1.0), 3)
             reg_e = registry.get(true_key or "")
             if reg_e and reg_e.get("family"):
                 row["taxonomy_json"] = {
@@ -307,11 +307,7 @@ def rehearse(data: Path, include_train: bool = False, max_obs: int | None = None
         key = row["fused_top"][0]["species_key"]
         others = [o for o in by_top[(key, mod)] if o != row["obs_id"]][:2]
         for j, ex in enumerate(others):
-            sim = (
-                row["closest_known_similarity"]
-                if j == 0 and row["closest_known_similarity"]
-                else round(0.9 - 0.15 * j, 3)
-            )
+            sim = round((row["closest_known_similarity"] or 0.9) * (1 - 0.17 * j), 3)
             references.append(
                 {"obs_id": row["obs_id"], "kind": mod, "ref_obs_id": ex, "species_key": key, "similarity": sim}
             )
