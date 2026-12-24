@@ -49,7 +49,7 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
   const below = useMemo(() => {
     const wide = (Math.max(...m.x) - Math.min(...m.x)) * 0.14, high = (Math.max(...m.y) - Math.min(...m.y)) * 0.06, out = new Set<string>();
     for (const c of [...clusters].sort((a, b) => b.centroid[1] - a.centroid[1])) {
-      if (clusters.some((o) => o.id !== c.id && !out.has(o.id) && o.centroid[1] >= c.centroid[1] && Math.abs(o.centroid[0] - c.centroid[0]) < wide && o.centroid[1] - c.centroid[1] < high)) out.add(c.id);
+      if (clusters.some((o) => o.id !== c.id && o.artefact_p < 0.5 && !out.has(o.id) && o.centroid[1] >= c.centroid[1] && Math.abs(o.centroid[0] - c.centroid[0]) < wide && o.centroid[1] - c.centroid[1] < high)) out.add(c.id);
     }
     return out;
   }, [m, clusters]);
@@ -85,7 +85,7 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
           data: m.anchors.slice(0, 15).map((a) => ({ name: a.species.common, value: [a.x, a.y], label: { position: a.x < middle ? 'left' : 'right' } })) },
         { name: 'clusters', type: 'effectScatter', z: 6, emphasis: { scale: 2.2, label: { fontSize: 15 } }, rippleEffect: { scale: 3, brushType: 'stroke' }, labelLayout: { hideOverlap: true, moveOverlap: 'shiftY' },
           label: { show: true, formatter: '{b}', position: 'top', fontSize: 13, fontWeight: 600, color: INK.ink1, textBorderColor: INK.plane, textBorderWidth: 4 },
-          data: clusters.map((c) => ({ id: c.id, name: title(c), value: [...c.centroid], label: { position: below.has(c.id) ? 'bottom' : 'top' }, symbolSize: c.id === focus ? 15 : 9,
+          data: clusters.map((c) => ({ id: c.id, name: title(c), value: [...c.centroid], label: { position: c.artefact_p >= 0.5 ? 'left' : below.has(c.id) ? 'bottom' : 'top' }, symbolSize: c.id === focus ? 15 : 9,
             itemStyle: { color: c.artefact_p >= 0.5 ? BUCKET.noise.light : BUCKET.unfamiliar.light } })) },
       ],
     };
