@@ -1,4 +1,4 @@
-// Spotlight tour from frontendDocs/06. Each step changes state only through its deep link.
+// Spotlight tour. Each step changes state only through its deep link.
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';

@@ -78,6 +78,11 @@
   "ribbon": "MOCK DATA",
   "short": "Mock data"
  },
+ "offline": {
+  "ribbon": "Saved results, read without the live system",
+  "short": "Offline copy",
+  "action": "This needs the live system. The offline copy only shows saved results."
+ },
  "bucket": {
   "known": "Known species",
   "unfamiliar": "Unfamiliar biological",
@@ -392,11 +397,12 @@
  },
  "analyze": {
   "tag": "Live",
-  "sub": "Drop a clip or a frame and watch it pass through each stage.",
+  "sub": "Drop a clip, a frame, or one of each from the same moment, and watch them pass through each stage.",
   "input": "Input",
-  "drop": "Drop audio or a camera-trap image",
+  "drop": "Drop a recording, a camera-trap photo, or both",
   "limits": "Audio up to 60 s (wav, ogg, mp3, flac) · image up to 10 MB (jpg, png)",
   "time": "Recorded at",
+  "noSite": "Place not known",
   "run": "Analyse",
   "running": "Analysing…",
   "queued": "One job at a time — this one is queued until the current one ends.",
@@ -407,6 +413,8 @@
    "rain": "Rain only"
   },
   "pipeline": "Pipeline",
+  "leansTo": "closest to {{name}} ({{p}})",
+  "weight": "weight {{w}}",
   "result": "Result",
   "errType": "{{name}} is not a supported file type.",
   "errSize": "Images must be 10 MB or smaller.",
@@ -547,8 +555,8 @@
   "s5": "It is not a one-off: similar signals were grouped together, from {{nights}} days at {{sites}} sites.",
   "s6": "Take away the camera and the evidence fuses again, live in the browser. Missing data never breaks it.",
   "s7": "That puts it high in the queue for field time: every score shows why, part by part.",
-  "s8": "Every explanation is built from the evidence on screen, in English and Tamil, for the staff who will go and look.",
-  "s8_adaption": "Explanations are written with Adaption, in English and Tamil, for the forest staff who will go and look.",
+  "s8": "Every explanation is built from the evidence on screen, for the staff who will go and look.",
+  "s8_adaption": "Explanations are written with Adaption and checked against the data, for the forest staff who will go and look.",
   "s9": "And we measured it: species we hid from training, scored on recordings the system never saw."
  },
  "metric": {

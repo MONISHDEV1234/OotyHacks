@@ -1,4 +1,4 @@
-"""Discovery Dossier: template-only evidence report (backend/backendDocs/04 § 4, specs/dossier.md).
+"""Discovery Dossier: template-only evidence report (backend/backendDocs/04 § 4).
 
 Every value comes from stored, structured data. No text is generated here: the summary paragraph is the
 explanation already stored for the item (Adaption or template), labelled with its source."""

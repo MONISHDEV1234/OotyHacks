@@ -1,0 +1,20 @@
+{
+  "audio": "no method passed on validation: no family given",
+  "image": {
+    "rule": {
+      "method": "mix",
+      "family_at": 0.6
+    },
+    "new": {
+      "files": 313,
+      "family_given": 0.3291,
+      "right_when_given": 0.8641
+    },
+    "known_unsure": {
+      "files": 452,
+      "family_given": 0.2168,
+      "right_when_given": 0.949
+    },
+    "new_family_known_to_network": 1.0
+  }
+}

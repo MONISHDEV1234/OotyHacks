@@ -10,7 +10,7 @@ All counts below were **queried live on 19 Dec 2026** (LILA taxonomy mapping, An
 |---|---|---|
 | Target taxa | Audio: birds (BirdCLEF). Images: mammals | **Mammals, reptiles, amphibians in both modalities where possible, plus insects (audio)** |
 | Birds | Main audio target | **Non-target biological**: auxiliary outliers + Western Ghats soundscapes only |
-| Cross-modal overlap | Almost none (birds vs mammals), so fusion couldn't be fitted on real species pairs | **Shared species in both modalities** (toad, wild boar, muntjac, sambar, palm squirrel…), so **real species-level fusion pairs** are possible. This fixes the open issue in TRAINING_STEPS T11 |
+| Cross-modal overlap | Almost none (birds vs mammals), so fusion couldn't be fitted on real species pairs | **Shared species in both modalities** (toad, wild boar, muntjac, sambar, palm squirrel…), so **real species-level fusion pairs** are possible. This fixes the open issue |
 
 ## 2. Two honest constraints (say these on the slides)
 1. **Standard camera traps miss cold-blooded animals.** Their motion sensors react to body heat (PIR), so reptiles, amphibians and insects trigger them poorly. Herp camera-trap datasets (California/Ohio/Indiana "Small Animals" on LILA) used special small-animal setups. → We train herps on photos and test on real herp camera-trap frames, and report the domain gap.

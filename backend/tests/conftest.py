@@ -10,7 +10,7 @@ os.environ.setdefault("OOTY_STUB_DELAY", "0")
 
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
-    """Fail any test that opens a network connection (RULES § 8). Local sockets for asyncio are allowed."""
+    """Fail any test that opens a network connection. Local sockets for asyncio are allowed."""
     real = socket.socket.connect
 
     def guarded(self, addr):

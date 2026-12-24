@@ -2,11 +2,13 @@ import { AudioLines, Camera, CloudRain, Moon, Upload, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
-import { BucketBadge, PriorityPill } from '@/components/evidence/badges';
+import { BucketBadge, ClosestKnown, Confidence, PriorityPill } from '@/components/evidence/badges';
 import { Card, PageTitle } from '@/components/ui/layout';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
-import type { AnalyzeEvent, Observation, Stage } from '@/lib/types';
+import { OFFLINE } from '@/lib/offline';
+import { pct } from '@/lib/format';
+import type { AnalyzeEvent, Metrics, Observation, Overview, Stage } from '@/lib/types';
 
 const STAGES: Stage[] = ['received', 'quality', 'noise_gate', 'embeddings', 'open_set', 'fusion', 'ecology', 'taxonomy', 'explanation'];
 const AUDIO = /\.(wav|ogg|mp3|flac)$/i, IMAGE = /\.(jpe?g|png)$/i;
@@ -30,6 +32,7 @@ export default function Analyze() {
   const [result, setResult] = useState<string>();
   const form = useRef<HTMLFormElement>(null);
   const abort = useRef<AbortController>(null);
+  const sites = useApi<Overview>('/overview');
   useEffect(() => () => abort.current?.abort(), []);
 
   const add = async (list: File[]) => {
@@ -88,9 +91,9 @@ export default function Analyze() {
               ))}
             </ul>
             <form ref={form} className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void run(files); }}>
-              <select name="site" className="field" aria-label={t('feed.site')}>{['S01', 'S02', 'S03', 'S04', 'S05', 'S06', 'S07', 'S08'].map((s) => <option key={s} value={`site_${s}`}>site_{s}</option>)}</select>
+              <select name="site_id" className="field" aria-label={t('feed.site')}><option value="">{t('analyze.noSite')}</option>{sites.data?.sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
               <input name="recorded_at" type="datetime-local" className="field" aria-label={t('analyze.time')} />
-              <button className="btn btn-primary justify-center sm:col-span-2" disabled={!files.length || state === 'running'}>{state === 'running' ? t('analyze.running') : t('analyze.run')}</button>
+              <button className="btn btn-primary justify-center sm:col-span-2" disabled={OFFLINE || !files.length || state === 'running'}>{state === 'running' ? t('analyze.running') : t('analyze.run')}</button>
             </form>
             {import.meta.env.VITE_MOCKS === '1' && (
               <div className="mt-3">
@@ -100,6 +103,7 @@ export default function Analyze() {
                 </div>
               </div>
             )}
+            {OFFLINE && <p className="mt-2 text-sm text-status-warning">{t('offline.action')}</p>}
             {error && <p role="alert" className="mt-2 rounded-control border border-status-critical px-2 py-1">{error}</p>}
           </Card>
           {result && <Result id={result} />}
@@ -133,16 +137,32 @@ export default function Analyze() {
 function Result({ id }: { id: string }) {
   const { t } = useTranslation();
   const q = useApi<Observation>(`/observations/${id}`);
+  const m = useApi<Metrics>('/metrics');
   const o = q.data;
   if (!o) return null;
+  const f = o.fusion, top = f.top[0];
   return (
     <Card tag={t('analyze.result')}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className="stamp inline-block"><BucketBadge bucket={o.fusion.bucket} size="lg" /></span>
+        <span className="stamp inline-block"><BucketBadge bucket={f.bucket} size="lg" /></span>
         <PriorityPill score={o.priority?.score} />
         <Link className="btn btn-primary ml-auto" to={`/obs/${id}`} viewTransition>{t('discover.open')} →</Link>
       </div>
-      <p className="mt-2">{t(`reason.${o.fusion.reason}`)}</p>
+      {f.bucket === 'known' && top && <p className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xl font-semibold">{top.species.common}</span><Confidence p={top.p} set={f.prediction_set} /></p>}
+      <p className="mt-2">{t(`reason.${f.reason}`)}</p>
+      {f.closest_known && <ClosestKnown species={f.closest_known.species} similarity={f.closest_known.similarity} threshold={m.data?.thresholds.tau_novel ?? 0.62} />}
+      {f.bucket === 'ambiguous' && f.top.length > 1 && <p>{t('obs.candidates', { a: f.top[0]!.species.common, b: f.top[1]!.species.common })}</p>}
+      {o.audio && o.image && (
+        <ul className="mt-3 space-y-1 border-t border-hairline pt-2 text-sm">
+          {([['audio', o.audio], ['image', o.image]] as const).map(([k, x]) => (
+            <li key={k} className="flex flex-wrap gap-x-2">
+              <span className="font-medium">{t(`modality.${k}`)}:</span>
+              <span>{x.top[0] ? t('analyze.leansTo', { name: x.top[0].species.common, p: pct(x.top[0].p) }) : t('headline.noise')}</span>
+              <span className="font-mono text-xs text-ink-2">{t('analyze.weight', { w: x.weight.toFixed(2) })}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </Card>
   );
 }

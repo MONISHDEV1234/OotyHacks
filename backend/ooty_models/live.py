@@ -48,6 +48,19 @@ class Models:
         self.photo = PhotoHead.load(self.root / self.p_cfg["work"] / "head.npz")
         self.sound = SoundHead.load(self.root / self.a_cfg["work"] / "head.npz")
         self.cuts = {"image": photo_cuts(self.photo), "audio": sound_cuts(self.sound)}
+        from ooty_taxon.place import Placer
+
+        self.placer = Placer(self.root, "image")
+        self.sound_placer = Placer(self.root, "audio")
+        self.place, self.place_rules = None, {}
+        rules = self.root / "data/place/rules.json"
+        if rules.exists():  # place check: built by `python -m ooty_place download` and `fit`
+            import json
+
+            from ooty_place.rule import Place
+
+            self.place = Place(read(self.root, "place"), self.root)
+            self.place_rules = json.loads(rules.read_text())
         self.cuda = torch.cuda.is_available()
         self.new: dict[str, tuple[str, np.ndarray, float, float]] = {}  # classes added in the Discovery Loop
         self.bank = None
@@ -102,7 +115,12 @@ class Models:
         f, x = found.iloc[0], animal_features(views)
         p = found.p_animal.to_numpy()
         a = answers(
-            self.photo.decide(x, p), self.photo.species(self.photo.raw(x, p)), self.photo.classes, "any_animal"
+            self.photo.decide(x, p),
+            self.photo.species(self.photo.raw(x, p)),
+            self.photo.classes,
+            "any_animal",
+            self.placer,
+            x,
         )[0]
         person = f.p_person > 0.5 and f.p_person > f.p_animal
         if person:  # a person is never named, boxed or described
@@ -133,10 +151,11 @@ class Models:
         from ooty_models.export import mean_window, region
         from ooty_models.opinion import answers, row
 
-        f = self.perch(w)
+        f = self.perch(w, labels=True)
         x = discover.unit(f["x"].astype(np.float32))
         b = Bag(x, f["own"], f["rest"], np.zeros(len(x), int), 1)
-        a = answers(self.sound.decide(b), self.sound.species(b), self.sound.classes, "alive")[0]
+        d, s = self.sound.decide(b), self.sound.species(b)
+        a = answers(d, s, self.sound.classes, "alive", self.sound_placer, [f["z"]])[0]
         r = row(a, self.cuts["audio"], "audio", quality, self.th, self.lam)
         r["boxes"], r["regions"] = [], []
         if r["bucket"] != "noise":
@@ -159,22 +178,42 @@ class Models:
             return ms
 
         yield StageEvent("quality", "done", ms=0, detail="measured before")
-        yield StageEvent("embeddings", "started")
+        yield StageEvent("noise_gate", "started")
         q = meta["quality"]
         if kind == "audio":
             r, x = self._sound(*self._windows(p), q["q_audio"])
         else:
             r, x = self._photo(p, q["q_image"], (meta["width"], meta["height"]))
+        yield StageEvent("noise_gate", "done", ms=0, detail=f"noise {r['p_noise']:.2f}")  # read from the same features
         yield StageEvent(
             "embeddings", "done", ms=took(), detail="Perch 2.0" if kind == "audio" else "MegaDetector v6, BioCLIP 2"
         )
         yield StageEvent("open_set", "done", ms=took(), detail=f"novelty {r['novelty']:.2f}")
         yield StageEvent("fusion", "done", ms=took(), detail="one kind of evidence")
+        self._place_check(r, kind, meta)
         for key, (k, w, bias, cut) in self.new.items():
             if k == kind and r["bucket"] != "noise" and 1 / (1 + np.exp(-(x @ w + bias))) >= cut:
                 r["cluster_hint"] = key
         r |= {"obs_id": meta["obs_id"], "media_ids": [meta["media_id"]], "event_id": "ev_live"}
         yield ObservationResult(meta["obs_id"], r)
+
+    def _place_check(self, r: dict, kind: str, meta: dict) -> None:
+        """A name given far from every wild record of that species is withdrawn: the answer becomes ambiguous,
+        with a range_anomaly flag. Only when the uploader gave a location (rule chosen on validation files)."""
+        lat, lon = meta.get("lat"), meta.get("lon")
+        if self.place is None or r["bucket"] != "known" or lat is None or lon is None or not r["fused_top"]:
+            return
+        name = r["fused_top"][0]["species_key"]
+        why, km, _ = self.place.check(kind, name, float(lat), float(lon), 0, self.place_rules.get(kind, {}))
+        if why is None:
+            return
+        r.update(
+            bucket="ambiguous",
+            reason="conflict",
+            prediction_set=[t["species_key"] for t in r["fused_top"][:2]],
+            place_flag="range_anomaly",
+            place_km=round(km),
+        )
 
     # ------------------------------------------------------------ Robustness Lab
     def _noise(self, kind: str) -> np.ndarray:

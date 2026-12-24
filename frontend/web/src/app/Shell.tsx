@@ -8,6 +8,7 @@ import { ErrorBoundary } from '@/components/ui/states';
 import Story from '@/features/story/Story';
 import { Tutorial } from '@/features/home/Tutorial';
 import { useApi } from '@/lib/hooks';
+import { OFFLINE } from '@/lib/offline';
 import { usePlayer } from '@/lib/player';
 
 const JUMP: Record<string, string> = { h: '/', o: '/observations', f: '/feed', d: '/discover', i: '/inbox' };
@@ -71,6 +72,7 @@ export default function Shell() {
               <Search size={14} className="pointer-events-none absolute right-[11px] top-1/2 z-10 -translate-y-1/2 text-ink-2 peer-focus:z-20" aria-hidden />
             </form>
             {import.meta.env.VITE_MOCKS === '1' && <span className="whitespace-nowrap rounded-md border border-status-warning/40 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-status-warning" title={t('mock.ribbon')}>{t('mock.short')}</span>}
+            {OFFLINE && <span className="whitespace-nowrap rounded-md border border-status-warning/40 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-status-warning" title={t('offline.ribbon')}>{t('offline.short')}</span>}
             <span className={`size-2 rounded-full ${health.error ? 'bg-status-critical' : 'bg-status-good'}`} title={health.error ? t('top.offline') : (health.data?.mode ?? '…')} role="img" aria-label={health.error ? t('top.offline') : `API ${health.data?.mode ?? ''}`} />
             <button className="btn !px-3 !py-1.5" onClick={toggleLanguage} aria-label={t('top.language')}>{i18n.language === 'ta' ? 'EN' : 'த'}</button>
           </div>

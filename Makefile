@@ -43,7 +43,8 @@ pipeline:       ## silver then gold
 rehearse:       ## whole pipeline on the real downloads with stub results (labels, not a model)
 	$(PY) -m ooty_data silver && $(PY) -m ooty_models_stub rehearse && $(PY) -m ooty_data gold
 
-snapshot:       ## offline fallback → frontend/web/public/snapshot (paths.snapshot)
+snapshot:         ## offline copy of the dashboard in frontend/web/dist-offline: saved results, no API or models
+	cd frontend/web && corepack pnpm run build:offline
 	$(PY) -m api.export_snapshot
 
 health:         ## backend checklist (gold, media, models, heroes, snapshot); A's `ooty_data verify` once it exists
@@ -115,7 +116,7 @@ weights:          ## download model weights into models/ (needs the network, onc
 	$(ONLINE) $(PY) -m ooty_data weights
 
 adaption:
-	$(ONLINE) $(PY) -m ooty_data adaption estimate
+	$(PY) -m ooty_data adaption prepare   # local only: nothing is sent, no credits are spent
 
 checks:
 	$(PY) -m ooty_data checks

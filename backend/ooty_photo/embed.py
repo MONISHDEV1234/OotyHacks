@@ -121,7 +121,14 @@ def animal_features(views: np.ndarray) -> np.ndarray:
     return x / np.linalg.norm(x, axis=1, keepdims=True)
 
 
-MANIFESTS = ("manifest.parquet", "manifest_more.parquet", "manifest_inat.parquet")
+MANIFESTS = (
+    "manifest.parquet",
+    "manifest_more.parquet",
+    "manifest_inat.parquet",
+    "manifest_world.parquet",
+    "manifest_bulk.parquet",
+    "manifest_inat_more.parquet",
+)
 
 
 def photos(cfg: dict, root: Path) -> pd.DataFrame:

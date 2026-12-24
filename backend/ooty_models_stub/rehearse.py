@@ -123,7 +123,7 @@ def rehearse(data: Path, include_train: bool = False, max_obs: int | None = None
                 for o in r.sample(pl, min(2, len(pl))):
                     ev[o] = r.uniform(0, 2)
                 nov, pn, en = r.uniform(0.2, 0.7), r.uniform(0.7, 0.98), r.uniform(0.5, 0.95)
-                q = max(q, 0.5)  # a clean recording of rain is noise, not low quality (see REQUESTS.md)
+                q = max(q, 0.5)  # a clean recording of rain is noise, not low quality
                 if mod == "audio":
                     qa = quality.get(m["media_id"], {})
                     noise_class = (

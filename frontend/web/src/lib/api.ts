@@ -1,4 +1,8 @@
-// The only module that talks to the network. Relative paths only: /api/* and /media/*.
+// The only module that talks to the network (offline.ts replaces the reads in the offline copy).
+// Relative paths only: /api/* and /media/*.
+import i18n from '@/i18n';
+import { OFFLINE, offlineGet } from './offline';
+
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: { message?: string } } | null;
@@ -22,8 +26,12 @@ function forced<T>(real: () => Promise<T>): Promise<T> {
   });
 }
 
+/** Every request that changes something or runs a model: the offline copy says so instead of failing oddly. */
+const send = <T>(path: string, init: RequestInit) =>
+  (OFFLINE ? Promise.reject<T>(new ApiError(503, i18n.t('offline.action'))) : fetch(`/api${path}`, init).then((r) => json<T>(r)));
+
 export const api = {
-  get: <T>(path: string) => forced(() => fetch(`/api${path}`).then((r) => json<T>(r))),
+  get: <T>(path: string) => forced(() => (OFFLINE ? offlineGet(path) : fetch(`/api${path}`)).then((r) => json<T>(r))),
   /** Server-sent events read through fetch, so mocks and the real API behave the same. */
   async events<T>(path: string, on: (event: T) => void, signal?: AbortSignal) {
     const res = await fetch(`/api${path}`, { signal });
@@ -43,9 +51,9 @@ export const api = {
     }
   },
   patch: <T>(path: string, body: unknown) =>
-    fetch(`/api${path}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => json<T>(r)),
+    send<T>(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   post: <T>(path: string, body: unknown) =>
-    fetch(`/api${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => json<T>(r)),
-  upload: <T>(path: string, form: FormData) => fetch(`/api${path}`, { method: 'POST', body: form }).then((r) => json<T>(r)),
+    send<T>(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+  upload: <T>(path: string, form: FormData) => send<T>(path, { method: 'POST', body: form }),
   blob: (url: string) => fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(new ApiError(r.status, r.statusText)))),
 };

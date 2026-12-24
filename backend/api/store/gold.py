@@ -92,7 +92,7 @@ class GoldStore:
             w.append("cluster_id = ?")
             a.append(q.cluster)
         if q.q:
-            w.append("(species_text LIKE ? OR id LIKE ?)")
+            w.append("(species_text LIKE ? ESCAPE '\\' OR id LIKE ? ESCAPE '\\')")
             needle = "%" + q.q.lower().replace("%", "").replace("_", "\\_") + "%"
             a += [needle, needle]
         return (" WHERE " + " AND ".join(w)) if w else "", a

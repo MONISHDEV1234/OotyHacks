@@ -333,10 +333,14 @@
    "Body_analyze_api_analyze_post": {
     "properties": {
      "file": {
-      "contentMediaType": "application/octet-stream",
-      "format": "binary",
+      "description": "One recording, one photo, or one of each",
+      "items": {
+       "contentMediaType": "application/octet-stream",
+       "format": "binary",
+       "type": "string"
+      },
       "title": "File",
-      "type": "string"
+      "type": "array"
      },
      "lat": {
       "anyOf": [
@@ -4168,7 +4172,8 @@
       "enum": [
        "animalclap",
        "biolingual",
-       "bioclip2"
+       "bioclip2",
+       "perch2"
       ],
       "title": "Source",
       "type": "string"

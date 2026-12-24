@@ -47,5 +47,5 @@
     }
   },
   "winner": "perch2",
-  "note": "AnimalCLAP evaluated with AGENTS fix 6 clean-val filter (excluding AnimalCLAP train split)."
+  "note": "AnimalCLAP evaluated with the clean-val filter (excluding AnimalCLAP train split)."
 }

@@ -31,7 +31,7 @@ def test_openapi_matches_snapshot(tmp_path):
         SNAP.write_text(json.dumps(spec, indent=1, sort_keys=True) + "\n")
     want = json.loads(SNAP.read_text())
     assert spec["paths"].keys() == want["paths"].keys(), "endpoints changed: agree with FE-2, then update snapshot"
-    assert spec == want, "OpenAPI changed: agree with FE-2 (RULES § 2), regenerate TS types, update the snapshot"
+    assert spec == want, "OpenAPI changed: agree with FE-2, regenerate TS types, update the snapshot"
 
 
 def test_every_documented_endpoint_exists(tmp_path):

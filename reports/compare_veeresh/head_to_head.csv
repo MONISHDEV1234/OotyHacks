@@ -1,0 +1,9 @@
+model,pool,modality,known: named right,known: wrongly named,known: best guess right,known: called noise,unknown: given a name (bad),unknown: flagged unfamiliar,right when named,seconds per file,empty/noise: rejected,empty/noise: given a name (bad)
+his,his_ground,audio,0.433,0.021,0.825,0.021,0.008,0.941,0.894,0.273,,
+ours,his_ground,audio,0.392,0.134,0.691,0.031,0.042,0.952,0.576,0.24,,
+his,his_ground,image,0.575,0.006,0.71,0.108,0.018,0.821,0.973,0.102,0.833,0.005
+ours,his_ground,image,0.525,0.012,0.745,0.055,0.214,0.743,0.818,0.075,0.279,0.0
+his,our_ground,audio,0.5,0.02,0.82,0.0,0.012,0.781,0.862,0.212,0.954,0.0
+ours,our_ground,audio,0.54,0.12,0.74,0.0,0.154,0.846,0.38,0.014,0.97,0.0
+his,our_ground,image,0.812,0.006,0.879,0.032,0.066,0.393,0.873,0.091,0.904,0.0
+ours,our_ground,image,0.826,0.015,0.9,0.006,0.062,0.835,0.87,0.038,0.687,0.009

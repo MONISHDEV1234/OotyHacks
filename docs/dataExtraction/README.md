@@ -1,7 +1,7 @@
 # docs/dataExtraction — how we pull, record and check every dataset
 
 Ooty Hacks 2026 · Mission 02 — Beyond the Canopy. Companion to Blueprint v4 and `../../frontend/frontendDocs/`.
-These docs define the extraction layer exactly enough that a person **or an AI agent** can build and run it without guessing. Nothing has been downloaded yet.
+These docs describe the extraction layer: every source, how it is fetched and how it is checked.
 
 ## Read in this order
 | # | File | What it is |
@@ -13,10 +13,8 @@ These docs define the extraction layer exactly enough that a person **or an AI a
 | 05 | `05-layout-and-manifests.md` | Folder layout, manifest schema, logs, resuming, politeness, licences, secrets |
 | 06 | `06-acceptance-checks.md` | Pass/fail checks and the `data_health.json` the dashboard shows |
 | 07 | `07-risks-and-fallbacks.md` | What can go wrong and what we do |
-| 08 | `08-extractor-code-spec.md` | How the `ooty_data` package is built: modules, CLI, tests, agent rules |
 | — | `sources/*.md` | One spec per source (D1–D12, models, organiser data) |
 | — | `config-examples/*.yaml` | Draft `sources.yaml` and `splits.yaml` (copy to `../../config/`; the API's own config is `../../backend/config/`) |
-| — | `Beyond the Canopy — Data Extraction Plan (for review).pdf` | The reviewed 6-page plan these docs expand (shared outside git) |
 
 > **Species scope (Dataset Plan v5, `../DATASET_PLAN_v5_Wildlife.md`):** targets are **mammals, reptiles and amphibians** (camera-visible) plus **insects** (audio). Birds are non-target: auxiliary outliers + Western Ghats soundscapes only.
 

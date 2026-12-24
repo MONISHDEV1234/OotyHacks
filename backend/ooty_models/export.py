@@ -25,6 +25,7 @@ from ooty_models_stub.rehearse import FILES
 from ooty_models_stub.world import IST, obs_id_for
 from ooty_photo import run as photo
 from ooty_photo.head import Head as PhotoHead
+from ooty_taxon.place import Placer
 
 EMB = {"audio": "audio_perch", "image": "image_bioclip"}
 FAR_PHOTOS = {"dhole", "striped_rabbit", "chevrotain"}  # their family is not among the photo model's species
@@ -73,7 +74,7 @@ def photos(root: Path) -> tuple[Side, pd.DataFrame]:
         "image",
         t.id.to_numpy(str),
         t.species.fillna("").to_numpy(str),
-        answers(d, shares, h.classes, "any_animal"),
+        answers(d, shares, h.classes, "any_animal", Placer(root, "image"), tx),
         photo_cuts(h),
         tx,
         h.classes,
@@ -274,6 +275,16 @@ def ablations(root: Path) -> list[dict]:
     add("Photo model", "frozen network alone", right, p["untrained"]["camera_traps"]["best_guess_right"])
     for k, v in read_json(data / "audio" / "ablation.json")["variants"].items():
         add("Sound training", k.replace("_", " "), "named and right (validation)", v["named_and_right"])
+    pairs = data / "gold" / "ml" / "pairs_test.json"  # python -m ooty_models pairs
+    if pairs.exists():
+        r = read_json(pairs)["cases"]["same_species"]
+        named = "named right (test, simulated pairs)"
+        for k, v in (("sound", "sound alone"), ("photo", "photo alone"), ("both", "sound + photo")):
+            add("Sound + photo", v, named, r[k].get("named_right", 0))
+        for s, x in r["species"].items():  # the gain is not the same for every species: show each
+            label = f"{read(root, 'dashboard')['species'][s][0]} ({x['recordings']} recordings)"
+            add(label, "photo alone", named, x["photo"])
+            add(label, "sound + photo", named, x["both"])
     return out
 
 

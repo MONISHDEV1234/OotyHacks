@@ -11,7 +11,7 @@ from ooty_data.gold.data_health import _short
 from ooty_data.silver.context import apply_facts, count_known
 from ooty_models.discover import agreement, alone, groups, matched, probe, unit
 from ooty_models.opinion import Answer, Cuts, moved, row
-from ooty_models_stub.fusion import Thresholds
+from ooty_models_stub.fusion import Thresholds, join_rows
 
 TH, LAM = Thresholds(), 0.5
 CUTS = Cuts(0.85, 0.43, 0.65)
@@ -113,3 +113,27 @@ def test_ghost_report_is_absent_or_complete(tmp_path):
     (tmp_path / "tables" / "cleaned" / "species.csv").write_text("species_id,guild\nX1,frog\n")
     r = GhostReport.model_validate(report(tmp_path))
     assert (r.score.best_simple_rule, r.periods, r.species) == (0.8, ["W0", "W1"], {"X1": "frog"})
+
+
+def both(sound: Answer, photo: Answer) -> dict:
+    rows = [row(a, CUTS, k, 1.0, TH, LAM) | {"media_ids": [k]} for a, k in ((sound, "audio"), (photo, "image"))]
+    return join_rows(rows, LAM, TH)
+
+
+def test_a_recording_and_a_photo_are_judged_together():
+    sure, unsure = answer("known"), answer("ambiguous", right=0.7)
+    r = both(unsure, sure)
+    assert (r["bucket"], r["prediction_set"], r["media_ids"]) == ("known", ["gaur"], ["audio", "image"])
+    assert set(r["weights"]) == {"audio", "image"} and r["audio_opinion"] and r["image_opinion"]
+
+    other = Answer("known", 0.95, 0.9, 0.9, 0.9, ["golden_jackal", "palm_squirrel", "tiger"], [0.8, 0.15, 0.05])
+    r = both(other, sure)  # two animals: both are candidates, neither is forced
+    assert (r["bucket"], r["reason"], r["co_occurrence_hint"]) == ("ambiguous", "conflict", True)
+    assert set(r["prediction_set"]) == {"golden_jackal", "gaur"}
+
+    nothing = answer("noise", alive=0.05)
+    r = both(nothing, nothing)
+    assert (r["bucket"], r["fused_top"]) == ("noise", [])
+    strange = answer("unfamiliar", right=0.1, familiar=0.1)
+    r = both(strange, strange)
+    assert r["bucket"] == "unfamiliar" and r["prediction_set"] == [] and r["closest_known_key"]

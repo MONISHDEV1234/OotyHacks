@@ -5,7 +5,7 @@ window, windows in which it (fitted on other recordists) does not hear the anima
 Answers of all windows are pooled into one per recording. Three checks then decide the outcome:
 "known" gets a name; "ambiguous" is familiar but unsure; "unfamiliar" is an animal like no known species; "noise".
 
-Order (RULES § 7): fit on train → choose settings, then thresholds, on val → score the test recordings once.
+Order: fit on train → choose settings, then thresholds, on val → score the test recordings once.
 """
 
 from __future__ import annotations

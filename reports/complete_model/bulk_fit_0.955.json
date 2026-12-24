@@ -1,0 +1,447 @@
+{
+  "removed": {
+    "wrong_label_in_training": 5,
+    "possible_person": 42,
+    "identical_file": 148,
+    "near_copy": 284,
+    "nilgiri_photo_without_animal": 183
+  },
+  "val": {
+    "camera_traps": {
+      "known": {
+        "photos": 813,
+        "cameras": 324,
+        "best_guess_right": 0.8708487084870848,
+        "best_guess_right_95ci": [
+          0.843236409608091,
+          0.8961038961038961
+        ],
+        "best_guess_right_class_average": 0.8729542392473426,
+        "right_in_best_three": 0.9532595325953259,
+        "named_and_right": 0.6137761377613776,
+        "right_when_named": 0.9784313725490196,
+        "right_when_named_95ci": [
+          0.9637184093238021,
+          0.9906191369606003
+        ],
+        "in_candidates_when_ambiguous": 0.9883720930232558,
+        "buckets": {
+          "known": 0.6273062730627307,
+          "ambiguous": 0.1057810578105781,
+          "unfamiliar": 0.23001230012300122,
+          "noise": 0.03690036900369004
+        },
+        "by_species": {
+          "sambar": 0.8444444444444444,
+          "wild_boar": 0.8863636363636364,
+          "muntiacus": 0.9111111111111111,
+          "asian_elephant": 0.8,
+          "tiger": 0.9230769230769231,
+          "asian_palm_civet": 0.8,
+          "pig_tailed_macaque": 0.8888888888888888,
+          "stump_tailed_macaque": 0.8222222222222222,
+          "masked_palm_civet": 0.8222222222222222,
+          "crab_eating_mongoose": 0.8666666666666667,
+          "ferret_badger": 0.8,
+          "hog_badger": 0.85,
+          "silver_pheasant": 0.9333333333333333,
+          "red_junglefowl": 0.8444444444444444,
+          "great_argus": 0.9777777777777777,
+          "sun_bear": 0.9655172413793104,
+          "brush_tailed_porcupine": 0.9111111111111111,
+          "red_cheeked_squirrel": 0.8222222222222222,
+          "malayan_tapir": 0.8611111111111112,
+          "asiatic_golden_cat": 0.9285714285714286
+        },
+        "by_source": {
+          "swg": {
+            "photos": 383,
+            "best_guess_right": 0.8120104438642297,
+            "right_when_named": 0.9565217391304348,
+            "buckets": {
+              "known": 0.4804177545691906,
+              "ambiguous": 0.14360313315926893,
+              "unfamiliar": 0.3263707571801567,
+              "noise": 0.04960835509138381
+            }
+          },
+          "wcs": {
+            "photos": 430,
+            "best_guess_right": 0.9232558139534883,
+            "right_when_named": 0.99079754601227,
+            "buckets": {
+              "known": 0.7581395348837209,
+              "ambiguous": 0.07209302325581396,
+              "unfamiliar": 0.14418604651162792,
+              "noise": 0.02558139534883721
+            }
+          }
+        }
+      },
+      "unknown": {
+        "photos": 305,
+        "auroc": 0.8671062448329402,
+        "wrongly_named": 0.04590163934426229,
+        "buckets": {
+          "known": 0.04590163934426229,
+          "ambiguous": 0.09508196721311475,
+          "unfamiliar": 0.7934426229508197,
+          "noise": 0.06557377049180328
+        },
+        "wrongly_named_by_species": {
+          "linsang": [
+            55,
+            0.0
+          ],
+          "mainland_serow": [
+            84,
+            0.05952380952380952
+          ],
+          "malayan_porcupine": [
+            90,
+            0.07777777777777778
+          ],
+          "northern_treeshrew": [
+            76,
+            0.02631578947368421
+          ]
+        }
+      },
+      "empty": {
+        "photos": 157,
+        "rejected": 0.9235668789808917,
+        "buckets": {
+          "known": 0.0,
+          "ambiguous": 0.0,
+          "unfamiliar": 0.07643312101910828,
+          "noise": 0.9235668789808917
+        }
+      },
+      "right_when_named_all_photos": 0.9522900763358778,
+      "calibration_error": 0.03403211388618165
+    },
+    "camera_traps_whole_visit": {
+      "known": {
+        "photos": 813,
+        "cameras": 324,
+        "best_guess_right": 0.9028290282902829,
+        "best_guess_right_95ci": [
+          0.8789559998433462,
+          0.9243002322880373
+        ],
+        "best_guess_right_class_average": 0.9052984237984237,
+        "right_in_best_three": 0.974169741697417,
+        "named_and_right": 0.6248462484624846,
+        "right_when_named": 0.9788053949903661,
+        "right_when_named_95ci": [
+          0.961288676761027,
+          0.9918371503387506
+        ],
+        "in_candidates_when_ambiguous": 0.978494623655914,
+        "buckets": {
+          "known": 0.6383763837638377,
+          "ambiguous": 0.11439114391143912,
+          "unfamiliar": 0.23124231242312424,
+          "noise": 0.015990159901599015
+        },
+        "by_species": {
+          "sambar": 0.9111111111111111,
+          "wild_boar": 0.8636363636363636,
+          "muntiacus": 0.8666666666666667,
+          "asian_elephant": 0.88,
+          "tiger": 0.9615384615384616,
+          "asian_palm_civet": 0.8666666666666667,
+          "pig_tailed_macaque": 0.8888888888888888,
+          "stump_tailed_macaque": 0.9111111111111111,
+          "masked_palm_civet": 0.8666666666666667,
+          "crab_eating_mongoose": 0.9555555555555556,
+          "ferret_badger": 0.8666666666666667,
+          "hog_badger": 0.9,
+          "silver_pheasant": 0.9333333333333333,
+          "red_junglefowl": 0.8666666666666667,
+          "great_argus": 0.9777777777777777,
+          "sun_bear": 1.0,
+          "brush_tailed_porcupine": 0.9555555555555556,
+          "red_cheeked_squirrel": 0.8444444444444444,
+          "malayan_tapir": 0.8611111111111112,
+          "asiatic_golden_cat": 0.9285714285714286
+        },
+        "by_source": {
+          "swg": {
+            "photos": 383,
+            "best_guess_right": 0.8668407310704961,
+            "right_when_named": 0.9576719576719577,
+            "buckets": {
+              "known": 0.4934725848563969,
+              "ambiguous": 0.1618798955613577,
+              "unfamiliar": 0.3289817232375979,
+              "noise": 0.015665796344647518
+            }
+          },
+          "wcs": {
+            "photos": 430,
+            "best_guess_right": 0.9348837209302325,
+            "right_when_named": 0.990909090909091,
+            "buckets": {
+              "known": 0.7674418604651163,
+              "ambiguous": 0.07209302325581396,
+              "unfamiliar": 0.14418604651162792,
+              "noise": 0.01627906976744186
+            }
+          }
+        }
+      },
+      "unknown": {
+        "photos": 305,
+        "auroc": 0.893238965176537,
+        "wrongly_named": 0.04262295081967213,
+        "buckets": {
+          "known": 0.04262295081967213,
+          "ambiguous": 0.07540983606557378,
+          "unfamiliar": 0.8459016393442623,
+          "noise": 0.036065573770491806
+        },
+        "wrongly_named_by_species": {
+          "linsang": [
+            55,
+            0.0
+          ],
+          "mainland_serow": [
+            84,
+            0.07142857142857142
+          ],
+          "malayan_porcupine": [
+            90,
+            0.05555555555555555
+          ],
+          "northern_treeshrew": [
+            76,
+            0.02631578947368421
+          ]
+        }
+      },
+      "empty": {
+        "photos": 157,
+        "rejected": 0.9235668789808917,
+        "buckets": {
+          "known": 0.0,
+          "ambiguous": 0.0,
+          "unfamiliar": 0.07643312101910828,
+          "noise": 0.9235668789808917
+        }
+      },
+      "right_when_named_all_photos": 0.9548872180451128,
+      "calibration_error": 0.02823587750935401
+    },
+    "nilgiri_photos": {
+      "known": {
+        "photos": 242,
+        "cameras": 113,
+        "best_guess_right": 0.9710743801652892,
+        "best_guess_right_95ci": [
+          0.9527881388997269,
+          0.988767166042447
+        ],
+        "best_guess_right_class_average": 0.9682880040318388,
+        "right_in_best_three": 0.9834710743801653,
+        "named_and_right": 0.8140495867768595,
+        "right_when_named": 1.0,
+        "right_when_named_95ci": [
+          1.0,
+          1.0
+        ],
+        "in_candidates_when_ambiguous": 0.95,
+        "buckets": {
+          "known": 0.8140495867768595,
+          "ambiguous": 0.08264462809917356,
+          "unfamiliar": 0.09504132231404959,
+          "noise": 0.008264462809917356
+        },
+        "by_species": {
+          "sambar": 0.9473684210526315,
+          "wild_boar": 0.9411764705882353,
+          "muntiacus": 1.0,
+          "asian_elephant": 1.0,
+          "tiger": 0.9285714285714286,
+          "asian_palm_civet": 0.9375,
+          "nilgiri_tahr": 1.0,
+          "nilgiri_langur": 1.0,
+          "gaur": 0.896551724137931,
+          "bonnet_macaque": 1.0,
+          "indian_giant_squirrel": 1.0
+        },
+        "by_source": {
+          "inat": {
+            "photos": 242,
+            "best_guess_right": 0.9710743801652892,
+            "right_when_named": 1.0,
+            "buckets": {
+              "known": 0.8140495867768595,
+              "ambiguous": 0.08264462809917356,
+              "unfamiliar": 0.09504132231404959,
+              "noise": 0.008264462809917356
+            }
+          }
+        }
+      },
+      "unknown": {
+        "photos": 24,
+        "auroc": 0.9242424242424242,
+        "wrongly_named": 0.16666666666666666,
+        "buckets": {
+          "known": 0.16666666666666666,
+          "ambiguous": 0.08333333333333333,
+          "unfamiliar": 0.7083333333333334,
+          "noise": 0.041666666666666664
+        },
+        "wrongly_named_by_species": {
+          "chital": [
+            8,
+            0.0
+          ],
+          "indian_crested_porcupine": [
+            5,
+            0.0
+          ],
+          "sloth_bear": [
+            11,
+            0.36363636363636365
+          ]
+        }
+      },
+      "empty": {
+        "photos": 0,
+        "rejected": null,
+        "buckets": null
+      },
+      "right_when_named_all_photos": 0.9800995024875622,
+      "calibration_error": 0.054962274578543004
+    }
+  },
+  "chosen": {
+    "blend": 0.1,
+    "temperature": 0.9745611450656247,
+    "animal_at": 0.7147957167973021,
+    "familiar_at": 0.774750878019321,
+    "name_at": 0.8098161392501859
+  },
+  "tried_on_val": [
+    {
+      "c": 3,
+      "blend": 0.0,
+      "val_right": 0.9025096525096525,
+      "val_loss": 0.329250305891037
+    },
+    {
+      "c": 3,
+      "blend": 0.1,
+      "val_right": 0.9005791505791506,
+      "val_loss": 0.33327725529670715
+    },
+    {
+      "c": 3,
+      "blend": 0.2,
+      "val_right": 0.8938223938223938,
+      "val_loss": 0.3452511131763458
+    },
+    {
+      "c": 3,
+      "blend": 0.4,
+      "val_right": 0.8832046332046332,
+      "val_loss": 0.3766343295574188
+    },
+    {
+      "c": 10,
+      "blend": 0.0,
+      "val_right": 0.9034749034749034,
+      "val_loss": 0.31048670411109924
+    },
+    {
+      "c": 10,
+      "blend": 0.1,
+      "val_right": 0.9063706563706564,
+      "val_loss": 0.312763512134552
+    },
+    {
+      "c": 10,
+      "blend": 0.2,
+      "val_right": 0.9054054054054054,
+      "val_loss": 0.3213128447532654
+    },
+    {
+      "c": 10,
+      "blend": 0.4,
+      "val_right": 0.8986486486486487,
+      "val_loss": 0.3461400866508484
+    },
+    {
+      "c": 30,
+      "blend": 0.0,
+      "val_right": 0.9073359073359073,
+      "val_loss": 0.3077543377876282
+    },
+    {
+      "c": 30,
+      "blend": 0.1,
+      "val_right": 0.9073359073359073,
+      "val_loss": 0.30736860632896423
+    },
+    {
+      "c": 30,
+      "blend": 0.2,
+      "val_right": 0.9083011583011583,
+      "val_loss": 0.3122571110725403
+    },
+    {
+      "c": 30,
+      "blend": 0.4,
+      "val_right": 0.8996138996138996,
+      "val_loss": 0.3299003541469574
+    }
+  ],
+  "train_photos": {
+    "known": 7031,
+    "other": 1129,
+    "empty": 241
+  },
+  "val_photos": {
+    "known": 1055,
+    "unknown": 329,
+    "empty": 157
+  },
+  "val_unknown_auroc": 0.8888560768665639,
+  "val_animal_auroc": 0.9901122013180663,
+  "val_trade_off": [
+    {
+      "right_when_named": 0.9,
+      "cut": 0.6273306306932528,
+      "known_named": 0.795260663507109,
+      "unknown_named": 0.182370820668693
+    },
+    {
+      "right_when_named": 0.925,
+      "cut": 0.6841405160697951,
+      "known_named": 0.7625592417061612,
+      "unknown_named": 0.12613981762917933
+    },
+    {
+      "right_when_named": 0.95,
+      "cut": 0.7897823890613295,
+      "known_named": 0.695260663507109,
+      "unknown_named": 0.0729483282674772
+    },
+    {
+      "right_when_named": 0.975,
+      "cut": 0.8865155585351745,
+      "known_named": 0.590521327014218,
+      "unknown_named": 0.022796352583586626
+    }
+  ],
+  "record": {
+    "at": "2026-12-23T15:50:22+00:00",
+    "git_commit": "c1ca762a8a2952a28d3a1c3e62b5ef0681d80a77",
+    "config_sha256": "238b408921e7575d7730fb347435f2109118b188322074e8cc1432d3f6a5e646",
+    "manifest_sha256": "814c89c252a9c221429900b530c74474ad79a9c7b34ca4a3152abda9b5d8da73",
+    "seed": 2026
+  }
+}
