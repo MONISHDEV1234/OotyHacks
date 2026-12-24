@@ -198,7 +198,7 @@ Runs after ML exports exist (`data/gold/ml/`, defined in `03`). Card `specs/gold
 Every gold write is atomic (write `*.tmp`, then rename) and the builder writes `gold/app/manifest.json` (`built_at, git_commit, ml_registry_hash, split_hash, row_counts`). The API reloads when this file changes (`04` § 2).
 
 ## 5. Data Health (card `specs/data-health.md`)
-Built from: extraction checks (`../../docs/dataExtraction/06`), silver counts (missing %, duplicates by level, quarantined by rule), name flags, ML label-issue counts (cleanlab output, if exported), Adaption Adaptive Data before/after (`data/bronze/adaption/adaptive_report.json`), intake stages. Status per source: `good` all pass · `warning` any WARN · `serious` FAIL with fallback · `critical` FAIL without fallback. Shape: `DataHealth`.
+Built from: extraction checks (`../../docs/dataExtraction/06`), silver counts (missing %, duplicates by level, quarantined by rule), name flags, ML label-issue counts (cleanlab output, if exported), Adaption Adaptive Data before/after (`data/bronze/adaption/adaptive_report.json`; sent as shares in [0, 1], a report in percent is converted), intake stages. Status per source: `good` all pass · `warning` any WARN · `serious` FAIL with fallback · `critical` FAIL without fallback. Shape: `DataHealth`.
 
 As built (`backend/ooty_data/gold/data_health.py`). The gold build uses it whenever a real silver run exists (`silver_report.json` has `validate`); only stub exports fall back to the stub's mock numbers, and `manifest.json` says which (`data_health: pipeline | stub mock`).
 

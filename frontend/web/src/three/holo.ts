@@ -69,24 +69,32 @@ const occluder = () => new T.MeshBasicMaterial({ colorWrite: false, transparent:
 /**
  * Turn every mesh under `root` into a hologram. `order` is the render order of its pre-pass; lines, faces and points
  * draw just after it. `ghost` (Unfamiliar / Ambiguous) is dimmer, tinted and glitchier: a group shape, not an ID.
+ * A part built as a loft brings its own clean wire grid (userData.wire, .dots); any other part shows only its creases,
+ * so smooth parts glow at the rim instead of showing every triangle. Lines marked userData.stroke (stripes, veins,
+ * toes) glow brighter. `occlude: false` lets what is behind a part show through it (stones on the island).
  */
-export function hologram(root: T.Object3D, o: { color: T.ColorRepresentation; ghost?: boolean; order?: number; strength?: number }) {
+export function hologram(root: T.Object3D, o: { color: T.ColorRepresentation; ghost?: boolean; order?: number; strength?: number; occlude?: boolean }) {
   const k = (o.strength ?? 1) * (o.ghost ? 0.6 : 1), base = o.order ?? 10, glitch = o.ghost ? 0.5 : 0.12;
-  const face = holoMaterial({ color: o.color, fill: 0.075 * k, rim: 0.6 * k, glitch });
-  const line = holoMaterial({ color: o.color, fill: 0.34 * k, rim: 0, mode: 1, glitch });
-  const xray = holoMaterial({ color: o.color, fill: 0.055 * k, rim: 0, mode: 1, glitch, depthTest: false });   // the far side, faintly
-  const dots = holoMaterial({ color: o.color, fill: 0.7 * k, rim: 0, mode: 2, glitch, point: 2.2 });
-  const hide = occluder();
-  const meshes: T.Mesh[] = [];
-  root.traverse((x) => { if (x instanceof T.Mesh) meshes.push(x); });
+  const face = holoMaterial({ color: o.color, fill: 0.06 * k, rim: 0.75 * k, glitch });
+  const line = holoMaterial({ color: o.color, fill: 0.3 * k, rim: 0, mode: 1, glitch });
+  const stroke = holoMaterial({ color: o.color, fill: 0.62 * k, rim: 0, mode: 1, glitch });
+  const xray = holoMaterial({ color: o.color, fill: 0.045 * k, rim: 0, mode: 1, glitch, depthTest: false });   // the far side, faintly
+  const dots = holoMaterial({ color: o.color, fill: 0.75 * k, rim: 0, mode: 2, glitch, point: 2.2 });
+  const hide = o.occlude === false ? null : occluder();
+  const meshes: T.Mesh[] = [], lines: T.LineSegments[] = [];
+  root.traverse((x) => { if (x instanceof T.Mesh) meshes.push(x); else if (x instanceof T.LineSegments && x.userData.stroke) lines.push(x); });
+  for (const s of lines) { s.material = stroke; s.renderOrder = base + 1; }
   for (const m of meshes) {
     const g = m.geometry as T.BufferGeometry;
-    m.material = hide; m.castShadow = m.receiveShadow = false; m.renderOrder = base;
+    m.castShadow = m.receiveShadow = false; m.renderOrder = base;
+    if (hide) m.material = hide; else m.visible = false;
+    const wire = (m.userData.wire as T.BufferGeometry | undefined) ?? new T.EdgesGeometry(g, 28);
     const f = new T.Mesh(g, face); f.renderOrder = base + 2;
-    const edges = new T.EdgesGeometry(g, 1);
-    const e = new T.LineSegments(edges, line); e.renderOrder = base + 1;
-    const x = new T.LineSegments(edges, xray); x.renderOrder = base + 1;
-    const d = new T.Points(g, dots); d.renderOrder = base + 3;
-    m.add(f, e, x, d);
+    const e = new T.LineSegments(wire, line); e.renderOrder = base + 1;
+    const x = new T.LineSegments(wire, xray); x.renderOrder = base + 1;
+    const d = new T.Points((m.userData.dots as T.BufferGeometry | undefined) ?? wire, dots); d.renderOrder = base + 3;
+    // children of a hidden mesh would vanish with it, so a see-through part hangs its layers on its parent
+    if (hide) m.add(f, e, x, d);
+    else { for (const c of [f, e, x, d]) { c.position.copy(m.position); c.quaternion.copy(m.quaternion); c.scale.copy(m.scale); } m.parent?.add(f, e, x, d); }
   }
 }

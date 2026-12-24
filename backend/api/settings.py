@@ -24,6 +24,7 @@ class Paths(BaseModel):
     cache: Path = Path("data/cache")
     logs: Path = Path("data/logs")
     web_dist: Path = Path("frontend/web/dist")
+    snapshot: Path = Path("frontend/web/public/snapshot")  # make snapshot writes here; the demo check reads it
     models_dir: Path = Path("models")
     intake_status: Path = Path("data/review/intake_stages.json")
 

@@ -23,7 +23,7 @@ export default function Ghost() {
     <div>
       <PageTitle title={t('ghost.title')} sub={t('ghost.sub')} />
       {q.data ? <Report r={q.data} /> : !q.error ? <Skeleton className="h-96" />
-        : q.error instanceof ApiError && q.error.status === 404 ? <EmptyState title={t('ghost.none')} hint={q.error.message} />
+        : q.error instanceof ApiError && q.error.status === 404 ? <EmptyState title={t('ghost.none')} hint={t('ghost.noneHint')} />
           : <PanelError message={q.error.message} onRetry={() => void q.refetch()} />}
     </div>
   );

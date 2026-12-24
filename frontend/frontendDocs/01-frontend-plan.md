@@ -120,7 +120,9 @@ Bucket and chart colours are already validated: see `03-design-system.md`.
 ## Screens and features
 | Route / feature | What it does | PS §5 / judging link | Tier | Wave |
 |---|---|---|---|---|
-| `/` Overview | KPI row (processed, bucket split per modality, new clusters, top priority, data-health score); site map; trends strip (elevation × month heatmap, activity by hour); top-5 priorities; organiser-intake card | trends, priorities | P0 | 1 |
+| `/` Landing | Full-screen hologram forest, a two-word headline, "Review the unfamiliar" and "Guided demo"; a Tutorial button (in the header, left of search, home page only, with a faint green glow) opens a 4-page window over a blurred page on how to get around, each page framed in green, orange, purple or black; Explore: every page in four groups | first impression, navigation | P0 | 1 |
+| `/observations` Observations | KPI row (processed, unfamiliar, new clusters, recording sites); every observation as a dot (by bucket, night or site). `/overview` redirects here | scale, buckets | P0 | 1 |
+| `/sites` Sites | Every recording site, highest first: observations, nights, last recording, split by bucket; opens the Feed for that site. The trend charts live on Ecology; the top priorities are the Inbox | where, how much | P0 | 1 |
 | `/feed` Triage feed | Virtualised list and gallery; bucket-first headlines; modality icons; URL filters (bucket, modality, site, date, confidence, missing, conflict); `j`/`k`/`Enter`/`Space` keys | species results, camera traps | P0 | 1 |
 | `/obs/:id` **Evidence board** | Details below | spectrograms, camera traps, confidence, explanation | P0 | 1 |
 | `/discover` **Discovery** | Embedding (UMAP) map coloured by cluster/bucket/site/hour; known-species anchors; artefact clusters greyed; hover mini-spectrogram; lasso summary; cluster cards (size, sites × nights, recurrence sparkline, purity, artefact probability, taxonomy, traits); cluster detail with an exemplar grid, "listen to the cluster", hour histogram, site map | unknown clusters | P0 | 1 |

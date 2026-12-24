@@ -1,6 +1,7 @@
 """Demo mode (backend/backendDocs/07 § 4): with OOTY_DEMO=1 the API prepares the stage path after the models are warm.
 
 1. checks: gold data (not fixtures), models ready, hero observations exist with their media on disk,
+   the Trust numbers measured by make eval on the code being served, trained heads, Ghost results,
    Chromium for PDFs, snapshot built from this gold version, upload samples present, retrain off
 2. pre-runs the rehearsed Discovery probe once (warms the ML caches)
 3. pre-computes one-at-a-time robustness sweeps for each hero (cached in SQLite, so the live click is <= 50 ms)
@@ -14,6 +15,7 @@ from __future__ import annotations
 import json
 import logging
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -71,6 +73,79 @@ def sweep_requests(obs_id: str, grid: dict) -> list[dict]:
             seen.add(k)
             out.append(m)
     return out
+
+
+# What each served model's numbers depend on (RULES § 7.3): a change here after `make eval` means re-measure.
+MODEL_CODE = {
+    "photo": ("backend/ooty_photo", "backend/config/photo.yaml"),
+    "audio": ("backend/ooty_audio", "backend/config/audio.yaml"),
+    "ghost": ("backend/ooty_ghost", "backend/config/ghost.yaml"),
+    "export": ("backend/ooty_models", "backend/ooty_photo", "backend/ooty_audio", "backend/config"),
+}
+
+
+def changed_since(root: Path, commit: str, paths: tuple[str, ...]) -> list[str] | None:
+    """Model files that differ from `commit` in the working tree (what is served). None: commit not in this clone."""
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(root), "diff", "--name-only", commit, "--", *paths],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.split() if r.returncode == 0 else None
+
+
+def measured_check(gold_ml: Path, root: Path) -> tuple[str, str]:
+    """Were the numbers on the Trust page measured, by `make eval`, on the code that is about to be shown?"""
+    f = gold_ml / "metrics.json"
+    if not f.exists():
+        return WARN, "no data/gold/ml/metrics.json: run make eval"
+    cards = json.loads(f.read_text()).get("models") or []
+    reg = json.loads(r.read_text()) if (r := gold_ml / "registry.json").exists() else {}
+    runs = [(c["id"], c.get("made_by")) for c in cards]
+    runs.append(("export", {"git_commit": reg.get("git_commit"), "git_dirty": reg.get("git_dirty")} if reg else None))
+    problems, seen = [], []
+    if not cards:
+        problems.append("no model cards (export older than make eval)")
+    for name, run in runs:
+        commit = (run or {}).get("git_commit")
+        if not commit:
+            problems.append(f"{name}: no run record")
+            continue
+        seen.append(f"{name} {commit[:7]}")
+        if run.get("git_dirty"):
+            problems.append(f"{name}: measured with uncommitted changes")
+        changed = changed_since(root, commit, MODEL_CODE[name])
+        if changed is None:
+            problems.append(f"{name}: commit {commit[:7]} is not in this clone")
+        elif changed:
+            problems.append(f"{name}: {len(changed)} model file(s) changed since {commit[:7]}")
+    if problems:
+        return WARN, "; ".join(problems) + ": re-run make eval"
+    return OK, "measured on the code being served: " + ", ".join(seen)
+
+
+def heads_check(root: Path) -> tuple[str, str]:
+    """The trained photo and sound heads that real models load (`make train` writes them)."""
+    missing = []
+    for name in ("photo", "audio"):
+        cfg = root / "backend" / "config" / f"{name}.yaml"
+        work = (yaml.safe_load(cfg.read_text()) or {}).get("work", f"data/{name}") if cfg.exists() else f"data/{name}"
+        if not (root / work / "head.npz").is_file():
+            missing.append(f"{work}/head.npz")
+    return (WARN, "missing " + ", ".join(missing) + ": make train (GPU laptop)") if missing else (OK, "photo, audio")
+
+
+def ghost_check(folder: Path) -> tuple[str, str]:
+    from api.ghost import report
+
+    g = report(folder)
+    if g is None:
+        return WARN, "not built: the Ghost Population page is empty (python -m ooty_ghost run, then evaluate)"
+    return OK, f"made {g['made_at']}, {len(g['trends'])} trends"
 
 
 class DemoPrep:
@@ -233,13 +308,20 @@ class DemoPrep:
                 f"{cached}/{total} cached ({time.perf_counter() - t:.1f} s)",
             )
 
+        if st.kind == "gold":
+            self.add("measured numbers", *measured_check(s.path(s.paths.gold_ml), s.root))
+        else:
+            self.add("measured numbers", WARN, "fixtures: the Trust page shows mock numbers")
+        self.add("trained heads", *heads_check(s.root))
+        self.add("ghost results", *ghost_check(s.path(s.paths.ghost)))
+
         chromium = shutil.which(s.chromium) or (s.chromium if Path(s.chromium).is_file() else None)
         self.add(
             "dossier PDF",
             OK if chromium else WARN,
             chromium or "Chromium not found: dossiers open as HTML (print from the browser)",
         )
-        snap = s.root / "web" / "public" / "snapshot" / "manifest.json"
+        snap = s.path(s.paths.snapshot) / "manifest.json"
         if not snap.exists():
             self.add("snapshot", WARN, "not built: run make snapshot (offline fallback)")
         else:
