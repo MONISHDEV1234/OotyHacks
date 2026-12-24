@@ -65,7 +65,7 @@ photo ─ MegaDetector ─ BioCLIP 2 ───── photo model ─┘         
 
 The short explanations are written with [Adaption](https://adaptionlabs.ai) Adaptive Data. It receives only the stored facts of an observation: species, scores, reason and warnings. Our checker then reads every text and refuses it if it holds a number, species, place or claim that is not in those facts. A refused text is never shown; a plain template takes its place. Texts that pass are marked "Written with Adaption, checked against the data". Adaption is not used to train or score any model.
 
-We sent 352 different sets of facts, and 330 texts (94%) passed the checker. After the photo model was retrained, they cover 383 of the 549 observations; the rest show the plain template. On the main run of 330 texts, Adaption's own quality score rose from 5.0 to 8.6 out of 10. That score is theirs, not a test of our models.
+We sent 487 different sets of facts, and 460 texts (94%) passed the checker. They cover 533 of the 549 observations. On the main run of 330 texts, Adaption's own quality score rose from 5.0 to 8.6 out of 10. That score is theirs, not a test of our models.
 
 Code: `backend/ooty_data/sources/adaption.py` and `backend/ooty_data/gold/explain.py`.
 
@@ -85,6 +85,12 @@ make test           # backend, data and model tests
 ```
 
 On the **Live analysis** page, drop a recording, a photo, or one of each from the same moment. The **Trust** page shows the test results, and **Ghost Population** the bonus challenge.
+
+## Works offline
+
+Once it is installed and the data and weights are in place, nothing here needs the internet: not the live analysis of new recordings and photos, not the location check, not Ghost Population, not the dashboard. We checked this by running it with every connection to the outside blocked. The internet is used only beforehand, to download data and weights and to write the Adaption texts, which are then stored with the results.
+
+`make snapshot` also builds a copy of the dashboard from the saved results. It needs only a browser and Python, without the models or a graphics card, and cannot analyse new files.
 
 ## Limits
 

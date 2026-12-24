@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import os
 import subprocess
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -12,6 +13,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+# ONNX Runtime reports its use to its maker unless this is set before it loads. Nothing may leave this computer.
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
 
 WEATHER_AND_MACHINES = (
     "Rain Raindrop Wind Thunder Thunderstorm Water Stream Ocean Waves_and_surf Engine Idling Vehicle Car "
