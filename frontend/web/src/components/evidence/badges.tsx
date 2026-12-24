@@ -40,7 +40,7 @@ export function ClosestKnown({ species, similarity, threshold }: { species: Spec
   return (
     <div>
       <p>{t('closest.line', { name: species.common, sim: sim(similarity), threshold: sim(threshold) })}</p>
-      <div className="relative mt-2 h-2 rounded-full bg-hairline" role="img" aria-label={t('closest.aria', { sim: sim(similarity), threshold: sim(threshold) })}>
+      <div className="relative mt-2 h-2 rounded-full bg-surface-3" role="img" aria-label={t('closest.aria', { sim: sim(similarity), threshold: sim(threshold) })}>
         <div className="grow-x h-full rounded-full bg-axis" style={{ width: pct(similarity) }} />
         <div className="absolute -top-1 h-4 w-0.5 bg-ink-1" style={{ left: pct(threshold) }} />
       </div>
@@ -55,8 +55,8 @@ export function ModalityIcon({ modality, present, weight }: { modality: Modality
   const label = present ? `${t(`modality.${modality}`)}${weight !== undefined ? ` · w ${weight.toFixed(2)}` : ''}` : t('modality.absent', { m: t(`modality.${modality}`) });
   return (
     <span className="relative inline-flex size-6 items-center justify-center" title={label} role="img" aria-label={label}>
-      <Icon size={16} className={present ? 'text-ink-1' : 'text-axis'} aria-hidden />
-      {!present && <span className="absolute h-px w-6 -rotate-45 bg-axis" />}
+      <Icon size={17} className={present ? 'text-ink-1' : 'text-axis'} aria-hidden />
+      {!present && <span className="absolute h-px w-5 -rotate-45 bg-axis" />}
     </span>
   );
 }
@@ -65,10 +65,10 @@ export function WeightBar({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex items-center gap-2" title={label}>
       <span className="tag w-14 shrink-0">{label}</span>
-      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-hairline">
+      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3">
         <span className="block h-full rounded-full bg-brand-700 transition-[width] duration-200 ease-out" style={{ width: pct(value) }} />
       </span>
-      <span className="w-9 text-right font-mono text-xs tabular-nums">{value.toFixed(2)}</span>
+      <span className="w-9 text-right text-sm tabular-nums">{value.toFixed(2)}</span>
     </div>
   );
 }
@@ -88,7 +88,7 @@ export function ConflictMeter({ value, threshold }: { value: number; threshold: 
         </g>
         <circle cx="100" cy="30" r="4" fill="var(--color-brand-900)" />
       </svg>
-      <div className="relative h-2 rounded-full bg-hairline" role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={1} aria-label={t('conflict.title')}>
+      <div className="relative h-2 rounded-full bg-surface-3" role="meter" aria-valuenow={value} aria-valuemin={0} aria-valuemax={1} aria-label={t('conflict.title')}>
         <div className="h-full rounded-full bg-brand-700 transition-[width] duration-200" style={{ width: pct(Math.min(1, value)) }} />
         <div className="absolute -top-1 h-4 w-0.5 bg-ink-1" style={{ left: pct(threshold) }} />
       </div>
@@ -107,8 +107,8 @@ export function ScoreBreakdown({ priority, labels = false }: { priority: Priorit
         {PRIORITY_PARTS.map((k, i) => (
           <div key={k} className="flex items-center gap-2">
             <span className="w-40 shrink-0 text-ink-2">{t(`priority.${k}`)}</span>
-            <span className="h-2 flex-1 rounded-full bg-hairline"><span className="grow-x block h-full rounded-full bg-brand-700" style={{ width: pct(priority[k]), ['--i' as string]: i }} /></span>
-            <span className="w-9 text-right font-mono text-xs">{priority[k].toFixed(2)}</span>
+            <span className="h-2 flex-1 rounded-full bg-surface-3"><span className="grow-x block h-full rounded-full bg-brand-700" style={{ width: pct(priority[k]), ['--i' as string]: i }} /></span>
+            <span className="w-9 text-right text-sm tabular-nums">{priority[k].toFixed(2)}</span>
           </div>
         ))}
       </div>
@@ -124,14 +124,21 @@ export function ScoreBreakdown({ priority, labels = false }: { priority: Priorit
   );
 }
 
+/** Investigation priority out of 100, as a number with a short bar. */
+export function PriorityMeter({ score }: { score: number }) {
+  const { t } = useTranslation();
+  return (
+    <span className="flex items-center gap-2.5" title={t('priority.title')}>
+      <b className="w-6 font-semibold tabular-nums">{Math.round(score)}</b>
+      <span className="h-1 w-14 overflow-hidden rounded-full bg-surface-3"><span className="block h-full rounded-full bg-brand-700" style={{ width: `${Math.min(100, score)}%` }} /></span>
+    </span>
+  );
+}
+
 export function PriorityPill({ score }: { score?: number }) {
   const { t } = useTranslation();
   if (score === undefined) return null;
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface-1 px-2 py-0.5 font-mono text-xs" title={t('priority.title')}>
-      <span className="text-ink-2">P</span><b>{Math.round(score)}</b>
-    </span>
-  );
+  return <span className="chip" title={t('priority.title')}><span className="text-ink-2">{t('feed.byPriority')}</span><b className="font-semibold tabular-nums">{Math.round(score)}</b></span>;
 }
 
 /** A modality this observation does not have: one quiet line, so the evidence that exists gets the room. */

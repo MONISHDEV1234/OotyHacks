@@ -1,7 +1,7 @@
 import { Pause, Play, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation, useSearchParams } from 'react-router';
+import { Link, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation, useNavigationType, useSearchParams } from 'react-router';
 import { Backdrop } from '@/components/stage/Backdrop';
 import { ErrorBoundary } from '@/components/ui/states';
 import Story from '@/features/story/Story';
@@ -27,6 +27,9 @@ export default function Shell() {
   const scrolled = useScrolled();
   const mock = import.meta.env.VITE_MOCKS === '1' || health.data?.store === 'fixtures';
   const loading = useNavigation().state !== 'idle';
+  // a link opens a page at its top; only going back or reloading returns to where you were (ScrollRestoration below)
+  const how = useNavigationType();
+  useLayoutEffect(() => { if (how === 'PUSH') window.scrollTo(0, 0); }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lang = params.get('lang');
   // ?lang= overrides for that page only; just the toggle saves a preference
@@ -58,9 +61,8 @@ export default function Shell() {
   );
   const note = 'whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-medium leading-none';
   return (
-    <div className="relative isolate flex min-h-screen flex-col">
+    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip">
       <Backdrop />
-      <ScrollRestoration getKey={(l) => l.pathname} />
       <div aria-hidden className={`nav-progress${loading ? ' on' : ''}`} />
       <header className={`sticky top-0 z-30 border-b transition-[background-color,border-color] duration-300 ${scrolled ? 'glass border-hairline' : 'border-transparent'}`} style={{ viewTransitionName: 'header' }}>
         <div className="wrap flex h-16 items-center gap-2 lg:gap-5">
@@ -81,6 +83,8 @@ export default function Shell() {
       <main className="wrap flex-1 pb-20" style={{ viewTransitionName: 'page' }}>
         <ErrorBoundary key={pathname}><Outlet /></ErrorBoundary>
       </main>
+      {/* after the page: a list sets its own scroll position first, and this one must win */}
+      <ScrollRestoration getKey={(l) => l.pathname} />
       <footer className="no-print border-t border-hairline">
         <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-3 py-7 text-ink-2">
           <span className="flex items-center gap-4"><Wordmark className="!h-3 text-ink-1" />{t('foot.name')}</span>

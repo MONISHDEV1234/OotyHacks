@@ -31,8 +31,8 @@ const watchNetwork = (changed: () => void) => {
 export const useOnline = () => useSyncExternalStore(watchNetwork, () => navigator.onLine);
 
 const watchScroll = (changed: () => void) => { window.addEventListener('scroll', changed, { passive: true }); return () => window.removeEventListener('scroll', changed); };
-/** Has the page moved from its top? The header is see-through until then. */
-export const useScrolled = () => useSyncExternalStore(watchScroll, () => window.scrollY > 12);
+/** Has the page moved more than `px` from its top? The header is see-through until then. */
+export const useScrolled = (px = 12) => useSyncExternalStore(watchScroll, () => window.scrollY > px);
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const EASE = 'cubic-bezier(.2,.7,.2,1)';
