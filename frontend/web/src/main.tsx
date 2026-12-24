@@ -31,7 +31,7 @@ const lazy = (load: () => Promise<{ default: ComponentType }>) => () => load().t
 const router = createBrowserRouter([
   {
     element: <Shell />,
-    hydrateFallbackElement: <div className="p-10 font-mono text-ink-2">Shola…</div>,
+    hydrateFallbackElement: <div className="p-10 font-mono text-ink-2">VANA…</div>,
     children: [
       { path: '/', lazy: lazy(PAGES.home) },
       { path: '/observations', lazy: lazy(PAGES.observations) },

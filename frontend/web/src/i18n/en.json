@@ -47,14 +47,14 @@
   "close": "Close the tutorial",
   "demo": "Guided demo",
   "p1": {
-   "title": "Welcome to Shola",
-   "body": "Shola listens to forest recordings and camera-trap photos from the Nilgiris, and sorts each one into one of four buckets:",
+   "title": "Welcome to VANA",
+   "body": "VANA (Visual and Acoustic Nature Analysis) listens to forest recordings and camera-trap photos from the Nilgiris, and sorts each one into one of four buckets:",
    "next": "The next pages show how to find your way around."
   },
   "p2": {
    "title": "Getting around",
    "menus": "Four menus at the top hold every page: Recordings, Discovery, Ecology and Evidence.",
-   "logo": "The Shola logo always brings you back to this page.",
+   "logo": "The VANA name at the top left always brings you back to this page.",
    "search": "Search for a species, or type an observation id (obs_…) to open it.",
    "keys": "Press ? for keyboard shortcuts, for example g then f to open the Feed."
   },

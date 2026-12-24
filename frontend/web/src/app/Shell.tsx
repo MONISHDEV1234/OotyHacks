@@ -59,9 +59,8 @@ export default function Shell() {
       <div aria-hidden className={`nav-progress${loading ? ' on' : ''}`} />
       <header className="glass sticky top-0 z-30 border-b border-white/5" style={{ viewTransitionName: 'header' }}>
         <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-4 px-5 lg:gap-6">
-          <NavLink to="/" viewTransition className="flex shrink-0 items-center gap-2" aria-label="Shola">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="10.5" fill="none" stroke="var(--color-ink-1)" strokeWidth="1.5" /><path d="M5 13h3l2-5 3 9 2-6 1 2h3" fill="none" stroke="var(--color-brand-700)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" /></svg>
-            <span className="text-[17px] font-semibold tracking-[-0.03em]">Shola</span>
+          <NavLink to="/" viewTransition className="flex shrink-0 items-center gap-2" aria-label="VANA" title="Visual and Acoustic Nature Analysis">
+            <span className="text-lg font-semibold tracking-[0.08em]">VANA</span>
           </NavLink>
           <NavMenu />
           <div className="flex shrink-0 items-center gap-2">
