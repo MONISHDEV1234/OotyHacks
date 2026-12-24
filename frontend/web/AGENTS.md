@@ -1,4 +1,4 @@
-# Agent rules — Shola Discovery Studio (web)
+# Agent rules — VANA (web)
 
 > Copy this file to `frontend/web/CLAUDE.md` **and** `frontend/web/AGENTS.md` at scaffold time. Every AI session reads it first. The repo-wide `RULES.md` applies on top of it (it wins on conflicts).
 

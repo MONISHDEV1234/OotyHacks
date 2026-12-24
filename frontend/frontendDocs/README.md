@@ -1,4 +1,4 @@
-# frontend/frontendDocs — Shola Discovery Studio
+# frontend/frontendDocs — VANA
 
 Everything the two frontend people (and their AI agents) need to build the Mission 02 dashboard.
 Approved plan: 19 Dec 2026. Companion docs for data and models: `../../Beyond the Canopy — Data Extraction Plan (for review).pdf` and Blueprint v4 (in Downloads). PDFs are shared outside git.

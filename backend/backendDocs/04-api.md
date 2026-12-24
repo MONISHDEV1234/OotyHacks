@@ -6,7 +6,7 @@ FastAPI app in `backend/api/`. **Types** are the shapes in `../../frontend/front
 ```python
 # backend/api/main.py (sketch)
 def create_app(settings: Settings) -> FastAPI:
-    app = FastAPI(title="Shola API", version=settings.contract_version, lifespan=lifespan)
+    app = FastAPI(title="VANA API", version=settings.contract_version, lifespan=lifespan)
     app.add_middleware(RequestIdMiddleware); app.add_middleware(TimingLogMiddleware)
     if settings.dev_cors: app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"])
     for r in routers: app.include_router(r, prefix="/api")

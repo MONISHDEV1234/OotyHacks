@@ -1,4 +1,4 @@
-# 01 — Frontend plan: "Shola Discovery Studio"
+# 01 — Frontend plan: "VANA"
 
 > Ooty Hacks 2026 · Mission 02 — Beyond the Canopy. **Status: approved by the team on 19 Dec 2026.** Details live in the other docs in this folder; this file is the overview.
 

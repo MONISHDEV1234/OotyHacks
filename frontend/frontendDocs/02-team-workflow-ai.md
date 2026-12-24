@@ -26,7 +26,7 @@ If FE-2 is also needed elsewhere, FE-2's wave-2 cards move to FE-1 in this order
 
 ## Handing a spec card to an agent (prompt template)
 ```
-You are building the <card name> for Shola Discovery Studio.
+You are building the <card name> for VANA.
 Read, in order: frontend/web/CLAUDE.md, frontend/frontendDocs/03-design-system.md, frontend/frontendDocs/04-data-contract.md,
 frontend/frontendDocs/specs/<card>.md. Work only inside <folder>. Use fixtures from frontend/web/src/mocks/fixtures.
 Time box: <n> minutes of work. When done, run: pnpm verify && pnpm shot <route>
