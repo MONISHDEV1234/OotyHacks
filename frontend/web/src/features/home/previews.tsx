@@ -87,7 +87,7 @@ function Ecology() {
         <path d={`${d}V208H0Z`} fill="url(#ridge)" style={{ animation: 'fade-in .9s ease-out .5s both' }} />
         <path d={d} fill="none" stroke="var(--color-brand-700)" strokeWidth={2} vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray={1} strokeDashoffset={1} style={{ animation: 'draw 1.4s ease-out .1s forwards' }} />
       </svg>
-      <p className="absolute inset-x-6 bottom-3 flex justify-between text-xs tabular-nums text-ink-2"><span>{metres(lo)}</span><span>{metres(hi)}</span></p>
+      <p className="absolute inset-x-6 bottom-3 flex justify-between text-xs text-ink-2"><span>{metres(lo)}</span><span>{metres(hi)}</span></p>
     </>
   );
 }

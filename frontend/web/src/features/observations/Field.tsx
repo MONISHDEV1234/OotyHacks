@@ -3,14 +3,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { Card } from '@/components/ui/layout';
 import { BUCKET, BUCKETS, INK } from '@/lib/buckets';
-import { count, date, siteName, time } from '@/lib/format';
+import { count, date, pct, siteName, time } from '@/lib/format';
 import { reducedMotion } from '@/lib/hooks';
 import type { Bucket, ObservationSummary, Site } from '@/lib/types';
 
 type Mode = 'bucket' | 'night' | 'site';
 const MODES: Mode[] = ['bucket', 'night', 'site'];
-const STEP = 11, R = 3.8, GAP = 32, LABEL = 52, DUR = 750, SPREAD = 450;
+const GAP = 32, LABEL = 92, DUR = 750, SPREAD = 450;
+/** Dots are as large as the tallest column allows, so few records fill the panel and many still fit. */
+const STEPS = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8], TALL = 270, NARROWEST = 124;
 const order = (b: Bucket) => BUCKETS.indexOf(b);
 const ease = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 
@@ -36,16 +39,37 @@ function grouping(rows: ObservationSummary[], mode: Mode): (r: ObservationSummar
   return (r) => (top.has(r.site_id) ? r.site_id : OTHER);
 }
 
-function layout(rows: ObservationSummary[], mode: Mode, W: number): Layout {
+/** By bucket: four blocks of the same height, each as wide as its share. Null when one would be too narrow for its name. */
+function shares(rows: ObservationSummary[], W: number, STEP: number): Layout | null {
+  const members = BUCKETS.map((b) => rows.map((r, i) => ({ r, i })).filter(({ r }) => r.bucket === b).sort((a, b2) => a.r.recorded_at.localeCompare(b2.r.recorded_at)));
+  const most = Math.floor((W - GAP * (BUCKETS.length - 1)) / STEP);
+  let high = Math.max(1, Math.ceil(rows.length / most));
+  const wide = (n: number) => Math.ceil(n / high);
+  while (members.reduce((a, m) => a + wide(m.length), 0) > most) high++;
+  if (members.some((m) => wide(m.length) * STEP < NARROWEST)) return null;
+  const x = new Float32Array(rows.length), y = new Float32Array(rows.length), free = (W - GAP * (BUCKETS.length - 1)) / members.reduce((a, m) => a + wide(m.length), 0);
+  let left = 0;
+  const groups = members.map((m, g) => {
+    const w = wide(m.length) * free, gx = left;
+    m.forEach(({ i }, k) => { x[i] = gx + (Math.floor(k / high) + 0.5) * free; y[i] = high - 1 - (k % high); });
+    left += w + GAP;
+    return { key: BUCKETS[g]!, x: gx, w, n: m.length };
+  });
+  return { x, y, groups, rows: high };
+}
+
+function layout(rows: ObservationSummary[], mode: Mode, W: number, STEP: number): Layout {
+  const block = mode === 'bucket' ? shares(rows, W, STEP) : null;
+  if (block) return block;
   const keyOf = grouping(rows, mode);
   const keys = mode === 'bucket' ? BUCKETS.filter((b) => rows.some((r) => r.bucket === b)) : [...new Set(rows.map(keyOf))].sort((a, b) => Number(a === OTHER) - Number(b === OTHER) || a.localeCompare(b));
-  const gw = (W - GAP * (keys.length - 1)) / keys.length, cols = Math.max(1, Math.floor(gw / STEP));
+  const gap = W < 640 ? 14 : GAP, gw = (W - gap * (keys.length - 1)) / keys.length, cols = Math.max(1, Math.floor(gw / STEP));
   const x = new Float32Array(rows.length), y = new Float32Array(rows.length);
   let maxRows = 0;
   const groups = keys.map((key, g) => {
     const members = rows.map((r, i) => ({ r, i })).filter(({ r }) => keyOf(r) === key)
       .sort((a, b) => order(a.r.bucket) - order(b.r.bucket) || a.r.recorded_at.localeCompare(b.r.recorded_at));
-    const gx = g * (gw + GAP);
+    const gx = g * (gw + gap);
     members.forEach(({ i }, k) => { x[i] = gx + (k % cols) * STEP + STEP / 2; y[i] = Math.floor(k / cols); });
     maxRows = Math.max(maxRows, Math.ceil(members.length / cols));
     return { key, x: gx, w: gw, n: members.length };
@@ -69,7 +93,15 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
     return () => ro.disconnect();
   }, []);
 
-  const layouts = useMemo(() => (W ? Object.fromEntries(MODES.map((m) => [m, layout(rows, m, W)])) as Record<Mode, Layout> : null), [rows, W]);
+  const [STEP, layouts] = useMemo((): [number, Record<Mode, Layout> | null] => {
+    if (!W) return [0, null];
+    for (const step of STEPS) {
+      const all = Object.fromEntries(MODES.map((m) => [m, layout(rows, m, W, step)])) as Record<Mode, Layout>;
+      if (step === STEPS.at(-1) || Math.max(...MODES.map((m) => all[m].rows)) * step <= TALL) return [step, all];
+    }
+    return [0, null];
+  }, [rows, W]);
+  const R = STEP * 0.35;
   const plotH = layouts ? Math.max(...MODES.map((m) => layouts[m].rows)) * STEP + 8 : 0;
   const H = plotH + LABEL;
   const target = layouts?.[mode];
@@ -123,7 +155,7 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
     const kick = () => { if (!s.raf) s.raf = requestAnimationFrame(frame); };
     (state.current as unknown as { kick: () => void }).kick = kick;
     return () => cancelAnimationFrame(s.raf);
-  }, [target, rows, W, H, plotH]);
+  }, [target, rows, W, H, plotH, STEP, R]);
 
   useEffect(() => { (state.current as unknown as { kick?: () => void }).kick?.(); }, [focus, hover]);
 
@@ -138,45 +170,48 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
   const h = hover !== null ? rows[hover] : undefined;
   const s = state.current;
 
+  const total = Math.max(1, rows.length);
   return (
-    <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-x-5 gap-y-1" onMouseLeave={() => setFocus(null)}>
-          {BUCKETS.map((b) => (
-            <button key={b} className={`flex items-center gap-2 py-1 transition-opacity duration-200 ${focus && focus !== b ? 'opacity-40' : ''}`}
-              onMouseEnter={() => setFocus(b)} onFocus={() => setFocus(b)} onBlur={() => setFocus(null)} onClick={() => void nav(`/feed?bucket=${b}`, { viewTransition: true })}>
-              <span className="size-2.5 rounded-full" style={{ background: BUCKET[b].light }} />
-              <span>{t(BUCKET[b].labelKey)}</span>
-              <span className="tabular-nums text-ink-2">{count(rows.filter((r) => r.bucket === b).length)}</span>
-            </button>
-          ))}
+    <Card title={t('field.title')} sub={t('field.sub')} i={2} aside={
+      <div className="flex max-w-full items-center gap-3">
+        <span className="text-ink-2 max-sm:hidden">{t('field.by')}</span>
+        <div className="seg" role="group" aria-label={t('field.by')}>
+          {MODES.map((m) => <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(`field.${m}`)}</button>)}
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-ink-2">{t('field.by')}</span>
-          <div className="seg" role="group" aria-label={t('field.by')}>
-            {MODES.map((m) => <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}>{t(`field.${m}`)}</button>)}
-          </div>
-        </div>
-      </div>
+      </div>}>
       <div ref={wrap} className="relative" style={{ height: H || 260 }}>
         <canvas ref={canvas} className="absolute inset-0 cursor-pointer" style={{ width: W, height: H }} role="img"
           aria-label={t('field.aria', { n: rows.length })} onPointerMove={pick} onPointerLeave={() => setHover(null)}
           onClick={() => h && void nav(`/obs/${h.id}`, { viewTransition: true })} />
-        {target?.groups.map((g, i) => (
-          <div key={`${mode}-${g.key}`} className="rise pointer-events-none absolute border-t border-axis pt-2" style={{ left: g.x, width: g.w, top: plotH + 6, ['--i' as string]: i + 4 }}>
-            <p className="truncate font-medium">{label(g.key)}</p>
-            <p className="tabular-nums text-ink-2">{count(g.n)}</p>
-          </div>
-        ))}
+        {target?.groups.map((g, i) => {
+          const cls = 'rise absolute border-t border-axis pt-3 text-left', at = { left: g.x, width: g.w, top: plotH + 6, ['--i' as string]: i + 4 };
+          const n = <span className="block text-[clamp(1.125rem,1.9vw,1.625rem)] font-semibold leading-none tracking-[-0.03em]">{count(g.n)}</span>;
+          if (mode !== 'bucket') return <p key={`${mode}-${g.key}`} className={`${cls} pointer-events-none`} style={at}><span className="mb-2 block truncate text-ink-2">{label(g.key)}</span>{n}</p>;
+          const b = g.key as Bucket;
+          return (
+            <button key={g.key} className={`${cls} transition-opacity duration-200 ${focus && focus !== b ? 'opacity-40' : ''}`} style={at}
+              onMouseEnter={() => setFocus(b)} onMouseLeave={() => setFocus(null)} onFocus={() => setFocus(b)} onBlur={() => setFocus(null)} onClick={() => void nav(`/feed?bucket=${b}`, { viewTransition: true })}>
+              <span className="mb-2 flex items-center gap-2 leading-tight text-ink-2 max-sm:text-xs"><span className="size-2.5 shrink-0 rounded-full max-sm:hidden" style={{ background: BUCKET[b].light }} />{label(b)}</span>
+              <span className="flex items-baseline gap-2">{n}<span className="text-ink-3 max-sm:hidden">{pct(g.n / total)}</span></span>
+            </button>
+          );
+        })}
         {h && hover !== null && (
-          <div className="pointer-events-none absolute z-10 w-60 -translate-x-1/2 -translate-y-full rounded-xl border border-hairline bg-surface-1 px-3 py-2.5 shadow-[0_8px_24px_rgb(0_0_0/.45)]"
-            style={{ left: Math.min(W - 120, Math.max(120, s.cx[hover]!)), top: s.cy[hover]! - 12 }}>
-            <p className="flex items-center gap-1.5 font-medium"><span className="size-2 rounded-full" style={{ background: BUCKET[h.bucket].light }} />
+          <div className="pop pointer-events-none absolute z-10 w-64 -translate-x-1/2 -translate-y-full px-3.5 py-3"
+            style={{ left: Math.min(W - 128, Math.max(128, s.cx[hover]!)), top: s.cy[hover]! - 14 }}>
+            <p className="flex items-center gap-2 font-medium"><span className="size-2.5 rounded-full" style={{ background: BUCKET[h.bucket].light }} />
               {h.bucket === 'known' && h.headline_species ? h.headline_species.common : t(`headline.${h.bucket}`)}</p>
-            <p className="mt-0.5 font-mono text-[11px] text-ink-2">{h.id} · {siteName(h.site_id)} · {date(h.recorded_at)} {time(h.recorded_at)}</p>
+            <p className="mt-1 text-[13px] text-ink-2">{siteName(h.site_id)} · {date(h.recorded_at)}, {time(h.recorded_at)}</p>
           </div>
         )}
       </div>
-    </div>
+      {mode !== 'bucket' && (
+        <ul className="rise mt-1 flex flex-wrap gap-x-6 gap-y-1 text-ink-2" onMouseLeave={() => setFocus(null)}>
+          {BUCKETS.map((b) => (
+            <li key={b} onMouseEnter={() => setFocus(b)} className={`flex items-center gap-2 transition-opacity duration-200 ${focus && focus !== b ? 'opacity-40' : ''}`}><span className="size-2.5 rounded-full" style={{ background: BUCKET[b].light }} />{t(BUCKET[b].labelKey)}</li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }

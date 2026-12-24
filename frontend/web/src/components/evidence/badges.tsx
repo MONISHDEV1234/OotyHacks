@@ -9,10 +9,10 @@ export function BucketBadge({ bucket, size = 'md', showLabel = true }: { bucket:
   const { t } = useTranslation();
   const { icon: Icon, labelKey } = BUCKET[bucket];
   const color = `var(--color-bucket-${bucket})`;
-  const pad = size === 'lg' ? 'px-3 py-1.5 text-base gap-2' : size === 'sm' ? 'px-1.5 py-0.5 text-xs gap-1' : 'px-2 py-1 gap-1.5';
+  const pad = size === 'lg' ? 'px-3.5 py-1.5 text-base gap-2' : size === 'sm' ? 'pl-1.5 pr-2.5 py-0.5 text-[13px] gap-1.5' : 'pl-2 pr-3 py-1 text-sm gap-1.5';
   return (
     <span className={`inline-flex items-center whitespace-nowrap rounded-full border font-medium ${pad}`}
-      style={{ borderColor: color, background: `color-mix(in srgb, ${color} 12%, var(--color-surface-1))` }}
+      style={{ borderColor: `color-mix(in oklab, ${color} 45%, transparent)`, background: `color-mix(in oklab, ${color} 14%, var(--color-surface-1))` }}
       title={t(labelKey)} aria-label={t(labelKey)}>
       <Icon size={size === 'lg' ? 18 : 14} style={{ color }} aria-hidden />
       {showLabel && t(labelKey)}

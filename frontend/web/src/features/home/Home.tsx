@@ -69,7 +69,7 @@ function Sorted({ counts }: { counts: [Bucket, number][] }) {
         {counts.map(([b, n], i) => (
           <li key={b} className={`rise ${dim(b)}`} style={{ '--i': i * 2 + 12 } as CSSProperties}>
             <Link to={`/feed?bucket=${b}`} viewTransition onMouseEnter={() => setOn(b)} onFocus={() => setOn(b)} onBlur={() => setOn(null)} className="press inline-flex items-baseline gap-2.5 rounded-md">
-              <span className="text-2xl font-semibold tracking-[-0.03em] tabular-nums">{count(n)}</span>
+              <span className="text-2xl font-semibold tracking-[-0.03em]">{count(n)}</span>
               <span className="text-ink-2">{t(BUCKET[b].labelKey)}</span>
             </Link>
           </li>

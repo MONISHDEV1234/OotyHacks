@@ -259,12 +259,12 @@
   "sitesMore": "{{n}} busiest of {{all}} sites"
  },
  "observations": {
-  "sub": "The counts, and every observation as one dot. Group them by bucket, night or site."
+  "sub": "Everything recorded so far, at a glance."
  },
  "sites": {
   "sub": "Every recording site. Open one to see everything it heard or photographed.",
   "skyline": "The sites by height",
-  "skylineNote": "Each stem is as tall as the site is high. A bigger dot means more observations.",
+  "skylineNote": "Each peak is as tall as the site is high. A bigger dot means more observations.",
   "skylineAria": "{{n}} sites by height, from {{low}} to {{high}}",
   "sort": "Sort by",
   "by": {
@@ -276,6 +276,8 @@
   "seen": "{{n}} observations",
   "observations": "Observations",
   "nights": "Nights",
+  "nightsN": "{{n}} nights",
+  "lastOn": "last on {{d}}",
   "last": "Last recording",
   "open": "Open",
   "splitAria": "Observations by bucket: {{split}}",
@@ -286,10 +288,10 @@
   "observations": "observations",
   "unfamiliar": "Unfamiliar",
   "signals": "signals",
-  "clusters": "New clusters",
+  "clusters": "New groups of unknowns",
   "clustersHint": "recurring unknowns",
   "sites": "Recording sites",
-  "unfamiliarObs": "Unfamiliar observations"
+  "unfamiliarObs": "Unfamiliar"
  },
  "feed": {
   "tag": "Triage",
@@ -674,6 +676,7 @@
  },
  "field": {
   "title": "Every observation",
+  "sub": "One dot is one observation. Point at a dot to read it, click to open it.",
   "by": "Group by",
   "bucket": "Bucket",
   "night": "Night",
