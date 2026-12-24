@@ -1,4 +1,4 @@
-"""Every model's results on the archive → data/gold/ml (backend/backendDocs/03 § 2), and the test scores for the
+"""Every model's results on the archive → data/gold/ml, and the test scores for the
 Trust page. The networks' features were saved when the models were tested, so this runs in seconds on the CPU."""
 
 from __future__ import annotations

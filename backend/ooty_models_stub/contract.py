@@ -1,4 +1,4 @@
-"""ML boundary contract check (backend/backendDocs/03 § 5). Runs against the stub or the real `ooty_models`.
+"""ML boundary contract check. Runs against the stub or the real `ooty_models`.
 
 ML owner, before every hand-over:   python -m ooty_models_stub check --real --gold-ml data/gold/ml
 Backend, at every checkpoint:       pytest backend/tests/contract

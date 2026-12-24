@@ -1,4 +1,4 @@
-"""Read endpoints (backend/backendDocs/04 § 4): health, overview, observations, clusters, map, soundscapes,
+"""Read endpoints: health, overview, observations, clusters, map, soundscapes,
 trends, data health, metrics."""
 
 from __future__ import annotations
@@ -285,7 +285,7 @@ def inbox(request: Request):
 
 @router.get("/pulse", response_model=list[S.SitePulse])
 def pulse(request: Request, site: str | None = None):
-    """Ecosystem Pulse (backend/backendDocs/04 § 4). NDSI/ACI are supporting indicators, not model output."""
+    """Ecosystem Pulse. NDSI/ACI are supporting indicators, not model output."""
     st = store(request)
     if site is not None and site not in {s["id"] for s in st.sites()}:
         raise not_found("Site", site)

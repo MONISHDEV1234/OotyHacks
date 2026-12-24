@@ -1,4 +1,4 @@
-"""Job handlers run by the GPU worker (backend/backendDocs/06 § 5, 04 § 4). Model calls only happen here."""
+"""Job handlers run by the GPU worker. Model calls only happen here."""
 
 from __future__ import annotations
 

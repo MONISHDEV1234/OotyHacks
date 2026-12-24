@@ -1,7 +1,7 @@
 """`python -m ooty_models archive|export|pairs` (from the repo root).
 
 archive  choose the held-out photos and recordings to show, with public facts about places and species
-export   write every model's results on them to data/gold/ml, in the format of backend/backendDocs/03
+export   write every model's results on them to data/gold/ml
 pairs    test a recording and a photo together against each alone, on simulated pairs (run before export)
 """
 

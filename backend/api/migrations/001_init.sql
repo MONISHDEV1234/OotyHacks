@@ -1,4 +1,4 @@
--- backend/backendDocs/05 § 2
+-- App state: inbox, notes, feedback, probes and jobs
 CREATE TABLE inbox_status (
   item_id     TEXT PRIMARY KEY,
   status      TEXT NOT NULL CHECK (status IN ('new','investigating','confirmed_known','candidate_new','artefact')),

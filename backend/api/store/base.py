@@ -1,4 +1,4 @@
-"""DataStore interface (backend/backendDocs/04 § 2) and shared query helpers."""
+"""DataStore interface and shared query helpers."""
 
 from __future__ import annotations
 

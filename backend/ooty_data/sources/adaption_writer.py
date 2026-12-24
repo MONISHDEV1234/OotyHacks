@@ -33,7 +33,7 @@ MAP = {"prompt": "prompt", "completion": "completion"}
 
 
 def known_names() -> list[str]:
-    """The species our two models are trained on. The unknown ones stay sealed (RULES § 1.6)."""
+    """The species our two models are trained on. The unknown ones stay sealed."""
     keys: dict[str, None] = {}
     for f in ("audio", "photo"):
         keys |= dict.fromkeys(yaml.safe_load((ROOT / "backend" / "config" / f"{f}.yaml").read_text())["known"])

@@ -1,4 +1,4 @@
-# Copy to ../config/sources.yaml. URLs marked (verify) are confirmed by E0/E1 on the first run.
+# URLs marked (verify) are confirmed by E0/E1 on the first run.
 user_agent_env: OOTY_USER_AGENT
 seed_env: OOTY_SEED
 

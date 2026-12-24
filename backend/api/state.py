@@ -1,4 +1,4 @@
-"""SQLite app state (backend/backendDocs/05 § 2): everything a user changes during the demo.
+"""SQLite app state: everything a user changes during the demo.
 
 One connection, WAL mode, guarded by a lock (used from request handlers and the GPU worker).
 Never writes to gold or silver. Reset only by hand: `python -m api.state reset`.

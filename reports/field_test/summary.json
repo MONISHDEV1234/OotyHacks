@@ -1,5 +1,5 @@
 {
- "what": "The served live models (backend/), frozen, on data not used to train or tune them. Nothing was changed because of it. Not make eval output, so not the product numbers (RULES 7.8)",
+ "what": "The served live models (backend/), frozen, on data not used to train or tune them. Nothing was changed because of it. Not make eval output, so not the product numbers",
  "models": "release models-54a39c99f2",
  "camera_trap_photos": {
   "source": "LILA: SWG and WCS camera traps, cameras not used in training",

@@ -1,4 +1,4 @@
-"""Settings: env (OOTY_*) > backend/config/api.yaml > defaults (backend/backendDocs/08 § 1). No secrets needed."""
+"""Settings: env (OOTY_*) > backend/config/api.yaml > defaults. No secrets needed."""
 
 from __future__ import annotations
 

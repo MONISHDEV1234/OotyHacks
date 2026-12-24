@@ -1,4 +1,4 @@
-// Browser copy of frontendDocs/05-fusion-and-buckets.md. Change the doc first, then this and the Python side.
+// Browser copy of the fusion and bucket rules. Change this and backend/ooty_models_stub/fusion.py together.
 import type { Bucket, ModalityOpinion, Reason, Thresholds } from './types';
 
 export interface Opinion { b: number[]; u: number }

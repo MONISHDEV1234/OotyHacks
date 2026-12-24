@@ -1,4 +1,4 @@
-"""`python -m ooty_data silver`: bronze manifests → silver tables (backend/backendDocs/02 § 2).
+"""`python -m ooty_data silver`: bronze manifests → silver tables.
 
 Writes data/silver/{media,quarantine,name_xwalk,quality,events}.parquet, data/review/names_flagged.csv and
 data/silver/silver_report.json (counts for Data Health). Re-runnable and deterministic."""

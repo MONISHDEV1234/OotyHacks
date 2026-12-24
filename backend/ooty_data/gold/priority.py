@@ -1,4 +1,4 @@
-"""Scientific priority score and ecology flags (backend/backendDocs/02 § 4). Pure functions.
+"""Scientific priority score and ecology flags. Pure functions.
 
 S = 100 · P_bio · [0.25·Novelty + 0.20·Recurrence + 0.15·(1 − P_eco) + 0.15·R_threat
                    + 0.15·CrossModal + 0.10·Clarity]

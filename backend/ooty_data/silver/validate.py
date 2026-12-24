@@ -1,5 +1,5 @@
 """Silver step 1: validate and normalise bronze manifests → media.parquet + quarantine.parquet
-(backend/backendDocs/02 § 2.1). Every manifest row ends up in exactly one of the two tables."""
+. Every manifest row ends up in exactly one of the two tables."""
 
 from __future__ import annotations
 

@@ -1,5 +1,5 @@
 # Copy to backend/config/organiser_map.yaml at 12:10 and fill from data/review/organiser_profile.md
-# (backend/backendDocs/02 § 3). Specs: path_part[i] · csv:<file>:<key col>-><value col> · exif:<tag> · const:<value>
+#. Specs: path_part[i] · csv:<file>:<key col>-><value col> · exif:<tag> · const:<value>
 licence: "organiser terms (team only)"
 attribution: "Ooty Hacks 2026 organisers"
 audio:

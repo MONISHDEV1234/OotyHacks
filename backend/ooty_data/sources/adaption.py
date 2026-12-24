@@ -1,4 +1,4 @@
-"""D8 — explanations written with Adaption's Adaptive Data (docs/dataExtraction/sources/D8-adaption-corpora.md).
+"""D8 — explanations written with Adaption's Adaptive Data.
 
 One run is one folder, data/bronze/adaption/<run>/. The steps, in order:
 

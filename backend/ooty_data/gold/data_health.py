@@ -1,4 +1,4 @@
-"""Data Health from what the pipeline actually did (backend/backendDocs/02 § 5).
+"""Data Health from what the pipeline actually did.
 
 Every number comes from a file: manifests, silver media/quarantine/name_xwalk, the silver report (dedup, context,
 GBIF table facts), the optional ML label-issue export, the optional Adaption report and A's optional

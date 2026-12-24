@@ -1,8 +1,8 @@
-"""Reference implementation of frontend/frontendDocs/05-fusion-and-buckets.md.
+"""Reference implementation of the fusion and bucket rules.
 
 Used by the stub so fake data obeys the real rules, and to export the 20 parity cases the
 browser's fusion.ts is tested against. The ML owner (C) owns the rules: if they change,
-frontend/frontendDocs/05 changes first, then this file and fusion.ts.
+Change this file and frontend/web/src/lib/fusion.ts together.
 """
 
 from __future__ import annotations

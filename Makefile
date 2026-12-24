@@ -1,4 +1,4 @@
-# backend/backendDocs/10 § 2. Run from the repo root. Uses .venv if present.
+# Run from the repo root. Uses .venv if present.
 # Python packages live in backend/; data/ stays at the repo root.
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 export PYTHONPATH := $(CURDIR)/backend
@@ -78,7 +78,7 @@ models-pack:    ## after training: bundle our trained files and update the lock 
 models-publish: ## upload the bundle as a GitHub release; then commit the lock file
 	$(PY) backend/get_models.py publish
 
-# --- served models (RULES § 7.3); the GPU laptop, with the downloads in data/ ---
+# --- served models; the GPU laptop, with the downloads in data/ ---
 # train makes every choice on val; eval makes none, so running it again gives the same numbers.
 
 train:          ## fit the photo and sound heads and what depends on them (choices on val only), then the Ghost run

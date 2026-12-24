@@ -1,4 +1,4 @@
-# The observations shown in the demo, picked by hand and checked against their true species (backend/backendDocs/07 § 4).
+# The observations shown in the demo, picked by hand and checked against their true species.
 hero_observations:
   - obs_574743                   # known: Nilgiri tahr
   - obs_743327                   # unfamiliar: a leopard, never taught; closest known is tiger

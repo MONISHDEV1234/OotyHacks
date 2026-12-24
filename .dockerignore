@@ -34,13 +34,12 @@ coverage/
 playwright-report/
 test-results/
 
-# vcs, editors, local agent settings
+# vcs, editors
 .git/
 .github/
 .gitignore
 .idea/
 .vscode/
-.claude/
 *.local.*
 
 # local-only files and reports

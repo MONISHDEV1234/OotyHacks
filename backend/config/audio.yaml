@@ -1,5 +1,5 @@
 # Audio model (python -m ooty_audio): recordings → known species, "not one I know", or noise. Paths from repo root.
-# Roles follow docs/DATASET_PLAN_v5_Wildlife.md § 4. Classes beyond that list need team sign-off.
+# Species roles: known, validation-unknown and test-unknown.
 seed: 2026
 data: data/bronze/inat_sounds
 noise: data/bronze/esc50

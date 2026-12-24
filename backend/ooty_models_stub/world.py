@@ -1,4 +1,4 @@
-"""Deterministic fake world shaped like the ML export (backend/backendDocs/03 § 2).
+"""Deterministic fake world shaped like the ML export.
 
 Everything here is MOCK data for development: species facts, sites and numbers are
 placeholders, never shown as real results. Same seed → identical output.
@@ -233,7 +233,7 @@ def _sha(*parts) -> int:
 
 
 def obs_id_for(media_ids: list[str]) -> str:
-    """backend/backendDocs/03 § 2.2 (collisions resolved by the caller)."""
+    """Stable cluster id (collisions resolved by the caller)."""
     return f"obs_{_sha('|'.join(sorted(media_ids))) % 10**6:06d}"
 
 

@@ -1,4 +1,4 @@
-"""Errors, JSON responses with ETag, dependencies, safe static files (backend/backendDocs/04 § 3, 08 § 3)."""
+"""Errors, JSON responses with ETag, dependencies, safe static files."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""FastAPI app factory (backend/backendDocs/04 § 1). Run: uvicorn api.main:app --workers 1."""
+"""FastAPI app factory. Run: uvicorn api.main:app --workers 1."""
 
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def make_store(s: Settings):
 
 
 def reload_if_changed(app: FastAPI) -> bool:
-    """Swap in a new GoldStore when gold/app/manifest.json changed (backend/backendDocs/04 § 2). In-flight requests
+    """Swap in a new GoldStore when gold/app/manifest.json changed. In-flight requests
     finish on the old store. A failed load keeps the old store and is reported in /api/health."""
     s: Settings = app.state.settings
     old = app.state.store

@@ -1,4 +1,4 @@
-// Spectrogram geometry from frontendDocs/04-data-contract.md §4 (HTK mel).
+// Spectrogram geometry (HTK mel), the same as backend/ooty_data/gold/media.py.
 import type { SpecMeta } from './types';
 
 export const mel = (f: number) => 2595 * Math.log10(1 + f / 700);

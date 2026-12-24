@@ -1,4 +1,4 @@
-"""GoldStore: reads data/gold/app (backend/backendDocs/04 § 2, 05 § 1). Observations are queried with DuckDB over
+"""GoldStore: reads data/gold/app. Observations are queried with DuckDB over
 Parquet (read-only); the small tables are loaded into memory once per gold version."""
 
 from __future__ import annotations

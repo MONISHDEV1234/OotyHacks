@@ -365,7 +365,7 @@ def check_ta(text: str, en: str, f: dict) -> list[str]:
 
 # ------------------------------------------------------------------ stored texts
 def load_explanations(folder: Path) -> dict[str, dict]:
-    """Checked texts by observation id (backend/backendDocs/03 § 2: data/gold/ml/explanations/<obs_id>.json)."""
+    """Checked texts by observation id."""
     return {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("obs_*.json"))}
 
 

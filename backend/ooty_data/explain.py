@@ -1,4 +1,4 @@
-"""What a written explanation may say, and the check that it says nothing else (RULES § 1).
+"""What a written explanation may say, and the check that it says nothing else.
 
 `facts` turns one observation into the only things a writer gets to see. `check` reads a finished text and lists what
 is wrong with it: a number, a species, a place or a claim that is not in those facts. The words can come from any

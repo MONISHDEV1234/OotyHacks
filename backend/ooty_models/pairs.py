@@ -2,7 +2,7 @@
 
 There is no real recording + photo pair of one event in our data, so pairs are SIMULATED: one recording and one photo,
 drawn separately, of the same species or not. Both come from the models' held-out tests. The rules are those of
-frontend/frontendDocs/05 as written, with the thresholds and lambda of dashboard.yaml: nothing is fitted here.
+the fusion rules as served, with the thresholds and lambda of dashboard.yaml: nothing is fitted here.
 `--split val` was used while writing this file; the `test` numbers are the ones to report.
 """
 

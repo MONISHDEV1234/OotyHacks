@@ -1,6 +1,6 @@
 """One model answer → one dashboard row.
 
-The dashboard has one set of lines (frontend/frontendDocs/05 § 6): noise above 0.6, novelty above 0.62, uncertainty
+The dashboard has one set of lines: noise above 0.6, novelty above 0.62, uncertainty
 above 0.5. Each model has its own cuts, chosen on its own validation data. So every score is moved, in order and
 without gaps, such that the model's cut lands on the dashboard's line. The shared rules then give the outcome the
 model was tested with, and the page's "what if" sliders work on real numbers. The row's outcome comes from those
@@ -74,7 +74,7 @@ def scores(a: Answer, c: Cuts, th: Thresholds) -> dict[str, float]:
 
 
 def opinion_of(a: Answer, c: Cuts, quality: float, th: Thresholds, lam: float) -> tuple[Opinion, dict, list[float]]:
-    """One model's answer as the dashboard's evidence opinion (the fusion rules in frontendDocs/05)."""
+    """One model's answer as the dashboard's evidence opinion."""
     s, p = scores(a, c, th), chances(a)
     # The low-quality rule is for unusable files. Loudness contrast is near zero for a steady chorus or cicada too, and
     # the models judged these files in their tests, so quality lowers the weight here but does not overrule the model.
@@ -91,7 +91,7 @@ def opinion_of(a: Answer, c: Cuts, quality: float, th: Thresholds, lam: float) -
 
 
 def row(a: Answer, c: Cuts, modality: str, quality: float, th: Thresholds, lam: float) -> dict:
-    """The fields of one results row (backend/backendDocs/03 § 2.1) that come from the model."""
+    """The fields of one results row that come from the model."""
     o, s, p = opinion_of(a, c, quality, th, lam)
     f = fuse({modality: o}, lam, th)
     if f.bucket != a.bucket:

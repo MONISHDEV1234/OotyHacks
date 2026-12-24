@@ -1,4 +1,4 @@
-"""Silver step 2: name matching (backend/backendDocs/02 § 2.2, docs/dataExtraction/04 § 1).
+"""Silver step 2: name matching.
 
 Order: keep a key the source already gave → organiser reference / registry exact (scientific or common,
 case-insensitive) → local fuzzy (rapidfuzz token_sort_ratio ≥ 92, flagged) → GBIF match (cache, or online

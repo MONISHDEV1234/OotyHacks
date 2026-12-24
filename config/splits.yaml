@@ -1,4 +1,4 @@
-# Copy to ../config/splits.yaml. Rules are explained in ../dataExtraction/04-names-and-splits.md.
+# Species roles and splits.
 # Species scope (Dataset Plan v5): mammals, reptiles, amphibians (images + audio) and insects (audio). Birds = auxiliary only.
 seed: 2026
 

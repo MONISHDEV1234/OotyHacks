@@ -47,7 +47,7 @@ def evaluate_name_flags(
     *,
     source: str = "",
 ) -> tuple[bool, list[str]]:
-    """Pure flag evaluation per 04-names-and-splits.md §1."""
+    """Pure flag evaluation."""
     reasons: list[str] = []
     low = source_name.strip().lower()
     if low in KNOWN_TRAPS:

@@ -1,4 +1,4 @@
-"""Silver step 5: event builder (backend/backendDocs/02 § 2.5): site × time windows and image sequences."""
+"""Silver step 5: event builder: site × time windows and image sequences."""
 
 from __future__ import annotations
 

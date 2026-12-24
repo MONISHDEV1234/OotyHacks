@@ -1,4 +1,4 @@
-"""The functions the dashboard calls while someone is using it (backend/backendDocs/03 § 3).
+"""The functions the dashboard calls while someone is using it.
 
 One upload, one answer: the same frozen networks, heads, cuts and rules as in the tests. Changes in the Robustness Lab
 are made to the photo or recording itself, which is then read again; nothing is guessed from the old answer.

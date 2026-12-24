@@ -5499,7 +5499,7 @@
   },
   "/api/pulse": {
    "get": {
-    "description": "Ecosystem Pulse (backend/backendDocs/04 \u00a7 4). NDSI/ACI are supporting indicators, not model output.",
+    "description": "Ecosystem Pulse. NDSI/ACI are supporting indicators, not model output.",
     "operationId": "pulse_api_pulse_get",
     "parameters": [
      {

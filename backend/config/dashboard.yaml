@@ -17,7 +17,7 @@ clusters:                             # groups of unfamiliar items; the settings
   dims: [16, 32]
   distance: [0.4, 0.5, 0.6, 0.7, 0.8]
   smallest: 3
-thresholds:                           # the lines of frontend/frontendDocs/05: each model's own cut is placed on them
+thresholds:                           # the dashboard's lines: each model's own cut is placed on them
   tau_noise: 0.6
   tau_novel: 0.62
   tau_conflict: 0.35
