@@ -14,6 +14,8 @@ import pandas as pd
 from ooty_audio import run as sound
 from ooty_audio.head import Bag, is_group
 from ooty_audio.head import Head as SoundHead
+from ooty_audio.noise import FILE as NOISE_FILE
+from ooty_audio.noise import NoiseKind
 from ooty_data.core.runrecord import git_state
 from ooty_data.gold.media import F_MAX, F_MIN, N_MELS, hz_to_mel, load_audio, mel_db, mel_to_hz
 from ooty_data.io import read_json, read_parquet, sha256_file, write_json, write_parquet
@@ -402,6 +404,7 @@ def build(cfg: dict, root: Path) -> dict:
     quality = {q["media_id"]: q for q in read_parquet(data / "silver" / "quality.parquet")}
     ps, found = photos(root)
     au, table, bag, head = sounds(root)
+    kind_of = NoiseKind.load(root / read(root, "audio")["work"] / NOISE_FILE)
     windows = np.load(root / read(root, "audio")["work"] / "windows_clean.npz")
     where = pd.Series(np.arange(len(windows["id"])), index=windows["id"].astype(str)).groupby(level=0).agg(list)
 
@@ -445,7 +448,9 @@ def build(cfg: dict, root: Path) -> dict:
                             "score": round(float(f.p_animal), 4),
                         }
                     )
-            elif r["bucket"] != "noise":
+            elif r["bucket"] == "noise":
+                r["noise_class"] = kind_of(s.x[i])[0] if kind_of else None
+            else:
                 y = load_audio(root / m["path"])
                 g = region(
                     head,

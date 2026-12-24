@@ -266,3 +266,23 @@ def test_a_species_missing_from_the_store_keeps_its_name(client, monkeypatch):
     job = client.post("/api/analyze", files=files, data={"lat": "11.4", "lon": "76.7"}).json()["job"]
     obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
     assert obs["fusion"]["top"][0]["species"]["common"] == "Nilgiri tahr"
+
+
+@pytest.mark.parametrize(("kind", "said"), [("chainsaw", "It is possibly a chainsaw."), ("other", None), (None, None)])
+def test_the_kind_of_noise_is_said_with_care(client, monkeypatch, kind, said):
+    from ooty_models_stub import ObservationResult, StubModels
+
+    run = StubModels.analyze
+
+    def noisy(self, path, meta):
+        for ev in run(self, path, meta):
+            if isinstance(ev, ObservationResult):
+                ev.row["noise_class"] = kind
+            yield ev
+
+    monkeypatch.setattr(StubModels, "analyze", noisy)
+    job = client.post("/api/analyze", files={"file": ("rain_only.wav", wav_bytes(), "audio/wav")}).json()["job"]
+    obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
+    assert obs["fusion"]["bucket"] == "noise"
+    text = obs["explanation"]["en"]
+    assert said in text if said else "possibly" not in text

@@ -59,6 +59,7 @@ photo ─ MegaDetector ─ BioCLIP 2 ───── photo model ─┘         
 - **Fusion** weighs each side by how sure and how clear it is, and measures how much the two disagree.
 - **Place and season** raise a flag, such as "outside its known height range". They change an answer in one case only: the location check above, on uploads that come with a location.
 - **Likely family.** For a photo the model will not name, it can still suggest a family, such as "Bovidae". On held-out photos of new animals it suggested one for 33%, and 86% of those were right.
+- **Kind of noise.** A recording filed as noise also gets a guess at what it is: rain, wind, a chainsaw or an engine. On held-out clips, 31 of 38 chainsaw and engine guesses were right, so the text says "possibly".
 - **Ghost Population** estimates true presence from repeated surveys, noise, obstruction and habitat.
 
 ### Explanations written with Adaption

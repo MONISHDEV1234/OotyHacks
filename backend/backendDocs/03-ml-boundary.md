@@ -48,9 +48,9 @@ Written by `python -m ooty_models export`. Atomic writes. Every file listed in `
 | taxonomy_json | JSON | `TaxonomyPlacement` (nullable) |
 | cluster_id | str | Nullable |
 | novelty_rank, cross_modal_support | float | Priority inputs from ML (0–1) |
-| noise_class | str (optional, **proposed: needs ML sign-off**) | Noise rows only: `rain` \| `wind` \| `chainsaw` \| `engine` \| `other`. `chainsaw`/`engine` become Ecosystem Pulse human-noise alerts. Absent ⇒ no alerts |
+| noise_class | str (optional) | Noise rows only: `rain` \| `wind` \| `chainsaw` \| `engine` \| `other`. `chainsaw`/`engine` become Ecosystem Pulse human-noise alerts. Sounds only, from `ooty_audio/noise.py` (`python -m ooty_audio fit-noise`). Absent ⇒ no alerts |
 
-`clusters.parquet` may also carry an optional `modality` (`audio` \| `image`, same sign-off). Absent ⇒ the backend infers it from member presence (image if no member has audio, else the more common modality); used only by candidate taxa.
+`clusters.parquet` may also carry an optional `modality` (`audio` \| `image`). Absent ⇒ the backend infers it from member presence (image if no member has audio, else the more common modality); used only by candidate taxa.
 
 The backend adds: site, coordinates, elevation, ecology, IUCN, recurrence, priority score, media URLs, explanation, review status.
 

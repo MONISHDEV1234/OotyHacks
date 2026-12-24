@@ -102,3 +102,12 @@ rules:                                # every choice and threshold is made on va
   keep_window: 0.3                    # a training window stays if it is this likely compared with the best of its recording
   noise_rejected: 0.95                # share of validation noise the "noise" rule must catch; higher loses real animals
   right_when_named: 0.95              # name a species only if about this share of names is right
+noise_kinds:                          # what a recording called noise is; every other noise clip is "other"
+  clips:
+    rain: [rain]
+    wind: [wind]
+    chainsaw: [chainsaw]
+    engine: [engine, airplane, helicopter, train]
+  try_c: [1, 10, 100, 1000]
+  try_sure: [0.0, 0.5, 0.6, 0.7, 0.8, 0.9]
+  alerts_right: 0.95                  # share of validation chainsaw and engine alerts that must be right

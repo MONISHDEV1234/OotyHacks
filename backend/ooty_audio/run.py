@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ooty_audio import embed
+from ooty_audio import embed, noise
 from ooty_audio.head import Bag, Head, is_group, measure, train, untrained
 from ooty_data.core.runrecord import model_record
 from ooty_data.io import write_json
@@ -71,6 +71,15 @@ def fit(cfg: dict, root: Path) -> dict:
     return out
 
 
+def fit_noise(cfg: dict, root: Path) -> dict:
+    """The kinds of noise only: the sound model itself is not touched. Choices are made on val only."""
+    k, info = noise.fit(*load(cfg, root), cfg)
+    k.save(root / cfg["work"] / noise.FILE)
+    out = info | {"record": record(cfg, root)}
+    write_json(root / cfg["work"] / "noise_training.json", out)
+    return out
+
+
 def ablate(cfg: dict, root: Path) -> dict:
     """What each part adds, on val."""
     m, b = load(cfg, root)
@@ -105,7 +114,9 @@ def evaluate(cfg: dict, root: Path) -> dict:
     """The test recordings: scored once, after every choice."""
     m, b = load(cfg, root)
     h = Head.load(root / cfg["work"] / "head.npz")
+    k = noise.NoiseKind.load(root / cfg["work"] / noise.FILE)
     out = {
+        "noise_kinds": noise.measure(m, b, h, k, cfg, "test") if k else None,
         "test": measure(m, b, h, "test"),
         "untrained": untrained(m, b, h.classes, "test"),
         "with_noise_added_db": noisy(cfg, root, m, h, "test", "stress"),

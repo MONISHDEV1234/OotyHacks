@@ -241,7 +241,12 @@ def _md(df: pd.DataFrame) -> str:
 def _write_report(out: Path, m: dict, regions: pd.DataFrame, picks: pd.DataFrame, trends: pd.DataFrame,
                   issues: dict) -> None:
     occ = m["occupancy"]
-    lines = ["# Ghost Population: results", "", "All CAL numbers are out-of-fold over held-out sites.", "",
+    lines = ["# Ghost Population: results", "",
+             "Research model (`ooty_ml/ghost`). The dashboard serves another model, `backend/ooty_ghost`; its numbers are in",
+             "`data/gold/ghost/metrics.json` and on the Ghost Population page.", "",
+             "All CAL numbers are out-of-fold over held-out sites: no fit sees the sites it is scored on. The chosen method,",
+             "the tuned occupancy threshold and tau were picked on these same out-of-fold predictions, so the accuracy at the",
+             "tuned threshold and Best F1 are slightly optimistic. Acc@0.5 and F1@0.5 use a fixed cut: quote those.", "",
              "## Occupancy (CAL, site-grouped CV)", "", "| Method | Acc@0.5 | AUC | Log-loss | Brier | ECE |",
              "|---|---|---|---|---|---|"]
     for k, v in occ.items():
