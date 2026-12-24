@@ -10,8 +10,9 @@ import { BUCKETS } from '@/lib/buckets';
 import { count, pct } from '@/lib/format';
 import { reducedMotion, useAllObservations, useApi, useCountUp, useSeen } from '@/lib/hooks';
 import { usePlayer } from '@/lib/player';
-import type { Bucket, Metrics, Observation, ObservationSummary } from '@/lib/types';
+import type { Bucket, Health, Metrics, Observation, ObservationSummary } from '@/lib/types';
 import EXAMPLES from './examples.json';
+import { examplePhotos, type Photo } from './photos';
 
 /** The landing page: the hologram forest (Backdrop) behind a short headline, then what an answer looks like, how often it is right, and every page. */
 export default function Home() {
@@ -78,6 +79,8 @@ function Answer({ id, bucket, i }: { id: string; bucket: Bucket; i: number }) {
   const { t } = useTranslation();
   const [ref, seen] = useSeen<HTMLLIElement>(0.3);
   const o = useApi<Observation>(`/observations/${id}`).data;
+  const sample = useApi<Health>('/health').data?.store === 'fixtures' || import.meta.env.VITE_MOCKS === '1';
+  const photos = o && sample ? examplePhotos(o) : [];
   const url = o?.audio?.clip_url;
   const mine = usePlayer((s) => !!url && s.url === url);
   const playing = usePlayer((s) => mine && s.playing);
@@ -90,7 +93,7 @@ function Answer({ id, bucket, i }: { id: string; bucket: Bucket; i: number }) {
   return (
     <li ref={ref} data-wait={!seen || !o || undefined} className="card card-solid card-live rise relative flex flex-col overflow-hidden" style={{ '--i': i, '--d': `${0.25 + i * 0.4}s` } as CSSProperties}>
       <div className="relative aspect-[8/5] overflow-hidden bg-media">
-        {o?.image ? <ReadPhoto image={o.image} /> : o?.audio ? <ReadSound audio={o.audio} at={at} /> : null}
+        {photos.length ? <ExamplePhotos photos={photos} /> : o?.image ? <ReadPhoto image={o.image} /> : o?.audio ? <ReadSound audio={o.audio} at={at} /> : null}
         {url && (
           <button className="btn btn-primary absolute bottom-3 left-3 z-10" onClick={() => void toggle(url, id)}>
             {playing ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}{playing ? t('player.pause') : t('player.play')}
@@ -105,6 +108,23 @@ function Answer({ id, bucket, i }: { id: string; bucket: Bucket; i: number }) {
         <p className="rise after-read text-ink-2" style={{ '--i': 2 } as CSSProperties}>{line}</p>
       </div>
     </li>
+  );
+}
+
+/** Real photos beside each other, with their credits. */
+function ExamplePhotos({ photos }: { photos: Photo[] }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <span className="absolute inset-0 flex gap-px">
+        {photos.map((p) => <img key={p.src} src={p.src} alt={p.alt} className="h-full min-w-0 flex-1 object-cover" />)}
+      </span>
+      <span className="scan scan-cover scan-y" aria-hidden />
+      <span className="absolute right-2 top-2 z-10 rounded-md bg-plane/75 px-2 py-0.5 text-right text-[11px] leading-snug text-ink-1">
+        {t('home.answers.example')}
+        {photos.map((p) => <a key={p.page} href={p.page} target="_blank" rel="noreferrer" className="block text-ink-2 hover:text-ink-1 hover:underline">{p.by}, {p.licence}</a>)}
+      </span>
+    </>
   );
 }
 

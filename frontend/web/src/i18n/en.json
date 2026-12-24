@@ -21,6 +21,7 @@
    "title": "Four possible answers",
    "sub": "One result of each kind. Play the sound, or open any of them to see the evidence.",
    "try": "Try your own recording or photo",
+   "example": "Example photo",
    "known": "Named with {{p}} confidence. It matches a species the model was trained on.",
    "unfamiliar": "An animal, but none of the species it knows. The closest is {{name}}, and that is not a match.",
    "ambiguous": "It could be {{a}} or {{b}}. It asks for more evidence instead of guessing."
