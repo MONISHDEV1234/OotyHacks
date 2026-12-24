@@ -80,24 +80,34 @@ These are what the judges score. Breaking one makes the project wrong, not just 
 
 ```
 README.md  RULES.md  REQUESTS.md  Makefile  .env.example  .gitignore   (+ CLAUDE.md, AGENTS.md; progress.md is local only)
+requirements.txt       # direct dependencies, grouped and commented
+requirements.lock      # full pinned transitive set: what CI, Docker and the demo laptop install
+Dockerfile  .dockerignore   # targets: `runtime` (API + dashboard), `ghost` (bonus mission, slim)
 frontend/              # everything frontend                                    (FE-1, FE-2)
   web/                 #   React + TypeScript dashboard
   frontendDocs/        #   frontend plan, design system, data contract, spec cards
 backend/               # everything Python; run commands from the repo root (make …)
   api/                 #   FastAPI: contract, routes, live analysis              (BE)
   ooty_data/           #   extraction + cleaning package                         (A, BE)
-  ooty_models/         #   served models: live API calls, fusion, discovery, export (B, C)
-  ooty_photo/  ooty_audio/  ooty_ghost/   # the served photo, sound and Ghost models (B, C)
+  ooty_models/         #   serving side: live API calls, opinions, fusion, discovery, export (B, C)
+  ooty_audio/          #   served sound model: embeddings + heads                (B)
+  ooty_photo/          #   served photo model: embeddings + heads                (C)
+  ooty_ghost/          #   served Ghost model: parametric occupancy HMM          (C)
   ooty_models_stub/    #   fake ML interface for development                     (BE)
-  config/              #   sources.yaml, splits.yaml, organiser_map.yaml, api.yaml (A, BE)
+  config/              #   api.yaml, audio.yaml, photo.yaml, ghost.yaml, dashboard.yaml (A, BE)
   tests/  backendDocs/  pyproject.toml  requirements.lock                        (BE)
 docs/                  # research and plans: research.md, dataExtraction/, features/, research/, …
-ooty_ml/  reports/     # research stack (R): its own pipeline and reports, not served (§ 7.8)
+ooty_ml/  reports/     # research stack (R): offline pipeline T0-T17 and its reports, run by hand, not served (§ 7.8)
 tests/  pyproject.toml # tests for ooty_ml and the extraction code; requirements.lock = full ML lock (PyTorch CUDA)
 config/                # extraction sources.yaml + splits.yaml (A)
 .github/workflows/     # CI: backend, data/ML without PyTorch, frontend (§ 9)
 data/   models/        # local only, git-ignored: never commit (at the repo root)
 ```
+
+**Two Ghost implementations.** `ooty_ml/ghost/` (stacked GBM/HMM) writes `reports/ghost/` and is
+research only (§ 7.8); `backend/ooty_ghost/` (parametric occupancy HMM) writes
+`data/gold/ghost` and is what the dashboard serves. They are different models, not copies. Until they
+are reconciled, say which one a number came from.
 
 ---
 

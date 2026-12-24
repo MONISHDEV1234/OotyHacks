@@ -8,13 +8,26 @@ from typing import Any
 import numpy as np
 import torch
 
+from ooty_ml.runtime import apply_offline_mode
+
 
 def load_bioclip2(models_dir: Path, device: str = "cuda") -> tuple[Any, Any]:
     """Load frozen BioCLIP 2 from local snapshot directory."""
+    offline = apply_offline_mode(models_dir)
     import open_clip
 
     b2_dir = models_dir / "bioclip2"
-    model_ref = f"local-dir:{b2_dir}" if (b2_dir / "open_clip_model.safetensors").exists() else "hf-hub:imageomics/bioclip-2"
+    if (b2_dir / "open_clip_model.safetensors").exists():
+        model_ref = f"local-dir:{b2_dir}"
+    elif offline:
+        # Falling through to the hub here used to turn a missing weight into a silent download,
+        # which on a demo machine with no network is a hang rather than an error.
+        raise FileNotFoundError(
+            f"BioCLIP 2 weights not found at {b2_dir}. Offline mode is on, so they will not be "
+            f"downloaded. Run `python -m ooty_data weights`, or set OOTY_OFFLINE=0 to allow it."
+        )
+    else:
+        model_ref = "hf-hub:imageomics/bioclip-2"
     model, _, preprocess = open_clip.create_model_and_transforms(model_ref)
     if device == "cuda" and torch.cuda.is_available():
         model = model.half().cuda()
@@ -30,8 +43,15 @@ def load_bioclip2_tokenizer() -> Any:
     return open_clip.get_tokenizer("ViT-L-14")
 
 
-def load_megadetector(device: str = "cuda", version: str = "MDV6-yolov10-c") -> Any:
-    """Load frozen MegaDetector v6 via PytorchWildlife."""
+def load_megadetector(device: str = "cuda", version: str = "MDV6-yolov10-c",
+                      models_dir: Path | None = None) -> Any:
+    """Load frozen MegaDetector v6 via PytorchWildlife.
+
+    `pretrained=True` fetches the weight from the hub on a cache miss. Passing models_dir points
+    the cache at models/ (where `ooty_data weights` puts it) and, in offline mode, turns a cache
+    miss into a clear error instead of a stalled download.
+    """
+    apply_offline_mode(models_dir)
     from PytorchWildlife.models import detection as pw_det
 
     dev = device if (device == "cuda" and torch.cuda.is_available()) else "cpu"

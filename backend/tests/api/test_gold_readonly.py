@@ -30,7 +30,7 @@ def set_mode(folder, writable: bool):
             p.chmod(stat.S_IRUSR | stat.S_IWUSR if writable else stat.S_IRUSR)
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root ignores file permissions")
+@pytest.mark.skipif(getattr(os, "geteuid", lambda: 1)() == 0, reason="root ignores file permissions")
 def test_api_never_writes_gold(tmp_path):
     root = tmp_path / "data"
     export(root, seed=11, n_obs=24, n_background=40)

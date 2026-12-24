@@ -8,8 +8,45 @@ always runs on the CPU. Nothing here needs the network.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 MIN_FREE_VRAM_GB = 1.5
+
+# Libraries that silently reach the network when a weight is not in their cache.
+_OFFLINE_FLAGS = ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE")
+_FALSEY = ("0", "false", "no", "off", "")
+
+
+def is_offline() -> bool:
+    """True unless OOTY_OFFLINE is explicitly switched off.
+
+    Offline is the default on purpose: the bonus mission requires core processing to work
+    offline, and a demo must never block on a network call. The extraction commands, which
+    genuinely need the internet, set OOTY_OFFLINE=0 (see the Makefile).
+    """
+    return os.environ.get("OOTY_OFFLINE", "1").strip().lower() not in _FALSEY
+
+
+def apply_offline_mode(models_dir: Path | str | None = None) -> bool:
+    """Point the model libraries at the local cache, and in offline mode stop them downloading.
+
+    `python -m ooty_data weights` downloads into models/hf and models/torch, but inference used
+    to leave HF_HOME and TORCH_HOME unset, so the loaders looked in the default user cache
+    instead and could re-download weights that were already on disk. Setting them here makes
+    both halves agree.
+
+    Returns whether offline mode is on. Call before importing torch/transformers/open_clip.
+    """
+    if models_dir is not None:
+        md = Path(models_dir)
+        os.environ.setdefault("HF_HOME", str(md / "hf"))
+        os.environ.setdefault("TORCH_HOME", str(md / "torch"))
+        os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+    offline = is_offline()
+    if offline:
+        for flag in _OFFLINE_FLAGS:
+            os.environ.setdefault(flag, "1")
+    return offline
 
 
 def resolve_device(pref: str = "auto", *, min_free_gb: float = MIN_FREE_VRAM_GB) -> tuple[str, str]:

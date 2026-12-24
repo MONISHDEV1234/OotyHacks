@@ -94,7 +94,9 @@ class Intake:
         files = []
         for p in sorted(dest.rglob("*")):
             if p.is_file():
-                files.append({"path": str(p.relative_to(dest)), "bytes": p.stat().st_size, "sha256": sha256_file(p)})
+                files.append(
+                    {"path": p.relative_to(dest).as_posix(), "bytes": p.stat().st_size, "sha256": sha256_file(p)}
+                )
                 p.chmod(stat.S_IRUSR | stat.S_IRGRP)  # read-only: bronze never changes
         write_json(dest.parent / f"{dest.name}.files.json", files)
         self.review.mkdir(parents=True, exist_ok=True)
@@ -137,7 +139,7 @@ class Intake:
         out = {"tables": {}, "audio": {}, "images": {}}
         for p in sorted(root.rglob("*")):
             if p.is_file() and p.suffix.lower() in TABLE_EXT:
-                out["tables"][str(p.relative_to(root))] = profile_table(p)
+                out["tables"][p.relative_to(root).as_posix()] = profile_table(p)
         rng = random.Random(2026)
         auds = [p for p in root.rglob("*") if p.is_file() and sniff_modality(p) == "audio"]
         imgs = [p for p in root.rglob("*") if p.is_file() and sniff_modality(p) == "image"]
@@ -224,7 +226,7 @@ class Intake:
                 parts = p.relative_to(root).parts
                 return parts[i] if -len(parts) <= i < len(parts) else None
             if spec.startswith("csv:"):
-                return lookup(spec, str(p.relative_to(root)), p)
+                return lookup(spec, p.relative_to(root).as_posix(), p)
             if spec.startswith("exif:"):
                 return exif.get(spec[5:])
             if spec.startswith("const:"):
@@ -246,7 +248,7 @@ class Intake:
                     ts = resolve(rule.get("time_from"), p, exif)
                     if ts and len(str(ts)) == 19 and str(ts)[4] == ":":  # EXIF "YYYY:MM:DD HH:MM:SS"
                         ts = str(ts).replace(":", "-", 2).replace(" ", "T")
-                    item = str(p.relative_to(root))
+                    item = p.relative_to(root).as_posix()
                     rows.append(
                         {
                             "source": "organiser",
@@ -258,7 +260,9 @@ class Intake:
                             "scientific_name": None,
                             "gbif_key": None,
                             "url": f"organiser://{item}",
-                            "local_path": str(p.relative_to(rel_base)) if rel_base in p.parents else str(p),
+                            "local_path": (
+                                p.relative_to(rel_base).as_posix() if rel_base in p.parents else p.as_posix()
+                            ),
                             "bytes": p.stat().st_size,
                             "sha256": sha256_file(p),
                             "content_type": "audio/x-organiser" if modality == "audio" else "image/x-organiser",
