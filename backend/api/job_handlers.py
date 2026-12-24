@@ -8,12 +8,14 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import yaml
 from PIL import Image
 
 from api import schemas as S
 from api.jobs import JobContext
+from api.settings import ROOT
 from api.state import IST, robustness_key
-from ooty_data.gold.assemble import Bundle, apply_row, assemble
+from ooty_data.gold.assemble import NOISE_SAID, Bundle, apply_row, assemble
 from ooty_data.gold.media import SPEC_META, MediaWriter, load_audio
 from ooty_data.silver.quality import audio_quality, image_quality
 from ooty_models_stub.fusion import Thresholds, join_rows
@@ -119,6 +121,11 @@ def make_handlers(c: Ctx) -> dict:
                 log.info("template text kept", extra={"why": why})  # for us; the page only says which text it is
             else:
                 note = why
+                kind = NOISE_SAID.get(row.get("noise_class")) if obs["fusion"]["bucket"] == "noise" else None
+                if (
+                    kind and kind not in obs["explanation"]["en"]
+                ):  # the writer is not told: a chainsaw must not get lost
+                    obs["explanation"]["en"] += f" It is possibly {kind}."
         ctx.check()
         c.state.put_live(p["obs_id"], ctx.job_id, obs)
         tr.to("explanation", "done", ms=int((time.perf_counter() - t) * 1000), detail=note)
@@ -206,6 +213,14 @@ def measure(file: dict, obs_id: str) -> tuple[dict, object]:
     return meta | {"quality": image_quality(img), "width": img.size[0], "height": img.size[1]}, img
 
 
+def known_names(listed: list[dict]) -> list[dict]:
+    """The store's species, plus the names of the models' own species it lacks. The sample data has made-up species, and
+    a name the page cannot show would otherwise be lost."""
+    names = yaml.safe_load((ROOT / "backend/config/dashboard.yaml").read_text(encoding="utf-8"))["species"]
+    have = {s["key"] for s in listed}
+    return listed + [{"key": k, "common": c, "scientific": n} for k, (c, n) in names.items() if k not in have]
+
+
 def build_live_observation(c: Ctx, p: dict, metas: list[dict], row: dict, signals: list) -> dict:
     """Backend post-steps for a live result: media, ecology, priority, template explanation (06 § 5)."""
     store = c.get_store()
@@ -242,7 +257,7 @@ def build_live_observation(c: Ctx, p: dict, metas: list[dict], row: dict, signal
     boxes = [{**b, "media_id": photo, "box_id": i} for i, b in enumerate(row.get("boxes", []))]
     sites_all = sites + ([site] if site["id"] == "site_upload" else [])
     bundle = Bundle(
-        species=store.species_raw(),
+        species=known_names(store.species_raw()),
         sites=sites_all,
         media=media,
         results=[row],

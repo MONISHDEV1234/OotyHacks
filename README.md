@@ -59,6 +59,7 @@ photo ─ MegaDetector ─ BioCLIP 2 ───── photo model ─┘         
 - **Fusion** weighs each side by how sure and how clear it is, and measures how much the two disagree.
 - **Place and season** raise a flag, such as "outside its known height range". They change an answer in one case only: the location check above, on uploads that come with a location.
 - **Likely family.** For a photo the model will not name, it can still suggest a family, such as "Bovidae". On held-out photos of new animals it suggested one for 33%, and 86% of those were right.
+- **Kind of noise.** A recording filed as noise also gets a guess at what it is: rain, wind, a chainsaw or an engine. On held-out clips, 31 of 38 chainsaw and engine guesses were right, so the text says "possibly".
 - **Ghost Population** estimates true presence from repeated surveys, noise, obstruction and habitat.
 
 ### Explanations written with Adaption
@@ -71,7 +72,9 @@ Code: `backend/ooty_data/sources/adaption.py` and `backend/ooty_data/gold/explai
 
 ## Run it
 
-Data and model weights are not in the repository; [docs/DATA_FETCH.md](docs/DATA_FETCH.md) and [the runbook](backend/backendDocs/10-runbook.md) say how to get them.
+Model files are not in the repository, but one command gets them: `make models` downloads the ready-made networks from their publishers and our trained files from this repository's releases (about 2.4 GB the first time, checksums verified). **Run it again after every `git pull`:** it only downloads what changed. Without `make`: `python backend/get_models.py`.
+
+Data: [docs/DATA_FETCH.md](docs/DATA_FETCH.md) and [the runbook](backend/backendDocs/10-runbook.md) say how to get it.
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
@@ -79,6 +82,9 @@ pip install -r backend/requirements.lock   # dashboard and API
 pip install -r requirements.lock           # also needed for the real models (CUDA 12.8)
 (cd frontend/web && corepack pnpm install && corepack pnpm run build:api)
 
+make models         # the trained models; again after every git pull
+make writer         # optional: a small language model in Ollama (https://ollama.com) that words the results of new uploads
+make api-real       # real models, made-up sample data on the other pages: enough to analyse your own files
 make demo           # with data and models: http://127.0.0.1:8000
 make api-fixtures   # without them: made-up sample data and a stand-in for the models
 make test           # backend, data and model tests
@@ -87,6 +93,8 @@ make test           # backend, data and model tests
 On the **Live analysis** page, drop a recording, a photo, or one of each from the same moment. The **Trust** page shows the test results, and **Ghost Population** the bonus challenge.
 
 ## Works offline
+
+New uploads are explained by a small language model on the same computer (Qwen 3.5 4B in Ollama). It only words what our models decided, and its text is checked against the facts; without it the page shows a plain template.
 
 Once it is installed and the data and weights are in place, nothing here needs the internet: not the live analysis of new recordings and photos, not the location check, not Ghost Population, not the dashboard. We checked this by running it with every connection to the outside blocked. The internet is used only beforehand, to download data and weights and to write the Adaption texts, which are then stored with the results.
 

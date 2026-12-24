@@ -7,6 +7,7 @@ A rule is kept when it costs at most `keep_if.known_named_drop` of the correct n
 
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 from pathlib import Path
@@ -26,9 +27,17 @@ def _all_file_ids(root: Path) -> set[str]:
     return ids
 
 
+def saved_answers(root: Path, split: str) -> Path:
+    """Named after the two heads that gave the answers, so a retrained head never meets the old head's answers."""
+    h = hashlib.sha256()
+    for work in ("photo", "audio"):
+        h.update((root / "data" / work / "head.npz").read_bytes())
+    return root / "data/place" / f"answers_{split}_{h.hexdigest()[:10]}.parquet"
+
+
 def model_answers(root: Path, split: str) -> pd.DataFrame:
-    """The photo and sound models' answers for the files with coordinates of one split (cached per split)."""
-    out = root / "data/place" / f"answers_{split}.parquet"
+    """The photo and sound models' answers for the files with coordinates of one split (saved per split and heads)."""
+    out = saved_answers(root, split)
     if out.exists():
         return pd.read_parquet(out)
     from ooty_audio.embed import Perch, decode, windows

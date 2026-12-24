@@ -144,7 +144,7 @@ Returns `Page<ObservationSummary>` (summary columns only — never the JSON blob
 `GET /api/pulse?site=` → `[{site_id, name, richness_known, unknown_rate, noise_rate, ndsi?, aci?, anthrophony_alerts: [{at, kind: chainsaw|engine|other, obs_id}]}]`.
 - Richness/rates: DuckDB over observations per site.
 - NDSI / ACI: soundscape indices computed by the backend in gold from soundscape audio (non-ML: NDSI = (B − A)/(B + A) with A = 1–2 kHz, B = 2–8 kHz band energy; ACI per Pieretti et al. on the spectrogram); shown as "supporting indicators".
-- Anthrophony alerts: noise observations whose optional ML `noise_class` is `chainsaw`/`engine` (`03 § 2.1`; empty until ML exports it). Newest first.
+- Anthrophony alerts: noise observations whose optional ML `noise_class` is `chainsaw`/`engine` (`03 § 2.1`; empty until `python -m ooty_audio fit-noise` and an export have run). Newest first.
 - Computed once in gold (`backend/ooty_data/gold/pulse.py` → `pulse.json`); NDSI per Kasten et al. 2012 (A = 1–2 kHz, B = 2–8 kHz, mean power spectrum, n_fft 1024, Hann, 50 % overlap); ACI per Pieretti et al. 2011 on the magnitude spectrogram with 5 s steps, **reported per minute** so soundscapes of different length compare. Site values are means over that site's soundscapes; a site with no soundscape omits `ndsi`/`aci`. `?site=` unknown → 404.
 
 ### Candidate taxa

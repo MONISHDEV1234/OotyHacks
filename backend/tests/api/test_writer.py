@@ -226,6 +226,24 @@ def test_a_name_withdrawn_by_the_place_check_keeps_its_reason(tmp_path, ollama, 
         assert ex["source"] == "template" and "13970 km" in ex["en"]
 
 
+def test_a_chainsaw_is_never_lost(tmp_path, ollama, monkeypatch):
+    from ooty_models_stub import ObservationResult, StubModels
+
+    run = StubModels.analyze
+
+    def saw(self, path, meta):
+        for ev in run(self, path, meta):
+            if isinstance(ev, ObservationResult):
+                ev.row.update(bucket="noise", noise_class="chainsaw")
+            yield ev
+
+    monkeypatch.setattr(StubModels, "analyze", saw)
+    with TestClient(create_app(make_settings(tmp_path, n_obs=20, writer=ollama.cfg.model_dump()))) as c:
+        wait_ready(c)
+        ex = _upload(c)[0]["explanation"]
+        assert ex["source"] == "local" and ex["en"].endswith("It is possibly a chainsaw.")
+
+
 def test_upload_works_when_the_writer_is_slow(tmp_path, ollama):
     ollama.delay = 3
     cfg = ollama.cfg.model_dump() | {"timeout_s": 1.2}

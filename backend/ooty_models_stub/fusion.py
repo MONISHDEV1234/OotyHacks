@@ -173,7 +173,9 @@ def join_rows(rows: list[dict], lam: float, th: Thresholds) -> dict:
         "co_occurrence_hint": f.co_occurrence_hint,
         "weights": {m: round(w, 4) for m, w in f.weights.items()},
         "novelty_rank": None,
-        "noise_class": None,
+        "noise_class": next((r["noise_class"] for r in rows if r.get("noise_class")), None)
+        if f.bucket == "noise"
+        else None,
         "regions": [g for r in rows for g in r.get("regions", [])],
         "boxes": [b for r in rows for b in r.get("boxes", [])],
     }

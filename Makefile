@@ -7,15 +7,18 @@ export PYTHONPATH := $(CURDIR)/backend
 export PYTHONUTF8 := 1
 PYTEST = $(PY) -m pytest -c backend/pyproject.toml
 
-.PHONY: api api-fixtures demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse \
+.PHONY: api api-fixtures api-real demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse \
         doctor metadata names splits audio noise images registry priors smartwilds weights adaption checks data-health ml-test ml-lint \
-        train eval offline-check
+        train eval models models-check models-pack models-publish offline-check writer
 
 api:            ## dev server, mode from backend/config/api.yaml
 	$(PY) -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000 --workers 1
 
 api-fixtures:   ## fixtures + stub models
 	OOTY_API_MODE=fixtures OOTY_MODELS=stub $(PY) -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+
+api-real:       ## real models without the site data: analyse your own photos and recordings (after make models)
+	OOTY_API_MODE=fixtures OOTY_MODELS=real $(PY) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1
 
 demo:           ## demo laptop: gold data, real models, one worker
 	OOTY_DEMO=true OOTY_API_MODE=gold OOTY_MODELS=real $(PY) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1
@@ -57,13 +60,35 @@ offline-check:  ## use the whole app with every outside connection blocked (gold
 demo-check:     ## the demo checklist with real models, without serving
 	$(PY) -m api.demo --models real
 
+# --- trained models: downloaded, never committed; backend/config/models.lock.json says which version ---
+
+models:         ## after cloning or pulling: download the models that belong to this code (about 2.4 GB the first time)
+	$(PY) backend/get_models.py
+
+writer:         ## the offline text writer: download its model into Ollama (3.3 GB, once), then try it
+	ollama pull $$($(PY) -c "from api.settings import load_settings as s; print(s().writer.model)")
+	$(PY) -m api.writer try --n 12
+
+models-check:   ## which model files are missing, old or changed here
+	$(PY) backend/get_models.py check
+
+models-pack:    ## after training: bundle our trained files and update the lock file (make train does this too)
+	$(PY) backend/get_models.py pack
+
+models-publish: ## upload the bundle as a GitHub release; then commit the lock file
+	$(PY) backend/get_models.py publish
+
 # --- served models (RULES § 7.3); the GPU laptop, with the downloads in data/ ---
 # train makes every choice on val; eval makes none, so running it again gives the same numbers.
 
-train:          ## fit the photo and sound heads (choices on val only), then the Ghost Population run
+train:          ## fit the photo and sound heads and what depends on them (choices on val only), then the Ghost run
 	$(PY) -m ooty_photo fit
 	$(PY) -m ooty_audio fit
+	$(PY) -m ooty_audio fit-noise
+	$(PY) -m ooty_place fit
+	$(PY) -m ooty_taxon fit
 	$(PY) -m ooty_ghost run
+	$(PY) backend/get_models.py pack
 
 eval:           ## score each served model on its held-out set, then export → data/gold/ml/metrics.json
 	@test -f data/photo/head.npz -a -f data/audio/head.npz || { echo "no trained heads in data/: run make train first"; exit 1; }
@@ -115,7 +140,7 @@ priors:
 smartwilds:
 	$(ONLINE) $(PY) -m ooty_data smartwilds
 
-weights:          ## download model weights into models/ (needs the network, once)
+weights:          ## research networks only (AnimalCLAP, BioLingual); the dashboard needs `make models`
 	$(ONLINE) $(PY) -m ooty_data weights
 
 adaption:

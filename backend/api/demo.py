@@ -24,6 +24,7 @@ from pathlib import Path
 import yaml
 
 from api import schemas as S
+from get_models import outdated
 
 log = logging.getLogger("ooty.demo")
 OK, WARN, FAIL = "ok", "warn", "fail"
@@ -142,14 +143,18 @@ def measured_check(gold_ml: Path, root: Path) -> tuple[str, str]:
 
 
 def heads_check(root: Path) -> tuple[str, str]:
-    """The trained photo and sound heads that real models load (`make train` writes them)."""
+    """The trained photo and sound heads that real models load (`make models` gets them, `make train` makes them)."""
     missing = []
     for name in ("photo", "audio"):
         cfg = root / "backend" / "config" / f"{name}.yaml"
         work = (yaml.safe_load(cfg.read_text()) or {}).get("work", f"data/{name}") if cfg.exists() else f"data/{name}"
         if not (root / work / "head.npz").is_file():
             missing.append(f"{work}/head.npz")
-    return (WARN, "missing " + ", ".join(missing) + ": make train (GPU laptop)") if missing else (OK, "photo, audio")
+    if missing:
+        return WARN, "missing " + ", ".join(missing) + ": make models"
+    if old := outdated(root):
+        return WARN, f"{len(old)} trained file(s) differ from the lock file ({old[0]}): make models-check"
+    return OK, "photo, audio"
 
 
 def ghost_check(folder: Path) -> tuple[str, str]:

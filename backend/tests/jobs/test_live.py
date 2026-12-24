@@ -246,3 +246,43 @@ def test_chosen_site_is_the_location_for_the_place_check(client, monkeypatch):
     job = client.post("/api/analyze", files=files, data={"site_id": "", "lat": "", "lon": ""}).json()["job"]
     wait_job(client, job)
     assert seen == {"lat": None, "lon": None}  # nothing given: no check
+
+
+def test_a_species_missing_from_the_store_keeps_its_name(client, monkeypatch):
+    """Real models on the sample data (make api-real): the sample data does not list the models' own species."""
+    from ooty_models_stub import ObservationResult, StubModels
+
+    run = StubModels.analyze
+
+    def tahr(self, path, meta):
+        for ev in run(self, path, meta):
+            if isinstance(ev, ObservationResult):
+                top = [{"species_key": "nilgiri_tahr", "p": 0.99}]
+                ev.row.update(bucket="known", reason="confident", fused_top=top, prediction_set=["nilgiri_tahr"])
+            yield ev
+
+    monkeypatch.setattr(StubModels, "analyze", tahr)
+    files = {"file": ("trap.jpg", jpg_bytes(), "image/jpeg")}
+    job = client.post("/api/analyze", files=files, data={"lat": "11.4", "lon": "76.7"}).json()["job"]
+    obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
+    assert obs["fusion"]["top"][0]["species"]["common"] == "Nilgiri tahr"
+
+
+@pytest.mark.parametrize(("kind", "said"), [("chainsaw", "It is possibly a chainsaw."), ("other", None), (None, None)])
+def test_the_kind_of_noise_is_said_with_care(client, monkeypatch, kind, said):
+    from ooty_models_stub import ObservationResult, StubModels
+
+    run = StubModels.analyze
+
+    def noisy(self, path, meta):
+        for ev in run(self, path, meta):
+            if isinstance(ev, ObservationResult):
+                ev.row["noise_class"] = kind
+            yield ev
+
+    monkeypatch.setattr(StubModels, "analyze", noisy)
+    job = client.post("/api/analyze", files={"file": ("rain_only.wav", wav_bytes(), "audio/wav")}).json()["job"]
+    obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
+    assert obs["fusion"]["bucket"] == "noise"
+    text = obs["explanation"]["en"]
+    assert said in text if said else "possibly" not in text

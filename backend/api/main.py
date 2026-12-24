@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from api.http import ApiError, RequestContextMiddleware, install_errors, media_response, safe_file
-from api.job_handlers import Ctx, make_handlers
+from api.job_handlers import Ctx, known_names, make_handlers
 from api.jobs import JobRunner
 from api.logging_setup import setup_logging
 from api.routes import dossier, live, read, write
@@ -114,7 +114,7 @@ def create_app(settings: Settings | None = None, store=None, models_factory=None
         app.state.store = store if store is not None else make_store(s)
         app.state.app_state = AppState(s.path(s.paths.state_db))
         writer = MediaWriter(media_dir(s))
-        app.state.writer = Writer(s.writer, names_of(app.state.store.species_raw()))
+        app.state.writer = Writer(s.writer, names_of(known_names(app.state.store.species_raw())))
         if s.models == "real" or s.demo:
             threading.Thread(target=app.state.writer.warm, daemon=True, name="writer-warm").start()
 
