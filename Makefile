@@ -2,6 +2,9 @@
 # Python packages live in backend/; data/ stays at the repo root.
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 export PYTHONPATH := $(CURDIR)/backend
+# Read/write text as UTF-8 everywhere. Without this, Windows uses the legacy code page (cp1252)
+# and any non-ASCII in a report, log or JSON file raises UnicodeEncodeError.
+export PYTHONUTF8 := 1
 PYTEST = $(PY) -m pytest -c backend/pyproject.toml
 
 .PHONY: api api-fixtures demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse \

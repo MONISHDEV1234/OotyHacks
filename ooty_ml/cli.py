@@ -8,25 +8,9 @@ import json
 from pathlib import Path
 from typing import Sequence
 
-from ooty_ml.config import load_ml_config
-from ooty_ml.evaluate import evaluate_split
-from ooty_ml.evaluate_predict import evaluate_via_predict
-from ooty_ml.groups import train_group_heads
-from ooty_ml.intake import run_intake
-from ooty_ml.lookalikes import build_lookalike_bank
-from ooty_ml.predict import predict_path
-from ooty_ml.stage_b import run_stage_b
-from ooty_ml.t0_t1 import run_t0, run_t1
-from ooty_ml.t2_ab import run_t2_ab
-from ooty_ml.t2_embed import run_post_t2_cosine_dedup, run_t2_audio, run_t2_images
-from ooty_ml.t3_clean import run_t3
-from ooty_ml.t4_t5_heads import train_audio_heads, train_image_heads
-from ooty_ml.t6_t7_noise_calib import run_t6_noise_gate, run_t7_calibration
-from ooty_ml.t8_t10_openset import run_t8_self_training, run_t9_openset, run_t10_conformal
-from ooty_ml.t11_fusion import run_t11_fusion
-from ooty_ml.t12_taxonomy import run_t12_taxonomy
-from ooty_ml.t13_t14_discovery import run_t13_discovery, run_t14_discovery_loop_demo
-from ooty_ml.t17_export import run_t17_export
+# The T0-T17 pipeline modules pull the heavy ML stack (torch, cleanlab, open_clip, ...). They are
+# imported inside main() instead, so `ghost` and `ghost-adapt` -- which are pure tabular work -- stay
+# runnable on a machine that has only pandas/scipy/sklearn installed.
 
 
 def _build_context(cfg):
@@ -139,6 +123,27 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         print(json.dumps(run_adapter(args.preds, args.sessions, args.species_map, args.out, args.threshold), indent=2))
         return 0
+    # Everything past this point needs the ML stack (see the note by the imports at the top).
+    from ooty_ml.config import load_ml_config
+    from ooty_ml.evaluate import evaluate_split
+    from ooty_ml.evaluate_predict import evaluate_via_predict
+    from ooty_ml.groups import train_group_heads
+    from ooty_ml.intake import run_intake
+    from ooty_ml.lookalikes import build_lookalike_bank
+    from ooty_ml.predict import predict_path
+    from ooty_ml.stage_b import run_stage_b
+    from ooty_ml.t0_t1 import run_t0, run_t1
+    from ooty_ml.t2_ab import run_t2_ab
+    from ooty_ml.t2_embed import run_post_t2_cosine_dedup, run_t2_audio, run_t2_images
+    from ooty_ml.t3_clean import run_t3
+    from ooty_ml.t4_t5_heads import train_audio_heads, train_image_heads
+    from ooty_ml.t6_t7_noise_calib import run_t6_noise_gate, run_t7_calibration
+    from ooty_ml.t8_t10_openset import run_t8_self_training, run_t9_openset, run_t10_conformal
+    from ooty_ml.t11_fusion import run_t11_fusion
+    from ooty_ml.t12_taxonomy import run_t12_taxonomy
+    from ooty_ml.t13_t14_discovery import run_t13_discovery, run_t14_discovery_loop_demo
+    from ooty_ml.t17_export import run_t17_export
+
     cfg = load_ml_config()
     if args.cmd == "bench":
         from ooty_ml.bench import run_bench

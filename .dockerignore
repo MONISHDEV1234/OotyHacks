@@ -1,0 +1,51 @@
+# Keep the build context small and never bake in secrets, datasets or weights.
+
+# secrets
+.env
+.env.*
+!.env.example
+kaggle.json
+*.pem
+*.key
+
+# datasets, weights and organiser data: mount these at run time instead
+data/
+models/
+hackathon_data/
+*.pt
+*.pth
+*.onnx
+*.npy
+*.safetensors
+
+# build output and caches (the image rebuilds these itself)
+frontend/web/node_modules/
+frontend/web/dist/
+frontend/web/public/snapshot/
+frontend/web/shots/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+coverage/
+playwright-report/
+test-results/
+
+# vcs, editors, local agent settings
+.git/
+.github/
+.gitignore
+.idea/
+.vscode/
+.claude/
+*.local.*
+
+# local-only files and reports
+progress.md
+reports/
+*.log
+.DS_Store
+Thumbs.db

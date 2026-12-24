@@ -3,7 +3,7 @@
 1. checks: gold data (not fixtures), models ready, hero observations exist with their media on disk,
    Chromium for PDFs, snapshot built from this gold version, upload samples present, retrain off
 2. pre-runs the rehearsed Discovery probe once (warms the ML caches)
-3. pre-computes one-at-a-time robustness sweeps for each hero (cached in SQLite, so the live click is ≤ 50 ms)
+3. pre-computes one-at-a-time robustness sweeps for each hero (cached in SQLite, so the live click is <= 50 ms)
 4. prints a ready checklist and writes it to data/cache/demo_ready.json (+ the log)
 
 `python -m api.demo` runs the same checks in-process and exits 1 if any check fails (make health / make demo-check).
@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import logging
 import shutil
+import sys
 import threading
 import time
 from pathlib import Path
@@ -25,6 +26,20 @@ from api import schemas as S
 log = logging.getLogger("ooty.demo")
 OK, WARN, FAIL = "ok", "warn", "fail"
 MARK = {OK: "✔", WARN: "!", FAIL: "✘"}
+
+
+def _print_safe(text: str) -> None:
+    """Print the checklist even on a console that cannot encode it.
+
+    Windows consoles default to a legacy code page (cp1252), which has no box-drawing or tick
+    marks. Without this, demo prep dies inside its thread and `done` is never set.
+    """
+    enc = getattr(sys.stdout, "encoding", None) or "utf-8"
+    try:
+        text.encode(enc)
+    except UnicodeEncodeError:
+        text = text.encode(enc, errors="replace").decode(enc, errors="replace")
+    print(text, flush=True)
 
 
 def load_demo(path: Path) -> dict:
@@ -166,7 +181,7 @@ class DemoPrep:
         elif not models_ok:
             self.add("rehearsed probe", FAIL, "models not ready")
         elif len(pos) < 3 or any(not st.exists(p) for p in pos):
-            self.add("rehearsed probe", FAIL, "needs ≥ 3 positive ids that exist in gold")
+            self.add("rehearsed probe", FAIL, "needs >= 3 positive ids that exist in gold")
         else:
             import uuid
 
@@ -255,8 +270,8 @@ class DemoPrep:
             "checks": self.checks,
             "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         }
-        out.write_text(json.dumps(body, indent=1, ensure_ascii=False))
-        print(self.report(), flush=True)
+        out.write_text(json.dumps(body, indent=1, ensure_ascii=False), encoding="utf-8")
+        _print_safe(self.report())
 
     def report(self) -> str:
         lines = ["", "── demo checklist " + "─" * 42]

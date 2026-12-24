@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import json
 import random
-import resource
 import shutil
 import tempfile
 import time
@@ -16,6 +15,25 @@ import pandas as pd
 
 from ooty_ml.config import MLConfig
 from ooty_ml.predict import predict_path
+
+
+def _peak_rss_gb() -> float | None:
+    """Peak resident memory in GB, or None if the platform cannot report it.
+
+    `resource` is POSIX-only, so Windows goes through psutil instead.
+    """
+    try:
+        import resource
+
+        return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2)
+    except ImportError:
+        pass
+    try:
+        import psutil
+
+        return round(psutil.Process().memory_info().peak_wset / 1e9, 2)
+    except Exception:
+        return None
 
 
 def _sample(cfg: MLConfig, n_images: int, n_audio: int) -> list[Path]:
@@ -61,7 +79,7 @@ def run_bench(cfg: MLConfig, *, n_images: int = 60, n_audio: int = 20, devices=(
                 "files_per_second": round(len(df) / dt, 2),
                 "n_image_preds": int(len(img)), "n_audio_preds": int(len(aud)),
                 "peak_vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 3) if dev == "cuda" else 0.0,
-                "peak_rss_gb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2),
+                "peak_rss_gb": _peak_rss_gb(),
             }
     if len(preds) == 2:
         a, b = (preds[d] for d in devices)
