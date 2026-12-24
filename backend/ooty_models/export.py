@@ -25,6 +25,7 @@ from ooty_models_stub.rehearse import FILES
 from ooty_models_stub.world import IST, obs_id_for
 from ooty_photo import run as photo
 from ooty_photo.head import Head as PhotoHead
+from ooty_taxon.place import Placer
 
 EMB = {"audio": "audio_perch", "image": "image_bioclip"}
 FAR_PHOTOS = {"dhole", "striped_rabbit", "chevrotain"}  # their family is not among the photo model's species
@@ -73,7 +74,7 @@ def photos(root: Path) -> tuple[Side, pd.DataFrame]:
         "image",
         t.id.to_numpy(str),
         t.species.fillna("").to_numpy(str),
-        answers(d, shares, h.classes, "any_animal"),
+        answers(d, shares, h.classes, "any_animal", Placer(root, "image"), tx),
         photo_cuts(h),
         tx,
         h.classes,

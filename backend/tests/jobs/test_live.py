@@ -167,3 +167,33 @@ def test_robustness_drop_modality(client):
 def test_media_safety(client):
     for bad in ["../state.sqlite", "..%2fstate.sqlite", "%2e%2e/state.sqlite", ".hidden", "spec/../../state.sqlite"]:
         assert client.get(f"/media/{bad}").status_code == 404, bad
+
+
+def test_place_check_withdraws_name(client, monkeypatch):
+    """A name given far from every wild record (ooty_place): ambiguous, range_anomaly flag, said in plain words."""
+    from ooty_models_stub import ObservationResult, StubModels
+
+    seen, run = {}, StubModels.analyze
+
+    def far(self, path, meta):
+        seen.update(lat=meta.get("lat"), lon=meta.get("lon"))
+        for ev in run(self, path, meta):
+            if isinstance(ev, ObservationResult) and ev.row["bucket"] == "known":
+                top = ev.row["fused_top"]
+                ev.row.update(
+                    bucket="ambiguous",
+                    reason="conflict",
+                    place_flag="range_anomaly",
+                    place_km=13970,
+                    prediction_set=[t["species_key"] for t in top[:2]],
+                )
+            yield ev
+
+    monkeypatch.setattr(StubModels, "analyze", far)
+    files = {"file": ("frog_call.wav", wav_bytes(), "audio/wav")}
+    job = client.post("/api/analyze", files=files, data={"lat": "-15.8", "lon": "-47.9"}).json()["job"]
+    obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
+    S.Observation.model_validate(obs)
+    assert seen == {"lat": -15.8, "lon": -47.9}  # the uploader's location reaches the model
+    assert obs["fusion"]["bucket"] == "ambiguous" and "range_anomaly" in obs["ecology"]["flags"]
+    assert "does not fit the place" in obs["explanation"]["en"] and "13970 km" in obs["explanation"]["en"]

@@ -68,7 +68,7 @@ interface Ecology {
   flags: ('range_anomaly' | 'season_anomaly' | 'never_recorded_here')[];   // flags only, never change the bucket
 }
 
-interface TaxonomyPlacement { family: string; family_p: number; genus?: string; genus_p?: number; source: 'animalclap' | 'biolingual' | 'bioclip2'; traits?: Record<string, { value: string; p: number }> }
+interface TaxonomyPlacement { family: string; family_p: number; genus?: string; genus_p?: number; source: 'animalclap' | 'biolingual' | 'bioclip2' | 'perch2'; traits?: Record<string, { value: string; p: number }> }
 
 interface PriorityBreakdown {          // Blueprint v4 formula; components 0–1, score 0–100
   score: number; novelty: number; recurrence: number; ecological_anomaly: number;

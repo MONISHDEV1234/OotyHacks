@@ -163,7 +163,7 @@ class TaxonomyPlacement(Model):
     family_p: Prob
     genus: str | None = None
     genus_p: Prob | None = None
-    source: Literal["animalclap", "biolingual", "bioclip2"]
+    source: Literal["animalclap", "biolingual", "bioclip2", "perch2"]
     traits: dict[str, Trait] | None = None
 
 

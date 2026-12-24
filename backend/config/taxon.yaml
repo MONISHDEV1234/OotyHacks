@@ -1,0 +1,7 @@
+# Family placement for unfamiliar and ambiguous answers (python -m ooty_taxon). Paths from the repo root.
+work: data/taxon
+user_agent: ooty-hacks-research/0.1
+match: https://api.gbif.org/v1/species/match
+try_family_at: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+right_share: 0.8     # a family is given only at a cut where at least this share of given families is right (on val)
+sound_classes: [amphibia, mammalia, insecta]   # Perch 2 families are taken from these classes only (birds are non-target)

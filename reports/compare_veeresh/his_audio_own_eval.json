@@ -1,0 +1,266 @@
+{
+  "test": {
+    "known": {
+      "recordings": 484,
+      "recordists": 275,
+      "best_guess_right": 0.8946280991735537,
+      "best_guess_right_95ci": [
+        0.8666634429400387,
+        0.9235426039382362
+      ],
+      "best_guess_right_class_average": 0.8688527660772787,
+      "right_in_best_three": 0.9731404958677686,
+      "named_and_right": 0.5495867768595041,
+      "right_when_named": 0.9888475836431226,
+      "right_when_named_95ci": [
+        0.9742643114112598,
+        1.0
+      ],
+      "in_candidates_when_ambiguous": 0.9752066115702479,
+      "buckets": {
+        "known": 0.5557851239669421,
+        "ambiguous": 0.25,
+        "unfamiliar": 0.18181818181818182,
+        "noise": 0.012396694214876033
+      },
+      "by_species": {
+        "sambar": [
+          3,
+          0.6666666666666666
+        ],
+        "muntiacus": [
+          30,
+          0.9666666666666667
+        ],
+        "wild_boar": [
+          14,
+          0.7142857142857143
+        ],
+        "palm_squirrel": [
+          24,
+          0.9166666666666666
+        ],
+        "golden_jackal": [
+          28,
+          0.9285714285714286
+        ],
+        "asian_tree_squirrel": [
+          28,
+          0.8928571428571429
+        ],
+        "asian_common_toad": [
+          29,
+          0.6551724137931034
+        ],
+        "cricket_frog": [
+          21,
+          0.8571428571428571
+        ],
+        "asian_bullfrog": [
+          12,
+          0.5833333333333334
+        ],
+        "whipping_frog": [
+          23,
+          0.6521739130434783
+        ],
+        "green_tree_frog": [
+          21,
+          1.0
+        ],
+        "guenthers_frog": [
+          29,
+          1.0
+        ],
+        "two_spotted_cricket": [
+          27,
+          0.9259259259259259
+        ],
+        "field_cricket": [
+          27,
+          0.9259259259259259
+        ],
+        "tree_cricket": [
+          30,
+          0.9666666666666667
+        ],
+        "mole_cricket": [
+          30,
+          1.0
+        ],
+        "mecopoda_katydid": [
+          24,
+          0.9583333333333334
+        ],
+        "black_cicada": [
+          30,
+          0.9333333333333333
+        ],
+        "minmin_cicada": [
+          30,
+          1.0
+        ],
+        "platypleura_cicada": [
+          24,
+          0.8333333333333334
+        ]
+      }
+    },
+    "unknown": {
+      "recordings": 240,
+      "auroc": 0.8503443526170799,
+      "wrongly_named": 0.07083333333333333,
+      "buckets": {
+        "known": 0.07083333333333333,
+        "ambiguous": 0.13333333333333333,
+        "unfamiliar": 0.7958333333333333,
+        "noise": 0.0
+      },
+      "wrongly_named_by_species": {
+        "bush_frog": [
+          48,
+          0.041666666666666664
+        ],
+        "chital": [
+          7,
+          0.0
+        ],
+        "house_gecko": [
+          32,
+          0.0
+        ],
+        "indian_giant_squirrel": [
+          15,
+          0.0
+        ],
+        "night_frog": [
+          7,
+          0.0
+        ],
+        "nilgiri_langur": [
+          1,
+          0.0
+        ],
+        "roe_deer": [
+          50,
+          0.3
+        ],
+        "tokay_gecko": [
+          49,
+          0.0
+        ],
+        "uperodon_frog": [
+          12,
+          0.0
+        ],
+        "wayanad_bush_frog": [
+          19,
+          0.0
+        ]
+      }
+    },
+    "noise": {
+      "recordings": 304,
+      "rejected": 0.9177631578947368,
+      "given_a_name": 0.0,
+      "buckets": {
+        "known": 0.0,
+        "ambiguous": 0.0,
+        "unfamiliar": 0.08223684210526316,
+        "noise": 0.9177631578947368
+      },
+      "auroc": 0.9983325457981972
+    },
+    "animals_from_the_noise_collection": {
+      "recordings": 96,
+      "called_noise": 0.15625,
+      "auroc": 0.9375342653508771
+    },
+    "right_when_named_all_recordings": 0.9236111111111112,
+    "calibration_error": 0.031134825253197967,
+    "unknown_near": {
+      "recordings": 139,
+      "auroc": 0.8190588025447411,
+      "wrongly_named": 0.1223021582733813,
+      "buckets": {
+        "known": 0.1223021582733813,
+        "ambiguous": 0.1510791366906475,
+        "unfamiliar": 0.7266187050359713,
+        "noise": 0.0
+      }
+    },
+    "unknown_far": {
+      "recordings": 101,
+      "auroc": 0.8934007037067343,
+      "wrongly_named": 0.0,
+      "buckets": {
+        "known": 0.0,
+        "ambiguous": 0.10891089108910891,
+        "unfamiliar": 0.8910891089108911,
+        "noise": 0.0
+      }
+    },
+    "newer_than_the_frozen_network": {
+      "known": 186,
+      "best_guess_right": 0.9301075268817204,
+      "right_when_named": 0.991304347826087,
+      "unknown": 98,
+      "unknown_auroc": 0.7773754663155584,
+      "unknown_wrongly_named": 0.15306122448979592
+    }
+  },
+  "untrained": {
+    "average": {
+      "best_guess_right": 0.7995867768595041,
+      "unknown_auroc": 0.8505767906336088
+    },
+    "clearest_window": {
+      "best_guess_right": 0.8099173553719008,
+      "unknown_auroc": 0.8358729338842975
+    }
+  },
+  "with_noise_added_db": {
+    "10": {
+      "best_guess_right": 0.8801652892561983,
+      "named_and_right": 0.36983471074380164,
+      "right_when_named": 0.9944444444444445,
+      "buckets": {
+        "known": 0.371900826446281,
+        "ambiguous": 0.378099173553719,
+        "unfamiliar": 0.24173553719008264,
+        "noise": 0.008264462809917356
+      }
+    },
+    "5": {
+      "best_guess_right": 0.8739669421487604,
+      "named_and_right": 0.30785123966942146,
+      "right_when_named": 0.9933333333333333,
+      "buckets": {
+        "known": 0.30991735537190085,
+        "ambiguous": 0.4214876033057851,
+        "unfamiliar": 0.2603305785123967,
+        "noise": 0.008264462809917356
+      }
+    },
+    "0": {
+      "best_guess_right": 0.8574380165289256,
+      "named_and_right": 0.24173553719008264,
+      "right_when_named": 0.9915254237288136,
+      "buckets": {
+        "known": 0.24380165289256198,
+        "ambiguous": 0.44834710743801653,
+        "unfamiliar": 0.29132231404958675,
+        "noise": 0.01652892561983471
+      }
+    }
+  },
+  "recordists_shared_with_training": 0,
+  "record": {
+    "at": "2026-12-23T14:01:31+00:00",
+    "git_commit": "c1ca762a8a2952a28d3a1c3e62b5ef0681d80a77",
+    "config_sha256": "baea5d9669e2743f6985d7235c17954270d2f63a3c74350ca42cc8f95a135f80",
+    "manifest_sha256": "5bd0f69e6c7becf15c34ee2db18c554bd158b024ddcd28e4a20bc89046132986",
+    "encoder_sha256": "bf0c8467a924cb074663970ca4a0ab1e143602121930209657d0dff5d5cefa1f",
+    "seed": 2026
+  }
+}

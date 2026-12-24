@@ -61,6 +61,7 @@ def make_handlers(c: Ctx) -> dict:
         for file in p["files"]:
             t = time.perf_counter()
             meta, signal = measure(file, p["obs_id"])
+            meta["lat"], meta["lon"] = p.get("lat"), p.get("lon")  # only a location the uploader gave: place check
             qual_ms = int((time.perf_counter() - t) * 1000)
             ctx.check()
             if both and not steps:
