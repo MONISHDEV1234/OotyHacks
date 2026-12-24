@@ -64,6 +64,14 @@ def _night(ts: str) -> str:
     return (datetime.fromisoformat(ts) - timedelta(hours=12)).date().isoformat()
 
 
+NOISE_SAID = {
+    "rain": "rain",
+    "wind": "wind",
+    "chainsaw": "a chainsaw",
+    "engine": "an engine (a vehicle, train or aircraft)",
+}
+
+
 def assemble(b: Bundle) -> dict:
     sp = {s["key"]: s for s in b.species}
     site = {s["id"]: s for s in b.sites}
@@ -251,6 +259,8 @@ def assemble(b: Bundle) -> dict:
         if r.get("place_km") is not None and r["fused_top"]:
             n = sp.get(r["fused_top"][0]["species_key"], {}).get("common") or r["fused_top"][0]["species_key"]
             obs["explanation"]["en"] += f" Name withdrawn: the nearest wild record of {n} is {r['place_km']} km away."
+        if r["bucket"] == "noise" and (kind := NOISE_SAID.get(r.get("noise_class"))):
+            obs["explanation"]["en"] += f" It is possibly {kind}."  # "possibly": this is right most times, not always
         obs["references"] = []
         for x in refs[r["obs_id"]][:3]:
             ex = row_by_id.get(x.get("ref_obs_id"))

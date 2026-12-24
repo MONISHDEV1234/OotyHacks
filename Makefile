@@ -74,9 +74,12 @@ models-publish: ## upload the bundle as a GitHub release; then commit the lock f
 # --- served models (RULES § 7.3); the GPU laptop, with the downloads in data/ ---
 # train makes every choice on val; eval makes none, so running it again gives the same numbers.
 
-train:          ## fit the photo and sound heads (choices on val only), then the Ghost Population run
+train:          ## fit the photo and sound heads and what depends on them (choices on val only), then the Ghost run
 	$(PY) -m ooty_photo fit
 	$(PY) -m ooty_audio fit
+	$(PY) -m ooty_audio fit-noise
+	$(PY) -m ooty_place fit
+	$(PY) -m ooty_taxon fit
 	$(PY) -m ooty_ghost run
 	$(PY) backend/get_models.py pack
 

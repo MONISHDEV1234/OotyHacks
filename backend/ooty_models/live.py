@@ -35,6 +35,7 @@ class Models:
 
         from ooty_audio.embed import Perch
         from ooty_audio.head import Head as SoundHead
+        from ooty_audio.noise import FILE, NoiseKind
         from ooty_models.archive import read
         from ooty_models.export import photo_cuts, sound_cuts
         from ooty_photo.embed import Reader
@@ -47,6 +48,7 @@ class Models:
         self.reader, self.perch = Reader(self.p_cfg, self.root), Perch(self.a_cfg, self.root)
         self.photo = PhotoHead.load(self.root / self.p_cfg["work"] / "head.npz")
         self.sound = SoundHead.load(self.root / self.a_cfg["work"] / "head.npz")
+        self.noise_kind = NoiseKind.load(self.root / self.a_cfg["work"] / FILE)
         self.cuts = {"image": photo_cuts(self.photo), "audio": sound_cuts(self.sound)}
         from ooty_taxon.place import Placer
 
@@ -158,7 +160,9 @@ class Models:
         a = answers(d, s, self.sound.classes, "alive", self.sound_placer, [f["z"]])[0]
         r = row(a, self.cuts["audio"], "audio", quality, self.th, self.lam)
         r["boxes"], r["regions"] = [], []
-        if r["bucket"] != "noise":
+        if r["bucket"] == "noise":
+            r["noise_class"] = self.noise_kind(mean_window(b))[0] if self.noise_kind else None
+        else:
             y = np.zeros(int(length * 32000) + 160000, np.float32)
             for i, s in enumerate(start):
                 y[int(s * 32000) : int(s * 32000) + w.shape[1]] = w[i]
