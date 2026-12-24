@@ -56,12 +56,14 @@ def make_handlers(c: Ctx) -> dict:
         tr = StageTracker(ctx)
         tr.to("received", "done", ms=0)
         rows, signals, metas = [], [], []
+        # place check: the site chosen for the upload, or the coordinates typed in; without either there is no check
+        here = next((s for s in c.get_store().sites() if s["id"] == p.get("site_id")), p)
         both = len(p["files"]) > 1
         steps: dict[str, dict] = {}  # two files: each step is reported once, with the time and result of both
         for file in p["files"]:
             t = time.perf_counter()
             meta, signal = measure(file, p["obs_id"])
-            meta["lat"], meta["lon"] = p.get("lat"), p.get("lon")  # only a location the uploader gave: place check
+            meta["lat"], meta["lon"] = here.get("lat"), here.get("lon")
             qual_ms = int((time.perf_counter() - t) * 1000)
             ctx.check()
             if both and not steps:

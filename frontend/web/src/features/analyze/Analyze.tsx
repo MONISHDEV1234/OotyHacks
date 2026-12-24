@@ -93,6 +93,9 @@ export default function Analyze() {
             <form ref={form} className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); void run(files); }}>
               <select name="site_id" className="field" aria-label={t('feed.site')}><option value="">{t('analyze.noSite')}</option>{sites.data?.sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
               <input name="recorded_at" type="datetime-local" className="field" aria-label={t('analyze.time')} />
+              <input name="lat" type="number" step="any" min={-90} max={90} className="field" placeholder={t('analyze.lat')} aria-label={t('analyze.lat')} />
+              <input name="lon" type="number" step="any" min={-180} max={180} className="field" placeholder={t('analyze.lon')} aria-label={t('analyze.lon')} />
+              <p className="text-xs text-ink-2 sm:col-span-2">{t('analyze.placeHelp')}</p>
               <button className="btn btn-primary justify-center sm:col-span-2" disabled={OFFLINE || !files.length || state === 'running'}>{state === 'running' ? t('analyze.running') : t('analyze.run')}</button>
             </form>
             {import.meta.env.VITE_MOCKS === '1' && (

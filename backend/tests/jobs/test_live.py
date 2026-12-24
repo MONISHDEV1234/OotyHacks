@@ -226,3 +226,23 @@ def test_place_check_covers_a_pair(client, monkeypatch):
     S.Observation.model_validate(obs)
     assert len(asked) == 1 and asked[0][1:] == (-15.8, -47.9, ("audio", "image"))
     assert obs["fusion"]["bucket"] == "ambiguous" and "range_anomaly" in obs["ecology"]["flags"]
+
+
+def test_chosen_site_is_the_location_for_the_place_check(client, monkeypatch):
+    from ooty_models_stub import StubModels
+
+    seen, run = {}, StubModels.analyze
+
+    def spy(self, path, meta):
+        seen.update(lat=meta["lat"], lon=meta["lon"])
+        yield from run(self, path, meta)
+
+    monkeypatch.setattr(StubModels, "analyze", spy)
+    site = client.get("/api/overview").json()["sites"][0]
+    files = {"file": ("frog_call.wav", wav_bytes(), "audio/wav")}
+    job = client.post("/api/analyze", files=files, data={"site_id": site["id"], "lat": "", "lon": ""}).json()["job"]
+    wait_job(client, job)
+    assert seen == {"lat": site["lat"], "lon": site["lon"]}
+    job = client.post("/api/analyze", files=files, data={"site_id": "", "lat": "", "lon": ""}).json()["job"]
+    wait_job(client, job)
+    assert seen == {"lat": None, "lon": None}  # nothing given: no check
