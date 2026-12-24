@@ -5,6 +5,18 @@ Ooty Hacks 2026 · Mission 02 · full-repository review
 **Date:** 2026-12-24
 **Scope:** `backend/`, `ooty_ml/`, `frontend/web/`, `tests/`, `docs/`, config and packaging
 **Method:** every claim below was produced by running the code, not by reading it. Findings that could not be reproduced by execution are marked as such.
+**Status:** audit complete; **D1–D6 and D8 fixed in this branch**, D7 is a reasoned non-fix. Remaining work is in §10.
+
+### Summary
+
+| | Before | After |
+|---|---|---|
+| `backend/tests` | 164 passed, 6 failed — **suite could not collect on Windows at all** | **167 passed, 4 failed** (all four are the missing `ffmpeg` binary), collects in full |
+| `tests/` | 55 passed | 55 passed |
+| Frontend `pnpm verify` | clean | clean |
+| Ruff | clean | clean |
+
+Eight defects were confirmed, seven fixed. Three further findings from a first pass were **retracted** as artifacts of auditing on unpinned libraries (§6). The Ghost Population pipeline reproduces its committed results **bit-exactly** (§7), and the bonus mission's numeric constraints were verified by execution (§4).
 
 ---
 
@@ -42,22 +54,22 @@ A first pass ran on libraries *below* `requirements.lock` and produced three fin
 
 ## 3. Test and lint results
 
-All on the pinned stack.
+All on the pinned stack. "Before" is the repository as found; "after" is with the §5 fixes applied.
 
-| Suite | Result |
-|---|---|
-| `tests/` (ML + data) | **55 passed, 0 failed** |
-| `backend/tests` | **164 passed, 6 failed, 2 skipped** |
-| Frontend `pnpm typecheck` | clean |
-| Frontend `pnpm lint` (eslint) | clean |
-| Frontend `pnpm test` (vitest) | **18 / 18 passed** |
-| `ruff check backend ooty_ml tests` | All checks passed |
-| `ruff format --check backend` | 157 files already formatted |
-| `pnpm install --frozen-lockfile` | clean — lockfile valid |
+| Suite | Before | After |
+|---|---|---|
+| `tests/` (ML + data) | 55 passed, 0 failed | **55 passed, 0 failed** |
+| `backend/tests` | 164 passed, 6 failed, 2 skipped — **and only with `--ignore`: the suite could not collect** | **167 passed, 4 failed, 2 skipped**, collects in full |
+| Frontend `pnpm typecheck` | clean | clean |
+| Frontend `pnpm lint` (eslint) | clean | clean |
+| Frontend `pnpm test` (vitest) | 18 / 18 passed | **18 / 18 passed** |
+| `ruff check backend ooty_ml tests` | All checks passed | **All checks passed** |
+| `ruff format --check backend` | 157 files already formatted | **157 files already formatted** |
+| `pnpm install --frozen-lockfile` | clean — lockfile valid | clean |
 
-Of the 6 backend failures: **4 are the missing `ffmpeg` binary** (environmental, not defects). The remaining 2 are real and appear as D2 and D4 below.
+**All 4 remaining backend failures are the missing `ffmpeg` binary** — a system package, not a pip dependency, and not a defect in this code. They are in `backend/tests/audio/test_embed.py`. The Docker image installs `ffmpeg`, so they pass there.
 
-On a POSIX machine with `ffmpeg` installed, the backend suite is expected to be green — but see D1, which prevents it from running on Windows at all.
+The 2 real failures that were present before (`test_demo_prep_flags_problems`, `test_intake_end_to_end`) are fixed as D2 and D4. The collection failure that hid the entire suite on Windows is fixed as D1.
 
 ---
 
@@ -175,7 +187,7 @@ Recorded so nobody re-raises them. All three were caused by auditing on librarie
 |---|---|
 | `test_select_sites_is_optimal_and_feasible` fails | **Passes** on pinned pandas 3.1.2. Was an index-name regression in pandas 3.0.5. |
 | OpenAPI snapshot is stale / contract drifted | **Passes** on pinned pydantic 2.14.4 + fastapi 0.168.3. Snapshot is correct. |
-| `requirements.lock` is missing packages | **False.** It correctly pins all 236 packages. |
+| `requirements.lock` is missing packages | **Mostly false**, and the reasoning behind it was wrong. The install had aborted because of the Python 3.14 cap (D6), not because of missing pins; `pandera`, `hdbscan`, `imagehash` and `cleanlab` were all present. Two genuine omissions were found later by a different method — see **D8** — but the other 236 pins were correct. |
 
 ---
 
@@ -214,7 +226,7 @@ These are **not** duplicated code. They are two genuinely different models of th
 | | `ooty_ml/ghost/` | `backend/ooty_ghost/` |
 |---|---|---|
 | Size | 1,107 lines | 1,274 lines |
-| Approach | scikit-learn / LightGBM stacking (`p_stack_ctx`) | hand-written parametric occupancy HMM, MLE fit |
+| Approach | stacked `HistGradientBoostingClassifier` + logistic + HMM (`p_stack_ctx`) | hand-written parametric occupancy HMM, MLE fit |
 | Writes to | `reports/ghost/` | `data/gold/ghost` |
 | Consumed by | the committed report and all documented numbers | **the dashboard** (`backend/api/ghost.py`) |
 
@@ -222,33 +234,45 @@ These are **not** duplicated code. They are two genuinely different models of th
 
 Two independent models converging is a genuine strength *if presented deliberately*, and a red flag if discovered by a judge. Resolve before judging: either point the dashboard at `reports/ghost/`, or publish a short comparison table naming the authoritative source.
 
-### `ooty_ml/` is structurally orphaned
-7,688 lines across 42 files, imported by **nothing** in `backend/`, and with no Makefile target that runs it — only a lint target. The offline-train → export → serve split is legitimate architecture, but because it is undocumented it reads as dead code to a newcomer. One paragraph in `RULES.md` §3 fixes this.
+### `ooty_ml/` is structurally orphaned — **documented**
+7,688 lines across 42 files, imported by **nothing** in `backend/`, and with no Makefile target that runs it — only a lint target. The offline-train → export → serve split is legitimate architecture, but undocumented it read as dead code to a newcomer.
 
-### Documented layout has drifted
-`RULES.md` §3 lists five directories under `backend/`; ten exist. Undocumented: `backend/ooty_audio/`, `backend/ooty_photo/`, `backend/ooty_ghost/`, and the root-level `ooty_ml/`, `config/`, `reports/`, `tests/`.
+*Addressed:* `RULES.md` §3 now describes `ooty_ml/` as the offline training and evaluation pipeline and says explicitly that the backend does not import it. The code is unchanged — this was a documentation gap, not a defect.
+
+### Documented layout had drifted — **FIXED**
+`RULES.md` §3 listed five directories under `backend/`; ten exist. Undocumented were `backend/ooty_audio/`, `backend/ooty_photo/`, `backend/ooty_ghost/`, and the root-level `ooty_ml/`, `config/`, `reports/`, `tests/`.
+
+*Fix:* §3 now lists all of them with owners, plus the new `requirements.txt`, `Dockerfile` and `.dockerignore`, and carries a short note naming which Ghost implementation produces which artifact.
 
 ---
 
 ## 9. Gaps
 
-- **Frontend test coverage is thin.** 4 test files against 55 source files; 18 tests total, all unit-level (`mel`, `fusion`, `fixtures`, `i18n`). **There are no component or route rendering tests for any of the 12 routes.** The backend has 164 tests; the frontend is where a demo visibly breaks.
+Still open — none of these are code defects, but each costs marks if a judge finds it first.
+
+- **Frontend test coverage is thin.** 4 test files against 55 source files; 18 tests total, all unit-level (`mel`, `fusion`, `fixtures`, `i18n`). **There are no component or route rendering tests for any of the 12 routes.** The backend has 167 tests; the frontend is where a demo visibly breaks.
 - **RULES §1.7 ("simulated" labelled everywhere) is unconfirmed.** The word `simulated` appears only in `backend/api/demo.py` and nowhere in `frontend/web/src`. Needs a UI pass before judging. *(verify)*
 - **Threshold tuning is reported slightly optimistically.** τ and the occupancy decision threshold are argmax-tuned on the same out-of-fold data they are then reported against. Within the pinned environment this is perfectly reproducible, so it is a *reporting* nuance rather than a bug — but `reports/ghost/report.md` opens with *"All CAL numbers are out-of-fold over held-out sites,"* which is true for **fitting** and not for **selection and thresholding**. `f1@0.5` (0.7016) is the unbiased figure; `best_f1` (0.7059) carries mild winner's-curse bias. One clarifying sentence in the report removes the objection.
-- **`progress.md` does not exist** despite being mandated by RULES §0.1.
-- **No `ffmpeg` check** in `make doctor` / `make health`, though the audio path depends on it.
+- **No `ffmpeg` check** in `make doctor` / `make health`, though the audio path depends on it and its absence is the only thing still failing the suite.
+- **The Docker image has not been build-tested.** The Docker CLI (29.4.3) was present but the daemon was not running. The paths it relies on were verified by hand — `/api/health` exists (`backend/api/routes/read.py:42`, router prefix `/api`), and Vite's default `outDir` of `dist` matches `web_dist` in `backend/config/api.yaml` — but **run one `docker build` before anyone depends on it.**
+
+Closed since the first pass:
+
+- ~~`progress.md` does not exist~~ — created at the repo root (git-ignored and local-only, per RULES §0.1).
 
 ---
 
 ## 10. Recommended next steps
 
-### Fix first — roughly one hour, disproportionate payoff
-1. **D2** — the `≥` character. A live demo-day crash on Windows, fixed by one character.
-2. **D5** — ghost CLI imports. ~10 lines; restores the offline-capability claim.
-3. **D1** — `os.geteuid`. One line; unblocks 41 test files for Windows teammates.
-4. **D6** — the `<3.14` pin. One line; makes the project installable for a judge.
+### Done in this branch
+D1–D6 and D8 are fixed; see §5 for each diagnosis and its fix. Packaging was added at the same time:
 
-### Then, the item that actually moves the score
+- **`requirements.txt`** — the direct dependencies only, grouped by purpose, every version checked against the lock. Documents the Python 3.12/3.13 cap and its cause, and that `ffmpeg` is a *binary* rather than a pip package.
+- **`Dockerfile`** — two targets. `runtime` builds the dashboard, installs the lock in a venv, and serves the API from a slim image with `ffmpeg`, a non-root user, a healthcheck and a single worker (RULES §7.5). `ghost` installs only numpy/pandas/scipy/scikit-learn, which makes the D5 offline claim structurally true rather than merely asserted.
+- **`.dockerignore`** — keeps secrets, `data/`, `models/` and `hackathon_data/` out of the build context.
+- **`Makefile`** — `export PYTHONUTF8 := 1`. There are ~100 `read_text`/`write_text` calls with no explicit `encoding=`; rather than edit all of them, UTF-8 mode makes every platform behave the way Linux already did. This is the general form of D2.
+
+### Next — the item that actually moves the score
 Reconcile the two Ghost implementations (§8). Either repoint the dashboard or publish the comparison and name the authoritative source.
 
 ### Presentation
@@ -268,10 +292,11 @@ Further model-accuracy work. Four of the seven official evaluation criteria are 
 #    Requires Python 3.12 or 3.13 — the lock does not resolve on 3.14 (D6).
 python -m pip install -r requirements.lock
 
-# 2. Python suites
-export PYTHONPATH="$PWD/backend"
-python -m pytest tests -q                                    # expect 55 passed
-python -m pytest -c backend/pyproject.toml backend/tests -q   # needs ffmpeg on PATH
+# 2. Python suites. PYTHONUTF8=1 matters on Windows; the Makefile now exports it.
+export PYTHONPATH="$PWD/backend" PYTHONUTF8=1
+python -m pytest tests -q                                     # expect 55 passed
+python -m pytest -c backend/pyproject.toml backend/tests -q   # expect 167 passed;
+                                                              # 4 fail without the ffmpeg binary
 
 # 3. Lint
 python -m ruff check backend ooty_ml tests
@@ -280,11 +305,19 @@ python -m ruff format --check backend
 # 4. Frontend
 cd frontend/web && pnpm install --frozen-lockfile && pnpm verify
 
-# 5. Independent Ghost reproduction (writes outside the repo; compare to reports/ghost/)
+# 5. Independent Ghost reproduction (~6 min; writes outside the repo, compare to reports/ghost/)
 python -c "import sys; sys.path.insert(0,'.'); \
 from ooty_ml.ghost.run import run_ghost; \
 run_ghost('<organiser-data-dir>', '/tmp/ghost_verify', folds=5, seed=0, budget=30, min_per_region=2)"
+
+# 6. Docker. NOT yet build-tested -- the daemon was down during this audit.
+docker build -t ooty .                       # full platform, serves on :8000
+docker build --target ghost -t ooty-ghost .  # bonus mission only, no ML stack
 ```
+
+Expected from step 5 on the pinned stack, matching `reports/ghost/report.md` exactly:
+accuracy 0.8992, AUC 0.9607, log-loss 0.2626, ECE 0.037, τ = 0.4, BLIND `genuine_loss` = 130.
+If those differ, the environment does not match the lock — check that before suspecting the code.
 
 The organiser dataset directory is local-only and must not be committed. Per-site outputs
 (`field_verification.csv`, `occupancy_probabilities.csv`, `trends.csv`) are organiser-derived
