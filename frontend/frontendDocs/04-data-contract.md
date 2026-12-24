@@ -160,7 +160,7 @@ Live analysis events (SSE):
 type Stage = 'received'|'quality'|'noise_gate'|'embeddings'|'open_set'|'fusion'|'ecology'|'taxonomy'|'explanation'|'done';
 interface AnalyzeEvent { job: string; stage: Stage; status: 'started' | 'done' | 'error'; ms?: number; detail?: string; observation_id?: string }
 ```
-Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; the final event has `stage: 'done'` and `observation_id`. On failure: `status: 'error'` with `detail` (human-readable), then the stream closes.
+Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; `explanation: started` already carries `observation_id` (the answer is ready, its text is still being written: read it again at `explanation: done`), and the final event has `stage: 'done'` and `observation_id`. On failure: `status: 'error'` with `detail` (human-readable), then the stream closes.
 
 ## 3. Endpoints
 | Method & path | Returns | Notes |

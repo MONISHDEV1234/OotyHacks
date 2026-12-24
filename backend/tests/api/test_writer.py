@@ -226,6 +226,21 @@ def test_a_name_withdrawn_by_the_place_check_keeps_its_reason(tmp_path, ollama, 
         assert ex["source"] == "template" and "13970 km" in ex["en"]
 
 
+def test_the_answer_does_not_wait_for_its_text(tmp_path, ollama):
+    ollama.delay = 2
+    with TestClient(create_app(make_settings(tmp_path, n_obs=20, writer=ollama.cfg.model_dump()))) as c:
+        wait_ready(c)
+        job = c.post("/api/analyze", files={"file": ("frog_call.wav", wav_bytes(), "audio/wav")}).json()["job"]
+        early = None
+        for _ in range(200):
+            if (r := c.get("/api/observations/obs_live_1")).status_code == 200:
+                early = r.json()["explanation"]["source"]
+                break
+            time.sleep(0.02)
+        assert early == "template" and wait_job(c, job)["status"] == "done"
+        assert c.get("/api/observations/obs_live_1").json()["explanation"]["source"] == "local"
+
+
 def test_a_chainsaw_is_never_lost(tmp_path, ollama, monkeypatch):
     from ooty_models_stub import ObservationResult, StubModels
 

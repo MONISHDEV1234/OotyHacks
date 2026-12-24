@@ -6,6 +6,7 @@ import asyncio
 import json
 import re
 import shutil
+import threading
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -96,6 +97,8 @@ async def analyze(
     except Busy as e:
         shutil.rmtree(job_dir, ignore_errors=True)
         raise _busy() from e
+    if (w := request.app.state.writer) is not None:  # load its model while ours look at the file
+        threading.Thread(target=w.warm, daemon=True, name="writer-warm").start()
     return respond(request, {"job": job_id, "position": pos}, status=202, model=S.JobAccepted)
 
 

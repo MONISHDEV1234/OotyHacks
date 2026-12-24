@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, AudioLines, CloudRain, Moon, Upload } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +36,8 @@ export default function Analyze() {
   const form = useRef<HTMLFormElement>(null);
   const abort = useRef<AbortController>(null);
   const sites = useApi<Overview>('/overview');
-  const answer = useApi<Observation>(`/observations/${result}`, !!result).data;
+  const { data: answer, isFetching } = useApi<Observation>(`/observations/${result}`, !!result);
+  const cache = useQueryClient();
   const started = useRef(0);
   const [took, setTook] = useState(0);
   useEffect(() => {
@@ -68,11 +70,14 @@ export default function Analyze() {
     try {
       const body = new FormData(form.current!);
       selected.forEach((f) => body.append('file', f));
+      let id = '';
       const { job } = await api.upload<{ job: string }>('/analyze', body);
       await api.events<AnalyzeEvent>(`/analyze/${job}/events`, (e) => {
         if (e.status === 'error') throw new Error(e.detail ?? e.stage);
+        // the answer came first; now its text is ready: read it again before showing it
+        if (e.stage === 'explanation' && e.status === 'done') void cache.invalidateQueries({ queryKey: [`/observations/${id}`] });
         setEvents((x) => ({ ...x, [e.stage]: e }));
-        if (e.observation_id) setResult(e.observation_id);
+        if (e.observation_id) setResult(id = e.observation_id);
       }, abort.current.signal);
       setState('done');
     } catch (e) {
@@ -125,7 +130,7 @@ export default function Analyze() {
         </div>
 
         <div className="space-y-4">
-          {answer && <Result o={answer} />}
+          {answer && <Result o={answer} writing={state === 'running' && (events.explanation?.status === 'started' || isFetching)} />}
           <Card i={1} tag={t('analyze.pipeline')} aside={(state !== 'idle' || finished > 0) && <span className="tabular-nums text-ink-2">{t('analyze.progress', { n: finished, all: STAGES.length, s: (took / 1000).toFixed(1) })}</span>}>
             <ol aria-live="polite">
               {STAGES.map((stage, i) => {
@@ -153,7 +158,7 @@ export default function Analyze() {
 }
 
 /** The answer, at the top of the page as soon as it is ready. */
-function Result({ o }: { o: Observation }) {
+function Result({ o, writing }: { o: Observation; writing: boolean }) {
   const { t, i18n } = useTranslation();
   const m = useApi<Metrics>('/metrics').data;
   const box = useRef<HTMLDivElement>(null);
@@ -169,8 +174,10 @@ function Result({ o }: { o: Observation }) {
             <h3 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">{f.bucket === 'known' && top ? top.species.common : t(`headline.${f.bucket}`)}</h3>
             {f.bucket === 'known' && top && <p className="mt-1"><i className="mr-2 text-ink-2">{top.species.scientific}</i><Confidence p={top.p} set={f.prediction_set} names={Object.fromEntries(f.top.map((s) => [s.species.key, s.species.common]))} /></p>}
             {f.bucket === 'ambiguous' && f.top.length > 1 && <p className="mt-1">{t('obs.candidates', { a: f.top[0]!.species.common, b: f.top[1]!.species.common })}</p>}
-            <p className="mt-2 text-ink-2">{(i18n.language === 'ta' && o.explanation.ta) || o.explanation.en}</p>
-            <p className="tag mt-1">{t(`obs.by.${o.explanation.source}`)}</p>
+            {writing
+              ? <p className="mt-2 animate-pulse text-ink-2" role="status">{t('analyze.writing')}</p>
+              : <><p className="mt-2 text-ink-2">{(i18n.language === 'ta' && o.explanation.ta) || o.explanation.en}</p>
+                <p className="tag mt-1">{t(`obs.by.${o.explanation.source}`)}</p></>}
           </div>
         </div>
         {f.closest_known && <div className="mt-4"><ClosestKnown species={f.closest_known.species} similarity={f.closest_known.similarity} threshold={threshold} /></div>}

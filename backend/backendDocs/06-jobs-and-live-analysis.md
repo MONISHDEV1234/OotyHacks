@@ -76,7 +76,7 @@ data: {"job":"job_7f…","stage":"done","status":"done","observation_id":"obs_li
 1. Validate (§ 3), persist job, return 202.
 2. Worker: emit `received`; call `models.analyze(path, meta | {"work_dir": uploads/<job>})`; forward each `StageEvent` as an `AnalyzeEvent`.
 3. On `ObservationResult`: run the backend's own steps synchronously in the worker (still < 1 s): quality features (`02` § 2.4) if the ML side didn't supply them, ecology lookup (`02` § 4) from `lat/lon/recorded_at`, priority inputs, media rendering (`05` § 3) for the uploaded file, template explanation (Adaption is not called live; a cached explanation exists only for archive items).
-4. Store the merged `Observation` in `live_observations`; emit `done` with `observation_id`.
+4. Store the merged `Observation` in `live_observations` and emit `explanation: started` with `observation_id`: the page shows the answer at once. The text follows (stored again, `explanation: done`), then `done` with `observation_id`.
 5. Stage order guaranteed to the UI: `received, quality, noise_gate, embeddings, open_set, fusion, ecology, taxonomy, explanation, done`. Stages the ML side doesn't emit (e.g. `taxonomy` when the head is cut) are emitted by the backend as `done` with `detail: "skipped"`, so the UI timeline is always complete.
 
 ## 6. Warm-up and readiness

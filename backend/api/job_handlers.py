@@ -112,7 +112,9 @@ def make_handlers(c: Ctx) -> dict:
             ms=0,
             detail=near["species"]["common"] if near else "only looked up for unfamiliar animals",
         )
-        tr.to("explanation", "started")
+        # the answer is on the page now; its text follows a few seconds later
+        c.state.put_live(p["obs_id"], ctx.job_id, obs)
+        tr.to("explanation", "started", observation_id=p["obs_id"])
         t, note = time.perf_counter(), "template text"
         # a name withdrawn by the place check keeps the template: it says why, which the writer is not told
         if (w := c.get_writer()) is not None and not row.get("place_flag"):

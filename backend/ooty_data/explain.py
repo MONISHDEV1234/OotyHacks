@@ -41,7 +41,8 @@ ANIMALS = {w for a in ANIMALS for w in (a, a + "s", a + "es")} | {"mice", "wolve
 # this species", "the photo suggests a boar") has no wrong number or name in it and would pass.
 PLAIN = (
     "a an the this that these it its is are was be been has have there here and or but because so as of in on at to "
-    "show indicate indicates indicating entity alongside lasts spans audio "
+    "show indicate indicates indicating entity alongside lasts spans audio frequency "
+    "frequencies present though resolve "
     "for from with by between not no none does do did any one two both either which what who if than then too also "
     "animal animals species signal recording sound call photo picture image evidence model models trained "
     "match matches closest known similarity likely family chance confidence low medium high identified named called "
