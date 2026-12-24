@@ -1,4 +1,4 @@
-import { Pause, Play, X } from 'lucide-react';
+import { ArrowRight, Pause, Play, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
@@ -12,14 +12,17 @@ import { subjectFor } from '@/three/bodyplan';
 import { useApi } from '@/lib/hooks';
 import { freqToY } from '@/lib/mel';
 import { usePlayer } from '@/lib/player';
-import type { Detection, Soundscape as Data } from '@/lib/types';
+import type { Detection, Overview, Soundscape as Data } from '@/lib/types';
 
 const PX = 24; // timeline pixels per second
+/** 75.4 → 1:15 */
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 export default function Soundscape() {
   const { id } = useParams();
   const { t } = useTranslation();
   const list = useApi<Data[]>('/soundscapes');
+  const names = useApi<Overview>('/overview').data?.sites;
   return (
     <div>
       <PageTitle title={t('nav.soundscapes')} sub={t('sound.sub')} />
@@ -28,9 +31,9 @@ export default function Soundscape() {
         if (!current) return <EmptyState title={t('sound.empty')} />;
         return (
           <>
-            <div className="mb-3 flex flex-wrap gap-2">
-              {all.map((s) => <Link key={s.id} to={`/soundscape/${s.id}`} viewTransition className={`btn ${s.id === current ? 'btn-on' : ''}`}>{siteName(s.site_id)} · {date(s.start)}</Link>)}
-            </div>
+            <nav aria-label={t('nav.soundscapes')} className="mb-4 flex flex-wrap gap-2">
+              {all.map((s) => <Link key={s.id} to={`/soundscape/${s.id}`} viewTransition aria-current={s.id === current ? 'page' : undefined} className={`btn ${s.id === current ? 'btn-on' : ''}`}>{names?.find((x) => x.id === s.site_id)?.name ?? siteName(s.site_id)}<span className="opacity-65">{date(s.start).replace(/ \d{4}$/, '')}</span></Link>)}
+            </nav>
             <One key={current} id={current} />
           </>
         );
@@ -76,67 +79,75 @@ function Timeline({ s }: { s: Data }) {
   const now = mine ? s.detections.filter((d) => p.time >= d.t0 && p.time <= d.t1).sort((a, b) => b.t0 - a.t0)[0] : undefined;
   const last = useRef<Detection | undefined>(undefined);
   if (now) last.current = now;
-  const shown = now ?? last.current;
+  // before anything has played, the stage shows who calls first
+  const first = s.detections.find((d) => d.bucket === 'known') ?? s.detections[0];
+  const shown = now ?? last.current ?? first, waiting = !now && !last.current;
   const subject = useMemo(() => (shown ? subjectFor(shown.bucket, BUCKET[shown.bucket].light, shown.species) : null), [shown]);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <section className="card overflow-hidden">
-        <AnimalStage subject={subject} urls={[s.clip_url]} className="h-[340px]">
-          <div className="absolute left-5 top-4">
+        <AnimalStage subject={subject} urls={[s.clip_url]} className="h-[380px]">
+          <div className="absolute left-6 top-6">
             {shown ? <StageCaption bucket={shown.bucket} species={shown.species} subject={subject} /> : <p className="text-ink-2">{t('stage.idle')}</p>}
-            {now && <p className="mt-2 flex items-center gap-1.5 text-xs text-brand-700"><span className="size-1.5 animate-pulse rounded-full bg-brand-700" />{t('stage.now')} · {now.t0.toFixed(1)}–{now.t1.toFixed(1)} s</p>}
+            {now ? <p className="mt-3 flex items-center gap-2 text-brand-300"><span className="size-2 animate-pulse rounded-full bg-brand-700" />{t('stage.now')}</p>
+              : waiting && shown && <p className="mt-3 text-ink-2">{t('sound.first', { at: clock(shown.t0) })}</p>}
           </div>
+          <button className="btn btn-primary btn-lg absolute bottom-6 left-6" onClick={() => void p.toggle(s.clip_url, s.id)}>{mine && p.playing ? <Pause size={17} aria-hidden /> : <Play size={17} aria-hidden />}{mine && p.playing ? t('player.pause') : t('player.play')}</button>
         </AnimalStage>
       </section>
-      <Card tag={`${time(s.start)} IST · ${duration(s.duration_s)}`} title={`${siteName(s.site_id)} · ${date(s.start)}`}
-        aside={<button className="btn btn-primary" onClick={() => void p.toggle(s.clip_url, s.id)}>{mine && p.playing ? <Pause size={14} /> : <Play size={14} />}{mine && p.playing ? t('player.pause') : t('player.play')}</button>}>
+      <Card title={t('sound.timeline')} sub={t('sound.how')} aside={<span className="text-ink-2">{date(s.start)}, {time(s.start)} IST · {duration(s.duration_s)}</span>}>
         <div className="flex gap-2">
           <div className="w-40 shrink-0">
-            <div style={{ height: H }} />
+            <div style={{ height: H + 24 }} />
             {lanes.map(([key, d]) => (
-              <div key={key} className="flex h-7 items-center gap-1.5 truncate text-xs">
-                <span className="size-2 shrink-0 rounded-full" style={{ background: BUCKET[d.bucket].light }} />
+              <div key={key} className="flex h-8 items-center gap-2 truncate text-[13px]">
+                <span className="size-2.5 shrink-0 rounded-full" style={{ background: BUCKET[d.bucket].light }} />
                 <span className="truncate">{d.bucket === 'known' ? d.species?.common : t(BUCKET[d.bucket].labelKey)}</span>
               </div>
             ))}
           </div>
           <div ref={scroller} className="min-w-0 flex-1 overflow-x-auto" onScroll={(e) => setView({ left: e.currentTarget.scrollLeft, width: e.currentTarget.clientWidth })}>
             <div className="relative" style={{ width: W }}>
-              <div className="flex bg-media" style={{ height: H }} onClick={(e) => seek((e.clientX - e.currentTarget.getBoundingClientRect().left) / PX)}>
+              <div className="relative h-6 text-xs text-ink-3" aria-hidden>
+                {Array.from({ length: Math.floor(s.duration_s / 10) + 1 }, (_, i) => <span key={i} className="absolute top-0 border-l border-axis pl-1.5 leading-4" style={{ left: i * 10 * PX }}>{clock(i * 10)}</span>)}
+              </div>
+              <div className="flex cursor-pointer overflow-hidden rounded-[10px] bg-media" style={{ height: H }} onClick={(e) => seek((e.clientX - e.currentTarget.getBoundingClientRect().left) / PX)}>
                 {s.tiles.map((tile) => <img key={tile.url} src={tile.url} alt="" loading="lazy" className="h-full" style={{ width: (tile.t1 - tile.t0) * PX }} />)}
               </div>
               {lanes.map(([key]) => (
-                <div key={key} className="relative h-7 border-b border-hairline">
+                <div key={key} className="relative h-8 border-b border-hairline">
                   {s.detections.filter((d) => laneOf(d) === key).map((d) => (
-                    <button key={d.t0} className={`grow-x absolute top-1.5 h-4 rounded-sm transition-transform hover:scale-y-125 ${picked === d ? 'ring-2 ring-ink-1' : ''}`}
+                    <button key={d.t0} className={`grow-x absolute top-2 h-4 rounded-[5px] transition-[transform,filter] hover:scale-y-125 hover:brightness-110 ${picked === d ? 'ring-2 ring-ink-1' : ''}`}
                       style={{ left: d.t0 * PX, width: Math.max(5, (d.t1 - d.t0) * PX), background: BUCKET[d.bucket].light }}
                       title={`${t(BUCKET[d.bucket].labelKey)} · ${d.t0.toFixed(1)}s · ${pct(d.p)}`} aria-label={`${t(BUCKET[d.bucket].labelKey)} ${d.t0.toFixed(1)}s`} onClick={() => pick(d)} />
                   ))}
                 </div>
               ))}
               {picked?.f0 !== undefined && picked.f1 !== undefined && (
-                <span className="pointer-events-none absolute border-2 border-light" style={{ left: picked.t0 * PX, width: (picked.t1 - picked.t0) * PX, top: freqToY(picked.f1, s.spec_meta) * 0.75, height: (freqToY(picked.f0, s.spec_meta) - freqToY(picked.f1, s.spec_meta)) * 0.75 }} />
+                <span className="pointer-events-none absolute rounded-[4px] border-2 border-light" style={{ left: picked.t0 * PX, width: (picked.t1 - picked.t0) * PX, top: 24 + freqToY(picked.f1, s.spec_meta) * 0.75, height: (freqToY(picked.f0, s.spec_meta) - freqToY(picked.f1, s.spec_meta)) * 0.75 }} />
               )}
-              {mine && <span className="pointer-events-none absolute inset-y-0 w-px bg-light" style={{ left: p.time * PX }} />}
+              {mine && <span className="pointer-events-none absolute bottom-0 top-5 w-0.5 rounded-full bg-light" style={{ left: p.time * PX }} />}
             </div>
           </div>
         </div>
         {/* minimap: the whole recording at a glance */}
-        <button className="relative mt-3 ml-42 block h-9 w-[calc(100%-10.5rem)] overflow-hidden rounded-control border border-hairline bg-plane" aria-label={t('sound.minimap')}
+        <button className="relative mt-4 ml-42 block h-10 w-[calc(100%-10.5rem)] overflow-hidden rounded-control border border-hairline bg-plane" aria-label={t('sound.minimap')}
           onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); scroller.current?.scrollTo({ left: ((e.clientX - b.left) / b.width) * W - view.width / 2, behavior: 'smooth' }); }}>
           {s.detections.map((d, i) => <span key={i} className="absolute w-px" style={{ left: `${(d.t0 / s.duration_s) * 100}%`, top: `${lanes.findIndex(([k]) => k === laneOf(d)) * (100 / lanes.length)}%`, height: `${100 / lanes.length}%`, width: `${Math.max(0.3, ((d.t1 - d.t0) / s.duration_s) * 100)}%`, background: BUCKET[d.bucket].light }} />)}
-          <span className="absolute inset-y-0 border-x-2 border-brand-900 bg-brand-900/10" style={{ left: `${(view.left / W) * 100}%`, width: `${Math.min(100, (view.width / W) * 100)}%` }} />
-          {mine && <span className="absolute inset-y-0 w-px bg-media" style={{ left: `${(p.time / s.duration_s) * 100}%` }} />}
+          <span className="absolute inset-y-0 rounded-[9px] border-2 border-brand-700 bg-brand-700/10" style={{ left: `${(view.left / W) * 100}%`, width: `${Math.min(100, (view.width / W) * 100)}%` }} />
+          {mine && <span className="absolute inset-y-0 w-0.5 bg-light" style={{ left: `${(p.time / s.duration_s) * 100}%` }} />}
         </button>
       </Card>
       {picked && (
-        <div className="card rise flex flex-wrap items-center gap-3 p-3">
+        <div className="pop rise sticky bottom-5 z-20 flex flex-wrap items-center gap-x-5 gap-y-3 p-4 pl-5">
           <BucketBadge bucket={picked.bucket} />
-          <span className="font-medium">{picked.bucket === 'known' ? picked.species?.common : t(`headline.${picked.bucket}`)}</span>
-          <span className="font-mono text-xs text-ink-2">{picked.t0.toFixed(1)}–{picked.t1.toFixed(1)} s · {pct(picked.p)}</span>
-          {picked.obs_id && <Link className="btn" to={`/obs/${picked.obs_id}`} viewTransition>{t('discover.open')} →</Link>}
-          <button className="ml-auto" onClick={() => setPicked(null)} aria-label={t('player.close')}><X size={14} /></button>
+          <span className="text-lg font-semibold tracking-[-0.02em]">{picked.bucket === 'known' ? picked.species?.common : t(`headline.${picked.bucket}`)}</span>
+          <span className="text-ink-2">{clock(picked.t0)}–{clock(picked.t1)} · {pct(picked.p)}</span>
+          <span className="ml-auto flex items-center gap-2">
+            {picked.obs_id && <Link className="btn" to={`/obs/${picked.obs_id}`} viewTransition>{t('discover.open')}<ArrowRight size={15} aria-hidden /></Link>}
+            <button className="btn btn-quiet btn-icon" onClick={() => setPicked(null)} aria-label={t('player.close')}><X size={16} /></button>
+          </span>
         </div>
       )}
     </div>

@@ -11,9 +11,9 @@ export const axis = (o: Record<string, unknown> = {}) => ({
 });
 
 /** ECharts wrapper with the table view required by doc 03 §6. */
-export function Chart({ option, height = 240, label, table, toggle = '-top-[3.3rem] right-0', onReady }: {
+export function Chart({ option, height = 240, label, table, toggle = 'right-4 top-4', onReady }: {
   option: EChartsCoreOption; height?: number; label: string; table?: { head: string[]; rows: (string | number)[][] };
-  toggle?: string; // where the Table button sits: by default in the header row of the card around it
+  toggle?: string; // where the Table button sits in the panel around the chart (the nearest positioned element)
   onReady?: (chart: EChartsType) => void;
 }) {
   const el = useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export function Chart({ option, height = 240, label, table, toggle = '-top-[3.3r
   useEffect(() => { if (chart.current) apply(chart.current); }, [option]);
 
   return (
-    <figure ref={figure} className="relative m-0">
+    <figure ref={figure} className="m-0">
       {table && <button className={`btn btn-quiet btn-sm absolute z-10 ${toggle}`} aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>{asTable ? <ChartLine size={14} aria-hidden /> : <Table2 size={14} aria-hidden />}{asTable ? t('chart.chart') : t('chart.table')}</button>}
       {asTable && table ? <Table {...table} height={height} /> : <div ref={el} style={{ height }} role="img" aria-label={label} />}
     </figure>

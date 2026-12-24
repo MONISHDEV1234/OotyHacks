@@ -4,16 +4,16 @@ import { Link, useLocation } from 'react-router';
 import { groupAt, isAt } from '@/app/pages';
 import { useSeen } from '@/lib/hooks';
 
-/** A panel: what it is (title), one plain line on how to read it (sub), controls on the right (aside). */
-export function Card({ tag, title, sub, aside, children, i = 0, className = '', story }: {
-  tag?: string; title?: ReactNode; sub?: ReactNode; aside?: ReactNode; children?: ReactNode; i?: number; className?: string; story?: string;
+/** A panel: what it is (title), one plain line on how to read it (sub), controls on the right (aside). `flush`: the content reaches the sides, for tables. */
+export function Card({ tag, title, sub, aside, children, i = 0, className = '', story, flush = false }: {
+  tag?: string; title?: ReactNode; sub?: ReactNode; aside?: ReactNode; children?: ReactNode; i?: number; className?: string; story?: string; flush?: boolean;
 }) {
   const heading = title ?? tag;
   const [ref, seen] = useSeen<HTMLElement>();
   return (
-    <section ref={ref} data-wait={!seen || undefined} className={`card rise relative p-5 sm:p-6 ${className}`} style={{ '--i': i } as CSSProperties} data-story={story}>
+    <section ref={ref} data-wait={!seen || undefined} className={`card rise relative ${flush ? 'overflow-hidden pt-5 sm:pt-6' : 'p-5 sm:p-6'} ${className}`} style={{ '--i': i } as CSSProperties} data-story={story}>
       {(heading || aside) && (
-        <header className={`flex flex-wrap items-start justify-between gap-x-6 gap-y-3 ${children ? 'mb-5' : ''}`}>
+        <header className={`flex flex-wrap items-start justify-between gap-x-6 gap-y-3 ${flush ? 'mb-2 px-5 sm:px-6' : children ? 'mb-5' : ''}`}>
           <div className="min-w-0">
             {heading && <h2 className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.012em]">{heading}</h2>}
             {sub && <p className="mt-1 max-w-[68ch] text-ink-2">{sub}</p>}
