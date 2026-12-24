@@ -79,19 +79,37 @@ These are what the judges score. Breaking one makes the project wrong, not just 
 
 ```
 README.md  RULES.md  REQUESTS.md  Makefile  .env.example  .gitignore   (+ CLAUDE.md, AGENTS.md; progress.md is local only)
+requirements.txt       # direct dependencies, grouped and commented
+requirements.lock      # full pinned transitive set: what CI, Docker and the demo laptop install
+Dockerfile  .dockerignore   # targets: `runtime` (API + dashboard), `ghost` (bonus mission, slim)
 frontend/              # everything frontend                                    (FE-1, FE-2)
   web/                 #   React + TypeScript dashboard
   frontendDocs/        #   frontend plan, design system, data contract, spec cards
 backend/               # everything Python; run commands from the repo root (make …)
   api/                 #   FastAPI: contract, routes, live analysis              (BE)
   ooty_data/           #   extraction + cleaning package                         (A, BE)
-  ooty_models/         #   audio/, vision/, fusion/, discovery/                  (B, C)
+  ooty_models/         #   export, live, discover, opinion: serving side         (B, C)
   ooty_models_stub/    #   fake ML interface for development                     (BE)
-  config/              #   sources.yaml, splits.yaml, organiser_map.yaml, api.yaml (A, BE)
+  ooty_audio/          #   audio embeddings + heads                              (B)
+  ooty_photo/          #   image embeddings + heads                              (C)
+  ooty_ghost/          #   Ghost Population: parametric occupancy HMM            (A, BE)
+  config/              #   api.yaml, audio.yaml, photo.yaml, ghost.yaml, dashboard.yaml (A, BE)
   tests/  backendDocs/  pyproject.toml  requirements.lock                        (BE)
+ooty_ml/               # offline training & evaluation pipeline, T0-T17          (B, C)
+                       #   Run by hand, not imported by backend/: it trains heads and writes
+                       #   artifacts that the backend then serves. ooty_ml/ghost/ is the
+                       #   stacked-model Ghost pipeline that writes reports/ghost/.
+config/                # sources.yaml, splits.yaml: extraction sources and frozen splits (A)
+tests/                 # tests for ooty_ml and ooty_data                         (A, B, C)
+reports/               # generated metrics and reports (val/, ghost/, runtime/, …)
 docs/                  # research and plans: research.md, dataExtraction/, features/, research/, …
 data/   models/        # local only, git-ignored: never commit (at the repo root)
 ```
+
+**Two Ghost implementations.** `ooty_ml/ghost/` (stacked GBM/HMM) writes `reports/ghost/` and is the
+source of every number in the report; `backend/ooty_ghost/` (parametric occupancy HMM) writes
+`data/gold/ghost` and is what the dashboard serves. They are different models, not copies. Until they
+are reconciled, say which one a number came from.
 
 ---
 

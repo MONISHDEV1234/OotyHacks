@@ -87,9 +87,16 @@ Verified by execution, not by reading:
 
 ## 5. Defects
 
+**Status: D1–D6 and D8 are fixed in this branch. D7 is a deliberate non-fix (reasoning below).**
+Each entry keeps the original diagnosis so the fix can be reviewed against it.
+
+After the fixes, on this machine: `tests/` **55 passed**; `backend/tests` **167 passed, 4 failed**
+(all four are the missing `ffmpeg` binary) and the suite now **collects in full on Windows**, which
+it previously could not do at all. Ruff clean; `ruff format --check` 157 files.
+
 Ordered by the cost of leaving them unfixed.
 
-### D1 — One line disables the entire backend test suite on Windows
+### D1 — One line disables the entire backend test suite on Windows — **FIXED**
 **`backend/tests/api/test_gold_readonly.py:33`**
 
 `os.geteuid()` is called at module scope inside a `@pytest.mark.skipif` decorator. It does not exist on Windows, so the module raises during collection, and pytest aborts the whole run — **all 41 backend test files, not just this one**.
@@ -101,20 +108,24 @@ Ordered by the cost of leaving them unfixed.
 @pytest.mark.skipif(getattr(os, "geteuid", lambda: 1)() == 0, reason="root ignores file permissions")
 ```
 
-### D2 — Demo-preparation crash on a Windows console
+### D2 — Demo-preparation crash on a Windows console — **FIXED**
 **`backend/api/demo.py:169`** (emitted via `print()` at line 259)
 
 The string `"needs ≥ 3 positive ids that exist in gold"` contains `≥` (U+2265). On a Windows console using the cp1252 code page this raises `UnicodeEncodeError`; the demo-prep thread dies, `prep.done` is never set, and callers block until timeout. `test_demo_prep_flags_problems` fails this way after waiting the full 120 s.
 
 **If the demo laptop runs Windows, `make demo-check` breaks.** Fix by replacing `≥` with `>=`, or by forcing UTF-8 on the output stream. The docstring at line 6 contains a `≤` as well.
 
-### D3 — POSIX-only import breaks the benchmark on Windows
-**`ooty_ml/bench.py:8`** — `import resource` is unguarded and does not exist on Windows, so `python -m ooty_ml bench` cannot run. Guard it, or use `psutil`.
+### D3 — POSIX-only import breaks the benchmark on Windows — **FIXED**
+**`ooty_ml/bench.py:8`** — `import resource` is unguarded and does not exist on Windows, so `python -m ooty_ml bench` cannot run.
 
-### D4 — Manifest key mismatch in organiser intake
-**`backend/tests/pipeline/test_organiser.py::test_intake_end_to_end`** — `KeyError` on `rows["wildlife_audio/Mystery frog/r3.wav"]`. Consistent with path-separator handling on Windows. Needs investigation; the intake path is on the demo-critical route.
+*Fix:* replaced with a `_peak_rss_gb()` helper that uses `resource` on POSIX and falls back to `psutil` (already pinned) on Windows, returning `None` if neither can report.
 
-### D5 — The documented ghost command fails on a clean machine
+### D4 — Paths serialised platform-dependently, corrupting manifest identifiers — **FIXED**
+**`backend/ooty_data/gold/organiser.py`** — surfaced as a `KeyError` in `test_intake_end_to_end`, but the underlying defect is larger than a failing test.
+
+Five sites built identifiers with `str(Path)` instead of `.as_posix()`, so on Windows `item_id` came out as `wildlife_audio\Mystery frog\r3.wav` with backslashes. **Manifests built on Windows do not match manifests built on Linux** — joins silently miss and split hashes diverge. Lines 97, 140, 227, 249 and 261 now all use `.as_posix()`.
+
+### D5 — The documented ghost command fails on a clean machine — **FIXED**
 **`ooty_ml/cli.py`**
 
 `main()` deliberately defers the ghost import with the comment *"tabular, needs no encoders or ML config"*, and the `ooty_ml.ghost` package genuinely imports with no heavy dependencies. But the **module-level** imports at the top of `cli.py` already pull `ooty_ml.t3_clean`, which imports `cleanlab`. The deferral is defeated:
@@ -124,19 +135,35 @@ $ python -m ooty_ml ghost --help
 ModuleNotFoundError: No module named 'cleanlab'
 ```
 
-This undercuts the bonus mission's *"core processing must function offline"* requirement. Moving the `t2`–`t17` imports inside `main()` after the ghost early-return is roughly ten lines and is **the highest value-per-effort fix in this list**.
+This undercuts the bonus mission's *"core processing must function offline"* requirement.
 
-### D6 — `requirements.lock` cannot be installed on Python 3.14
+*Fix:* the `t0`–`t17` imports moved inside `main()`, after the `ghost` and `ghost-adapt` early-returns. Verified — `python -m ooty_ml ghost --help` now works with only pandas/scipy/sklearn present. The `ghost` Docker target exists to keep this honest.
+
+### D6 — `requirements.lock` cannot be installed on Python 3.14 — **FIXED**
 `bioacoustics-model-zoo==0.14.2` requires `>=3.11,<3.14`. Because pip resolves all-or-nothing, the entire install aborts and **nothing** is installed. Meanwhile `pyproject.toml` declares:
 
 ```toml
 requires-python = ">=3.12"   # no upper bound
 ```
 
-The declared range permits a Python version the lock cannot satisfy. A judge or new teammate on current Python cannot set the project up. Fix: `requires-python = ">=3.12,<3.14"`, and state the supported version in the README.
+The declared range permits a Python version the lock cannot satisfy. A judge or new teammate on current Python cannot set the project up.
 
-### D7 — Deprecation with a known removal date
-`LogisticRegression(C=…)` is deprecated in scikit-learn 1.10 and **removed in 1.14**. Harmless today, breaks on a future upgrade. Switch to `alpha = 1/C`.
+*Fix:* `requires-python = ">=3.12,<3.14"`. The Python cap and its cause are documented at the top of `requirements.txt`, and the Docker image pins 3.12.
+
+### D7 — Deprecation with a known removal date — **deliberately not fixed**
+`LogisticRegression(C=…)` is deprecated in scikit-learn 1.10 and **removed in 1.14**.
+
+Left alone on purpose. The lock pins scikit-learn 1.10.0, so nothing breaks today; the change would touch model hyperparameters in ML code owned by B and C; and the Ghost results were just verified to reproduce bit-exactly on the current pins. Trading that guarantee for a warning that fires on a version nobody is running is a bad deal before judging. Revisit at the next scikit-learn bump — `alpha = 1/C` is the documented equivalent.
+
+### D8 — Two direct dependencies missing from the lock — **FIXED**
+Found while deriving `requirements.txt` from the actual imports:
+
+| Package | Imported by | Consequence |
+|---|---|---|
+| `pydantic-settings` | `backend/api/settings.py:11` | **the API cannot start** |
+| `rapidfuzz` | `backend/ooty_data/silver/names.py:15` | taxonomy name matching fails |
+
+Neither appeared in `requirements.lock`, so a clean `pip install -r requirements.lock` produced an environment that could not boot the API. This is narrower than — and should not be confused with — the retracted claim in §6: the lock's other 236 pins were correct. Both have been added.
 
 ---
 
