@@ -245,7 +245,7 @@ def assemble(b: Bundle) -> dict:
             clarity_=clarity(am["snr_db"] if am else None, im["q_image"] if im else None),
         )
         obs["priority"] = pr
-        obs["explanation"] = template_explanation(obs, sp)
+        obs["explanation"] = template_explanation(obs, sp, wrong_place=bool(r.get("place_flag")))
         if stored := stored_text(b.explanations.get(r["obs_id"]), obs, st["name"]):
             obs["explanation"] = {**obs["explanation"], **stored, "source": "adaption"}
         if r.get("place_km") is not None and r["fused_top"]:
@@ -335,7 +335,7 @@ def summary(obs: dict) -> dict:
     return s
 
 
-def template_explanation(obs: dict, sp: dict) -> dict:
+def template_explanation(obs: dict, sp: dict, wrong_place: bool = False) -> dict:
     """Grounded text built only from fields of this observation (source: template)."""
     f = obs["fusion"]
     ev = []
@@ -361,7 +361,7 @@ def template_explanation(obs: dict, sp: dict) -> dict:
     else:
         reason = {
             "conflict": "the name does not fit the place"
-            if f["conflict"] == 0 and "range_anomaly" in obs["ecology"]["flags"]
+            if wrong_place or (f["conflict"] == 0 and "range_anomaly" in obs["ecology"]["flags"])
             else f"the modalities disagree (conflict {f['conflict']:.2f})",
             "high_uncertainty": f"uncertainty is high ({f['uncertainty']:.2f})",
             "low_margin": "the top two candidates are too close",
@@ -401,7 +401,9 @@ def template_explanation(obs: dict, sp: dict) -> dict:
             }
         )
         parts.append(
-            "Ecology flag: " + ", ".join(x.replace("_", " ") for x in obs["ecology"]["flags"]) + " (flag only)."
+            "Ecology flag: "
+            + ", ".join(x.replace("_", " ") for x in obs["ecology"]["flags"])
+            + ("." if wrong_place else " (flag only).")
         )
     return {"en": " ".join(parts), "evidence": ev, "source": "template"}
 

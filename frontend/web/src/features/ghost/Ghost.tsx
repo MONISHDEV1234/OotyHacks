@@ -1,12 +1,12 @@
 // Ghost Population: a species stops being detected. Is it gone, or was it only missed?
 import { TriangleAlert } from 'lucide-react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, PageTitle } from '@/components/ui/layout';
 import { EmptyState, PanelError, Skeleton } from '@/components/ui/states';
 import { ApiError } from '@/lib/api';
 import { count, pct } from '@/lib/format';
-import { useApi } from '@/lib/hooks';
+import { EASE, reducedMotion, useApi, useFlip, useSeen } from '@/lib/hooks';
 import type { GhostReport, GhostTrend } from '@/lib/types';
 
 const CHANGES = ['probable_real_loss', 'misleading_probably_still_present', 'misleading_probably_never_present', 'unclear'] as const;
@@ -38,7 +38,7 @@ function Report({ r }: { r: GhostReport }) {
       <div className="grid gap-6 xl:grid-cols-12">
         <Card className="xl:col-span-7" title={t('ghost.changes', { n: count(n) })}>
           <div className="flex h-9 gap-0.5 overflow-hidden rounded-control" role="img" aria-label={CHANGES.map((k) => `${t(`ghost.change.${k}`)}: ${r.site_changes[k] ?? 0}`).join(', ')}>
-            {CHANGES.map((k) => <span key={k} className={`${TONE[k]} block h-full`} style={{ width: pct((r.site_changes[k] ?? 0) / Math.max(n, 1)) }} />)}
+            {CHANGES.map((k, i) => <span key={k} className={`${TONE[k]} grow-x block h-full`} style={{ '--i': i * 4, width: pct((r.site_changes[k] ?? 0) / Math.max(n, 1)) } as CSSProperties} />)}
           </div>
           <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
             {CHANGES.map((k) => (
@@ -93,6 +93,8 @@ function Trends({ r }: { r: GhostReport }) {
   const lim = Math.ceil(top * 10) / 10;
   const x = (v: number) => `${((v + lim) / (2 * lim)) * 100}%`;
   const last = r.periods.length - 1;
+  const [table, seen] = useSeen<HTMLDivElement>(0.6);
+  const body = useFlip<HTMLTableSectionElement>(rows.map((s) => s.species_id).join());
   return (
     <Card i={2} title={t('ghost.trends', { n: r.misleading_trends, all: r.trends.length })}
       aside={<div className="seg" role="group" aria-label={t('ghost.region')}>{regions.map((k) => <button key={k} aria-pressed={k === region} onClick={() => setRegion(k)}>{t(`ghost.regions.${k}`, { defaultValue: k })}</button>)}</div>}>
@@ -102,7 +104,7 @@ function Trends({ r }: { r: GhostReport }) {
         <span className="flex items-center gap-2"><span className="h-1.5 w-6 rounded-full bg-brand-700/35" />{t('ghost.interval')}</span>
         <span className="flex items-center gap-2"><TriangleAlert size={13} className="text-status-warning" />{t('ghost.misleading')}</span>
       </p>
-      <div className="overflow-x-auto">
+      <div ref={table} className="overflow-x-auto">
         <table className="w-full min-w-[720px] text-left">
           <thead className="text-xs text-ink-2">
             <tr>
@@ -112,7 +114,7 @@ function Trends({ r }: { r: GhostReport }) {
               <th className="py-2 pl-6 font-medium">{t('ghost.verdict')}</th>
             </tr>
           </thead>
-          <tbody>{rows.map((s) => <Row key={s.species_id} s={s} guild={r.species[s.species_id]} x={x} now={s.corrected_by_period[last] ?? 0} />)}</tbody>
+          <tbody ref={body}>{rows.map((s, i) => <Row key={s.species_id} s={s} i={i} settled={seen} guild={r.species[s.species_id]} x={x} now={s.corrected_by_period[last] ?? 0} />)}</tbody>
         </table>
       </div>
       <p className="mt-3 text-ink-2">{t('ghost.trendsNote', { a: r.periods[0], b: r.periods[last] })}</p>
@@ -120,19 +122,35 @@ function Trends({ r }: { r: GhostReport }) {
   );
 }
 
-function Row({ s, guild, x, now }: { s: GhostTrend; guild?: string; x: (v: number) => string; now: number }) {
+/** A mark on the change axis. It slides whenever its value changes, so a correction or another region is seen as a move. */
+function Mark({ left, width, i, className }: { left: string; width?: string; i: number; className: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const was = useRef({ left, width: width ?? '' });
+  useLayoutEffect(() => {
+    const from = was.current, to = { left, width: width ?? '' };
+    was.current = to;
+    if ((from.left === to.left && from.width === to.width) || reducedMotion()) return;
+    const pick = (v: typeof to) => (width === undefined ? { left: v.left } : v);
+    ref.current?.animate([pick(from), pick(to)], { duration: 1000, delay: 150 + i * 60, easing: EASE, fill: 'backwards' });
+  }, [left, width, i]);
+  return <span ref={ref} className={className} style={{ left, width }} />;
+}
+
+/** Until the table is on screen every species stands where the raw detections put it; then the corrected mark moves to its place. */
+function Row({ s, i, settled, guild, x, now }: { s: GhostTrend; i: number; settled: boolean; guild?: string; x: (v: number) => string; now: number }) {
   const { t } = useTranslation();
-  const [a, b] = [Math.min(s.seen_change, s.corrected_change), Math.max(s.seen_change, s.corrected_change)];
+  const to = settled ? s.corrected_change : s.seen_change, [lo, hi] = settled ? [s.change_low, s.change_high] : [s.seen_change, s.seen_change];
+  const [a, b] = [Math.min(s.seen_change, to), Math.max(s.seen_change, to)];
   return (
-    <tr className="border-t border-hairline transition-colors hover:bg-mist">
+    <tr data-flip={s.species_id} className="border-t border-hairline transition-colors hover:bg-mist">
       <td className="whitespace-nowrap py-2 pr-4"><span className="font-medium">{s.species_id}</span> <span className="text-ink-2">{guild && t(`ghost.guild.${guild}`, { defaultValue: guild.replaceAll('_', ' ') })}</span></td>
       <td className="py-2">
         <div className="relative h-6" title={t('ghost.now', { p: pct(now) })}>
           <span className="absolute inset-y-0 w-px bg-axis" style={{ left: x(0) }} />
-          <span className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-brand-700/35" style={{ left: x(s.change_low), width: `calc(${x(s.change_high)} - ${x(s.change_low)})` }} />
-          <span className="absolute top-1/2 h-px bg-ink-2" style={{ left: x(a), width: `calc(${x(b)} - ${x(a)})` }} />
-          <span className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink-2 bg-surface-1" style={{ left: x(s.seen_change) }} />
-          <span className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-700" style={{ left: x(s.corrected_change) }} />
+          <Mark i={i} className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-brand-700/35" left={x(lo)} width={`calc(${x(hi)} - ${x(lo)})`} />
+          <Mark i={i} className="absolute top-1/2 h-px bg-ink-2" left={x(a)} width={`calc(${x(b)} - ${x(a)})`} />
+          <Mark i={i} className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-ink-2 bg-surface-1" left={x(s.seen_change)} />
+          <Mark i={i} className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-700" left={x(to)} />
         </div>
       </td>
       <td className="py-2 pl-6 text-right tabular-nums text-ink-2">{points(s.seen_change)}</td>

@@ -190,22 +190,24 @@ class Models:
         )
         yield StageEvent("open_set", "done", ms=took(), detail=f"novelty {r['novelty']:.2f}")
         yield StageEvent("fusion", "done", ms=took(), detail="one kind of evidence")
-        self._place_check(r, kind, meta)
+        self.place_check(r, meta, (kind,))
         for key, (k, w, bias, cut) in self.new.items():
             if k == kind and r["bucket"] != "noise" and 1 / (1 + np.exp(-(x @ w + bias))) >= cut:
                 r["cluster_hint"] = key
         r |= {"obs_id": meta["obs_id"], "media_ids": [meta["media_id"]], "event_id": "ev_live"}
         yield ObservationResult(meta["obs_id"], r)
 
-    def _place_check(self, r: dict, kind: str, meta: dict) -> None:
+    def place_check(self, r: dict, meta: dict, kinds: tuple[str, ...]) -> None:
         """A name given far from every wild record of that species is withdrawn: the answer becomes ambiguous,
-        with a range_anomaly flag. Only when the uploader gave a location (rule chosen on validation files)."""
+        with a range_anomaly flag. Only when the uploader gave a location (rule chosen on validation files).
+        A recording and a photo sent together are checked again on the name they give together."""
         lat, lon = meta.get("lat"), meta.get("lon")
         if self.place is None or r["bucket"] != "known" or lat is None or lon is None or not r["fused_top"]:
             return
         name = r["fused_top"][0]["species_key"]
-        why, km, _ = self.place.check(kind, name, float(lat), float(lon), 0, self.place_rules.get(kind, {}))
-        if why is None:
+        checks = [self.place.check(k, name, float(lat), float(lon), 0, self.place_rules.get(k) or {}) for k in kinds]
+        km = next((c[1] for c in checks if c[0] is not None), None)
+        if km is None:
             return
         r.update(
             bucket="ambiguous",

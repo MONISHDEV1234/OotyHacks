@@ -2,7 +2,7 @@
 // forested hill: ~24,000 trees — lumpy shola crowns covering the slopes and the folds of the rolling land
 // around it, pointed plantation conifers in rows, a broad rounded dome like the Nilgiri hills. No lit or solid models: only glowing edges and see-through fresnel faces in whitish
 // gray, scan lines and a scanning band, over faint green grid lines that follow the land.
-// Trees are GPU-instanced (two shapes, one draw call per layer), animated at ~30 fps.
+// Trees are GPU-instanced (two shapes, one draw call per layer), animated at ~30 fps, or ~15 fps when faint.
 import * as T from 'three';
 import { INK } from '@/lib/buckets';
 import { readLevel } from '@/lib/player';
@@ -214,7 +214,8 @@ export class Forest {
   };
   /** When not animating (reduced motion, hidden tab): redraw one settled frame after a change. */
   private still = () => { if (this.opts.reduced || !this.raf) { this.shown = this.target(); this.draw(4, 0); } };
-  private target() { return this.want * (1 - 0.5 * Math.min(1, window.scrollY / 900)); }
+  // below the hero it fades to the quiet level of the other pages, so text stays readable over it
+  private target() { return this.want * (1 - (this.want > 0.5 ? 0.8 : 0.5) * Math.min(1, window.scrollY / 700)); }
   private kick = () => {
     if (!document.hidden && !this.opts.reduced && !this.raf) this.raf = requestAnimationFrame(this.loop);
     if (document.hidden) { cancelAnimationFrame(this.raf); this.raf = 0; }
@@ -222,7 +223,8 @@ export class Forest {
   };
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
-    if (this.frame++ % 2) return;
+    // ~30 fps as the hero; half of that where it is only a faint backdrop, which leaves the graphics card to the page
+    if (this.frame++ % (this.shown < 0.35 ? 4 : 2)) return;
     this.shown += (this.target() - this.shown) * 0.06;
     this.lv += (readLevel().level - this.lv) * 0.3;
     const t = this.clock.getElapsedTime();

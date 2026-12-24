@@ -5,7 +5,7 @@ import { Card, PageTitle } from '@/components/ui/layout';
 import { Query } from '@/components/ui/states';
 import { BUCKET, BUCKETS, INK } from '@/lib/buckets';
 import { pct } from '@/lib/format';
-import { useApi, useCountUp } from '@/lib/hooks';
+import { useApi, useCountUp, useSeen } from '@/lib/hooks';
 import { openSet } from '@/lib/openset';
 import type { Metrics } from '@/lib/types';
 
@@ -48,8 +48,9 @@ function Models({ models }: { models: NonNullable<Metrics['models']> }) {
         <Card key={c.id} i={i} title={t(`models.${c.id}.name`)}>
           <p className="-mt-2 mb-3 text-ink-2">{t(`models.${c.id}.test`)}</p>
           <dl className="space-y-2">
-            {c.scores.map((s) => (
-              <div key={s.key} className="flex items-baseline justify-between gap-3 border-b border-hairline pb-1.5">
+            {c.scores.map((s, k) => (
+              <div key={s.key} className="relative flex items-baseline justify-between gap-3 border-b border-hairline pb-2">
+                <span aria-hidden className="grow-x absolute -bottom-px left-0 h-px bg-brand-700" style={{ width: pct(s.value), ['--i' as string]: k * 2 }} />
                 <dt>{t(`models.score.${s.key}`)}</dt>
                 <dd className="whitespace-nowrap text-right tabular-nums"><span className="font-semibold">{(s.value * 100).toFixed(1)}%</span>
                   <span className="block text-xs text-ink-2">{s.low !== undefined && s.high !== undefined && `${pct(s.low)}–${pct(s.high)} · `}n = {s.n.toLocaleString('en-IN')}</span></dd>
@@ -64,6 +65,7 @@ function Models({ models }: { models: NonNullable<Metrics['models']> }) {
 
 function Report({ m }: { m: Metrics }) {
   const { t } = useTranslation();
+  const [table, seen] = useSeen<HTMLElement>();
   const tiles: [string, number, string][] = [
     ['macro_f1', m.known.macro_f1, 'known'], ['auroc_near', m.open_set.auroc_near, 'near'], ['auroc_far', m.open_set.auroc_far, 'far'],
     ['fpr95', m.open_set.fpr95, 'mixed'], ['open_f1', m.open_set.open_f1, 'mixed'], ['false_known', m.open_set.false_known_rate, 'unknowns'],
@@ -93,7 +95,7 @@ function Report({ m }: { m: Metrics }) {
   return (
     <div className="space-y-4">
       {m.models && <><Models models={m.models} /><p className="pt-2 text-ink-2">{t('models.pooled')}</p></>}
-      <section className="card overflow-x-auto" data-story="metric-tiles">
+      <section ref={table} data-wait={!seen || undefined} className="card overflow-x-auto" data-story="metric-tiles">
         <table className="w-full text-left">
           <thead className="text-xs text-ink-2">
             <tr><th className="py-2.5 pl-4 pr-2 font-medium">#</th><th className="pr-4 font-medium">{t('trust.metric')}</th><th className="pr-4 font-medium">{t('trust.value')}</th><th className="pr-4 font-medium">{t('trust.meaning')}</th><th className="pr-4 font-medium">{t('trust.measuredOn')}</th></tr>
@@ -147,7 +149,7 @@ function Thresholds({ m }: { m: Metrics }) {
                 <span style={{ height: `${(b.known / max) * 100}%`, background: BUCKET.known.light, opacity: (i + 0.5) / 40 >= tau.novel ? 0.3 : 1 }} />
               </div>
             ))}
-            <span className="absolute inset-y-0 w-0.5 bg-media" style={{ left: pct(tau.novel) }} />
+            <span className="absolute -top-2 bottom-0 w-0.5 rounded-full bg-ink-1" style={{ left: pct(tau.novel) }} />
           </div>
           <input type="range" min={0} max={1} step={0.005} value={tau.novel} onChange={(e) => setTau((x) => ({ ...x, novel: Number(e.target.value) }))} className="w-full accent-brand-700" aria-label="τ novel" />
           <p className="flex flex-wrap justify-between gap-2 text-xs">

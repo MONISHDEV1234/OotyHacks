@@ -1,9 +1,10 @@
-import { Pause, Play, Search, X } from 'lucide-react';
+import { Pause, Play, X } from 'lucide-react';
 import { Backdrop } from '@/components/stage/Backdrop';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet, ScrollRestoration, useLocation, useNavigate, useNavigation, useSearchParams } from 'react-router';
 import { NavMenu } from './NavMenu';
+import { SearchBox } from './SearchBox';
 import { ErrorBoundary } from '@/components/ui/states';
 import Story from '@/features/story/Story';
 import { Tutorial } from '@/features/home/Tutorial';
@@ -47,12 +48,6 @@ export default function Shell() {
     return () => window.removeEventListener('keydown', key);
   }, [nav]);
 
-  const search = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const q = String(new FormData(e.currentTarget).get('q') ?? '').trim().toLowerCase();
-    if (q) void nav(/^obs_\d+$/.test(q) ? `/obs/${q}` : `/feed?q=${encodeURIComponent(q)}`, { viewTransition: true });
-  };
-
   return (
     <div className="min-h-screen">
       <Backdrop />
@@ -66,11 +61,7 @@ export default function Shell() {
           <NavMenu />
           <div className="flex shrink-0 items-center gap-2">
             {pathname === '/' && <Tutorial />}
-            <form onSubmit={search} className="relative h-9 w-9 lg:w-52">
-              <input name="q" className="field peer absolute right-0 top-0 h-9 w-9 cursor-pointer bg-white/5! border-white/10! pl-3! pr-8! placeholder:text-transparent transition-[width] duration-300 focus:z-10 focus:w-64 focus:cursor-text focus:bg-plane! focus:placeholder:text-ink-2 lg:w-52 lg:cursor-text lg:placeholder:text-ink-2"
-                placeholder={t('top.search')} aria-label={t('top.search')} />
-              <Search size={14} className="pointer-events-none absolute right-[11px] top-1/2 z-10 -translate-y-1/2 text-ink-2 peer-focus:z-20" aria-hidden />
-            </form>
+            <SearchBox />
             {import.meta.env.VITE_MOCKS === '1' && <span className="whitespace-nowrap rounded-md border border-status-warning/40 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-status-warning" title={t('mock.ribbon')}>{t('mock.short')}</span>}
             {OFFLINE && <span className="whitespace-nowrap rounded-md border border-status-warning/40 px-2 py-0.5 font-mono text-[11px] font-semibold uppercase text-status-warning" title={t('offline.ribbon')}>{t('offline.short')}</span>}
             <span className={`size-2 rounded-full ${health.error ? 'bg-status-critical' : 'bg-status-good'}`} title={health.error ? t('top.offline') : (health.data?.mode ?? '…')} role="img" aria-label={health.error ? t('top.offline') : `API ${health.data?.mode ?? ''}`} />
@@ -87,7 +78,7 @@ export default function Shell() {
       {help && (
         <div role="dialog" aria-label={t('help.title')} className="fixed inset-0 z-50 grid place-items-center bg-ink-1/25 backdrop-blur-sm" onClick={() => setHelp(false)}>
           <dl className="card rise grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 p-6">
-            {[['g h / o / f / d / i', 'help.jump'], ['j / k', 'help.move'], ['Enter', 'help.open'], ['Space', 'help.play'], ['l', 'help.loop'], ['i', 'help.isolate'], ['?', 'help.toggle']].map(([k, d]) => (
+            {[['/', 'help.search'], ['g h / o / f / d / i', 'help.jump'], ['j / k', 'help.move'], ['Enter', 'help.open'], ['Space', 'help.play'], ['l', 'help.loop'], ['i', 'help.isolate'], ['?', 'help.toggle']].map(([k, d]) => (
               <div key={k} className="contents"><dt className="font-mono">{k}</dt><dd>{t(d!)}</dd></div>
             ))}
           </dl>

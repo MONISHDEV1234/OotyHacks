@@ -145,6 +145,8 @@ def join_rows(rows: list[dict], lam: float, th: Thresholds) -> dict:
     The probabilities are the fused ones. On simulated validation pairs they were lower than the share of right
     names (0.88 against 0.99), so they err on the careful side."""
     ops, out = {}, {**rows[0], "media_ids": [m for r in rows for m in r["media_ids"]]}
+    for k in ("place_flag", "place_km"):  # about one file's own name; the joined name gets its own check
+        out.pop(k, None)
     for r in rows:
         for m in ORDER:
             if o := r.get(f"{m}_opinion"):

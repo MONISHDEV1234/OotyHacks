@@ -112,3 +112,10 @@ def test_mixing_repeats_for_the_same_recording_and_keeps_the_loudest_windows(mon
     a, s = change(SimpleNamespace(id="a"), w, np.array([0, 100, 200]))
     b, _ = change(SimpleNamespace(id="a"), w, np.array([0, 100, 200]))
     assert list(s) == [100, 200] and np.array_equal(a, b)
+
+
+def test_usage_reporting_is_off():
+    """ONNX Runtime must not contact its maker: the switch counts only if it is set before the library loads."""
+    import os
+
+    assert os.environ["ORT_DISABLE_TELEMETRY"] == "1"

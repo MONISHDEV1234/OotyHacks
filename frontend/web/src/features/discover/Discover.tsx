@@ -56,7 +56,8 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
       grid: { left: 8, right: 8, top: 34, bottom: 8 }, legend: { top: 4, textStyle: { color: INK.ink2 }, itemWidth: 10, data: points.map((s) => s.name) },
       xAxis: axis({ type: 'value', show: false, scale: true }), yAxis: axis({ type: 'value', show: false, scale: true }),
       dataZoom: [{ type: 'inside', xAxisIndex: 0, filterMode: 'none' }, { type: 'inside', yAxisIndex: 0, filterMode: 'none' }],
-      brush: { toolbox: [], xAxisIndex: 0, yAxisIndex: 0, throttleType: 'debounce', brushStyle: { color: 'rgb(90 169 255 / .08)', borderColor: INK.ink1 } },
+      toolbox: { show: false },
+      brush: { xAxisIndex: 0, yAxisIndex: 0, throttleType: 'debounce', brushStyle: { color: 'rgb(90 169 255 / .08)', borderColor: INK.ink1 } },
       tooltip: {
         confine: true,
         formatter: (p: { value: number[]; seriesType: string; name: string }) => {
@@ -69,8 +70,8 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
         { name: 'anchors', type: 'scatter', symbolSize: 7, z: 5, itemStyle: { color: INK.ink1 }, labelLayout: { hideOverlap: true },
           label: { show: true, formatter: '{b}', position: 'right', color: INK.ink1, fontSize: 11, textBorderColor: INK.surface, textBorderWidth: 3 },
           data: m.anchors.slice(0, 15).map((a) => ({ name: a.species.common, value: [a.x, a.y] })) },
-        { name: 'clusters', type: 'effectScatter', z: 6, rippleEffect: { scale: 3, brushType: 'stroke' }, labelLayout: { hideOverlap: true },
-          label: { show: true, formatter: '{b}', position: 'top', fontFamily: 'JetBrains Mono', fontSize: 10, color: INK.ink1, textBorderColor: INK.surface, textBorderWidth: 3 },
+        { name: 'clusters', type: 'effectScatter', z: 6, emphasis: { scale: 2.2, label: { fontSize: 13, fontWeight: 600 } }, rippleEffect: { scale: 3, brushType: 'stroke' }, labelLayout: { hideOverlap: true },
+          label: { show: true, formatter: '{b}', position: 'top', fontFamily: 'IBM Plex Mono', fontSize: 10, color: INK.ink1, textBorderColor: INK.surface, textBorderWidth: 3 },
           data: clusters.map((c) => ({ name: c.artefact_p >= 0.5 ? `${c.id} · ${t('discover.artefact')}` : c.id, value: [...c.centroid], symbolSize: c.id === focus ? 13 : 8,
             itemStyle: { color: c.artefact_p >= 0.5 ? BUCKET.noise.light : BUCKET.unfamiliar.light } })) },
       ],
@@ -121,7 +122,7 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
       </div>
       <div className="space-y-3 xl:max-h-[calc(100vh-12rem)] xl:overflow-auto xl:pr-1">
         {point !== null && <PointCard id={m.id[point]!} onClose={() => setPoint(null)} />}
-        {cluster ? <Detail key={cluster.id} c={cluster} /> : clusters.length === 0 ? <p>{t('discover.none')}</p> : clusters.map((c, i) => <ClusterCard key={c.id} c={c} i={i} />)}
+        {cluster ? <Detail key={cluster.id} c={cluster} /> : clusters.length === 0 ? <p>{t('discover.none')}</p> : clusters.map((c, i) => <ClusterCard key={c.id} c={c} i={i} onPoint={(on) => chart.current?.dispatchAction({ type: on ? 'highlight' : 'downplay', seriesName: 'clusters', dataIndex: i })} />)}
       </div>
     </div>
   );
@@ -166,21 +167,27 @@ function Spark({ values }: { values: number[] }) {
   );
 }
 
-function ClusterCard({ c, i }: { c: Cluster; i: number }) {
+/** One group of unfamiliar signals, shown by its own photos or sounds. Pointing at the card lights the group up on the map. */
+function ClusterCard({ c, i, onPoint }: { c: Cluster; i: number; onPoint: (on: boolean) => void }) {
   const { t } = useTranslation();
   const artefact = c.artefact_p >= 0.5;
+  const kind = c.exemplars.every((e) => e.modalities.audio?.present) ? 'sounds' : c.exemplars.every((e) => e.modalities.image?.present) ? 'photos' : 'signals';
+  const placed = c.taxonomy_placement && `${c.taxonomy_placement.family}${c.taxonomy_placement.genus ? ` · ${c.taxonomy_placement.genus}?` : ''}`;
   return (
-    <Link to={`/discover/${c.id}`} data-story="cluster-card" className={`card rise block p-3.5 transition-colors hover:border-axis hover:bg-mist ${artefact ? 'bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,var(--color-hairline)_6px,var(--color-hairline)_7px)]' : ''}`} style={{ ['--i' as string]: i }}>
-      <div className="flex items-center justify-between gap-2">
-        <p className="truncate font-semibold">{c.taxonomy_placement ? `${c.taxonomy_placement.family}${c.taxonomy_placement.genus ? ` · ${c.taxonomy_placement.genus}?` : ''}` : t(artefact ? 'headline.noise' : 'discover.noPlacement')}</p>
+    <Link to={`/discover/${c.id}`} data-story="cluster-card" onMouseEnter={() => onPoint(true)} onMouseLeave={() => onPoint(false)} onFocus={() => onPoint(true)} onBlur={() => onPoint(false)}
+      className={`card card-live press rise block p-3.5 hover:bg-mist ${artefact ? 'bg-[repeating-linear-gradient(45deg,transparent,transparent_6px,var(--color-hairline)_6px,var(--color-hairline)_7px)]' : ''}`} style={{ ['--i' as string]: i }}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="truncate font-semibold">{placed ?? t(`discover.title.${kind}`, { n: c.size, sites: c.sites.length })}</p>
+          <p className="mt-0.5 text-xs text-ink-2"><span className="font-mono">{c.id}</span> · {placed ? t(`discover.title.${kind}`, { n: c.size, sites: c.sites.length }) : t(artefact ? 'headline.noise' : 'discover.noFamily')}</p>
+        </div>
         {artefact && <span className="chip">{t('discover.artefact')}?</span>}
         <PriorityPill score={c.priority.score} />
       </div>
-      <p className="font-mono text-xs text-ink-2">{c.id}</p>
-      <div className="mt-2 flex items-end justify-between gap-2">
-        <p className="flex flex-wrap gap-1"><span className="chip">{t('discover.chipSize', { n: c.size })}</span><span className="chip">{t('discover.chipSites', { n: c.sites.length })}</span><span className="chip">{t('discover.chipNights', { n: c.nights })}</span></p>
-        <Spark values={c.recurrence} />
+      <div className="mt-3 grid grid-cols-4 gap-1.5" aria-hidden>
+        {c.exemplars.slice(0, 4).map((e) => <span key={e.id} className="block h-12 overflow-hidden rounded-md bg-media"><img src={e.thumb_url ?? e.mini_spec_url} alt="" loading="lazy" className="size-full object-cover" /></span>)}
       </div>
+      <div className="mt-2.5 flex items-center justify-between gap-2"><span className="tag">{t('discover.chipNights', { n: c.nights })}</span><Spark values={c.recurrence} /></div>
     </Link>
   );
 }
@@ -219,9 +226,11 @@ function Detail({ c }: { c: Cluster }) {
         <p className="font-mono text-xs">{t('discover.purity')} {c.bio_purity.toFixed(2)} · {t('discover.artefactP')} {c.artefact_p.toFixed(2)}</p>
         <div className="mt-3"><ScoreBreakdown priority={c.priority} labels /></div>
         <div className="mt-3 flex gap-2">
-          <button className="btn btn-primary" disabled={!clips.length} onClick={() => { if (at === null) setAt(0); else { setAt(null); audio.pause(); } }}>
-            {at === null ? <Play size={14} /> : <Square size={14} />}{at === null ? t('discover.listen') : `${at + 1} / ${clips.length}`}
-          </button>
+          {clips.length > 0 && (
+            <button className="btn btn-primary" onClick={() => { if (at === null) setAt(0); else { setAt(null); audio.pause(); } }}>
+              {at === null ? <Play size={14} /> : <Square size={14} />}{at === null ? t('discover.listen') : `${at + 1} / ${clips.length}`}
+            </button>
+          )}
           <Link className="btn" to="/inbox" viewTransition>{t('nav.inbox')} →</Link>
         </div>
       </Card>

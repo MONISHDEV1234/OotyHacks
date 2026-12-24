@@ -16,7 +16,7 @@ export function FusionFlow({ weights, bucket }: { weights: { audio?: number; ima
               <animate attributeName="stroke-dashoffset" from="14" to="0" dur={`${1.4 - w}s`} repeatCount="indefinite" />
             </path>}
             <text x="0" y={y - 3} fontSize="11" fill="var(--color-ink-1)">{t(`modality.${m}`)}</text>
-            <text x="0" y={y + 11} fontSize="10" fill="var(--color-ink-2)" fontFamily="JetBrains Mono">w {w.toFixed(2)}</text>
+            <text x="0" y={y + 11} fontSize="10" fill="var(--color-ink-2)" fontFamily="var(--font-mono)">w {w.toFixed(2)}</text>
           </g>
         );
       })}
