@@ -72,6 +72,10 @@ Code: `backend/ooty_data/sources/adaption.py` and `backend/ooty_data/gold/explai
 
 ## Run it
 
+**With Docker, nothing else to install:** `docker compose up --build`, then open <http://localhost:8000>. It downloads the trained models by itself and runs on any computer; for an NVIDIA card, and how to use the model, see the [model guide](docs/MODEL_GUIDE.md).
+
+**Without Docker:**
+
 Model files are not in the repository, but one command gets them: `make models` downloads the ready-made networks from their publishers and our trained files from this repository's releases (about 2.4 GB the first time, checksums verified). **Run it again after every `git pull`:** it only downloads what changed. Without `make`: `python backend/get_models.py`.
 
 Data: [docs/DATA_FETCH.md](docs/DATA_FETCH.md) and [the runbook](backend/backendDocs/10-runbook.md) say how to get it.
@@ -112,6 +116,7 @@ Once it is installed and the data and weights are in place, nothing here needs t
 
 | Doc | What it covers |
 |---|---|
+| [docs/MODEL_GUIDE.md](docs/MODEL_GUIDE.md) | Run and use the model, with or without Docker; field test and limits |
 | [docs/DATASET_PLAN_v5_Wildlife.md](docs/DATASET_PLAN_v5_Wildlife.md) | Species, sources and splits |
 | [docs/DATA_FETCH.md](docs/DATA_FETCH.md) | How to get the data |
 | [docs/dataExtraction/](docs/dataExtraction/README.md) | Every data source in detail |

@@ -1,0 +1,199 @@
+{
+ "what": "The served live models (backend/), frozen, on data not used to train or tune them. Nothing was changed because of it. Not make eval output, so not the product numbers (RULES 7.8)",
+ "models": "release models-54a39c99f2",
+ "camera_trap_photos": {
+  "source": "LILA: SWG and WCS camera traps, cameras not used in training",
+  "cameras": 251,
+  "all": {
+   "known": 533,
+   "unknown": 240,
+   "known_given_a_name": 293,
+   "known_named_right": 287,
+   "known_named_right_share": 0.538,
+   "known_named_right_ci95": [
+    0.494,
+    0.584
+   ],
+   "right_when_named": 0.98,
+   "best_guess_right": 0.837,
+   "unknown_wrongly_named": 10,
+   "unknown_wrongly_named_share": 0.042,
+   "unknown_wrongly_named_ci95": [
+    0.02,
+    0.067
+   ],
+   "known_called_noise": 0.053,
+   "empty": 120,
+   "empty_called_empty": 0.908
+  },
+  "day": {
+   "known": 342,
+   "unknown": 156,
+   "known_given_a_name": 207,
+   "known_named_right": 204,
+   "known_named_right_share": 0.596,
+   "known_named_right_ci95": [
+    0.542,
+    0.65
+   ],
+   "right_when_named": 0.986,
+   "best_guess_right": 0.857,
+   "unknown_wrongly_named": 3,
+   "unknown_wrongly_named_share": 0.019,
+   "unknown_wrongly_named_ci95": [
+    0.0,
+    0.041
+   ],
+   "known_called_noise": 0.064,
+   "empty": 80,
+   "empty_called_empty": 0.925
+  },
+  "night": {
+   "known": 191,
+   "unknown": 84,
+   "known_given_a_name": 86,
+   "known_named_right": 83,
+   "known_named_right_share": 0.435,
+   "known_named_right_ci95": [
+    0.356,
+    0.511
+   ],
+   "right_when_named": 0.965,
+   "best_guess_right": 0.801,
+   "unknown_wrongly_named": 7,
+   "unknown_wrongly_named_share": 0.083,
+   "unknown_wrongly_named_ci95": [
+    0.034,
+    0.141
+   ],
+   "known_called_noise": 0.031,
+   "empty": 40,
+   "empty_called_empty": 0.875
+  }
+ },
+ "smartwilds": {
+  "source": "SmartWilds (The Wilds, Ohio): no labelled animal is a species the models know, so every name is wrong. The labels miss some distant animals",
+  "second_set_wrong_names": "milu deer called sambar, twice",
+  "photos": {
+   "noise": 241,
+   "unfamiliar": 80,
+   "ambiguous": 1
+  },
+  "one_minute_recordings": {
+   "unfamiliar": 300
+  },
+  "photo_and_sound_close_in_time": {
+   "unfamiliar": 286
+  },
+  "second_set_of_labelled_photos": {
+   "unfamiliar": 189,
+   "noise": 61,
+   "ambiguous": 7,
+   "known": 2
+  }
+ },
+ "calls_with_field_noise": {
+  "source": "Calls from the AnimalCLAP and InsectSet459 collections by recordists not used in training, mixed with SmartWilds recordings; those may hold real animal sounds of their own",
+  "clean": {
+   "known": 178,
+   "unknown": 162,
+   "known_given_a_name": 98,
+   "known_named_right": 95,
+   "known_named_right_share": 0.534,
+   "known_named_right_ci95": [
+    0.461,
+    0.607
+   ],
+   "right_when_named": 0.969,
+   "best_guess_right": 0.86,
+   "unknown_wrongly_named": 2,
+   "unknown_wrongly_named_share": 0.012,
+   "unknown_wrongly_named_ci95": [
+    0.0,
+    0.031
+   ],
+   "known_called_noise": 0.006,
+   "buckets_unknown": {
+    "unfamiliar": 148,
+    "ambiguous": 12,
+    "known": 2
+   }
+  },
+  "10_db": {
+   "known": 178,
+   "unknown": 162,
+   "known_given_a_name": 72,
+   "known_named_right": 71,
+   "known_named_right_share": 0.399,
+   "known_named_right_ci95": [
+    0.326,
+    0.472
+   ],
+   "right_when_named": 0.986,
+   "best_guess_right": 0.803,
+   "unknown_wrongly_named": 1,
+   "unknown_wrongly_named_share": 0.006,
+   "unknown_wrongly_named_ci95": [
+    0.0,
+    0.019
+   ],
+   "known_called_noise": 0.0,
+   "buckets_unknown": {
+    "unfamiliar": 155,
+    "ambiguous": 5,
+    "noise": 1,
+    "known": 1
+   }
+  },
+  "5_db": {
+   "known": 178,
+   "unknown": 162,
+   "known_given_a_name": 59,
+   "known_named_right": 58,
+   "known_named_right_share": 0.326,
+   "known_named_right_ci95": [
+    0.258,
+    0.399
+   ],
+   "right_when_named": 0.983,
+   "best_guess_right": 0.815,
+   "unknown_wrongly_named": 0,
+   "unknown_wrongly_named_share": 0.0,
+   "unknown_wrongly_named_ci95": [
+    0.0,
+    0.0
+   ],
+   "known_called_noise": 0.0,
+   "buckets_unknown": {
+    "unfamiliar": 157,
+    "ambiguous": 4,
+    "noise": 1
+   }
+  },
+  "0_db": {
+   "known": 178,
+   "unknown": 162,
+   "known_given_a_name": 51,
+   "known_named_right": 50,
+   "known_named_right_share": 0.281,
+   "known_named_right_ci95": [
+    0.213,
+    0.348
+   ],
+   "right_when_named": 0.98,
+   "best_guess_right": 0.781,
+   "unknown_wrongly_named": 0,
+   "unknown_wrongly_named_share": 0.0,
+   "unknown_wrongly_named_ci95": [
+    0.0,
+    0.0
+   ],
+   "known_called_noise": 0.0,
+   "buckets_unknown": {
+    "unfamiliar": 157,
+    "ambiguous": 4,
+    "noise": 1
+   }
+  }
+ }
+}
