@@ -32,8 +32,8 @@ COPY frontend/web/package.json frontend/web/pnpm-lock.yaml ./
 RUN corepack install && pnpm install --frozen-lockfile
 
 COPY frontend/web/ ./
-# --mode mock builds a dashboard that runs off bundled fixtures; use build:api for a live backend
-RUN pnpm build
+# build:api talks to this container's own API (plain `pnpm build` is the mock-data demo)
+RUN pnpm build:api
 
 
 # ---------------------------------------------------------------- 2. build the python env

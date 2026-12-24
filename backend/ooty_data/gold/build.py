@@ -207,6 +207,7 @@ def build_gold(
         data_health=dh,
         nearby_records=nearby,
         iso_urls=iso,
+        explanations={f.stem: read_json(f) for f in sorted((ml / "explanations").glob("*.json"))},
     )
     out = assemble(bundle)
     counts = write_app(app, out, species, nearby)

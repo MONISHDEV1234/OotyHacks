@@ -82,3 +82,15 @@ data: {"job":"job_7f…","stage":"done","status":"done","observation_id":"obs_li
 ## 6. Warm-up and readiness
 - At startup the worker runs `models.load(...)` then a `warmup` job (one 5 s silent clip + one 224×224 grey image) so the first real request isn't slow.
 - `/api/health.models_ready` becomes true only after warm-up succeeds. During warm-up, read endpoints work normally; GPU endpoints return 503 `models_unavailable` with `"message": "Models are warming up (≈ 40 s)"`.
+
+## 6. The local writer (explanations with no internet)
+`api/writer.py` asks a small language model in Ollama, on this machine, to word what our models decided.
+
+`observation → facts → model → check → shown`, or the template text when anything goes wrong.
+
+- **It decides nothing.** `ooty_data/explain.py::facts` is all it sees: outcome, names, chances, evidence, flags, already rounded.
+- **The check** rejects a number, species, animal or place that is not in the facts, an outcome that differs, a closest known species not called "not a match", one candidate named without the others, "confirmed" or "new species", and any word outside the facts and a short plain word list. One more try with the problems listed, then the template.
+- **Uploads:** the `explanation` stage, in the same single worker, at most `writer.timeout_s`. A writer failure never fails the job.
+- **Stored observations:** `make explain` (heroes, inbox, top 200), which then rebuilds gold.
+- **Only this machine:** another address is refused, and so is a cloud model that Ollama would forward.
+- **See it work:** `python -m api.writer try --n 24 [--model NAME]` prints the texts, the rejected ones and the pass rate.

@@ -11,6 +11,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
+from ooty_data.explain import names_of, stored
 from ooty_data.gold.priority import (
     ALERT_MIN_P_BIO,
     clarity,
@@ -107,6 +108,7 @@ def assemble(b: Bundle) -> dict:
         raw_rec[cid] = len(rows) * len(sites_) * len(nights)
     rec_norm = dict(zip(raw_rec, rank_normalise(list(raw_rec.values())), strict=True))
 
+    names = names_of(b.species)
     observations: dict[str, dict] = {}
     summaries: dict[str, dict] = {}
     for r in b.results:
@@ -242,7 +244,7 @@ def assemble(b: Bundle) -> dict:
             clarity_=clarity(am["snr_db"] if am else None, im["q_image"] if im else None),
         )
         obs["priority"] = pr
-        obs["explanation"] = b.explanations.get(r["obs_id"]) or template_explanation(obs, sp)
+        obs["explanation"] = stored(obs, b.explanations.get(r["obs_id"]), template_explanation(obs, sp), names)
         obs["references"] = []
         for x in refs[r["obs_id"]][:3]:
             ex = row_by_id.get(x.get("ref_obs_id"))

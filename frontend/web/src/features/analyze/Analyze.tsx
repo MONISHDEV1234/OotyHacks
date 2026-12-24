@@ -143,6 +143,8 @@ function Result({ id }: { id: string }) {
         <Link className="btn btn-primary ml-auto" to={`/obs/${id}`} viewTransition>{t('discover.open')} →</Link>
       </div>
       <p className="mt-2">{t(`reason.${o.fusion.reason}`)}</p>
+      <p className="mt-3 border-t border-hairline pt-3 leading-relaxed" lang="en">{o.explanation.en}</p>
+      <p className="tag mt-2">{t(`obs.by.${o.explanation.source}`)}</p>
     </Card>
   );
 }

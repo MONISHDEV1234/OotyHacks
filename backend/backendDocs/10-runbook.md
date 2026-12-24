@@ -66,9 +66,24 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 | Lists slow (> 500 ms warnings) | Cold DuckDB or unsorted Parquet | Hit the endpoint once to warm; check the gold builder sorted `observations.parquet` |
 | Media 404 | Gold rebuilt but media not rendered | `python -m ooty_data gold --only media` |
 | Organiser files in an unexpected layout | — | Extend `backend/config/organiser_map.yaml` (globs, CSV joins); never rename their files |
-| Wi-Fi down | — | Nothing in the backend needs network at runtime; pipeline uses `OOTY_OFFLINE=1` caches |
+| Wi-Fi down | — | Everything keeps working (§ 6); the header shows "Offline" |
+| Explanations say "template" | Ollama stopped or the model missing | `/api/health` → `writer.detail` says which; `ollama serve`, `ollama pull qwen3.5:4b` |
 | Laptop dies on stage | — | Second laptop: `frontend/web/dist` from USB with the snapshot, `python -m http.server -d dist` |
 | SQLite "database is locked" | A second process opened it | Run only one API process; stop the other |
 
 ## 5. Who to call
 Backend owner (BE) for anything in `backend/api/`, `backend/ooty_data/` silver/gold, media, snapshot. ML owner for model loading, export contents and GPU memory inside models. A for splits and extraction. FE-2 for anything the UI shows wrongly after the API response is correct.
+
+## 6. The whole app with no internet
+**Once, online:**
+1. `ollama pull qwen3.5:4b` (and `qwen3.5:2b`, the smaller spare). Start Ollama with `OLLAMA_NO_CLOUD=1`.
+2. `corepack pnpm run build:api` in `frontend/web`. Plain `pnpm build` is the mock-data demo.
+3. `make explain`: writes the stored explanations and rebuilds gold.
+4. With the models warm, `nvidia-smi` stays under 7 GB (RULES § 7.5). If not, set `writer.model: qwen3.5:2b`.
+
+**Then:**
+1. `make offline-check`: the whole app with every outside connection from the API process refused. All ✔ needed.
+2. Wi-Fi off, Bluetooth off, **restart the laptop**, `make demo`, and click through the demo path. The restart matters: it proves nothing was left over in memory or a cache.
+3. Record the backup video.
+
+In Docker, run with `--network host` so the container reaches Ollama on 127.0.0.1; Chromium is not in the image, so dossiers print from the browser.

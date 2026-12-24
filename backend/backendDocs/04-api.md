@@ -63,7 +63,7 @@ Performance targets: p95 on the demo laptop, gold mode, warm cache.
 ### Health and overview
 | Endpoint | Source | Behaviour | Target |
 |---|---|---|---|
-| `GET /api/health` | runtime | `{ok, mode, models_ready, models: 'stub'|'real', gold_version, ml_export, queue_length, gpu: {vram_used_mb, vram_total_mb}}`. Never fails: reports problems in fields | 20 ms |
+| `GET /api/health` | runtime | `{ok, mode, models_ready, models: 'stub'|'real', gold_version, ml_export, queue_length, gpu: {vram_used_mb, vram_total_mb}, writer: {ready, model, detail}}`. Never fails: reports problems in fields | 20 ms |
 | `GET /api/overview` | `observations`, `clusters`, `inbox`, `sites`, `data_health.json`, intake state | Counts per modality×bucket (`GROUP BY`), new clusters (`status = 'new'`), top 5 inbox items, data-health score (share of sources `good`, 0–100), sites with counts, intake status | 80 ms |
 
 ### Observations

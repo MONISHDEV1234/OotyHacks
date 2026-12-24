@@ -45,7 +45,7 @@ export interface PriorityBreakdown {
   signal_clarity: number; cross_modal_support: number; iucn_weight: number;
 }
 export interface Explanation {
-  en: string; ta?: string; source: 'adaption' | 'template';
+  en: string; ta?: string; source: ExplanationSource;
   evidence: { kind: 'audio_region' | 'image_box' | 'record' | 'reference' | 'metric'; ref: string; label: string }[];
 }
 export interface Reference { kind: 'audio' | 'image'; species: Species; url: string; thumb_url?: string; similarity: number }
@@ -135,3 +135,5 @@ export interface GhostReport {
 }
 export type Stage = 'received' | 'quality' | 'noise_gate' | 'embeddings' | 'open_set' | 'fusion' | 'ecology' | 'taxonomy' | 'explanation' | 'done';
 export interface AnalyzeEvent { job: string; stage: Stage; status: 'started' | 'done' | 'error'; ms?: number; detail?: string; observation_id?: string }
+export type ExplanationSource = 'adaption' | 'adaption_local' | 'local' | 'template';
+export interface Health { mode: string; store?: 'fixtures' | 'gold'; writer?: { ready: boolean; model: string; detail: string } }

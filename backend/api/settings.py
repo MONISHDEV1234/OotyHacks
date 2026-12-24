@@ -55,6 +55,17 @@ class DuckCfg(BaseModel):
     memory_limit: str = "2GB"
 
 
+class WriterCfg(BaseModel):
+    """The local language model that words the explanations (api/writer.py). It must run on this machine."""
+
+    enabled: bool = True
+    url: str = "http://127.0.0.1:11434"
+    model: str = "qwen3.5:4b"
+    trained_with_adaption: bool = False  # true only for a model that Adaption trained: it changes the label shown
+    timeout_s: float = 25
+    keep_alive: int | str = -1  # stay loaded
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="OOTY_", env_nested_delimiter="__", extra="ignore")
 
@@ -67,6 +78,7 @@ class Settings(BaseSettings):
     fixtures: FixturesCfg = FixturesCfg()
     events: EventsCfg = EventsCfg()
     duckdb: DuckCfg = DuckCfg()
+    writer: WriterCfg = WriterCfg()
     dev_cors: bool = False
     demo: bool = False
     demo_config: Path = Path("backend/config/demo.yaml")

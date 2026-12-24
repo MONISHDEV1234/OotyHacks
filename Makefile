@@ -9,7 +9,7 @@ PYTEST = $(PY) -m pytest -c backend/pyproject.toml
 
 .PHONY: api api-fixtures demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse \
         doctor metadata names splits audio noise images registry priors smartwilds weights adaption checks data-health ml-test ml-lint \
-        train eval
+        train eval offline-check explain
 
 api:            ## dev server, mode from backend/config/api.yaml
 	$(PY) -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000 --workers 1
@@ -49,6 +49,12 @@ snapshot:       ## offline fallback → frontend/web/public/snapshot (paths.snap
 health:         ## backend checklist (gold, media, models, heroes, snapshot); A's `ooty_data verify` once it exists
 	@$(PY) -m ooty_data verify 2>/dev/null || echo "(ooty_data verify: extraction checks not built yet, owner A)"
 	$(PY) -m api.demo
+
+offline-check:  ## use the whole app with every outside connection blocked (gold data, real models)
+	$(PY) -m api.offline_check --mode gold --models real
+
+explain:        ## the local writer's texts for the stored observations, then the gold build that shows them
+	OOTY_API_MODE=gold $(PY) -m api.writer fill && $(PY) -m ooty_data gold
 
 demo-check:     ## the demo checklist with real models, without serving
 	$(PY) -m api.demo --models real

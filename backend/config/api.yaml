@@ -33,6 +33,13 @@ events:
 duckdb:
   threads: 4
   memory_limit: 2GB
+writer:                       # words the explanations on this machine (Ollama); off or missing = template text
+  enabled: true
+  url: http://127.0.0.1:11434
+  model: qwen3.5:4b
+  trained_with_adaption: false   # true only for the model Adaption trained: it changes the label shown
+  timeout_s: 25
+  keep_alive: -1
 dev_cors: false
 demo: false
 retrain_enabled: false

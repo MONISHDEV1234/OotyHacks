@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { api } from './api';
 import type { ObservationSummary, Page } from './types';
 
@@ -20,6 +20,14 @@ export function useAllObservations() {
     },
   });
 }
+
+const watchNetwork = (changed: () => void) => {
+  window.addEventListener('online', changed);
+  window.addEventListener('offline', changed);
+  return () => { window.removeEventListener('online', changed); window.removeEventListener('offline', changed); };
+};
+/** Does this laptop have a network? The app works either way: this only drives the "Offline" badge. */
+export const useOnline = () => useSyncExternalStore(watchNetwork, () => navigator.onLine);
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

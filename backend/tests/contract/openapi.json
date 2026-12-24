@@ -985,6 +985,8 @@
      "source": {
       "enum": [
        "adaption",
+       "adaption_local",
+       "local",
        "template"
       ],
       "title": "Source",
@@ -1616,6 +1618,16 @@
       ],
       "title": "Store",
       "type": "string"
+     },
+     "writer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/WriterStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -4414,6 +4426,30 @@
      "date"
     ],
     "title": "WeatherPoint",
+    "type": "object"
+   },
+   "WriterStatus": {
+    "additionalProperties": false,
+    "properties": {
+     "detail": {
+      "title": "Detail",
+      "type": "string"
+     },
+     "model": {
+      "title": "Model",
+      "type": "string"
+     },
+     "ready": {
+      "title": "Ready",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "ready",
+     "model",
+     "detail"
+    ],
+    "title": "WriterStatus",
     "type": "object"
    }
   }

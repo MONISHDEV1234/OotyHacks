@@ -114,7 +114,7 @@ function Board({ o, m }: { o: Obs; m: Metrics }) {
           <Card i={7} tag={t('obs.tagExplain')} story="explanation" aside={<button className="btn" onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}>{lang === 'en' ? 'தமிழ்' : 'EN'}</button>}>
             <p className="text-base leading-relaxed" lang={lang}>{(lang === 'ta' && o.explanation.ta) || o.explanation.en}</p>
             <p className="mt-2 flex flex-wrap gap-1.5">{o.explanation.evidence.map((e) => <button key={e.kind + e.ref} className="btn !py-0.5 text-xs" onClick={() => show(e.kind, e.ref)}>↖ {e.label}</button>)}</p>
-            <p className="tag mt-2">{o.explanation.source === 'adaption' ? t('obs.byAdaption') : t('obs.byTemplate')}</p>
+            <p className="tag mt-2">{t(`obs.by.${o.explanation.source}`)}</p>
           </Card>
         </aside>
       </div>

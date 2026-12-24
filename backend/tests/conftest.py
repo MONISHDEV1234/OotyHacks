@@ -25,7 +25,7 @@ def no_network(monkeypatch):
 def make_settings(tmp: Path, n_obs: int = 120, render: bool = False, **kw):
     from api.settings import load_settings
 
-    kw = {"api_mode": "fixtures", "models": "stub", **kw}
+    kw = {"api_mode": "fixtures", "models": "stub", "writer": {"enabled": False}, **kw}
     return load_settings(
         paths={
             "state_db": tmp / "state.sqlite",

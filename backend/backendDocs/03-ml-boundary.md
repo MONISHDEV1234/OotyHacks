@@ -28,7 +28,7 @@ Written by `python -m ooty_models export` (TRAINING_STEPS T17). Atomic writes. E
 | `references.parquet` | (obs, ref) | `obs_id, kind, ref_media_id, species_key, similarity` (3 per observation) |
 | `metrics.json` | — | Shape `Metrics` in `../../frontend/frontendDocs/04` (including `item_scores`) |
 | `label_issues.parquet` | media | `media_id, given, suggested, confidence` (cleanlab, optional — feeds Data Health) |
-| `explanations/` | — | Not ML: written by D's Adaption job (`../../docs/dataExtraction/sources/D8`), `<obs_id>.json` `{en, ta, evidence, source}` |
+| `explanations/` | — | Not ML: written by the local writer, `make explain` (`06` § 6), `<obs_id>.json` `{en, source, model, facts}`. The gold build shows a text only if its `facts` still equal the current result and it passes the check; otherwise the template |
 
 ### 2.1 `results.parquet` columns (one row per observation)
 | Column | Type | Meaning |

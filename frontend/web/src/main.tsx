@@ -57,7 +57,10 @@ function warmPages() {
   if ('requestIdleCallback' in window) window.requestIdleCallback(all, { timeout: 4000 });
   else setTimeout(all, 1500);
 }
-const client = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } });
+const client = new QueryClient({
+  // The API is on this laptop, so it answers without the internet. The default would pause every request when the Wi-Fi is off.
+  defaultOptions: { queries: { staleTime: 60_000, retry: 1, networkMode: 'always' }, mutations: { networkMode: 'always' } },
+});
 
 async function start() {
   if (import.meta.env.VITE_MOCKS === '1') {

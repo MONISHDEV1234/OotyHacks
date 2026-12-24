@@ -24,7 +24,7 @@ python -m api.export_snapshot --out frontend/web/public/snapshot [--media subset
 POST/PATCH/SSE endpoints don't exist in the snapshot: the UI shows the live-analysis and feedback actions as "available in live mode" (the frontend reads `health.mode`).
 
 ## 3. Checks before H19
-- `make snapshot` then `pnpm build && pnpm preview` with the API stopped → click every route (`../../frontend/frontendDocs/07-qa-checklist.md`).
+- The live app offline: `10` § 6 (`make offline-check`, then the Wi-Fi off). For the static copy: `make snapshot` (the frontend's `build:snapshot` does not exist yet) → click every route (`../../frontend/frontendDocs/07-qa-checklist.md`).
 - Wi-Fi off, Bluetooth off: same test.
 - Copy `frontend/web/dist` (with the snapshot) to a USB stick and a second laptop; open with any static server (`python -m http.server -d dist`).
 

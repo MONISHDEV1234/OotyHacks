@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import time
 from datetime import datetime
 from pathlib import Path
@@ -16,18 +17,20 @@ from ooty_data.gold.assemble import Bundle, apply_row, assemble
 from ooty_data.gold.media import SPEC_META, MediaWriter, load_audio
 from ooty_data.silver.quality import audio_quality, image_quality
 
+log = logging.getLogger("ooty.api")
 ORDER = list(S.STAGES)
 
 
 class Ctx:
     """What handlers need from the app: store getter, state, media writer, models getter, settings."""
 
-    def __init__(self, app_state, get_store, writer: MediaWriter, get_models, settings):
+    def __init__(self, app_state, get_store, writer: MediaWriter, get_models, settings, get_writer=None):
         self.state = app_state
         self.get_store = get_store
         self.writer = writer
         self.get_models = get_models
         self.settings = settings
+        self.get_writer = get_writer or (lambda: None)
 
 
 class StageTracker:
@@ -92,8 +95,16 @@ def make_handlers(c: Ctx) -> dict:
             raise RuntimeError("model returned no result")
         tr.to("explanation", "started")
         obs = build_live_observation(c, p, meta, result.row, y if p["modality"] == "audio" else img)
+        t, note = time.perf_counter(), "template text"
+        if (w := c.get_writer()) is not None:
+            obs["explanation"], why = w.explain(obs)
+            if why.startswith("template"):
+                log.info("template text kept", extra={"why": why})  # for us; the page only says which text it is
+            else:
+                note = why
+        ctx.check()
         c.state.put_live(p["obs_id"], ctx.job_id, obs)
-        tr.to("explanation", "done", ms=0)
+        tr.to("explanation", "done", ms=int((time.perf_counter() - t) * 1000), detail=note)
         tr.to("done", "done", observation_id=p["obs_id"])
         return p["obs_id"]
 

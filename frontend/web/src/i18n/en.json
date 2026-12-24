@@ -72,6 +72,8 @@
  "top": {
   "search": "Search species or ID",
   "offline": "offline",
+  "local": "Offline",
+  "localHint": "No internet. Everything is running on this laptop.",
   "language": "Switch language"
  },
  "mock": {
@@ -293,8 +295,12 @@
   "flagOnly": "Ecology only flags. It never changes the bucket.",
   "family": "family",
   "genus": "genus",
-  "byAdaption": "Written with Adaption, checked against the data",
-  "byTemplate": "Built from a template over the evidence",
+  "by": {
+   "adaption": "Written with Adaption, checked against the data",
+   "adaption_local": "Written offline by our Adaption-trained model, checked against the data",
+   "local": "Written offline on this laptop, checked against the data",
+   "template": "Built from a template over the evidence"
+  },
   "blurred": "position only known to about {{km}} km",
   "noPlace": "Place unknown",
   "noPlaceHint": "An upload is not compared with elevation, season or earlier records."
