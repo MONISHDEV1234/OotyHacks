@@ -22,7 +22,7 @@ export default function Soundscape() {
   const list = useApi<Data[]>('/soundscapes');
   return (
     <div>
-      <PageTitle tag={t('sound.tag')} title={t('nav.soundscapes')} sub={t('sound.sub')} />
+      <PageTitle title={t('nav.soundscapes')} sub={t('sound.sub')} />
       <Query q={list}>{(all) => {
         const current = id ?? all[0]?.id;
         if (!current) return <EmptyState title={t('sound.empty')} />;

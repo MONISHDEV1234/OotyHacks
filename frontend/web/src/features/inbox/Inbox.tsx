@@ -62,7 +62,7 @@ function Table({ rows }: { rows: InboxItem[] }) {
 
   return (
     <div>
-      <PageTitle tag={t('inbox.tag')} title={t('nav.inbox')} sub={t('inbox.sub')}>
+      <PageTitle title={t('nav.inbox')} sub={t('inbox.sub')}>
         <div className="flex gap-2">
           <button className={`btn ${byScore ? 'btn-on' : ''}`} onClick={() => setByScore((v) => !v)}><ArrowDownWideNarrow size={14} />{t('inbox.rerank')}</button>
           <button className="btn" onClick={() => csv(shown)}><Download size={14} />CSV</button>

@@ -19,7 +19,7 @@ export default function Discover() {
   const clusters = useApi<Cluster[]>('/clusters');
   return (
     <div>
-      <PageTitle tag={t('discover.tag')} title={t('nav.discover')} sub={t('discover.sub')} />
+      <PageTitle title={t('nav.discover')} sub={t('discover.sub')} />
       <Query q={map} fallback={<Skeleton className="h-[70vh]" />}>{(m) => <Query q={clusters}>{(c) => <Space m={m} clusters={c} />}</Query>}</Query>
     </div>
   );

@@ -88,7 +88,7 @@ export default function Analyze() {
 
   return (
     <div>
-      <PageTitle tag={t('analyze.tag')} title={t('nav.analyze')} sub={t('analyze.sub')} />
+      <PageTitle title={t('nav.analyze')} sub={t('analyze.sub')} />
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="space-y-4">
           <Card tag={t('analyze.input')}>

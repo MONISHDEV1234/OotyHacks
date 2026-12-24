@@ -15,7 +15,7 @@ export default function Ecology() {
   const q = useApi<Trends>('/trends');
   return (
     <div>
-      <PageTitle tag={t('eco.tag')} title={t('nav.ecology')} sub={t('eco.sub')} />
+      <PageTitle title={t('nav.ecology')} sub={t('eco.sub')} />
       <Query q={q}>{(d) => <Report d={d} />}</Query>
     </div>
   );

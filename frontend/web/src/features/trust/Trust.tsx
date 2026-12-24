@@ -14,7 +14,7 @@ export default function Trust() {
   const q = useApi<Metrics>('/metrics');
   return (
     <div>
-      <PageTitle tag={t('trust.tag')} title={t('nav.trust')} sub={t('trust.sub')} />
+      <PageTitle title={t('nav.trust')} sub={t('trust.sub')} />
       <Query q={q}>{(m) => <Report m={m} />}</Query>
     </div>
   );

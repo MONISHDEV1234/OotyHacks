@@ -51,7 +51,7 @@ export default function Feed() {
 
   return (
     <div>
-      <PageTitle tag={t('feed.tag')} title={t('nav.feed')} sub={t('feed.sub')}>
+      <PageTitle title={t('nav.feed')} sub={t('feed.sub')}>
         <div className="flex items-center gap-2">
           <span className="font-mono text-sm">{t('feed.total', { n: count(total) })}</span>
           <button className={`btn ${grid ? '' : 'btn-on'}`} onClick={() => set('view', null)} aria-label={t('feed.list')}><List size={15} /></button>

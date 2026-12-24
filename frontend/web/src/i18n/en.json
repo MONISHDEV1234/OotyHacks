@@ -2,6 +2,7 @@
  "nav": {
   "main": "Main navigation",
   "menu": "Menu",
+  "section": "Pages in {{name}}",
   "observations": "Observations",
   "sites": "Sites",
   "feed": "Feed",
@@ -33,7 +34,14 @@
    "ghost": "of Ghost Population checks are right: is a species at a site or not?",
    "link": "See every test, weak ones too"
   },
+  "sorted": "Every recording, sorted into four answers",
   "explore": "Explore",
+  "about": {
+   "see": "Everything the microphones and cameras caught.",
+   "find": "Animals that match nothing we know, and where to look first.",
+   "read": "Where and when species turn up.",
+   "check": "How clean the data is, and how often the answers are right."
+  },
   "groups": {
    "see": "Recordings",
    "find": "Discovery",
@@ -53,6 +61,10 @@
    "data": "What was cleaned, removed, or still needs care.",
    "trust": "How the models handle species they never saw."
   }
+ },
+ "foot": {
+  "name": "Visual and Acoustic Nature Analysis",
+  "event": "Made for Ooty Hacks 2026"
  },
  "tutorial": {
   "open": "Tutorial",

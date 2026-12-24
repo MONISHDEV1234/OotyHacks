@@ -30,6 +30,10 @@ const watchNetwork = (changed: () => void) => {
 /** Does this laptop have a network? The app works either way: this only drives the "Offline" badge. */
 export const useOnline = () => useSyncExternalStore(watchNetwork, () => navigator.onLine);
 
+const watchScroll = (changed: () => void) => { window.addEventListener('scroll', changed, { passive: true }); return () => window.removeEventListener('scroll', changed); };
+/** Has the page moved from its top? The header is see-through until then. */
+export const useScrolled = () => useSyncExternalStore(watchScroll, () => window.scrollY > 12);
+
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const EASE = 'cubic-bezier(.2,.7,.2,1)';
 

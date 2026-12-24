@@ -16,7 +16,7 @@ export default function DataHealth() {
   const q = useQuery({ queryKey: ['/data-health'], queryFn: () => api.get<Data>('/data-health'), refetchInterval: 5000 });
   return (
     <div>
-      <PageTitle tag={t('data.tag')} title={t('nav.data')} sub={t('data.sub')} />
+      <PageTitle title={t('nav.data')} sub={t('data.sub')} />
       <Query q={q}>{(d) => <Report d={d} />}</Query>
     </div>
   );
