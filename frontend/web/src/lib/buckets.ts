@@ -10,7 +10,7 @@ export const BUCKET: Record<Bucket, { light: string; dark: string; icon: LucideI
   noise: { light: '#6b7280', dark: '#6b7280', icon: Wind, labelKey: 'bucket.noise' },
 };
 export const INK = {
-  ink1: '#e8efeb', ink2: '#8fa097', hairline: '#152019', axis: '#2a3a31', brand900: '#3ee08f', brand700: '#3ee08f',
+  ink1: '#e8efeb', ink2: '#8fa097', hairline: '#152019', axis: '#2a3a31', brand900: '#3ee08f', brand700: '#3ee08f', brand300: '#8af2bf',
   surface: '#060a08', mist: '#0d1611', plane: '#010302', holo: '#d9e0dc',
 };
 // sequential on a dark surface: one green hue, dark (low) to light (high)

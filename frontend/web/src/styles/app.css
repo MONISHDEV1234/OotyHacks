@@ -55,6 +55,9 @@
 @keyframes pulse-hi { 30% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-brand-700) 30%, transparent); } }
 
 .rise { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+/* scale is its own property, so it adds to a transform the element already has */
+.stem { animation: stem .8s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 14ms); }
+@keyframes stem { from { scale: 1 0; } }
 .grow-x { transform-origin: left; animation: grow-x .7s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 50ms); }
 .print-in { animation: print 1s cubic-bezier(.45,.05,.35,1) both; }
 .stamp { animation: stamp .35s ease-out both .1s; }
@@ -78,7 +81,50 @@
 @keyframes nav-progress { from { transform: scaleX(0); } to { transform: scaleX(.9); } }
 @keyframes fade-out { to { opacity: 0; } }
 
+/* entrance motion waits until its panel is on screen (useSeen), so nothing plays unseen below the fold */
+[data-wait], [data-wait] * { animation-play-state: paused !important; }
+
+/* the headline: each word rises from behind its own baseline */
+.word { display: inline-block; overflow: hidden; padding: .08em .06em .12em 0; margin: -.08em -.06em -.12em 0; }
+.word > span { display: inline-block; animation: word .9s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes word { from { transform: translateY(110%); } }
+
+/* evidence being read: a dark cover slides off the picture behind a bright line, then the find is framed.
+   One element that only moves, so it stays smooth over the 3D forest. --d delays the whole sequence */
+.scan { position: absolute; inset: 0; pointer-events: none; will-change: transform; animation: scan-y 1.15s cubic-bezier(.45,.05,.35,1) both; animation-delay: var(--d, 0s); }
+.scan::after { content: ""; position: absolute; }
+.scan-y::after { inset: auto 0 100% 0; height: 3.5rem; border-bottom: 1.5px solid var(--color-brand-300); background: linear-gradient(to top, color-mix(in oklab, var(--color-brand-700) 26%, transparent), transparent); }
+.scan-x { animation-name: scan-x; animation-duration: 1.6s; }
+.scan-x::after { inset: 0 100% 0 auto; width: 3.5rem; border-right: 1.5px solid var(--color-brand-300); background: linear-gradient(to left, color-mix(in oklab, var(--color-brand-700) 26%, transparent), transparent); }
+.scan-cover { background: color-mix(in oklab, var(--color-plane) 66%, transparent); }
+.scan-loop { animation-duration: 1.9s; animation-iteration-count: infinite; animation-direction: alternate; animation-timing-function: ease-in-out; }
+.scan-loop.scan-y { animation-name: scan-y-loop; } .scan-loop.scan-x { animation-name: scan-x-loop; }
+@keyframes scan-y { 90% { opacity: 1; } to { transform: translateY(100%); opacity: 0; } }
+@keyframes scan-x { 90% { opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+@keyframes scan-y-loop { to { transform: translateY(100%); } }
+@keyframes scan-x-loop { to { transform: translateX(100%); } }
+/* corner brackets close in on the animal */
+.lock { transform-box: fill-box; transform-origin: center; animation: lock .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--d, 0s) + .85s); }
+@keyframes lock { from { opacity: 0; transform: scale(1.22); } }
+.after-read { animation-delay: calc(var(--d, 0s) + 1.05s + var(--i, 0) * 70ms); }
+
+/* a panel still loading: a slow light crosses it */
+.skeleton { background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .05) 50%, transparent 70%) 0 0 / 220% 100%, var(--color-hairline); animation: shimmer 1.6s linear infinite; }
+@keyframes shimmer { from { background-position: 130% 0; } to { background-position: -90% 0; } }
+
+/* a photo picked in a list grows into the photo on its page */
+::view-transition-group(hero-media) { animation-duration: .45s; animation-timing-function: cubic-bezier(.2,.7,.2,1); }
+
+/* a panel with moving parts: solid instead of frosted, so the forest behind it is not blurred again on every frame */
+.card-solid { backdrop-filter: none; background: linear-gradient(180deg, rgb(255 255 255 / .055), rgb(255 255 255 / .012) 34%, transparent 62%), color-mix(in oklab, var(--color-surface-1) 93%, transparent); }
+
+/* a link that covers its whole card, so the card can also hold a button */
+.cover-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.card-live { transition: border-color .2s ease-out, background-color .2s ease-out; }
+.card-live:hover, .card-live:focus-within { border-color: color-mix(in oklab, var(--color-brand-700) 38%, transparent); }
+
 @media (prefers-reduced-motion: reduce) {
+  .scan { display: none; }
   *, *::before, *::after, ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation: none !important; transition: none !important; }
 }
-@media print { nav, header, .no-print { display: none !important; } }
+@media print { [data-wait], [data-wait] * { animation: none !important; } .scan { display: none; } nav, header, .no-print { display: none !important; } }

@@ -1,12 +1,14 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { useSeen } from '@/lib/hooks';
 
 /** A panel. Titles carry hierarchy through size and weight; `tag` is only shown when there is no title. */
 export function Card({ tag, title, aside, children, i = 0, className = '', story }: {
   tag?: string; title?: ReactNode; aside?: ReactNode; children: ReactNode; i?: number; className?: string; story?: string;
 }) {
   const heading = title ?? tag;
+  const [ref, seen] = useSeen<HTMLElement>();
   return (
-    <section className={`card rise p-5 ${className}`} style={{ '--i': i } as CSSProperties} data-story={story}>
+    <section ref={ref} data-wait={!seen || undefined} className={`card rise p-5 ${className}`} style={{ '--i': i } as CSSProperties} data-story={story}>
       {(heading || aside) && (
         <header className="mb-4 flex items-center justify-between gap-3">
           {heading && <h2 className="text-[15px] font-semibold leading-tight tracking-[-0.01em]">{heading}</h2>}

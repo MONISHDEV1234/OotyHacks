@@ -134,13 +134,14 @@ export function PriorityPill({ score }: { score?: number }) {
   );
 }
 
+/** A modality this observation does not have: one quiet line, so the evidence that exists gets the room. */
 export function MissingModality({ modality }: { modality: Modality }) {
   const { t } = useTranslation();
   const Icon = MOD_ICON[modality];
   return (
-    <div className="grid-paper flex min-h-36 flex-col items-center justify-center gap-2 rounded-card border border-dashed border-axis p-6 text-center">
-      <Icon className="text-axis" aria-hidden />
-      <p className="text-ink-2">{t('missing.line', { m: t(`modality.${modality}`) })}</p>
+    <div className="flex items-center gap-3 rounded-card border border-dashed border-axis bg-plane/60 px-5 py-3 text-ink-2">
+      <Icon size={16} className="shrink-0 text-axis" aria-hidden />
+      <p>{t('missing.line', { m: t(`modality.${modality}`) })}</p>
     </div>
   );
 }

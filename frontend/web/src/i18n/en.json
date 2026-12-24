@@ -15,7 +15,23 @@
   "ghost": "Ghost Population"
  },
  "home": {
-  "scroll": "Explore",
+  "scroll": "See real answers",
+  "lede": "VANA names the animals it knows from sounds and photos. When it meets one it does not know, it says so.",
+  "answers": {
+   "title": "Four possible answers",
+   "sub": "One real result of each kind. Play the sound, or open any of them to see the evidence.",
+   "try": "Try your own recording or photo",
+   "known": "Named with {{p}} confidence. It matches a species the model was trained on.",
+   "unfamiliar": "An animal, but none of the species it knows. The closest is {{name}}, and that is not a match.",
+   "ambiguous": "It could be {{a}} or {{b}}. It asks for more evidence instead of guessing."
+  },
+  "proof": {
+   "title": "Measured results",
+   "named": "of the names it gives camera-trap photos are right",
+   "unknown": "of animals hidden from training got a wrong name in photos",
+   "ghost": "of Ghost Population checks are right: is a species at a site or not?",
+   "link": "See every test, weak ones too"
+  },
   "explore": "Explore",
   "groups": {
    "see": "Recordings",
@@ -71,6 +87,8 @@
  },
  "top": {
   "search": "Search species or ID",
+  "page": "Page",
+  "common": "Most recorded species",
   "offline": "offline",
   "language": "Switch language"
  },
@@ -180,6 +198,7 @@
  },
  "help": {
   "title": "Keyboard shortcuts",
+  "search": "Search",
   "jump": "Go to home, observations, feed, discover, inbox",
   "move": "Next / previous row",
   "open": "Open",
@@ -225,7 +244,18 @@
   "sub": "The counts, and every observation as one dot. Group them by bucket, night or site."
  },
  "sites": {
-  "sub": "Every recording site, from the highest. Open one to see everything it heard.",
+  "sub": "Every recording site. Open one to see everything it heard or photographed.",
+  "skyline": "The sites by height",
+  "skylineNote": "Each stem is as tall as the site is high. A bigger dot means more observations.",
+  "skylineAria": "{{n}} sites by height, from {{low}} to {{high}}",
+  "sort": "Sort by",
+  "by": {
+   "height": "Height",
+   "most": "Observations",
+   "unfamiliar": "Unfamiliar share"
+  },
+  "share": "{{p}} unfamiliar",
+  "seen": "{{n}} observations",
   "observations": "Observations",
   "nights": "Nights",
   "last": "Last recording",
@@ -337,6 +367,12 @@
  "discover": {
   "tag": "Unknown discovery",
   "sub": "Each dot is one signal. Islands far from every known species are candidates worth a visit.",
+  "title": {
+   "sounds": "{{n}} sounds from {{sites}} sites",
+   "photos": "{{n}} photos from {{sites}} sites",
+   "signals": "{{n}} signals from {{sites}} sites"
+  },
+  "noFamily": "no family suggested",
   "byBucket": "By bucket",
   "byCluster": "Highlight cluster",
   "lasso": "Lasso",
@@ -400,6 +436,11 @@
   "sub": "Drop a clip, a frame, or one of each from the same moment, and watch them pass through each stage.",
   "input": "Input",
   "drop": "Drop a recording, a camera-trap photo, or both",
+  "release": "Drop it here",
+  "more": "Add the other half, or replace a file",
+  "wave": "Shape of the sound",
+  "remove": "Remove {{name}}",
+  "progress": "{{n}} of {{all}} · {{s}} s",
   "limits": "Audio up to 60 s (wav, ogg, mp3, flac) · image up to 10 MB (jpg, png)",
   "time": "Recorded at",
   "noSite": "Place not known",

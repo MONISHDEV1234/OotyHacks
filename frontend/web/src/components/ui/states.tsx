@@ -1,7 +1,7 @@
 import { Component, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-export const Skeleton = ({ className = 'h-24' }: { className?: string }) => <div className={`animate-pulse rounded-card bg-hairline ${className}`} aria-busy="true" />;
+export const Skeleton = ({ className = 'h-24' }: { className?: string }) => <div className={`skeleton rounded-card ${className}`} aria-busy="true" />;
 
 export const EmptyState = ({ title, hint }: { title: string; hint?: string }) => (
   <div className="grid-paper rounded-card border border-dashed border-axis p-10 text-center">
