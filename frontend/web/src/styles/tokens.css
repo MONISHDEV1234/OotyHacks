@@ -1,20 +1,24 @@
-/* "Mirror black" palette: glossy black panels over a holographic crystal forest.
-   Hologram green is the single accent; bucket colours carry meaning. Only this file and lib/buckets.ts hold colours. */
+/* "Mist over the shola": pine-dark surfaces that step up in light, mist-white text, and one accent, the pale green of a
+   new leaf. Strong colour is kept for the four answers (buckets) and for status. Only this file and lib/buckets.ts hold colours. */
 @theme static {
-  --color-plane: #010302;      --color-surface-1: #060a08;
-  --color-ink-1: #e8efeb;      --color-ink-2: #8fa097;
-  --color-hairline: #152019;   --color-axis: #2a3a31;
-  --color-brand-900: #3ee08f;  --color-brand-700: #3ee08f;  --color-brand-300: #8af2bf;
-  --color-on-brand: #02140a;
-  --color-mist: #0d1611;
-  --color-holo: #d9e0dc;
-  --color-media: #000000;      --color-light: #f2f6f3;
-  --color-bucket-known: #2bb39a;      --color-bucket-unfamiliar: #e4572e;
-  --color-bucket-ambiguous: #8c7be0;  --color-bucket-noise: #6b7280;
-  --color-status-good: #3fb950;  --color-status-warning: #d29922;
-  --color-status-serious: #f0883e;  --color-status-critical: #f85149;
+  --color-plane: #080e0b;
+  --color-surface-1: #101a15;  --color-surface-2: #17231d;  --color-surface-3: #21302a;
+  --color-ink-1: #f0f5f1;      --color-ink-2: #a9b8ae;      --color-ink-3: #819288;
+  --color-hairline: #22302a;   --color-axis: #40534a;
+  --color-brand-900: #c2f0ae;  --color-brand-700: #a6e492;  --color-brand-300: #dcfacf;
+  --color-on-brand: #0b1a10;
+  --color-mist: #1a2721;
+  --color-holo: #dfe6e1;
+  --color-media: #050807;      --color-light: #f5f8f5;
+  --color-bucket-known: #27bea5;      --color-bucket-unfamiliar: #f7693b;
+  --color-bucket-ambiguous: #a18cf0;  --color-bucket-noise: #74817c;
+  --color-status-good: #5ccb74;  --color-status-warning: #e0ae3f;
+  --color-status-serious: #f0883e;  --color-status-critical: #ff6b61;
 
-  --font-sans: "Schibsted Grotesk Variable", "Noto Sans Tamil", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --radius-card: 14px;  --radius-control: 10px;
+  /* Arima, drawn for Latin and Tamil together, for headings and figures; Figtree for everything that is read or pressed */
+  --font-display: "Arima Variable", "Figtree Variable", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", "Noto Sans Tamil", system-ui, sans-serif;
+  --radius-card: 18px;  --radius-control: 10px;
+  --shadow-pop: 0 24px 60px -16px rgb(0 0 0 / .7), 0 2px 8px rgb(0 0 0 / .35);
+  --ease-out-soft: cubic-bezier(.2, .7, .2, 1);
 }

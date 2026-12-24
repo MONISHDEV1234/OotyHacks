@@ -73,7 +73,7 @@ export function Tutorial() {
     <>
       {/* a faint green glow so it is found without shouting; the label shows from 900 px up, the icon alone below */}
       <button type="button" onClick={open} aria-label={t('tutorial.open')}
-        className="btn rise h-9 !border-brand-700/30 !px-2.5 !shadow-[0_0_18px_-6px_color-mix(in_oklab,var(--color-brand-700)_55%,transparent),inset_0_1px_0_rgb(255_255_255/.06)] hover:!border-brand-700/50 min-[900px]:!px-3.5"
+        className="btn rise h-9 !border-brand-700/35 !px-2.5 !shadow-[0_0_20px_-6px_color-mix(in_oklab,var(--color-brand-700)_60%,transparent)] hover:!border-brand-700/60 min-[900px]:!px-3.5"
         style={{ '--i': 2 } as CSSProperties}>
         <GraduationCap size={15} aria-hidden className="text-brand-300" /><span className="hidden min-[900px]:inline">{t('tutorial.open')}</span>
       </button>
@@ -82,11 +82,11 @@ export function Tutorial() {
         style={{ borderColor: FRAME[step], boxShadow: `0 24px 90px -24px ${FRAME[step]}` }}>
         <div className="rounded-[14px] bg-surface-1/95 p-6 backdrop-blur-xl">
           <div className="flex items-center justify-between">
-            <p className="font-mono text-[11px] uppercase tracking-[0.08em]">{t('tutorial.step', { n: step + 1, total: FRAME.length })}</p>
+            <p className="text-[13px] opacity-60">{t('tutorial.step', { n: step + 1, total: FRAME.length })}</p>
             <button type="button" onClick={close} className="press -mr-2 rounded-md p-1.5 opacity-70 hover:bg-white/[.06] hover:opacity-100" aria-label={t('tutorial.close')}><X size={16} /></button>
           </div>
           <div key={step} className="rise" style={{ animationDuration: '.3s' } as CSSProperties}>
-            <h2 id="tutorial-title" className="mt-2 text-xl font-semibold tracking-[-0.02em]">{titles[step]}</h2>
+            <h2 id="tutorial-title" className="type-title mt-2">{titles[step]}</h2>
             <div className="mt-3 min-h-[23.5rem] text-[14px] leading-relaxed sm:min-h-[18.5rem]">{body[step]}</div>
           </div>
           <div className="mt-6 flex items-center gap-3">

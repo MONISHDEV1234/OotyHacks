@@ -71,19 +71,19 @@ export function SearchBox() {
   const list = open && options.length > 0;
 
   return (
-    <form onSubmit={submit} role="search" className="relative h-9 w-9 lg:w-52" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setAt(-1); } }}>
+    <form onSubmit={submit} role="search" className="relative h-9 w-9 lg:w-56" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setAt(-1); } }}>
       <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setAt(-1); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={keys}
         role="combobox" aria-expanded={list} aria-controls="search-options" aria-autocomplete="list" aria-activedescendant={list && at >= 0 ? `search-${at}` : undefined} autoComplete="off"
-        className="field peer absolute right-0 top-0 h-9 w-9 cursor-pointer bg-white/5! border-white/10! pl-3! pr-8! placeholder:text-transparent transition-[width] duration-300 focus:z-10 focus:w-64 focus:cursor-text focus:bg-plane! focus:placeholder:text-ink-2 lg:w-52 lg:cursor-text lg:placeholder:text-ink-2"
+        className="field peer absolute right-0 top-0 h-9 w-9 cursor-pointer p-0! focus:pl-3! focus:pr-8! lg:pl-3! lg:pr-8! placeholder:text-transparent transition-[width,border-color] duration-300 focus:z-10 focus:w-64 focus:cursor-text focus:bg-surface-2! focus:placeholder:text-ink-3 lg:w-56 lg:cursor-text lg:placeholder:text-ink-3"
         placeholder={t('top.search')} aria-label={t('top.search')} />
       <Search size={14} className="pointer-events-none absolute right-[11px] top-1/2 z-10 -translate-y-1/2 text-ink-2 peer-focus:z-20" aria-hidden />
       {list && (
-        <div className="card rise absolute right-0 top-[calc(100%+.5rem)] z-40 w-80 !bg-plane/95 p-1.5 shadow-2xl backdrop-blur-xl" style={{ animationDuration: '.18s' }}>
-          {!text && <p className="px-3 pb-1 pt-1.5 text-xs text-ink-2">{t('top.common')}</p>}
+        <div className="pop rise absolute right-0 top-[calc(100%+.625rem)] z-40 w-[22rem] max-w-[calc(100vw-2rem)] p-2" style={{ animationDuration: '.18s' }}>
+          {!text && <p className="px-3 pb-1.5 pt-1.5 text-[13px] text-ink-3">{t('top.common')}</p>}
           <ul id="search-options" role="listbox" aria-label={t('top.search')}>
             {options.map((o, i) => (
               <li key={o.key} id={`search-${i}`} role="option" aria-selected={i === at} onMouseEnter={() => setAt(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => go(o.to)}
-                className={`press flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ${i === at ? 'bg-mist' : ''}`}>
+                className={`press flex cursor-pointer items-center gap-3 rounded-[10px] px-3 py-2 ${i === at ? 'bg-surface-3' : ''}`}>
                 <o.icon size={15} className="shrink-0 text-brand-700" aria-hidden />
                 <span className="min-w-0 flex-1 truncate"><span className="font-medium">{o.label}</span>{o.sub && <i className="ml-2 text-ink-2">{o.sub}</i>}</span>
                 <span className="shrink-0 text-xs tabular-nums text-ink-2">{o.note}</span>

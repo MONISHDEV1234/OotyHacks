@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import shutil
+import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -14,13 +16,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
 from api.http import ApiError, RequestContextMiddleware, install_errors, media_response, safe_file
-from api.job_handlers import Ctx, make_handlers
+from api.job_handlers import Ctx, known_names, make_handlers
 from api.jobs import JobRunner
 from api.logging_setup import setup_logging
 from api.routes import dossier, live, read, write
 from api.schemas import CONTRACT_VERSION
 from api.settings import Settings, get_settings
 from api.state import AppState
+from api.writer import Writer
+from ooty_data.explain import names_of
 from ooty_data.gold.media import MediaWriter
 
 log = logging.getLogger("ooty.api")
@@ -78,6 +82,13 @@ async def _watch_gold(app: FastAPI, every_s: float = 2.0) -> None:
             log.exception("gold watcher error")
 
 
+def stay_offline() -> None:
+    """Model libraries must not look for updates online: a missing file is an error, never a download."""
+    if os.environ.get("OOTY_OFFLINE", "1").strip().lower() not in ("0", "false", "no", "off", ""):
+        for k in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE", "HF_DATASETS_OFFLINE"):
+            os.environ.setdefault(k, "1")
+
+
 def media_dir(s: Settings) -> Path:
     return s.path(s.paths.fixtures_media if s.api_mode == "fixtures" else s.paths.media)
 
@@ -98,10 +109,14 @@ def create_app(settings: Settings | None = None, store=None, models_factory=None
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        stay_offline()
         _clean_uploads(s)
         app.state.store = store if store is not None else make_store(s)
         app.state.app_state = AppState(s.path(s.paths.state_db))
         writer = MediaWriter(media_dir(s))
+        app.state.writer = Writer(s.writer, names_of(known_names(app.state.store.species_raw())))
+        if s.models == "real" or s.demo:
+            threading.Thread(target=app.state.writer.warm, daemon=True, name="writer-warm").start()
 
         def factory():
             if models_factory is not None:
@@ -122,7 +137,9 @@ def create_app(settings: Settings | None = None, store=None, models_factory=None
                 "device": "cuda",
             },
         )
-        ctx = Ctx(app.state.app_state, lambda: app.state.store, writer, lambda: runner.models, s)
+        ctx = Ctx(
+            app.state.app_state, lambda: app.state.store, writer, lambda: runner.models, s, lambda: app.state.writer
+        )
         for kind, h in make_handlers(ctx).items():
             runner.register(kind, h)
         app.state.jobs = runner

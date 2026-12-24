@@ -75,7 +75,7 @@ interface PriorityBreakdown {          // Blueprint v4 formula; components 0–1
   signal_clarity: number; cross_modal_support: number; iucn_weight: number;
 }
 
-interface Explanation { en: string; ta?: string; evidence: { kind: 'audio_region'|'image_box'|'record'|'reference'|'metric'; ref: string; label: string }[]; source: 'adaption' | 'template' }
+interface Explanation { en: string; ta?: string; evidence: { kind: 'audio_region'|'image_box'|'record'|'reference'|'metric'; ref: string; label: string }[]; source: 'adaption' | 'adaption_local' | 'local' | 'template' }   // local: a language model on this laptop; adaption_local: the same, trained with Adaption
 
 interface Reference { kind: 'audio' | 'image'; species: Species; url: string; thumb_url?: string; similarity: number }
 
@@ -160,12 +160,12 @@ Live analysis events (SSE):
 type Stage = 'received'|'quality'|'noise_gate'|'embeddings'|'open_set'|'fusion'|'ecology'|'taxonomy'|'explanation'|'done';
 interface AnalyzeEvent { job: string; stage: Stage; status: 'started' | 'done' | 'error'; ms?: number; detail?: string; observation_id?: string }
 ```
-Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; the final event has `stage: 'done'` and `observation_id`. On failure: `status: 'error'` with `detail` (human-readable), then the stream closes.
+Wire format: `event: stage\ndata: {AnalyzeEvent JSON}\n\n`; `explanation: started` already carries `observation_id` (the answer is ready, its text is still being written: read it again at `explanation: done`), and the final event has `stage: 'done'` and `observation_id`. On failure: `status: 'error'` with `detail` (human-readable), then the stream closes.
 
 ## 3. Endpoints
 | Method & path | Returns | Notes |
 |---|---|---|
-| `GET /api/health` | `{ ok, mode: 'live'|'snapshot', models_ready }` | Used by the shell status pill |
+| `GET /api/health` | `{ ok, mode: 'live'|'snapshot', models_ready, store: 'fixtures'|'gold', writer?: { ready, model, detail } }` | Used by the shell status pill; `store: 'fixtures'` shows the MOCK DATA label |
 | `GET /api/overview` | `Overview` | |
 | `GET /api/observations` | `Page<ObservationSummary>` | Query: `bucket` (multi), `modality`, `site`, `from`, `to`, `conf_min`, `missing` (modality), `conflict` (bool), `q` (species text), `sort` (`time`\|`priority`\|`confidence`), `cursor`, `limit` (≤ 200) |
 | `GET /api/observations/{id}` | `Observation` | |

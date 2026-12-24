@@ -29,6 +29,13 @@ events:
 duckdb:
   threads: 4
   memory_limit: 2GB
+writer:                       # the local language model (06 § 6); it must be on this machine
+  enabled: true
+  url: http://127.0.0.1:11434
+  model: qwen3.5:4b
+  trained_with_adaption: false
+  timeout_s: 25
+  keep_alive: -1
 dev_cors: false               # true only while running the Vite dev server
 log_level: INFO
 ```
@@ -37,8 +44,9 @@ log_level: INFO
 | `OOTY_API_MODE`, `OOTY_MODELS` | Override `mode`, `models` |
 | `OOTY_HOST`, `OOTY_PORT` | Bind address |
 | `OOTY_DEMO=1` | Demo mode (`07` § 4) |
+| `OOTY_WRITER` | The whole `writer` block as JSON, e.g. `{"model": "qwen3.5:2b"}` (missing keys take the defaults) |
 | `OOTY_WORKERS` | Pipeline CPU workers |
-| `OOTY_OFFLINE=1` | Pipeline uses caches only, no network |
+| `OOTY_OFFLINE` | Default 1: the pipeline uses caches only, and the API stops the model libraries from going online |
 Secrets (GBIF, Kaggle, HF, Adaption) are read only from `.env` by the pipeline jobs that need them (`../../docs/dataExtraction/02-credentials-and-setup.md`). **The API needs no secrets.**
 
 ## 2. Logging

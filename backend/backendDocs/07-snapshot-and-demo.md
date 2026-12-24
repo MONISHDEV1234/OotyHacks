@@ -25,7 +25,7 @@ python -m api.export_snapshot --out frontend/web/dist-offline/snapshot [--media 
 POST/PATCH/SSE endpoints don't exist in the snapshot: the offline pages carry an "Offline copy" mark, and live analysis, feedback and inbox changes answer that they need the live system.
 
 ## 3. Checks before H19
-- `make snapshot`, then `pnpm exec vite preview --outDir dist-offline` with the API stopped → click every route.
+- The live app offline: `10` § 6 (`make offline-check`, then the Wi-Fi off). The static copy: `make snapshot`, then `pnpm exec vite preview --outDir dist-offline` with the API stopped → click every route.
 - Wi-Fi off, Bluetooth off: same test.
 - Copy `frontend/web/dist-offline` to a USB stick and a second laptop; serve it with a static server that answers unknown page addresses with `index.html`.
 

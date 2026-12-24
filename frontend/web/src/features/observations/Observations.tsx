@@ -1,18 +1,19 @@
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, PageTitle } from '@/components/ui/layout';
+import { PageTitle } from '@/components/ui/layout';
 import { Query, Skeleton } from '@/components/ui/states';
 import { count } from '@/lib/format';
 import { useAllObservations, useApi, useCountUp } from '@/lib/hooks';
 import type { ObservationSummary, Overview as Data } from '@/lib/types';
 import { Field } from './Field';
 
+/** Numbers that open a page: large, on the page itself, each with its name under it. */
 function Stat({ label, value, i }: { label: string; value: number; i: number }) {
   const shown = useCountUp(value, 1400);
   return (
-    <div className="rise min-w-[9rem] flex-1 px-6 py-5" style={{ '--i': i + 1 } as CSSProperties}>
-      <p className="text-[2rem] font-semibold leading-none tracking-[-0.04em] tabular-nums">{count(Math.round(shown))}</p>
-      <p className="mt-2 text-ink-2">{label}</p>
+    <div className="rise border-l border-hairline pl-5" style={{ '--i': i + 1 } as CSSProperties}>
+      <dd className="type-figure">{count(Math.round(shown))}</dd>
+      <dt className="mt-2.5 text-ink-2">{label}</dt>
     </div>
   );
 }
@@ -22,7 +23,7 @@ export default function Observations() {
   const { t } = useTranslation();
   const q = useApi<Data>('/overview');
   const all = useAllObservations();
-  const fallback = <div className="space-y-6"><Skeleton className="h-24" /><Skeleton className="h-96" /></div>;
+  const fallback = <div className="space-y-10"><Skeleton className="h-20" /><Skeleton className="h-[30rem]" /></div>;
   return (
     <>
       <PageTitle title={t('nav.observations')} sub={t('observations.sub')} />
@@ -36,14 +37,14 @@ function Board({ d, rows }: { d: Data; rows: ObservationSummary[] }) {
   const { t } = useTranslation();
   const unfamiliar = rows.filter((r) => r.bucket === 'unfamiliar').length;
   return (
-    <div className="space-y-6">
-      <div className="card flex flex-wrap divide-x divide-hairline px-1" data-story="kpi-row">
-        <Stat i={0} label={t('kpi.processed')} value={d.processed} />
+    <div className="space-y-10">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4 [&>div]:flex [&>div]:flex-col" data-story="kpi-row">
+        <Stat i={0} label={t('nav.observations')} value={d.processed} />
         <Stat i={1} label={t('kpi.unfamiliarObs')} value={unfamiliar} />
         <Stat i={2} label={t('kpi.clusters')} value={d.new_clusters} />
         <Stat i={3} label={t('kpi.sites')} value={d.sites.length} />
-      </div>
-      <Card i={2} title={t('field.title')}><Field rows={rows} sites={d.sites} /></Card>
+      </dl>
+      <Field rows={rows} sites={d.sites} />
     </div>
   );
 }

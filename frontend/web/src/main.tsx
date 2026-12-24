@@ -1,6 +1,6 @@
-import '@fontsource-variable/schibsted-grotesk/wght.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource-variable/arima/wght.css';
+import '@fontsource-variable/figtree/wght.css';
+import '@fontsource-variable/figtree/wght-italic.css';
 import '@fontsource/noto-sans-tamil/400.css';
 import '@fontsource/noto-sans-tamil/600.css';
 import './styles/app.css';
@@ -32,7 +32,7 @@ const lazy = (load: () => Promise<{ default: ComponentType }>) => () => load().t
 const router = createBrowserRouter([
   {
     element: <Shell />,
-    hydrateFallbackElement: <div className="p-10 font-mono text-ink-2">VANA…</div>,
+    hydrateFallbackElement: <div className="p-10 text-ink-2">VANA…</div>,
     children: [
       { path: '/', lazy: lazy(PAGES.home) },
       { path: '/observations', lazy: lazy(PAGES.observations) },
@@ -59,7 +59,10 @@ function warmPages() {
   if ('requestIdleCallback' in window) window.requestIdleCallback(all, { timeout: 4000 });
   else setTimeout(all, 1500);
 }
-const client = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } });
+const client = new QueryClient({
+  // The API is on this laptop, so it answers without the internet. The default would pause every request when the Wi-Fi is off.
+  defaultOptions: { queries: { staleTime: 60_000, retry: 1, networkMode: 'always' }, mutations: { networkMode: 'always' } },
+});
 
 async function start() {
   if (import.meta.env.VITE_MOCKS === '1') {

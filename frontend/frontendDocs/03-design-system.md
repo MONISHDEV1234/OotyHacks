@@ -1,54 +1,56 @@
 # 03 — Design system (owner: FE-1)
 
-"Night stage": a 3D night forest (stunted shola trees, far grassland hills, moon, stars, fireflies) sits behind every page; panels float over it, translucent and flat. No gradients used as decoration. One accent, firefly lime. A dark screen can wash out on a weak projector: test on the venue projector.
+"Mist over the shola": a hologram of a forested Nilgiri hill, lit by a low sun and wrapped in mist, fills the landing page's first screen and shows as a band behind every page title. It scrolls away; content sits on a calm, flat, pine-dark page. **Strong colour means one of the four answers. Everything else is pine, mist and light.**
 
 ## 1. Colour
 
 ### 1.1 Bucket colours (validated)
-Validated with `validate_palette.js`, dark mode on `#0b0f17` and `#121722` (panel colour here is `#0b1115` at 80% over the scene), all pairs: all checks pass.
+Checked in OKLab for normal, protan, deutan and tritan vision, all pairs: the closest pair is 9 apart (unfamiliar / noise, protan), and every use also carries an icon or a label.
 
 | Bucket | Colour | Icon (lucide) | Label key |
 |---|---|---|---|
-| Known species | `#2bb39a` (teal) | `CircleCheck` | `bucket.known` |
-| Unfamiliar biological | `#e4572e` (vermilion) | `Compass` | `bucket.unfamiliar` |
-| Ambiguous | `#8c7be0` (iris) | `CircleHelp` | `bucket.ambiguous` |
-| Noise | `#6b7280` (grey, deliberately not a hue) | `Wind` | `bucket.noise` |
+| Known species | `#27bea5` (teal) | `CircleCheck` | `bucket.known` |
+| Unfamiliar biological | `#f7693b` (rhododendron) | `Compass` | `bucket.unfamiliar` |
+| Ambiguous | `#a18cf0` (kurinji) | `CircleHelp` | `bucket.ambiguous` |
+| Noise | `#74817c` (grey, deliberately not a hue) | `Wind` | `bucket.noise` |
 
-Badges: 12% tint, 1px bucket-colour border, bucket-colour icon, **label in primary ink**. Colour never carries meaning alone.
+Badges: 14% tint, bucket-colour border at 45%, bucket-colour icon, **label in primary ink**. Colour never carries meaning alone.
 
 ### 1.2 Status colours (reserved)
-good `#3fb950` · warning `#d29922` · serious `#f0883e` · critical `#f85149`, always with an icon and label.
+good `#5ccb74` · warning `#e0ae3f` · serious `#f0883e` · critical `#ff6b61`, always with an icon and label.
 
 ### 1.3 Surfaces and ink
 | Token | Value | Use |
 |---|---|---|
-| `--plane` | `#04070a` | behind the 3D scene |
-| `--surface-1` | `#0b1115` | panels (`.card`: 80% opacity + blur) |
-| `--mist` | `#142024` | chips, hover rows, inputs |
-| `--ink-1` / `--ink-2` | `#e9efea` / `#92a39c` | text |
-| `--brand-900` / `--brand-700` | `#c8e46a` | firefly lime: primary buttons (dark text), active tab, links, single-series bars |
-| `--hairline` / `--axis` | `#1c272a` / `#2e3d3f` | borders, baselines |
-| `--media` / `--light` | `#030507` / `#f2f6f1` | behind, and drawn over, images and spectrograms |
+| `--plane` | `#080e0b` | the page |
+| `--surface-1` / `-2` / `-3` | `#101a15` / `#17231d` / `#21302a` | panels / hover and floating panels / chips, tracks, pressed controls |
+| `--ink-1` / `-2` / `-3` | `#f0f5f1` / `#a9b8ae` / `#819288` | text / secondary text / hints (all at least 4.5:1 where used) |
+| `--brand-900` / `-700` / `-300` | `#c2f0ae` / `#a6e492` / `#dcfacf` | new leaf, the one accent: primary button / single-series marks, icons, focus / hover |
+| `--hairline` / `--axis` | `#22302a` / `#40534a` | borders, baselines |
+| `--media` / `--light` | `#050807` / `#f5f8f5` | behind, and drawn over, images and spectrograms |
+
+A panel (`.card`) is one flat step lighter than the page; something that floats (`.pop`: menus, tooltips, dialogs) is one more, with a shadow. No glows and no gradients on controls. The evidence board tints the area behind its title with the colour of its answer.
 
 ### 1.4 Ramps
-- Sequential: one yellow-green hue, dark (low) to light (high), `#142019 → #c8e46a` (`lib/buckets.ts`).
+- Sequential: one leaf green, dark (low) to light (high), `#1c2b22 → #a6e492` (`lib/buckets.ts`).
 - Spectrograms: `magma`, rendered by the backend.
 
 ### 1.5 The 3D stage
-- Code-built low-poly animals (`src/three/animals.ts`), one body per group: frog, toad, bullfrog, cricket, katydid, cicada, deer, muntjac, gaur, tahr, boar, elephant, tiger, civet, wild dog, macaque, langur, squirrel, giant squirrel, lizard, monitor, skink, snake, cobra. Species map to a body by genus, then family, then common name (`src/three/bodyplan.ts`). "Not to scale" is always shown.
+- Code-built hologram animals (`src/three/animals.ts`), one body per group: frog, toad, bullfrog, cricket, katydid, cicada, deer, muntjac, gaur, tahr, boar, elephant, tiger, leopard, cat, civet, wild dog, macaque, langur, squirrel, giant squirrel, lizard, monitor, skink, snake, cobra. Mammals are side views in points (`BEASTS`: top line, belly line and width, shoulder height = 1). Species map to a body by genus, then family, then common name (`src/three/bodyplan.ts`). "Not to scale" is always shown.
 - While the observation's audio plays, the body moves with the live loudness (Web Audio analyser on the shared player): vocal sacs inflate, cricket and katydid wings vibrate, cicada abdomens buzz, mammals lift the head and open the jaw, the elephant raises its trunk; rings leave the mouth in the bucket colour.
 - **Bucket rule, as decided by the team lead:** Known shows the species' body and name. Unfamiliar and Ambiguous show a grey see-through body of the closest group (taxonomy placement first, then the closest known species), captioned "Grey shape: the closest group (…), not an identification"; the headline stays the bucket label. Noise shows no body.
-- Used on the overview hero (pick a known call and listen), every evidence board, and Soundscapes (the body follows whichever detection is under the playhead).
-- A new animal is drawn from the ground up in under two seconds, as if by the projector below it. The forest runs at about 30 fps on the landing hero and half that where it is only a faint backdrop.
+- Used on every evidence board and on Soundscapes (the body follows whichever detection is under the playhead; before playing, it shows who calls first).
+- A new animal is drawn from the ground up in under two seconds, as if by the projector below it. The forest runs at about 30 fps on the landing page, half that behind a title, and stops once it has scrolled away.
 - three.js loads in its own chunk only when a 3D view is on screen. Under reduced motion the stage is drawn once in its final pose and the forest is still.
 
 ## 2. Typography
-- **Schibsted Grotesk** for everything; headings are semibold with tight tracking (−0.03 to −0.045em).
-- **IBM Plex Mono** only for IDs and coordinates.
-- **Noto Sans Tamil** for Tamil. All bundled via `@fontsource`.
+- **Arima** (`--font-display`) for headings and large figures: soft strokes that swell like leaves, and drawn for Latin and Tamil together, so both languages look alike. Medium weight only.
+- **Figtree** (`--font-sans`) for everything that is read or pressed. It has a true italic, used for every Latin species name, also inside headings.
+- **Noto Sans Tamil** for Tamil running text. All bundled via `@fontsource`; no monospace face.
+- Sizes come from six classes in `app.css`, never from single values: `type-hero` (landing headline, at most 66px), `type-page` (page names), `type-title`, `type-panel` (panel titles), `type-figure`, `type-figure-sm`. Body 15px, hints 13px.
 
 ### 2.1 Motion
-Controls respond in 150–200ms, ease-out, no bounce. One signature interaction: on the overview every observation is one dot; switching "Group by" (bucket / night / site) moves each dot to its new place, and hovering a legend entry fades the others. The decision ring on the evidence board draws to its value. Pages fade-rise in; the active tab underline slides; the 3D stage is described in §1.5.
+Controls respond in 150–200ms, ease-out, no bounce. One signature interaction: on Observations every observation is one dot; switching "Group by" (bucket / time / site) moves each dot to its new place. A block with more records is wider, not taller, so any archive size fits. The decision ring on the evidence board draws to its value. Pages cross-fade; the underline in the header slides; the 3D stage is described in §1.5. A line that draws itself uses `.draw-line`, which is complete under reduced motion.
 
 Motion shows something the system does, and plays once:
 - **Evidence being read** (`components/evidence/Scan.tsx`): a dark cover slides off a photo or spectrogram behind a bright line, then corner brackets close in on the detected animal. Used on the landing page's four example answers, on photo evidence, and in a loop on the chosen files while live analysis runs.
@@ -60,10 +62,12 @@ Motion shows something the system does, and plays once:
 Everything stops under `prefers-reduced-motion`.
 
 ## 3. Layout
-- 4px spacing grid. Content max width 1600px.
-- **Shell:** one flat 64px top bar (wordmark, nine underlined tabs, search, mock and health status, language). No sidebar.
+- 4px spacing grid. Every page sits in `.wrap`: at most 1560px wide, 3.6% gutters.
+- **Shell:** a 64px header, see-through until the page scrolls (wordmark, four menus, search, language). No sidebar.
+- **Page title** (`PageTitle`): the page's name in one line with the other pages of its section, so the title is also the way to the next page. One plain sentence under it.
+- **Panel** (`Card`): title, one line on how to read it (`sub`), controls on the right (`aside`). `flush` for tables.
 - **Evidence board:** a 12-column grid. Media spans 8 columns; the reasoning column spans 4.
-- **Breakpoints:** designed for 1920×1080 and 1366×768 (the projector worst case). Usable at 1280. Mobile is not a goal.
+- **Breakpoints:** designed for 1920×1080 and 1366×768 (the projector worst case). Works from 390px up: rows of chips slide sideways (`.chips`), tables scroll inside their panel.
 
 ## 4. Core components (FE-1 builds these in wave 0; every screen reuses them)
 | Component | Props | Notes |
@@ -73,9 +77,11 @@ Everything stops under `prefers-reduced-motion`.
 | `ClosestKnown` | `name`, `similarity`, `threshold` | "Closest known: Malabar Whistling-Thrush · 0.41 (threshold 0.62) — not a match" |
 | `ModalityIcon` | `modality: 'audio'\|'image'\|'tabular'`, `present`, `weight?` | Dimmed with a strike-through when absent |
 | `WeightBar` | `value` 0–1, `label` | Thin bar + number; used for fusion weights |
-| `ConflictMeter` | `value` 0–1, `threshold` | Bar with a threshold tick and a plain-language line |
+| `ConflictMeter` | `value` 0–1, `threshold` | A plain-language line, a bar with a threshold tick, and what both ends mean |
 | `ScoreBreakdown` | `priority: PriorityBreakdown` | **Six small bars in one hue (brand-700), always in the same order**, plus the total. No categorical colours (avoids clashing with bucket colours) |
-| `PriorityPill` | `score` 0–100 | Total only, for headers and lists |
+| `PriorityPill`, `PriorityMeter` | `score` 0–100 | Total only: with its name for headers, with a short bar for lists |
+| `Slider`, `RangeSlider` | `value`, `onChange`, `label(s)` | Every range input; the pair has two thumbs on one track |
+| `Popover` | `button`, `children` | A small panel under a button (feed filters); Escape or a click elsewhere closes it |
 | `EvidenceLink` | `kind`, `href`, `label` | Links a claim to its raw evidence (clip, frame, record) |
 | `MissingModality` | `modality` | One quiet line below the evidence that exists: "No image for this observation. Its fusion weight is 0." |
 | `SpectrogramView` | `src`, `meta`, `regions`, `playhead`, `attributionSrc?`, `onSeek` | Region boxes are SVG over the image; coordinates from `04` § Media |
@@ -83,7 +89,7 @@ Everything stops under `prefers-reduced-motion`.
 | `ImageWithBoxes` | `image`, `heatmap`, `highlight?` | Zoom/pan; corner brackets with a label that keeps its size; an attention map only when the model saved one |
 | `ReadPhoto`, `ReadSound`, `Brackets` | `image` / `audio`, `at` / `box` | Evidence filling a tile, read by a scan line; a playing sound runs past under the playhead |
 | `Skeleton`, `EmptyState`, `PanelError` | — | Every panel uses them |
-| `MockRibbon` | — | Fixed "MOCK DATA" ribbon whenever MSW is active |
+| mock label | — | "Mock data" in the header whenever the data is mocked or sample data. Never remove it |
 
 ## 5. Copy rules
 1. **Headlines by bucket:**

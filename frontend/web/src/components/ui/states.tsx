@@ -4,18 +4,19 @@ import { useTranslation } from 'react-i18next';
 export const Skeleton = ({ className = 'h-24' }: { className?: string }) => <div className={`skeleton rounded-card ${className}`} aria-busy="true" />;
 
 export const EmptyState = ({ title, hint }: { title: string; hint?: string }) => (
-  <div className="grid-paper rounded-card border border-dashed border-axis p-10 text-center">
-    <p className="text-base font-medium">{title}</p>
-    {hint && <p className="mt-1 text-ink-2">{hint}</p>}
+  <div className="card grid justify-items-center px-6 py-14 text-center">
+    <span aria-hidden className="mb-5 flex h-7 items-end gap-1">{[0.35, 0.7, 1, 0.55, 0.25].map((h, i) => <span key={i} className="w-1 rounded-full bg-axis" style={{ height: `${h * 100}%` }} />)}</span>
+    <p className="type-title">{title}</p>
+    {hint && <p className="mt-1.5 max-w-md text-ink-2">{hint}</p>}
   </div>
 );
 
 export function PanelError({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   const { t } = useTranslation();
   return (
-    <div role="alert" className="rounded-card border border-status-critical bg-surface-1 p-4">
+    <div role="alert" className="rounded-card border border-status-critical/50 bg-status-critical/8 p-5">
       <p className="font-medium">{t('state.error')}</p>
-      {message && <p className="mt-1 font-mono text-xs text-ink-2">{message}</p>}
+      {message && <p className="mt-1 text-ink-2">{message}</p>}
       {onRetry && <button className="btn mt-3" onClick={onRetry}>{t('state.retry')}</button>}
     </div>
   );

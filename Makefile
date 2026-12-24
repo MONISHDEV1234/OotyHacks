@@ -9,7 +9,7 @@ PYTEST = $(PY) -m pytest -c backend/pyproject.toml
 
 .PHONY: api api-fixtures api-real demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse \
         doctor metadata names splits audio noise images registry priors smartwilds weights adaption checks data-health ml-test ml-lint \
-        train eval models models-check models-pack models-publish
+        train eval models models-check models-pack models-publish offline-check writer
 
 api:            ## dev server, mode from backend/config/api.yaml
 	$(PY) -m uvicorn api.main:app --reload --host 127.0.0.1 --port 8000 --workers 1
@@ -54,6 +54,9 @@ health:         ## backend checklist (gold, media, models, heroes, snapshot); A'
 	@$(PY) -m ooty_data verify 2>/dev/null || echo "(ooty_data verify: extraction checks not built yet, owner A)"
 	$(PY) -m api.demo
 
+offline-check:  ## use the whole app with every outside connection blocked (gold data, real models)
+	$(PY) -m api.offline_check --mode gold --models real
+
 demo-check:     ## the demo checklist with real models, without serving
 	$(PY) -m api.demo --models real
 
@@ -61,6 +64,10 @@ demo-check:     ## the demo checklist with real models, without serving
 
 models:         ## after cloning or pulling: download the models that belong to this code (about 2.4 GB the first time)
 	$(PY) backend/get_models.py
+
+writer:         ## the offline text writer: download its model into Ollama (3.3 GB, once), then try it
+	ollama pull $$($(PY) -c "from api.settings import load_settings as s; print(s().writer.model)")
+	$(PY) -m api.writer try --n 12
 
 models-check:   ## which model files are missing, old or changed here
 	$(PY) backend/get_models.py check

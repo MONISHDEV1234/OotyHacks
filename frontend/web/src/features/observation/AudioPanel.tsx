@@ -61,19 +61,19 @@ export function AudioPanel({ a, id, highlight, onHighlight }: { a: AudioEvidence
         playhead={mine ? p.time : undefined} attributionSrc={attr ? a.attribution_url : undefined}
         onSeek={(time) => { const r = a.regions.findIndex((x) => time >= x.t0 && time <= x.t1); if (r >= 0) onHighlight(r); if (mine && !element.paused) p.seek(time); else void p.play(url, id, time); }} />
       <div ref={wave} className="ml-11 mt-2" />
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button className="btn btn-primary" onClick={() => void p.toggle(url, id)}>{mine && p.playing ? <Pause size={14} /> : <Play size={14} />}{mine && p.playing ? t('player.pause') : t('player.play')}</button>
-        <button className={`btn ${p.loop ? 'btn-on' : ''}`} onClick={loopRegion} disabled={!a.regions.length} aria-pressed={!!p.loop}><Repeat size={14} />{t('audio.loop')}</button>
-        <button className="btn font-mono" onClick={() => p.setRate(p.rate === 1 ? 0.5 : 1)}>{p.rate}×</button>
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <button className="btn btn-primary" onClick={() => void p.toggle(url, id)}>{mine && p.playing ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}{mine && p.playing ? t('player.pause') : t('player.play')}</button>
+        <button className={`btn ${p.loop ? 'btn-on' : ''}`} onClick={loopRegion} disabled={!a.regions.length} aria-pressed={!!p.loop}><Repeat size={16} aria-hidden />{t('audio.loop')}</button>
+        <button className="btn" title={t('audio.speed')} onClick={() => p.setRate(p.rate === 1 ? 0.5 : 1)}>{p.rate}×</button>
         <span className="seg" role="group" aria-label={t('audio.signal')}>
           <button aria-pressed={!isolated} onClick={() => isolated && setIsolated()}>{t('audio.raw')}</button>
           <button aria-pressed={isolated} disabled={!a.isolated_url} onClick={() => !isolated && setIsolated()}>{t('audio.isolated')}</button>
         </span>
-        {a.attribution_url && <button className={`btn ${attr ? 'btn-on' : ''}`} onClick={() => setAttr((v) => !v)} aria-pressed={attr}><Sparkles size={14} />{t('audio.attr')}</button>}
-        <span className="ml-auto flex gap-3 font-mono text-xs text-ink-2">
-          <span className="flex items-center gap-1" title="SNR"><Gauge size={13} />{a.snr_db} dB</span>
-          <span className="flex items-center gap-1" title={t('audio.rain')}><CloudRain size={13} />{pct(a.rain_energy)}</span>
-          <span className="flex items-center gap-1" title={t('audio.wind')}><Wind size={13} />{pct(a.wind_energy)}</span>
+        {a.attribution_url && <button className={`btn ${attr ? 'btn-on' : ''}`} onClick={() => setAttr((v) => !v)} aria-pressed={attr}><Sparkles size={16} aria-hidden />{t('audio.attr')}</button>}
+        <span className="ml-auto flex gap-4 text-sm text-ink-2">
+          <span className="flex items-center gap-1.5" title="SNR"><Gauge size={15} aria-hidden />{Math.round(a.snr_db)} dB</span>
+          <span className="flex items-center gap-1.5" title={t('audio.rain')}><CloudRain size={15} aria-hidden />{pct(a.rain_energy)}</span>
+          <span className="flex items-center gap-1.5" title={t('audio.wind')}><Wind size={15} aria-hidden />{pct(a.wind_energy)}</span>
         </span>
       </div>
     </div>

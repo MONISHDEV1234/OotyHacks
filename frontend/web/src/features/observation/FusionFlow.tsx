@@ -8,15 +8,15 @@ export function FusionFlow({ weights, bucket }: { weights: { audio?: number; ima
   return (
     <svg viewBox="0 0 300 110" className="w-full" role="img" aria-label={t('fusion.aria', { a: (weights.audio ?? 0).toFixed(2), i: (weights.image ?? 0).toFixed(2), b: t(BUCKET[bucket].labelKey) })}>
       {(['audio', 'image'] as const).map((m, i) => {
-        const w = weights[m] ?? 0, y = i ? 86 : 24, d = `M72 ${y} C140 ${y} 140 55 208 55`;
+        const w = weights[m] ?? 0, y = i ? 86 : 24, d = `M88 ${y} C150 ${y} 148 55 208 55`;
         return (
           <g key={m}>
-            <path d={d} fill="none" stroke="var(--color-hairline)" strokeWidth={2 + w * 10} strokeLinecap="round" style={{ transition: 'stroke-width .4s ease-out' }} />
+            <path d={d} fill="none" stroke="var(--color-surface-3)" strokeWidth={2 + w * 10} strokeLinecap="round" style={{ transition: 'stroke-width .4s ease-out' }} />
             {w > 0 && <path d={d} fill="none" stroke="var(--color-brand-700)" strokeWidth={1 + w * 5} strokeDasharray="3 11" strokeLinecap="round" style={{ transition: 'stroke-width .4s ease-out' }}>
               <animate attributeName="stroke-dashoffset" from="14" to="0" dur={`${1.4 - w}s`} repeatCount="indefinite" />
             </path>}
-            <text x="0" y={y - 3} fontSize="11" fill="var(--color-ink-1)">{t(`modality.${m}`)}</text>
-            <text x="0" y={y + 11} fontSize="10" fill="var(--color-ink-2)" fontFamily="var(--font-mono)">w {w.toFixed(2)}</text>
+            <text x="0" y={y - 3} fontSize="13" fill="var(--color-ink-1)">{t(`modality.${m}`)}</text>
+            <text x="0" y={y + 13} fontSize="11.5" fill="var(--color-ink-2)">{t('analyze.weight', { w: w.toFixed(2) })}</text>
           </g>
         );
       })}

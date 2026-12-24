@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import time
 from datetime import datetime
 from pathlib import Path
@@ -14,23 +15,25 @@ from api import schemas as S
 from api.jobs import JobContext
 from api.settings import ROOT
 from api.state import IST, robustness_key
-from ooty_data.gold.assemble import Bundle, apply_row, assemble
+from ooty_data.gold.assemble import NOISE_SAID, Bundle, apply_row, assemble
 from ooty_data.gold.media import SPEC_META, MediaWriter, load_audio
 from ooty_data.silver.quality import audio_quality, image_quality
 from ooty_models_stub.fusion import Thresholds, join_rows
 
+log = logging.getLogger("ooty.api")
 ORDER = list(S.STAGES)
 
 
 class Ctx:
     """What handlers need from the app: store getter, state, media writer, models getter, settings."""
 
-    def __init__(self, app_state, get_store, writer: MediaWriter, get_models, settings):
+    def __init__(self, app_state, get_store, writer: MediaWriter, get_models, settings, get_writer=None):
         self.state = app_state
         self.get_store = get_store
         self.writer = writer
         self.get_models = get_models
         self.settings = settings
+        self.get_writer = get_writer or (lambda: None)
 
 
 class StageTracker:
@@ -109,8 +112,25 @@ def make_handlers(c: Ctx) -> dict:
             ms=0,
             detail=near["species"]["common"] if near else "only looked up for unfamiliar animals",
         )
+        # the answer is on the page now; its text follows a few seconds later
         c.state.put_live(p["obs_id"], ctx.job_id, obs)
-        tr.to("explanation", "done", ms=0)
+        tr.to("explanation", "started", observation_id=p["obs_id"])
+        t, note = time.perf_counter(), "template text"
+        # a name withdrawn by the place check keeps the template: it says why, which the writer is not told
+        if (w := c.get_writer()) is not None and not row.get("place_flag"):
+            obs["explanation"], why = w.explain(obs)
+            if why.startswith("template"):
+                log.info("template text kept", extra={"why": why})  # for us; the page only says which text it is
+            else:
+                note = why
+                kind = NOISE_SAID.get(row.get("noise_class")) if obs["fusion"]["bucket"] == "noise" else None
+                if (
+                    kind and kind not in obs["explanation"]["en"]
+                ):  # the writer is not told: a chainsaw must not get lost
+                    obs["explanation"]["en"] += f" It is possibly {kind}."
+        ctx.check()
+        c.state.put_live(p["obs_id"], ctx.job_id, obs)
+        tr.to("explanation", "done", ms=int((time.perf_counter() - t) * 1000), detail=note)
         tr.to("done", "done", observation_id=p["obs_id"])
         return p["obs_id"]
 
