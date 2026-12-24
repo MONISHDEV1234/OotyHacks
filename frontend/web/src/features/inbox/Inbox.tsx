@@ -86,7 +86,7 @@ function Table({ rows }: { rows: InboxItem[] }) {
       <div className="seg mb-4" role="group" aria-label={t('inbox.h.status')}>
         {(['all', ...STATUSES] as const).map((k) => {
           const n = k === 'all' ? rows.length : rows.filter((r) => r.status === k).length;
-          return <button key={k} aria-pressed={tab === k} disabled={!n && tab !== k} onClick={() => { setTab(k); setActive(0); }}>{t(k === 'all' ? 'inbox.all' : `status.${k}`)} <span className="text-ink-3 tabular-nums">{n}</span></button>;
+          return <button key={k} aria-pressed={tab === k} disabled={!n && tab !== k} onClick={() => { setTab(k); setActive(0); }}>{t(k === 'all' ? 'inbox.all' : `status.${k}`)} <span className="text-ink-2 tabular-nums">{n}</span></button>;
         })}
       </div>
       {shown.length === 0 ? <EmptyState title={t('inbox.noneHere')} /> : (

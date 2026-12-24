@@ -11,6 +11,7 @@ import { OFFLINE } from '@/lib/offline';
 import type { Health } from '@/lib/types';
 import { usePlayer } from '@/lib/player';
 import { NavMenu } from './NavMenu';
+import { groupAt, isAt } from './pages';
 import { SearchBox } from './SearchBox';
 import { Wordmark } from './Wordmark';
 
@@ -35,6 +36,9 @@ export default function Shell() {
   // ?lang= overrides for that page only; just the toggle saves a preference
   useEffect(() => { void i18n.changeLanguage(lang === 'ta' || lang === 'en' ? lang : (localStorage.getItem('lang') ?? 'en')); }, [lang, i18n]);
   useEffect(() => { document.documentElement.lang = i18n.language; }, [i18n.language]);
+  // the browser tab names the page
+  const page = groupAt(pathname)?.pages.find((x) => isAt(x, pathname));
+  useEffect(() => { document.title = page ? `${t(page.label)} · VANA` : `VANA · ${t('foot.name')}`; }, [page, t]);
   const toggleLanguage = () => {
     const next = i18n.language === 'ta' ? 'en' : 'ta';
     localStorage.setItem('lang', next);
@@ -62,6 +66,7 @@ export default function Shell() {
   const note = 'whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-medium leading-none';
   return (
     <div className="relative isolate flex min-h-screen flex-col overflow-x-clip">
+      <a href="#main" className="btn btn-primary fixed left-4 top-3 z-50 -translate-y-20 focus-visible:translate-y-0">{t('top.skip')}</a>
       <Backdrop />
       <div aria-hidden className={`nav-progress${loading ? ' on' : ''}`} />
       <header className={`sticky top-0 z-30 border-b transition-[background-color,border-color] duration-300 ${scrolled ? 'glass border-hairline' : 'border-transparent'}`} style={{ viewTransitionName: 'header' }}>
@@ -80,7 +85,7 @@ export default function Shell() {
         </div>
         {mock && <p className="bg-status-warning/15 py-0.5 text-center text-xs font-medium text-status-warning sm:hidden">{t('mock.short')}</p>}
       </header>
-      <main className="wrap flex-1 pb-20" style={{ viewTransitionName: 'page' }}>
+      <main id="main" tabIndex={-1} className="wrap flex-1 pb-20 outline-none" style={{ viewTransitionName: 'page' }}>
         <ErrorBoundary key={pathname}><Outlet /></ErrorBoundary>
       </main>
       {/* after the page: a list sets its own scroll position first, and this one must win */}

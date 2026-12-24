@@ -31,7 +31,7 @@ export default function Soundscape() {
         if (!current) return <EmptyState title={t('sound.empty')} />;
         return (
           <>
-            <nav aria-label={t('nav.soundscapes')} className="mb-4 flex flex-wrap gap-2">
+            <nav aria-label={t('nav.soundscapes')} className="chips mb-4">
               {all.map((s) => <Link key={s.id} to={`/soundscape/${s.id}`} viewTransition aria-current={s.id === current ? 'page' : undefined} className={`btn ${s.id === current ? 'btn-on' : ''}`}>{names?.find((x) => x.id === s.site_id)?.name ?? siteName(s.site_id)}<span className="opacity-65">{date(s.start).replace(/ \d{4}$/, '')}</span></Link>)}
             </nav>
             <One key={current} id={current} />
@@ -97,8 +97,8 @@ function Timeline({ s }: { s: Data }) {
         </AnimalStage>
       </section>
       <Card title={t('sound.timeline')} sub={t('sound.how')} aside={<span className="text-ink-2">{date(s.start)}, {time(s.start)} IST · {duration(s.duration_s)}</span>}>
-        <div className="flex gap-2">
-          <div className="w-40 shrink-0">
+        <div className="flex gap-2 [--lane:6.5rem] sm:[--lane:10rem]">
+          <div className="w-(--lane) shrink-0">
             <div style={{ height: H + 24 }} />
             {lanes.map(([key, d]) => (
               <div key={key} className="flex h-8 items-center gap-2 truncate text-[13px]">
@@ -132,7 +132,7 @@ function Timeline({ s }: { s: Data }) {
           </div>
         </div>
         {/* minimap: the whole recording at a glance */}
-        <button className="relative mt-4 ml-42 block h-10 w-[calc(100%-10.5rem)] overflow-hidden rounded-control border border-hairline bg-plane" aria-label={t('sound.minimap')}
+        <button className="relative mt-4 block h-10 w-full sm:ml-42 sm:w-[calc(100%-10.5rem)] overflow-hidden rounded-control border border-hairline bg-plane" aria-label={t('sound.minimap')}
           onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); scroller.current?.scrollTo({ left: ((e.clientX - b.left) / b.width) * W - view.width / 2, behavior: 'smooth' }); }}>
           {s.detections.map((d, i) => <span key={i} className="absolute w-px" style={{ left: `${(d.t0 / s.duration_s) * 100}%`, top: `${lanes.findIndex(([k]) => k === laneOf(d)) * (100 / lanes.length)}%`, height: `${100 / lanes.length}%`, width: `${Math.max(0.3, ((d.t1 - d.t0) / s.duration_s) * 100)}%`, background: BUCKET[d.bucket].light }} />)}
           <span className="absolute inset-y-0 rounded-[9px] border-2 border-brand-700 bg-brand-700/10" style={{ left: `${(view.left / W) * 100}%`, width: `${Math.min(100, (view.width / W) * 100)}%` }} />

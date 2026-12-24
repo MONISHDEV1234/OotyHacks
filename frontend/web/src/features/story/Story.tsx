@@ -1,5 +1,6 @@
 // Spotlight tour. Each step changes state only through its deep link.
 import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router';
@@ -99,17 +100,17 @@ export default function Story() {
     <div className="pointer-events-none fixed inset-0 z-50">
       {rect ? (
         <div className="absolute rounded-card border-2 border-brand-700 transition-all duration-500 ease-out"
-          style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12, boxShadow: '0 0 0 200vmax rgb(2 4 4 / .72)' }} />
+          style={{ top: rect.top - 6, left: rect.left - 6, width: rect.width + 12, height: rect.height + 12, boxShadow: '0 0 0 200vmax color-mix(in oklab, var(--color-plane) 78%, transparent)' }} />
       ) : <div className="absolute inset-0 bg-media/80" />}
-      <div key={current.id} className={`rise pointer-events-auto absolute rounded-card bg-surface-1 p-5 shadow-2xl ${side ? `w-[min(440px,40vw)] ${side === 'right' ? 'right-6' : 'left-6'}` : 'left-1/2 w-[min(720px,92vw)] -translate-x-1/2'}`}
+      <div key={current.id} className={`pop rise pointer-events-auto absolute p-6 ${side ? `w-[min(440px,40vw)] ${side === 'right' ? 'right-6' : 'left-6'}` : 'left-1/2 w-[min(720px,92vw)] -translate-x-1/2'}`}
         style={rect ? (side || below ? { bottom: 24 } : { top: 24 }) : { top: '40%' }}>
         <p className="tag">{script.title} · {at + 1} / {steps.length}</p>
-        <p className="mt-2 text-xl leading-snug">{t(caption, values)}</p>
-        <div className="mt-4 flex items-center gap-2">
-          <button className="btn" onClick={() => go(at - 1)} disabled={at === 0}>← {t('story.back')}</button>
-          <button className="btn btn-primary" onClick={() => go(at + 1)} disabled={at === steps.length - 1}>{t('story.next')} →</button>
-          <span className="flex flex-1 justify-center gap-1.5">{steps.map((s, i) => <span key={s.id} className={`h-1.5 rounded-full transition-all duration-300 ${i === at ? 'w-6 bg-brand-900' : 'w-1.5 bg-axis'}`} />)}</span>
-          <button className="btn" onClick={() => void nav({ search: '' })}>Esc</button>
+        <p className="mt-2 text-[1.375rem] font-medium leading-snug tracking-[-0.02em]">{t(caption, values)}</p>
+        <div className="mt-5 flex items-center gap-2">
+          <button className="btn" onClick={() => go(at - 1)} disabled={at === 0}><ArrowLeft size={16} aria-hidden />{t('story.back')}</button>
+          <button className="btn btn-primary" onClick={() => go(at + 1)} disabled={at === steps.length - 1}>{t('story.next')}<ArrowRight size={16} aria-hidden /></button>
+          <span className="flex flex-1 justify-center gap-1.5">{steps.map((s, i) => <span key={s.id} className={`h-1.5 rounded-full transition-all duration-300 ${i === at ? 'w-6 bg-brand-700' : 'w-1.5 bg-axis'}`} />)}</span>
+          <button className="btn btn-quiet" onClick={() => void nav({ search: '' })}>{t('story.end')}</button>
         </div>
       </div>
     </div>

@@ -74,7 +74,7 @@ export function SearchBox() {
     <form onSubmit={submit} role="search" className="relative h-9 w-9 lg:w-56" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setAt(-1); } }}>
       <input ref={input} value={q} onChange={(e) => { setQ(e.target.value); setAt(-1); setOpen(true); }} onFocus={() => setOpen(true)} onKeyDown={keys}
         role="combobox" aria-expanded={list} aria-controls="search-options" aria-autocomplete="list" aria-activedescendant={list && at >= 0 ? `search-${at}` : undefined} autoComplete="off"
-        className="field peer absolute right-0 top-0 h-9 w-9 cursor-pointer pl-3! pr-8! placeholder:text-transparent transition-[width,border-color] duration-300 focus:z-10 focus:w-64 focus:cursor-text focus:bg-surface-2! focus:placeholder:text-ink-3 lg:w-56 lg:cursor-text lg:placeholder:text-ink-3"
+        className="field peer absolute right-0 top-0 h-9 w-9 cursor-pointer p-0! focus:pl-3! focus:pr-8! lg:pl-3! lg:pr-8! placeholder:text-transparent transition-[width,border-color] duration-300 focus:z-10 focus:w-64 focus:cursor-text focus:bg-surface-2! focus:placeholder:text-ink-3 lg:w-56 lg:cursor-text lg:placeholder:text-ink-3"
         placeholder={t('top.search')} aria-label={t('top.search')} />
       <Search size={14} className="pointer-events-none absolute right-[11px] top-1/2 z-10 -translate-y-1/2 text-ink-2 peer-focus:z-20" aria-hidden />
       {list && (

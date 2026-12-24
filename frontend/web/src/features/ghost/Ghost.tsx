@@ -39,7 +39,7 @@ function Idea() {
         <svg viewBox="0 0 568 190" className="w-full" role="img" aria-label={t('ghost.idea.aria')}>
           <defs><linearGradient id="chance" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--color-brand-700)" stopOpacity=".3" /><stop offset="1" stopColor="var(--color-brand-700)" stopOpacity="0" /></linearGradient></defs>
           <path d={`${curve}V118H24Z`} fill="url(#chance)" style={{ animation: 'fade-in .9s ease-out .7s both' }} />
-          <path d={curve} fill="none" stroke="var(--color-brand-700)" strokeWidth={2.5} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1} style={{ animation: 'draw 1.4s ease-out .3s forwards' }} />
+          <path d={curve} fill="none" stroke="var(--color-brand-700)" strokeWidth={2.5} strokeLinecap="round" pathLength={1} className="draw-line" />
           <path d="M24 118H544" stroke="var(--color-axis)" />
           {seen.map((on, i) => <circle key={i} className="stamp" style={{ transformBox: 'fill-box', transformOrigin: 'center', animationDelay: `${i * 45}ms` }} cx={x(i)} cy={150} r={8} fill={on ? 'var(--color-ink-1)' : 'none'} stroke={on ? 'var(--color-ink-1)' : 'var(--color-axis)'} strokeWidth={2} />)}
           <text x="24" y="184" fontSize="13" fill="var(--color-ink-3)">{t('ghost.idea.first')}</text><text x="544" y="184" fontSize="13" textAnchor="end" fill="var(--color-ink-3)">{t('ghost.idea.last')}</text>

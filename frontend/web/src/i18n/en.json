@@ -100,6 +100,7 @@
  },
  "top": {
   "search": "Search species or ID",
+  "skip": "Skip to the content",
   "page": "Page",
   "common": "Most recorded species",
   "offline": "offline",
@@ -688,6 +689,7 @@
  },
  "story": {
   "back": "Back",
+  "end": "End",
   "next": "Next",
   "s1": "Every night the Nilgiris fill recorders and cameras. The system sorts it first: known, unfamiliar, ambiguous or noise.",
   "s2": "These signals are clearly biological, but match no species we know. We refuse to force a label on them.",
@@ -751,7 +753,7 @@
   "sub": "One dot is one observation. Point at a dot to read it, click to open it.",
   "by": "Group by",
   "bucket": "Bucket",
-  "night": "Night",
+  "night": "Time",
   "site": "Site",
   "aria": "{{n}} observations as dots, grouped and coloured by bucket",
   "other": "Other sites"

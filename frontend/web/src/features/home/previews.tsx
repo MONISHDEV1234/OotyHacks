@@ -85,7 +85,7 @@ function Ecology() {
       <svg viewBox="0 0 600 208" preserveAspectRatio="none" className="absolute inset-0 size-full" role="img" aria-label={t('eco.elev')}>
         <defs><linearGradient id="ridge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--color-brand-700)" stopOpacity=".34" /><stop offset="1" stopColor="var(--color-brand-700)" stopOpacity="0" /></linearGradient></defs>
         <path d={`${d}V208H0Z`} fill="url(#ridge)" style={{ animation: 'fade-in .9s ease-out .5s both' }} />
-        <path d={d} fill="none" stroke="var(--color-brand-700)" strokeWidth={2} vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray={1} strokeDashoffset={1} style={{ animation: 'draw 1.4s ease-out .1s forwards' }} />
+        <path d={d} fill="none" stroke="var(--color-brand-700)" strokeWidth={2} vectorEffect="non-scaling-stroke" pathLength={1} className="draw-line" />
       </svg>
       <p className="absolute inset-x-6 bottom-3 flex justify-between text-xs text-ink-2"><span>{metres(lo)}</span><span>{metres(hi)}</span></p>
     </>

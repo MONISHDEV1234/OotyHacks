@@ -18,6 +18,9 @@
 @layer components {
   /* the page column: wide, with room to breathe at the sides */
   .wrap { width: 100%; max-width: 1560px; margin-inline: auto; padding-inline: clamp(1.25rem, 3.6vw, 3.5rem); }
+  /* a row of chips: wraps on wide screens, slides sideways on a phone, bleeding to both screen edges */
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  @media (width < 40rem) { .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1.25rem; padding: 3px 1.25rem; } .chips > * { flex-shrink: 0; } }
   /* a panel: one flat step lighter than the page, with a hairline that catches the light at the top */
   .card { background: var(--color-surface-1); border: 1px solid color-mix(in oklab, var(--color-ink-1) 7%, transparent); border-top-color: color-mix(in oklab, var(--color-ink-1) 12%, transparent); border-radius: var(--radius-card); }
   /* something that floats over the page: menus, tooltips, dialogs */
@@ -102,6 +105,8 @@ select.field { appearance: none; padding-right: 2rem; cursor: pointer; text-over
 @keyframes print { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes stamp { from { opacity: 0; transform: scale(.96); } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
+/* a chart line that draws itself once; needs pathLength={1} */
+.draw-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s ease-out .15s forwards; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes draw-ring { from { stroke-dashoffset: 339.3; } }
 @keyframes ping-ring { from { opacity: .7; transform: scale(.7); } to { opacity: 0; transform: scale(1.6); } }
@@ -176,6 +181,7 @@ select.field { appearance: none; padding-right: 2rem; cursor: pointer; text-over
 
 @media (prefers-reduced-motion: reduce) {
   .scan { display: none; }
+  .draw-line { stroke-dasharray: none; }
   *, *::before, *::after, ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation: none !important; transition: none !important; }
 }
-@media print { [data-wait], [data-wait] * { animation: none !important; } .scan { display: none; } nav, header, .no-print { display: none !important; } }
+@media print { .draw-line { stroke-dasharray: none; } [data-wait], [data-wait] * { animation: none !important; } .scan { display: none; } nav, header, .no-print { display: none !important; } }

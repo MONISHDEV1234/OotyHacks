@@ -54,6 +54,7 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
     return out;
   }, [m, clusters]);
 
+  const narrow = window.innerWidth < 640; // on a phone the names of known species need room at the sides
   const option = useMemo(() => {
     const lit = clusters.find((c) => c.id === focus), middle = (Math.max(...m.x) + Math.min(...m.x)) / 2;
     const idx = m.id.map((_, i) => i).filter((i) => m.hour[i]! >= hours[0] && m.hour[i]! <= hours[1]);
@@ -65,7 +66,7 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
       ? [series(t('discover.other'), INK.axis, idx.filter((i) => m.cluster[i] !== focus), 2.5, 0.55), series(lit ? title(lit) : focus, BUCKET.unfamiliar.light, idx.filter((i) => m.cluster[i] === focus), 5, 0.95)]
       : ([...BUCKETS].reverse()).map((b) => series(t(BUCKET[b].labelKey), BUCKET[b].light, idx.filter((i) => m.bucket[i] === b), b === 'noise' ? 2 : 3.2, b === 'noise' ? 0.5 : 0.8));
     return {
-      grid: { left: 24, right: 24, top: 56, bottom: 24 }, legend: { top: 18, left: 20, textStyle: { color: INK.ink2, fontSize: 13 }, itemWidth: 9, itemHeight: 9, itemGap: 18, icon: 'circle', data: points.map((s) => s.name).reverse() },
+      grid: narrow ? { left: 74, right: 84, top: 92, bottom: 20 } : { left: 24, right: 24, top: 56, bottom: 24 }, legend: { top: 18, left: 20, right: 64, textStyle: { color: INK.ink2, fontSize: 13 }, itemWidth: 9, itemHeight: 9, itemGap: 18, icon: 'circle', data: points.map((s) => s.name).reverse() },
       xAxis: axis({ type: 'value', show: false, scale: true }), yAxis: axis({ type: 'value', show: false, scale: true }),
       dataZoom: [{ type: 'inside', xAxisIndex: 0, filterMode: 'none' }, { type: 'inside', yAxisIndex: 0, filterMode: 'none' }],
       toolbox: { show: false },
@@ -80,7 +81,7 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
       series: [
         ...points,
         { name: 'anchors', type: 'scatter', symbolSize: 6, z: 5, itemStyle: { color: INK.ink2 }, labelLayout: { hideOverlap: true },
-          label: { show: true, formatter: '{b}', position: 'right', color: INK.ink2, fontSize: 12, textBorderColor: INK.plane, textBorderWidth: 3 },
+          label: { show: true, formatter: '{b}', position: 'right', color: INK.ink2, fontSize: narrow ? 11 : 12, textBorderColor: INK.plane, textBorderWidth: 3 },
           data: m.anchors.slice(0, 15).map((a) => ({ name: a.species.common, value: [a.x, a.y], label: { position: a.x < middle ? 'left' : 'right' } })) },
         { name: 'clusters', type: 'effectScatter', z: 6, emphasis: { scale: 2.2, label: { fontSize: 15 } }, rippleEffect: { scale: 3, brushType: 'stroke' }, labelLayout: { hideOverlap: true, moveOverlap: 'shiftY' },
           label: { show: true, formatter: '{b}', position: 'top', fontSize: 13, fontWeight: 600, color: INK.ink1, textBorderColor: INK.plane, textBorderWidth: 4 },
@@ -88,7 +89,7 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
             itemStyle: { color: c.artefact_p >= 0.5 ? BUCKET.noise.light : BUCKET.unfamiliar.light } })) },
       ],
     };
-  }, [m, clusters, focus, hours, t, title, below]);
+  }, [m, clusters, focus, hours, t, title, below, narrow]);
 
   const onReady = useCallback((c: EChartsType) => {
     chart.current = c;
@@ -181,7 +182,7 @@ function Spark({ values }: { values: number[] }) {
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * 100},${24 - (v / max) * 22}`).join(' ');
   return (
     <svg viewBox="0 0 100 26" preserveAspectRatio="none" className="h-7 w-24" aria-label={values.join(', ')}>
-      <polyline points={pts} fill="none" stroke="var(--color-brand-700)" strokeWidth="2" vectorEffect="non-scaling-stroke" pathLength={1} strokeDasharray={1} strokeDashoffset={1} style={{ animation: 'draw 1.2s ease-out .2s forwards' }} />
+      <polyline points={pts} fill="none" stroke="var(--color-brand-700)" strokeWidth="2" vectorEffect="non-scaling-stroke" pathLength={1} className="draw-line" />
     </svg>
   );
 }

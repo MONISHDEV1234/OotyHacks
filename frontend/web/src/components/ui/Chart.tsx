@@ -49,7 +49,7 @@ export function Chart({ option, height = 240, label, table, toggle = 'right-4 to
 
   return (
     <figure ref={figure} className="m-0">
-      {table && <button className={`btn btn-quiet btn-sm absolute z-10 ${toggle}`} aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>{asTable ? <ChartLine size={14} aria-hidden /> : <Table2 size={14} aria-hidden />}{asTable ? t('chart.chart') : t('chart.table')}</button>}
+      {table && <button className={`btn btn-quiet btn-sm absolute z-10 ${toggle}`} aria-pressed={asTable} onClick={() => setAsTable((v) => !v)}>{asTable ? <ChartLine size={14} aria-hidden /> : <Table2 size={14} aria-hidden />}<span className="max-sm:sr-only">{asTable ? t('chart.chart') : t('chart.table')}</span></button>}
       {asTable && table ? <Table {...table} height={height} /> : <div ref={el} style={{ height }} role="img" aria-label={label} />}
     </figure>
   );

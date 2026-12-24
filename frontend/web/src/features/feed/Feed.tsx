@@ -70,7 +70,7 @@ export default function Feed() {
       <div className="sticky top-16 z-20 -mt-3 pb-3 pt-3">
         <div aria-hidden className={`absolute inset-y-0 -left-[50vw] -right-[50vw] -z-10 border-b transition-[background-color,border-color] duration-300 ${stuck ? 'glass border-hairline' : 'border-transparent'}`} />
         <div className="flex flex-wrap items-center gap-2">
-          <div className="mr-auto flex flex-wrap gap-1.5" role="group" aria-label={t('eco.bucket')}>
+          <div className="chips !gap-1.5 max-sm:w-[calc(100%+2.5rem)] sm:mr-auto" role="group" aria-label={t('eco.bucket')}>
             {BUCKETS.map((b) => {
               const on = picked.includes(b), Icon = BUCKET[b].icon, c = `var(--color-bucket-${b})`;
               return (
@@ -99,7 +99,7 @@ export default function Feed() {
           <select className="field" value={params.get('sort') ?? 'time'} onChange={(e) => set('sort', e.target.value)} aria-label={t('feed.sort')}>
             <option value="time">{t('feed.byTime')}</option><option value="priority">{t('feed.byPriority')}</option><option value="confidence">{t('feed.byConf')}</option>
           </select>
-          <div className="seg" role="group">
+          <div className="seg max-sm:ml-auto" role="group">
             <button aria-pressed={!grid} onClick={() => set('view', null)} aria-label={t('feed.list')} title={t('feed.list')} className="!px-2.5"><List size={16} aria-hidden /></button>
             <button aria-pressed={grid} onClick={() => set('view', 'grid')} aria-label={t('feed.grid')} title={t('feed.grid')} className="!px-2.5"><LayoutGrid size={16} aria-hidden /></button>
           </div>

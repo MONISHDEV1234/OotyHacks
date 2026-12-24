@@ -11,70 +11,64 @@ import type { Bucket, ObservationSummary, Site } from '@/lib/types';
 
 type Mode = 'bucket' | 'night' | 'site';
 const MODES: Mode[] = ['bucket', 'night', 'site'];
-const GAP = 32, LABEL = 92, DUR = 750, SPREAD = 450;
-/** Dots are as large as the tallest column allows, so few records fill the panel and many still fit. */
-const STEPS = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8], TALL = 270, NARROWEST = 124;
+const GAP = 22, LABEL = 100, DUR = 750, SPREAD = 450;
+/** Dots are as large as the tallest block allows, so a few records fill the panel and many thousand still fit in it. */
+const STEPS = [20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6], TALL = 270;
+/** Room a block needs for the name under it, in pixels. */
+const NAME: Record<Mode, number> = { bucket: 166, night: 60, site: 88 };
 const order = (b: Bucket) => BUCKETS.indexOf(b);
 const ease = (k: number) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
 
 const when = (key: string) => {
+  if (key.includes('–')) return key;
   const d = date(`${key}${'-01-01'.slice(key.length === 4 ? 0 : key.length === 7 ? 3 : 6)}T12:00:00+05:30`);
   return key.length === 4 ? key : key.length === 7 ? d.replace(/^\d+ /, '') : d.replace(/ \d{4}$/, '');
 };
 
-interface Layout { x: Float32Array; y: Float32Array; groups: { key: string; x: number; w: number; n: number }[]; rows: number }
+interface Layout { x: Float32Array; y: Float32Array; groups: { key: string; x: number; w: number; n: number }[]; rows: number; step: number }
 
-const MOST = 14, OTHER = 'other';
-/** One column per night while they fit, else per month, else per year; the busiest sites, and one column for the rest. */
-function grouping(rows: ObservationSummary[], mode: Mode): (r: ObservationSummary) => string {
+const OTHER = 'other';
+/** One block per night while they fit, else per month, per year, or per few years; the busiest sites, and one block for the rest. */
+function grouping(rows: ObservationSummary[], mode: Mode, most: number): (r: ObservationSummary) => string {
   if (mode === 'bucket') return (r) => r.bucket;
   if (mode === 'night') {
-    const size = [10, 7, 4].find((n) => new Set(rows.map((r) => r.recorded_at.slice(0, n))).size <= MOST) ?? 4;
-    return (r) => r.recorded_at.slice(0, size);
+    const size = [10, 7, 4].find((n) => new Set(rows.map((r) => r.recorded_at.slice(0, n))).size <= most);
+    if (size) return (r) => r.recorded_at.slice(0, size);
+    const years = rows.map((r) => Number(r.recorded_at.slice(0, 4))), first = Math.min(...years), last = Math.max(...years), span = Math.ceil((last - first + 1) / most);
+    return (r) => { const a = first + Math.floor((Number(r.recorded_at.slice(0, 4)) - first) / span) * span; return `${a}–${String(Math.min(last, a + span - 1)).slice(2)}`; };
   }
   const n = new Map<string, number>();
   for (const r of rows) n.set(r.site_id, (n.get(r.site_id) ?? 0) + 1);
-  if (n.size <= MOST) return (r) => r.site_id;
-  const top = new Set([...n].sort((a, b) => b[1] - a[1]).slice(0, MOST - 1).map(([k]) => k));
+  if (n.size <= most) return (r) => r.site_id;
+  const top = new Set([...n].sort((a, b) => b[1] - a[1]).slice(0, most - 1).map(([k]) => k));
   return (r) => (top.has(r.site_id) ? r.site_id : OTHER);
 }
 
-/** By bucket: four blocks of the same height, each as wide as its share. Null when one would be too narrow for its name. */
-function shares(rows: ObservationSummary[], W: number, STEP: number): Layout | null {
-  const members = BUCKETS.map((b) => rows.map((r, i) => ({ r, i })).filter(({ r }) => r.bucket === b).sort((a, b2) => a.r.recorded_at.localeCompare(b2.r.recorded_at)));
-  const most = Math.floor((W - GAP * (BUCKETS.length - 1)) / STEP);
-  let high = Math.max(1, Math.ceil(rows.length / most));
-  const wide = (n: number) => Math.ceil(n / high);
-  while (members.reduce((a, m) => a + wide(m.length), 0) > most) high++;
-  if (members.some((m) => wide(m.length) * STEP < NARROWEST)) return null;
-  const x = new Float32Array(rows.length), y = new Float32Array(rows.length), free = (W - GAP * (BUCKETS.length - 1)) / members.reduce((a, m) => a + wide(m.length), 0);
-  let left = 0;
-  const groups = members.map((m, g) => {
-    const w = wide(m.length) * free, gx = left;
-    m.forEach(({ i }, k) => { x[i] = gx + (Math.floor(k / high) + 0.5) * free; y[i] = high - 1 - (k % high); });
-    left += w + GAP;
-    return { key: BUCKETS[g]!, x: gx, w, n: m.length };
-  });
-  return { x, y, groups, rows: high };
-}
-
-function layout(rows: ObservationSummary[], mode: Mode, W: number, STEP: number): Layout {
-  const block = mode === 'bucket' ? shares(rows, W, STEP) : null;
-  if (block) return block;
-  const keyOf = grouping(rows, mode);
+/** Blocks side by side. Each gets the width its name needs; the rest of the width goes to the tallest block, again and again,
+ *  so all end up about equally high: a block that holds more records is wider, not taller. */
+function layout(rows: ObservationSummary[], mode: Mode, W: number, step: number, most: number): Layout {
+  const gap = W < 640 ? 14 : GAP;
+  const keyOf = grouping(rows, mode, Math.min(most, Math.max(3, Math.floor((W + gap) / (NAME[mode] + gap)))));
   const keys = mode === 'bucket' ? BUCKETS.filter((b) => rows.some((r) => r.bucket === b)) : [...new Set(rows.map(keyOf))].sort((a, b) => Number(a === OTHER) - Number(b === OTHER) || a.localeCompare(b));
-  const gap = W < 640 ? 14 : GAP, gw = (W - gap * (keys.length - 1)) / keys.length, cols = Math.max(1, Math.floor(gw / STEP));
+  const members = new Map<string, { r: ObservationSummary; i: number }[]>(keys.map((k) => [k, []]));
+  rows.forEach((r, i) => members.get(keyOf(r))!.push({ r, i }));
+  const free = Math.floor((W - gap * (keys.length - 1)) / step), least = Math.max(1, Math.min(Math.ceil(NAME[mode] / step), Math.floor(free / keys.length)));
+  const blocks = keys.map((key) => ({ key, of: members.get(key)!, cols: least })), high = (b: (typeof blocks)[number]) => Math.ceil(b.of.length / b.cols);
+  for (let left = free - least * keys.length; left > 0; left--) {
+    const tallest = blocks.reduce((a, b) => (high(b) > high(a) ? b : a));
+    if (high(tallest) <= 1) break;
+    tallest.cols++;
+  }
   const x = new Float32Array(rows.length), y = new Float32Array(rows.length);
-  let maxRows = 0;
-  const groups = keys.map((key, g) => {
-    const members = rows.map((r, i) => ({ r, i })).filter(({ r }) => keyOf(r) === key)
-      .sort((a, b) => order(a.r.bucket) - order(b.r.bucket) || a.r.recorded_at.localeCompare(b.r.recorded_at));
-    const gx = g * (gw + gap);
-    members.forEach(({ i }, k) => { x[i] = gx + (k % cols) * STEP + STEP / 2; y[i] = Math.floor(k / cols); });
-    maxRows = Math.max(maxRows, Math.ceil(members.length / cols));
-    return { key, x: gx, w: gw, n: members.length };
+  let at = 0;
+  const groups = blocks.map((b) => {
+    b.of.sort((p, q) => order(p.r.bucket) - order(q.r.bucket) || p.r.recorded_at.localeCompare(q.r.recorded_at))
+      .forEach(({ i }, k) => { x[i] = at + (k % b.cols) * step + step / 2; y[i] = Math.floor(k / b.cols); });
+    const g = { key: b.key, x: at, w: b.cols * step, n: b.of.length };
+    at += g.w + gap;
+    return g;
   });
-  return { x, y, groups, rows: maxRows };
+  return { x, y, groups, step, rows: Math.max(...blocks.map(high)) };
 }
 
 export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site[] }) {
@@ -93,21 +87,21 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
     return () => ro.disconnect();
   }, []);
 
-  const [STEP, layouts] = useMemo((): [number, Record<Mode, Layout> | null] => {
-    if (!W) return [0, null];
-    for (const step of STEPS) {
-      const all = Object.fromEntries(MODES.map((m) => [m, layout(rows, m, W, step)])) as Record<Mode, Layout>;
-      if (step === STEPS.at(-1) || Math.max(...MODES.map((m) => all[m].rows)) * step <= TALL) return [step, all];
-    }
-    return [0, null];
+  // for each grouping, the most groups and the largest dots that fit the panel; the dots change size on the way
+  const layouts = useMemo(() => {
+    if (!W) return null;
+    const best = (mode: Mode) => {
+      for (const most of [14, 10, 7, 5]) for (const step of STEPS) { const l = layout(rows, mode, W, step, most); if (l.rows * step <= TALL) return l; }
+      return layout(rows, mode, W, STEPS.at(-1)!, 5);
+    };
+    return Object.fromEntries(MODES.map((m) => [m, best(m)])) as Record<Mode, Layout>;
   }, [rows, W]);
-  const R = STEP * 0.35;
-  const plotH = layouts ? Math.max(...MODES.map((m) => layouts[m].rows)) * STEP + 8 : 0;
+  const plotH = layouts ? Math.max(...MODES.map((m) => layouts[m].rows * layouts[m].step)) + 8 : 0;
   const H = plotH + LABEL;
   const target = layouts?.[mode];
 
   // animation state lives outside React so the canvas can run at 60 fps
-  const state = useRef({ fx: new Float32Array(0), fy: new Float32Array(0), cx: new Float32Array(0), cy: new Float32Array(0), a: new Float32Array(0), start: 0, raf: 0, first: true });
+  const state = useRef({ fx: new Float32Array(0), fy: new Float32Array(0), cx: new Float32Array(0), cy: new Float32Array(0), a: new Float32Array(0), r: 0, start: 0, raf: 0, first: true });
   const focusRef = useRef(focus); focusRef.current = focus;
   const hoverRef = useRef(hover); hoverRef.current = hover;
 
@@ -116,7 +110,8 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
     const s = state.current, n = rows.length, el = canvas.current!, ctx = el.getContext('2d')!;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     el.width = W * dpr; el.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const ty = (i: number) => plotH - target.y[i]! * STEP - STEP / 2;
+    const { step } = target, R = step * 0.35, R0 = s.first || !s.r ? R : s.r;
+    const ty = (i: number) => plotH - target.y[i]! * step - step / 2;
     if (s.cx.length !== n) { s.cx = new Float32Array(n); s.cy = new Float32Array(n); s.a = new Float32Array(n).fill(0); s.first = true; }
     s.fx = s.cx.slice(); s.fy = s.cy.slice();
     if (s.first) for (let i = 0; i < n; i++) { s.fx[i] = target.x[i]!; s.fy[i] = plotH + 20; }
@@ -141,8 +136,9 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
         if (Math.abs(want - s.a[i]!) > 0.01) moving = true;
         ctx.globalAlpha = s.a[i]! * (intro ? Math.min(1, k * 2) : 1);
         ctx.fillStyle = BUCKET[rows[i]!.bucket].light;
-        ctx.beginPath(); ctx.arc(s.cx[i]!, s.cy[i]!, R, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(s.cx[i]!, s.cy[i]!, R0 + (R - R0) * e, 0, Math.PI * 2); ctx.fill();
       }
+      s.r = R;
       ctx.globalAlpha = 1;
       if (hv !== null && s.cx[hv] !== undefined) {
         ctx.strokeStyle = INK.ink1; ctx.lineWidth = 1.5;
@@ -155,13 +151,13 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
     const kick = () => { if (!s.raf) s.raf = requestAnimationFrame(frame); };
     (state.current as unknown as { kick: () => void }).kick = kick;
     return () => cancelAnimationFrame(s.raf);
-  }, [target, rows, W, H, plotH, STEP, R]);
+  }, [target, rows, W, H, plotH]);
 
   useEffect(() => { (state.current as unknown as { kick?: () => void }).kick?.(); }, [focus, hover]);
 
   const pick = (e: React.PointerEvent) => {
     const b = canvas.current!.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, s = state.current;
-    let best = -1, bd = (STEP * 0.75) ** 2;
+    let best = -1, bd = ((target?.step ?? 10) * 0.75) ** 2;
     for (let i = 0; i < s.cx.length; i++) { const d = (s.cx[i]! - x) ** 2 + (s.cy[i]! - y) ** 2; if (d < bd) { bd = d; best = i; } }
     setHover(best < 0 ? null : best);
   };
@@ -186,7 +182,7 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
         {target?.groups.map((g, i) => {
           const cls = 'rise absolute border-t border-axis pt-3 text-left', at = { left: g.x, width: g.w, top: plotH + 6, ['--i' as string]: i + 4 };
           const n = <span className="block text-[clamp(1.125rem,1.9vw,1.625rem)] font-semibold leading-none tracking-[-0.03em]">{count(g.n)}</span>;
-          if (mode !== 'bucket') return <p key={`${mode}-${g.key}`} className={`${cls} pointer-events-none`} style={at}><span className="mb-2 block truncate text-ink-2">{label(g.key)}</span>{n}</p>;
+          if (mode !== 'bucket') return <p key={`${mode}-${g.key}`} className={`${cls} pointer-events-none`} style={at}><span className="mb-1.5 line-clamp-2 min-h-[2.4em] text-[13px] leading-[1.2] text-ink-2">{label(g.key)}</span>{n}</p>;
           const b = g.key as Bucket;
           return (
             <button key={g.key} className={`${cls} transition-opacity duration-200 ${focus && focus !== b ? 'opacity-40' : ''}`} style={at}

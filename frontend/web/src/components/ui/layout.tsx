@@ -15,7 +15,7 @@ export function Card({ tag, title, sub, aside, children, i = 0, className = '', 
       {(heading || aside) && (
         <header className={`flex flex-wrap items-start justify-between gap-x-6 gap-y-3 ${flush ? 'mb-2 px-5 sm:px-6' : children ? 'mb-5' : ''}`}>
           <div className="min-w-0">
-            {heading && <h2 className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.012em]">{heading}</h2>}
+            {heading && <h2 className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.012em] max-sm:pr-8">{heading}</h2>}
             {sub && <p className="mt-1 max-w-[68ch] text-ink-2">{sub}</p>}
           </div>
           {aside}
@@ -40,7 +40,7 @@ export function PageTitle({ title, sub, children }: { title: string; sub?: strin
         <nav aria-label={group ? t('nav.section', { name: t(group.label) }) : undefined} className="flex flex-wrap items-baseline gap-x-6 gap-y-0.5 lg:gap-x-8">
           {(group?.pages ?? []).map((p) => (isAt(p, pathname)
             ? <h1 key={p.to} className={HEADING}>{title}</h1>
-            : <Link key={p.to} to={p.to} viewTransition className={`${HEADING} press text-ink-1/30 hover:text-ink-1/75 max-sm:text-xl`}>{t(p.label)}</Link>))}
+            : <Link key={p.to} to={p.to} viewTransition className={`${HEADING} press text-ink-1/42 hover:text-ink-1/80 max-sm:text-xl`}>{t(p.label)}</Link>))}
           {!group && <h1 className={HEADING}>{title}</h1>}
         </nav>
         {sub && <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-2">{sub}</p>}
