@@ -15,8 +15,9 @@
   --color-status-good: #5ccb74;  --color-status-warning: #e0ae3f;
   --color-status-serious: #f0883e;  --color-status-critical: #ff6b61;
 
-  --font-sans: "Schibsted Grotesk Variable", "Noto Sans Tamil", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Arima, drawn for Latin and Tamil together, for headings and figures; Figtree for everything that is read or pressed */
+  --font-display: "Arima Variable", "Figtree Variable", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", "Noto Sans Tamil", system-ui, sans-serif;
   --radius-card: 18px;  --radius-control: 10px;
   --shadow-pop: 0 24px 60px -16px rgb(0 0 0 / .7), 0 2px 8px rgb(0 0 0 / .35);
   --ease-out-soft: cubic-bezier(.2, .7, .2, 1);

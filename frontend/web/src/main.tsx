@@ -1,6 +1,6 @@
-import '@fontsource-variable/schibsted-grotesk/wght.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/600.css';
+import '@fontsource-variable/arima/wght.css';
+import '@fontsource-variable/figtree/wght.css';
+import '@fontsource-variable/figtree/wght-italic.css';
 import '@fontsource/noto-sans-tamil/400.css';
 import '@fontsource/noto-sans-tamil/600.css';
 import './styles/app.css';
@@ -32,7 +32,7 @@ const lazy = (load: () => Promise<{ default: ComponentType }>) => () => load().t
 const router = createBrowserRouter([
   {
     element: <Shell />,
-    hydrateFallbackElement: <div className="p-10 font-mono text-ink-2">VANA…</div>,
+    hydrateFallbackElement: <div className="p-10 text-ink-2">VANA…</div>,
     children: [
       { path: '/', lazy: lazy(PAGES.home) },
       { path: '/observations', lazy: lazy(PAGES.observations) },

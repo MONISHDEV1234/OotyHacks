@@ -142,7 +142,7 @@ function Timeline({ s }: { s: Data }) {
       {picked && (
         <div className="pop rise sticky bottom-5 z-20 flex flex-wrap items-center gap-x-5 gap-y-3 p-4 pl-5">
           <BucketBadge bucket={picked.bucket} />
-          <span className="text-lg font-semibold tracking-[-0.02em]">{picked.bucket === 'known' ? picked.species?.common : t(`headline.${picked.bucket}`)}</span>
+          <span className="type-panel">{picked.bucket === 'known' ? picked.species?.common : t(`headline.${picked.bucket}`)}</span>
           <span className="text-ink-2">{clock(picked.t0)}–{clock(picked.t1)} · {pct(picked.p)}</span>
           <span className="ml-auto flex items-center gap-2">
             {picked.obs_id && <Link className="btn" to={`/obs/${picked.obs_id}`} viewTransition>{t('discover.open')}<ArrowRight size={15} aria-hidden /></Link>}

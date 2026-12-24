@@ -22,7 +22,7 @@ export function Seal({ fusion, threshold }: { fusion: Fusion; id?: string; thres
       {fusion.bucket === 'unfamiliar' && <line x1="80" y1="20" x2="80" y2="33" stroke="var(--color-ink-1)" strokeWidth="2" transform={`rotate(${threshold * 360} 80 80)`} />}
       {text ? (
         <>
-          <text x="80" y="86" textAnchor="middle" fontSize="35" fontWeight="600" letterSpacing="-1.5" fill="var(--color-ink-1)" fontFamily="var(--font-sans)">{text}</text>
+          <text x="80" y="86" textAnchor="middle" fontSize="35" fontWeight="500" letterSpacing="-.5" fill="var(--color-ink-1)" fontFamily="var(--font-display)">{text}</text>
           <text x="80" y="107" textAnchor="middle" fontSize="15" fill="var(--color-ink-2)" fontFamily="var(--font-sans)">{caption}</text>
         </>
       ) : <Icon x={60} y={60} size={40} color={color} aria-hidden />}

@@ -6,7 +6,7 @@ export const Skeleton = ({ className = 'h-24' }: { className?: string }) => <div
 export const EmptyState = ({ title, hint }: { title: string; hint?: string }) => (
   <div className="card grid justify-items-center px-6 py-14 text-center">
     <span aria-hidden className="mb-5 flex h-7 items-end gap-1">{[0.35, 0.7, 1, 0.55, 0.25].map((h, i) => <span key={i} className="w-1 rounded-full bg-axis" style={{ height: `${h * 100}%` }} />)}</span>
-    <p className="text-lg font-semibold tracking-[-0.015em]">{title}</p>
+    <p className="type-title">{title}</p>
     {hint && <p className="mt-1.5 max-w-md text-ink-2">{hint}</p>}
   </div>
 );

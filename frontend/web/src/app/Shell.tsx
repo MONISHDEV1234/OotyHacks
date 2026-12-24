@@ -94,7 +94,7 @@ export default function Shell() {
         <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-3 py-7 text-ink-2">
           <span className="flex items-center gap-4"><Wordmark className="!h-3 text-ink-1" />{t('foot.name')}</span>
           <span className="sm:ml-auto">{t('foot.event')}</span>
-          <button className="press flex items-center gap-2 hover:text-ink-1" onClick={() => setHelp(true)}><kbd className="rounded-md bg-surface-2 px-1.5 font-mono text-xs leading-5 text-ink-1">?</kbd>{t('help.title')}</button>
+          <button className="press flex items-center gap-2 hover:text-ink-1" onClick={() => setHelp(true)}><kbd className="rounded-md bg-surface-2 px-1.5 font-sans text-xs font-medium leading-5 text-ink-1">?</kbd>{t('help.title')}</button>
         </div>
       </footer>
 
@@ -103,11 +103,11 @@ export default function Shell() {
       {help && (
         <div role="dialog" aria-modal="true" aria-label={t('help.title')} className="fixed inset-0 z-50 grid place-items-center bg-plane/60 p-4 backdrop-blur-md" onClick={() => setHelp(false)}>
           <div className="pop rise p-7">
-            <h2 className="mb-5 text-xl font-semibold tracking-[-0.02em]">{t('help.title')}</h2>
+            <h2 className="type-title mb-5">{t('help.title')}</h2>
             <dl className="grid grid-cols-[auto_1fr] items-center gap-x-8 gap-y-3">
               {[['/', 'help.search'], ['g', 'help.jump', 'h o f d i'], ['j k', 'help.move'], ['Enter', 'help.open'], ['Space', 'help.play'], ['l', 'help.loop'], ['i', 'help.isolate'], ['?', 'help.toggle']].map(([k, d, then]) => (
                 <div key={k} className="contents">
-                  <dt className="flex gap-1">{[...(k === 'Enter' || k === 'Space' ? [k] : k!.split(' ')), ...(then?.split(' ') ?? [])].map((x) => <kbd key={x} className="min-w-6 rounded-md bg-surface-3 px-1.5 text-center font-mono text-xs leading-6">{x}</kbd>)}</dt>
+                  <dt className="flex gap-1">{[...(k === 'Enter' || k === 'Space' ? [k] : k!.split(' ')), ...(then?.split(' ') ?? [])].map((x) => <kbd key={x} className="min-w-6 rounded-md bg-surface-3 px-1.5 text-center font-sans text-[13px] font-medium leading-6">{x}</kbd>)}</dt>
                   <dd className="text-ink-2">{t(d!)}</dd>
                 </div>
               ))}

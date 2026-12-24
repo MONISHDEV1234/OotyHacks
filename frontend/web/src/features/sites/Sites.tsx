@@ -141,11 +141,11 @@ function SiteCard({ s, i, sort }: { s: SiteStats; i: number; sort: Sort }) {
     <li id={s.site.id} data-flip={s.site.id} className="rise rounded-card" style={{ '--i': Math.min(i, 9) } as CSSProperties}>
       <Link to={`/feed?site=${s.site.id}`} viewTransition className="card card-live press group flex h-full flex-col p-5">
         <div className="flex items-start justify-between gap-3">
-          <h2 className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.012em]">{s.site.name}</h2>
+          <h2 className="type-panel">{s.site.name}</h2>
           <ArrowRight size={17} className="mt-1 shrink-0 text-ink-3 transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-ink-1" aria-hidden />
         </div>
         <p className="mt-0.5 text-ink-2">{metres(s.site.elevation_m)}{sort === 'unfamiliar' && ` · ${t('sites.share', { p: pct(share(s)) })}`}</p>
-        <p className="mt-auto flex items-baseline gap-2 pt-6"><span className="text-[2rem] font-semibold leading-none tracking-[-0.045em]">{count(s.total)}</span><span className="text-ink-2">{t('sites.observations').toLowerCase()}</span></p>
+        <p className="mt-auto flex items-baseline gap-2 pt-6"><span className="type-figure">{count(s.total)}</span><span className="text-ink-2">{t('sites.observations').toLowerCase()}</span></p>
         {s.total > 0 && (
           <div role="img" aria-label={t('sites.splitAria', { split })}>
             <div className="mt-4 flex h-2 gap-[3px]">

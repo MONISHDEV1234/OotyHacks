@@ -51,8 +51,8 @@ export function StageCaption({ bucket, species, tax, subject, titled = true }: {
     <div className="pointer-events-none">
       <p className="flex items-center gap-2 text-ink-2"><Icon size={16} color={BUCKET[bucket].light} aria-hidden />{t(BUCKET[bucket].labelKey)}</p>
       {titled && (bucket === 'known' && species
-        ? <><p className="mt-1.5 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">{species.common}</p><p className="italic text-ink-2">{species.scientific}</p></>
-        : <p className="mt-1.5 text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">{t(`headline.${bucket}`)}</p>)}
+        ? <><p className="type-page mt-1.5">{species.common}</p><p className="italic text-ink-2">{species.scientific}</p></>
+        : <p className="type-page mt-1.5">{t(`headline.${bucket}`)}</p>)}
       {bucket !== 'known' && bucket !== 'noise' && group && <p className="mt-1 max-w-sm text-ink-2">{t('stage.ghostNote', { group })}</p>}
       {bucket === 'noise' && <p className="mt-1 max-w-sm text-ink-2">{t('stage.noiseNote')}</p>}
     </div>

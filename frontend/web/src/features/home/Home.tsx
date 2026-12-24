@@ -35,12 +35,12 @@ function Hero({ rows }: { rows?: ObservationSummary[] }) {
   const n = (b: Bucket) => rows?.filter((r) => r.bucket === b).length ?? 0;
   return (
     <section className="grid min-h-[calc(100svh-7.5rem)] content-end pt-40">
-      <h1 className="text-[clamp(3.5rem,10.1vw,10.6rem)] font-semibold leading-[.88] tracking-[-0.06em]">
+      <h1 className="type-hero">
         <span className="sr-only">{t('overview.title')}. {t('overview.h1', { n: count(rows?.length ?? 0) })} {t('overview.h2', { u: count(n('unfamiliar')) })}</span>
         <span aria-hidden>{t('overview.title').split(' ').map((w, i) => <span key={w}>{i > 0 && ' '}<span className="word"><span style={{ '--i': i } as CSSProperties}>{w}</span></span></span>)}</span>
       </h1>
-      <div className="mt-7 flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
-        <p className="rise max-w-[31rem] text-[clamp(1.0625rem,1.4vw,1.3125rem)] leading-relaxed text-ink-1/85" style={{ '--i': 7 } as CSSProperties}>{t('home.lede')}</p>
+      <div className="mt-1 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+        <p className="rise max-w-[29rem] text-[1.0625rem] leading-relaxed text-ink-1/85" style={{ '--i': 7 } as CSSProperties}>{t('home.lede')}</p>
         <div className="rise flex flex-wrap gap-3" style={{ '--i': 9 } as CSSProperties}>
           <Link to="/feed?bucket=unfamiliar" viewTransition className="btn btn-primary btn-lg group">{t('overview.cta')}<ArrowRight size={17} className={NEXT} aria-hidden /></Link>
           <Link to="/observations?story=1" viewTransition className="btn btn-lg"><Play size={15} aria-hidden />{t('overview.demo')}</Link>
@@ -69,7 +69,7 @@ function Sorted({ counts }: { counts: [Bucket, number][] }) {
         {counts.map(([b, n], i) => (
           <li key={b} className={`rise ${dim(b)}`} style={{ '--i': i * 2 + 12 } as CSSProperties}>
             <Link to={`/feed?bucket=${b}`} viewTransition onMouseEnter={() => setOn(b)} onFocus={() => setOn(b)} onBlur={() => setOn(null)} className="press inline-flex items-baseline gap-2.5 rounded-md">
-              <span className="text-2xl font-semibold tracking-[-0.03em]">{count(n)}</span>
+              <span className="type-figure-sm">{count(n)}</span>
               <span className="text-ink-2">{t(BUCKET[b].labelKey)}</span>
             </Link>
           </li>
@@ -88,7 +88,7 @@ function Answers({ rows }: { rows: ObservationSummary[] }) {
       <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
         <div>
           <h2 id="answers-title" className={HEADING}>{t('home.answers.title')}</h2>
-          <p className="mt-3 max-w-2xl text-[1.0625rem] text-ink-2">{t('home.answers.sub')}</p>
+          <p className="mt-2.5 max-w-2xl text-base text-ink-2">{t('home.answers.sub')}</p>
         </div>
         <Link to="/analyze" viewTransition className="btn btn-lg group">{t('home.answers.try')}<ArrowRight size={16} className={NEXT} aria-hidden /></Link>
       </header>
@@ -124,7 +124,7 @@ function Answer({ id, bucket, i }: { id: string; bucket: Bucket; i: number }) {
       </div>
       <div className="flex flex-1 flex-col items-start p-5">
         <span className="stamp after-read inline-block"><BucketBadge bucket={bucket} /></span>
-        <h3 className="rise after-read mt-3.5 text-[1.375rem] font-semibold leading-[1.15] tracking-[-0.025em]" style={{ '--i': 1 } as CSSProperties}>
+        <h3 className="type-title rise after-read mt-3.5" style={{ '--i': 1 } as CSSProperties}>
           <Link to={`/obs/${id}`} viewTransition className="cover-link">{bucket === 'known' && top ? top.species.common : t(`headline.${bucket}`)}</Link>
         </h3>
         <p className="rise after-read mt-2 text-ink-2" style={{ '--i': 2 } as CSSProperties}>{line}</p>
@@ -186,7 +186,7 @@ function Fact({ value, label, run }: { value: number; label: string; run: boolea
   const shown = useCountUp(value, 1200, run);
   return (
     <p>
-      <span className="block text-[3.25rem] font-semibold leading-none tracking-[-0.05em] tabular-nums">{pct(shown)}</span>
+      <span className="type-figure block">{pct(shown)}</span>
       <span className="mt-3 block max-w-[24ch] leading-snug text-ink-2">{label}</span>
     </p>
   );
@@ -213,7 +213,7 @@ function Group({ g, i }: { g: PageGroup; i: number }) {
     <article ref={ref} data-wait={!seen || undefined} className="card rise flex flex-col overflow-hidden" style={{ '--i': i * 2 } as CSSProperties}>
       <div className="relative h-52 border-b border-hairline bg-plane/45">{seen && Preview && <Preview />}</div>
       <div className="flex flex-1 flex-col p-6">
-        <h3 className="text-[1.375rem] font-semibold leading-tight tracking-[-0.025em]">{t(g.label)}</h3>
+        <h3 className="type-title">{t(g.label)}</h3>
         <p className="mt-1 text-ink-2">{t(`home.about.${key}`)}</p>
         <ul className="-mx-2.5 mt-4 grid gap-x-2 sm:grid-cols-2">
           {g.pages.map((p) => (

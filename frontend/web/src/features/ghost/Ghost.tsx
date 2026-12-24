@@ -71,7 +71,7 @@ function Report({ r }: { r: GhostReport }) {
               <div key={k} className="flex items-baseline gap-3">
                 <span aria-hidden className={`${TONE[k]} size-2.5 shrink-0 translate-y-px rounded-full`} />
                 <dt className="flex-1">{t(`ghost.change.${k}`)}</dt>
-                <dd className="text-lg font-semibold">{count(r.site_changes[k] ?? 0)}</dd>
+                <dd className="type-figure-sm">{count(r.site_changes[k] ?? 0)}</dd>
               </div>
             ))}
           </dl>

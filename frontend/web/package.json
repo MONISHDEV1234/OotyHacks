@@ -18,8 +18,8 @@
     "shot": "node scripts/shot.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/schibsted-grotesk": "5.3.1",
-    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource-variable/arima": "5.3.1",
+    "@fontsource-variable/figtree": "5.3.1",
     "@fontsource/noto-sans-tamil": "5.3.1",
     "@tanstack/react-query": "5.108.9",
     "@tanstack/react-virtual": "3.15.4",

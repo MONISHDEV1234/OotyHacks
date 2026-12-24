@@ -105,7 +105,7 @@ export default function Story() {
       <div key={current.id} className={`pop rise pointer-events-auto absolute p-6 ${side ? `w-[min(440px,40vw)] ${side === 'right' ? 'right-6' : 'left-6'}` : 'left-1/2 w-[min(720px,92vw)] -translate-x-1/2'}`}
         style={rect ? (side || below ? { bottom: 24 } : { top: 24 }) : { top: '40%' }}>
         <p className="tag">{script.title} · {at + 1} / {steps.length}</p>
-        <p className="mt-2 text-[1.375rem] font-medium leading-snug tracking-[-0.02em]">{t(caption, values)}</p>
+        <p className="type-title mt-2">{t(caption, values)}</p>
         <div className="mt-5 flex items-center gap-2">
           <button className="btn" onClick={() => go(at - 1)} disabled={at === 0}><ArrowLeft size={16} aria-hidden />{t('story.back')}</button>
           <button className="btn btn-primary" onClick={() => go(at + 1)} disabled={at === steps.length - 1}>{t('story.next')}<ArrowRight size={16} aria-hidden /></button>

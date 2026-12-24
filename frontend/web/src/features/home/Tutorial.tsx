@@ -86,7 +86,7 @@ export function Tutorial() {
             <button type="button" onClick={close} className="press -mr-2 rounded-md p-1.5 opacity-70 hover:bg-white/[.06] hover:opacity-100" aria-label={t('tutorial.close')}><X size={16} /></button>
           </div>
           <div key={step} className="rise" style={{ animationDuration: '.3s' } as CSSProperties}>
-            <h2 id="tutorial-title" className="mt-2 text-xl font-semibold tracking-[-0.02em]">{titles[step]}</h2>
+            <h2 id="tutorial-title" className="type-title mt-2">{titles[step]}</h2>
             <div className="mt-3 min-h-[23.5rem] text-[14px] leading-relaxed sm:min-h-[18.5rem]">{body[step]}</div>
           </div>
           <div className="mt-6 flex items-center gap-3">

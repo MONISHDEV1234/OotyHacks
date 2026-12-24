@@ -36,7 +36,7 @@ function Measure({ id, value, set, i }: { id: string; value: number; set: string
   return (
     <li className="grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-0.5 border-t border-hairline py-4 first:border-t-0 first:pt-0 last:pb-0">
       <span className="flex flex-wrap items-baseline gap-x-2.5"><span className="font-medium">{t(`metric.${id}.name`)}</span><span className="text-[13px] text-ink-3">{t(`trust.set.${set}`)}</span></span>
-      <span className="text-[1.375rem] font-semibold leading-none tracking-[-0.03em]">{v.toFixed(2)}</span>
+      <span className="type-figure-sm">{v.toFixed(2)}</span>
       <span className="text-ink-2">{t(`metric.${id}.def`)}</span>
       <span className="flex w-24 items-center self-center"><span className="h-1.5 flex-1 rounded-full bg-surface-3"><span className={`grow-x block h-full rounded-full ${low ? 'bg-ink-3' : 'bg-brand-700'}`} style={{ width: `${Math.min(1, value) * 100}%`, ['--i' as string]: i }} /></span></span>
     </li>
@@ -55,7 +55,7 @@ function Models({ models }: { models: NonNullable<Metrics['models']> }) {
               <div key={s.key} className="relative flex items-baseline justify-between gap-4 border-b border-hairline pb-3">
                 <span aria-hidden className="grow-x absolute -bottom-px left-0 h-px bg-brand-700" style={{ width: pct(s.value), ['--i' as string]: k * 2 }} />
                 <dt>{t(`models.score.${s.key}`)}</dt>
-                <dd className="whitespace-nowrap text-right"><span className="text-lg font-semibold tracking-[-0.025em]">{(s.value * 100).toFixed(1)}%</span>
+                <dd className="whitespace-nowrap text-right"><span className="type-figure-sm">{(s.value * 100).toFixed(1)}%</span>
                   <span className="block text-[13px] text-ink-3">{s.low !== undefined && s.high !== undefined && `${pct(s.low)}–${pct(s.high)} · `}n = {s.n.toLocaleString('en-IN')}</span></dd>
               </div>
             ))}
@@ -167,7 +167,7 @@ function Thresholds({ m }: { m: Metrics }) {
         <div aria-live="polite">
           <dl className="space-y-4">
             {([[t('trust.recall'), r.recall], [t('metric.false_known.name'), r.falseKnown], [t('metric.open_f1.name'), r.f1]] as const).map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between gap-4 border-b border-hairline pb-3"><dt className="text-ink-2">{k}</dt><dd className="text-[2rem] font-semibold leading-none tracking-[-0.045em]">{pct(v)}</dd></div>
+              <div key={k} className="flex items-baseline justify-between gap-4 border-b border-hairline pb-3"><dt className="text-ink-2">{k}</dt><dd className="type-figure">{pct(v)}</dd></div>
             ))}
           </dl>
           <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">{BUCKETS.filter((b) => (r.counts as Partial<Record<string, number>>)[b]).map((b) => <span key={b} className="flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: BUCKET[b].light }} />{t(BUCKET[b].labelKey)} {r.counts[b as keyof typeof r.counts]}</span>)}</p>

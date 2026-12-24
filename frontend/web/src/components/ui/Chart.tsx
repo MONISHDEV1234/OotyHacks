@@ -26,7 +26,7 @@ export function Chart({ option, height = 240, label, table, toggle = 'right-4 to
 
   const latest = useRef(option);
   latest.current = option;
-  const apply = (c: EChartsType) => c.setOption({ animation: !reducedMotion(), animationDuration: 900, textStyle: { fontFamily: 'Schibsted Grotesk Variable', color: INK.ink2 }, ...latest.current,
+  const apply = (c: EChartsType) => c.setOption({ animation: !reducedMotion(), animationDuration: 900, textStyle: { fontFamily: 'Figtree Variable', color: INK.ink2 }, ...latest.current,
     tooltip: { backgroundColor: INK.surface3, borderWidth: 0, padding: [8, 12], extraCssText: 'border-radius:10px;box-shadow:0 12px 32px -8px rgb(0 0 0/.6)', textStyle: { color: INK.ink1, fontSize: 13 }, axisPointer: { lineStyle: { color: INK.axis }, shadowStyle: { color: INK.ink1, opacity: 0.04 } }, ...(latest.current.tooltip as object | undefined) } }, { notMerge: true });
 
   useEffect(() => {

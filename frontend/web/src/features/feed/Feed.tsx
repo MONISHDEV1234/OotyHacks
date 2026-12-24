@@ -64,7 +64,7 @@ export default function Feed() {
   return (
     <div>
       <PageTitle title={t('nav.feed')} sub={t('feed.sub')}>
-        <p className="text-ink-2"><span className="mr-2 text-[2rem] font-semibold leading-none tracking-[-0.045em] text-ink-1">{count(total)}</span>{t('sites.observations').toLowerCase()}</p>
+        <p className="text-ink-2"><span className="type-figure mr-2 text-ink-1">{count(total)}</span>{t('sites.observations').toLowerCase()}</p>
       </PageTitle>
 
       <div className="sticky top-16 z-20 -mt-3 pb-3 pt-3">

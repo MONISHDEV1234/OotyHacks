@@ -44,10 +44,10 @@ A panel (`.card`) is one flat step lighter than the page; something that floats 
 - three.js loads in its own chunk only when a 3D view is on screen. Under reduced motion the stage is drawn once in its final pose and the forest is still.
 
 ## 2. Typography
-- **Schibsted Grotesk** for everything; headings are semibold with tight tracking (−0.012em on panels to −0.06em on the landing headline). Body 15 px; page names use `HEADING` from `ui/layout.tsx`.
-- `tabular-nums` only for whole numbers in columns: this font spaces commas and points as wide as digits.
-- **IBM Plex Mono** only for IDs and keyboard keys.
-- **Noto Sans Tamil** for Tamil. All bundled via `@fontsource`.
+- **Arima** (`--font-display`) for headings and large figures: soft strokes that swell like leaves, and drawn for Latin and Tamil together, so both languages look alike. Medium weight only.
+- **Figtree** (`--font-sans`) for everything that is read or pressed. It has a true italic, used for every Latin species name, also inside headings.
+- **Noto Sans Tamil** for Tamil running text. All bundled via `@fontsource`; no monospace face.
+- Sizes come from six classes in `app.css`, never from single values: `type-hero` (landing headline, at most 66px), `type-page` (page names), `type-title`, `type-panel` (panel titles), `type-figure`, `type-figure-sm`. Body 15px, hints 13px.
 
 ### 2.1 Motion
 Controls respond in 150–200ms, ease-out, no bounce. One signature interaction: on Observations every observation is one dot; switching "Group by" (bucket / time / site) moves each dot to its new place. A block with more records is wider, not taller, so any archive size fits. The decision ring on the evidence board draws to its value. Pages cross-fade; the underline in the header slides; the 3D stage is described in §1.5. A line that draws itself uses `.draw-line`, which is complete under reduced motion.

@@ -100,7 +100,7 @@ function Table({ rows }: { rows: InboxItem[] }) {
                   <Fragment key={r.id}>
                     <tr data-flip={r.id} data-story={i === 0 ? 'inbox-rank-1' : undefined} onClick={() => { setActive(i); setOpen(on ? null : r.id); }}
                       className={`rise cursor-pointer ${i === active || on ? 'bg-surface-2' : ''}`} style={{ ['--i' as string]: Math.min(i, 12) }}>
-                      <td className="w-16 text-xl font-semibold tracking-[-0.03em] tabular-nums">{r.rank}</td>
+                      <td className="type-figure-sm w-16">{r.rank}</td>
                       <td>
                         <span className="flex items-center gap-4">
                           {r.thumb_url ? <img src={r.thumb_url} alt="" loading="lazy" className="h-14 w-24 shrink-0 rounded-[10px] bg-media object-cover max-sm:w-16" /> : <span className="h-14 w-24 shrink-0 rounded-[10px] bg-surface-3 max-sm:w-16" />}
@@ -109,7 +109,7 @@ function Table({ rows }: { rows: InboxItem[] }) {
                         </span>
                       </td>
                       <td className="max-xl:hidden"><span className="flex gap-1.5">{top(r).map((k) => <span key={k} className="chip">{t(`priority.${k}`)}</span>)}</span></td>
-                      <td className="max-sm:hidden"><span className="flex items-center gap-3"><b className="w-7 text-lg font-semibold tabular-nums">{Math.round(r.priority.score)}</b><ScoreBreakdown priority={r.priority} /></span></td>
+                      <td className="max-sm:hidden"><span className="flex items-center gap-3"><b className="type-figure-sm w-8">{Math.round(r.priority.score)}</b><ScoreBreakdown priority={r.priority} /></span></td>
                       <td className="max-md:hidden" onClick={(e) => e.stopPropagation()}><Status r={r} patch={patch} /></td>
                       <td><ChevronDown size={18} aria-hidden className={`text-ink-3 transition-transform duration-200 ${on ? 'rotate-180' : ''}`} /></td>
                     </tr>

@@ -12,7 +12,7 @@ function Stat({ label, value, i }: { label: string; value: number; i: number }) 
   const shown = useCountUp(value, 1400);
   return (
     <div className="rise border-l border-hairline pl-5" style={{ '--i': i + 1 } as CSSProperties}>
-      <dd className="text-[clamp(2.25rem,3.6vw,3.5rem)] font-semibold leading-none tracking-[-0.05em]">{count(Math.round(shown))}</dd>
+      <dd className="type-figure">{count(Math.round(shown))}</dd>
       <dt className="mt-2.5 text-ink-2">{label}</dt>
     </div>
   );

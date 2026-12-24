@@ -72,9 +72,9 @@ function Board({ o, m }: { o: Obs; m: Metrics }) {
           <div className="min-w-0">
             <span key={f.bucket} className="stamp inline-block"><BucketBadge bucket={f.bucket} /></span>
             <h1 className={`${HEADING} mt-3`}>
-              {f.bucket === 'known' && f.top[0] ? <>{f.top[0].species.common} <i className="ml-1 text-[.55em] font-normal tracking-normal text-ink-2">{f.top[0].species.scientific}</i></> : t(`headline.${f.bucket}`)}
+              {f.bucket === 'known' && f.top[0] ? <>{f.top[0].species.common} <i className="text-[.6em] text-ink-2">{f.top[0].species.scientific}</i></> : t(`headline.${f.bucket}`)}
             </h1>
-            <p className="mt-2.5 text-[1.0625rem] text-ink-2">{site ?? siteName(o.site_id)} · {date(o.recorded_at)}, {time(o.recorded_at)} IST{o.site_id === 'site_upload' ? null : o.location_blur_m === undefined ? ` · ${metres(o.elevation_m)}` : ` · ${t('obs.blurred', { km: Math.round(o.location_blur_m / 1000) })}`} · <span className="font-mono text-sm">{o.id}</span></p>
+            <p className="mt-2 text-base text-ink-2">{site ?? siteName(o.site_id)} · {date(o.recorded_at)}, {time(o.recorded_at)} IST{o.site_id === 'site_upload' ? null : o.location_blur_m === undefined ? ` · ${metres(o.elevation_m)}` : ` · ${t('obs.blurred', { km: Math.round(o.location_blur_m / 1000) })}`} · <span className="text-ink-3">{o.id}</span></p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <PriorityPill score={o.priority?.score} />
@@ -114,7 +114,7 @@ function Board({ o, m }: { o: Obs; m: Metrics }) {
         <aside className="space-y-4 lg:col-span-4">
           <Card i={1} story="decision-card"><Decision o={o} threshold={1 - m.thresholds.tau_novel} /></Card>
           <Card i={2} title={t('obs.tagExplain')} story="explanation" aside={<button className="btn btn-quiet btn-sm -mr-2 -mt-1" onClick={() => setLang(lang === 'en' ? 'ta' : 'en')}>{lang === 'en' ? 'தமிழ்' : 'EN'}</button>}>
-            <p className="text-[1.0625rem] leading-relaxed" lang={lang}>{(lang === 'ta' && o.explanation.ta) || o.explanation.en}</p>
+            <p className="text-base leading-relaxed" lang={lang}>{(lang === 'ta' && o.explanation.ta) || o.explanation.en}</p>
             {o.explanation.evidence.length > 0 && <p className="mt-4 flex flex-wrap gap-1.5">{o.explanation.evidence.map((e) => <button key={e.kind + e.ref} className="btn btn-sm" onClick={() => show(e.kind, e.ref)}><ArrowUpLeft size={14} aria-hidden />{e.label}</button>)}</p>}
             <p className="mt-4 text-[13px] text-ink-3">{t(`obs.by.${o.explanation.source}`)}</p>
           </Card>
@@ -136,7 +136,7 @@ function Decision({ o, threshold }: { o: Obs; threshold: number }) {
       <div className="flex items-center gap-5">
         <Seal fusion={f} id={o.id} threshold={threshold} />
         <div className="min-w-0 space-y-1.5">
-          <h2 className="text-[1.375rem] font-semibold leading-tight tracking-[-0.025em]">{f.bucket === 'known' && top ? top.species.common : t(`headline.${f.bucket}`)}</h2>
+          <h2 className="type-title">{f.bucket === 'known' && top ? top.species.common : t(`headline.${f.bucket}`)}</h2>
           {f.bucket === 'known' && top && <p><Confidence p={top.p} set={f.prediction_set} names={Object.fromEntries(f.top.map((s) => [s.species.key, s.species.common]))} /></p>}
           <p className="text-ink-2">{t(`reason.${f.reason}`)}</p>
         </div>
@@ -200,7 +200,7 @@ function Ecology({ o }: { o: Obs }) {
   const iucn: Species['iucn'] = o.fusion.top[0]?.species.iucn ?? o.fusion.closest_known?.species.iucn;
   return (
     <Card i={5} title={t('obs.tagEcology')} aside={iucn && <span className="chip" title={t('eco.iucn')}>IUCN {t(`iucn.${iucn}`)}</span>}>
-      <p className="flex items-baseline gap-2.5"><b className="text-[2rem] font-semibold leading-none tracking-[-0.045em]">{pct(e.plausibility)}</b><span className="text-ink-2">{t('obs.plausible')}</span></p>
+      <p className="flex items-baseline gap-2.5"><b className="type-figure">{pct(e.plausibility)}</b><span className="text-ink-2">{t('obs.plausible')}</span></p>
       {e.species_elev_range_m && (
         <div className="mt-5">
           <div className="relative h-7">

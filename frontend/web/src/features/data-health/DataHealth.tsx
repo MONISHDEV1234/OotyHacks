@@ -33,7 +33,7 @@ function Report({ d }: { d: Data }) {
       <dl className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
         {([['data.total', sum('files')], ['data.sources', d.sources.length], ['data.dupes', sum('duplicates_removed')], ['data.quarantined', sum('quarantined')]] as const).map(([k, n], i) => (
           <div key={k} className="rise flex flex-col border-l border-hairline pl-5" style={{ '--i': i } as CSSProperties}>
-            <dd className="text-[clamp(2.25rem,3.6vw,3.5rem)] font-semibold leading-none tracking-[-0.05em]">{count(n)}</dd><dt className="mt-2.5 text-ink-2">{t(k)}</dt>
+            <dd className="type-figure">{count(n)}</dd><dt className="mt-2.5 text-ink-2">{t(k)}</dt>
           </div>
         ))}
       </dl>
@@ -89,7 +89,7 @@ function Report({ d }: { d: Data }) {
                   const v = share(d.adaption_quality![k]);
                   return (
                     <div key={k}>
-                      <p className="flex items-baseline justify-between"><span className="text-ink-2">{t(`data.${k}`)}</span><span className={`font-semibold tracking-[-0.035em] ${i ? 'text-[1.75rem] leading-none' : 'text-lg'}`}>{pct(v)}</span></p>
+                      <p className="flex items-baseline justify-between"><span className="text-ink-2">{t(`data.${k}`)}</span><span className={i ? 'type-figure' : 'type-figure-sm'}>{pct(v)}</span></p>
                       <span className="mt-2 block h-2.5 overflow-hidden rounded-full bg-surface-3"><span className={`grow-x block h-full rounded-full ${i ? 'bg-brand-700' : 'bg-ink-3'}`} style={{ width: pct(v), '--i': i * 6 } as CSSProperties} /></span>
                     </div>
                   );

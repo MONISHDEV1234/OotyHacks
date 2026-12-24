@@ -141,7 +141,7 @@ function Space({ m, clusters }: { m: MapPoints; clusters: Cluster[] }) {
         {cluster ? <Detail key={cluster.id} c={cluster} />
           : clusters.length === 0 ? <EmptyState title={t('discover.none')} />
             : <>
-              <h2 className="px-1 text-[1.0625rem] font-semibold tracking-[-0.012em]">{t('discover.groups', { n: clusters.length })}</h2>
+              <h2 className="type-panel px-1">{t('discover.groups', { n: clusters.length })}</h2>
               {clusters.map((c, i) => <ClusterCard key={c.id} c={c} i={i} onPoint={(on) => chart.current?.dispatchAction({ type: on ? 'highlight' : 'downplay', seriesName: 'clusters', dataIndex: i })} />)}
             </>}
       </div>
@@ -154,7 +154,7 @@ function Selection({ m, picked }: { m: MapPoints; picked: number[] }) {
   const sites = new Set(picked.map((i) => m.site[i]));
   return (
     <div className="card rise mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3.5" aria-live="polite">
-      <b className="text-lg font-semibold tracking-[-0.02em]">{t('discover.selected', { n: count(picked.length) })}</b>
+      <b className="type-figure-sm">{t('discover.selected', { n: count(picked.length) })}</b>
       {BUCKETS.map((b) => <span key={b} className="flex items-center gap-2 text-ink-2"><span className="size-2.5 rounded-full" style={{ background: BUCKET[b].light }} aria-hidden />{t(BUCKET[b].labelKey)}<span className="text-ink-1 tabular-nums">{picked.filter((i) => m.bucket[i] === b).length}</span></span>)}
       <span className="text-ink-2">{t('discover.selSites', { n: sites.size })}</span>
     </div>
@@ -202,10 +202,10 @@ function ClusterCard({ c, i, onPoint }: { c: Cluster; i: number; onPoint: (on: b
       </div>
       <div className="mt-3.5 flex items-start justify-between gap-4 px-1">
         <div className="min-w-0">
-          <p className="truncate text-[1.0625rem] font-semibold tracking-[-0.012em]">{artefact ? t('discover.maybeArtefact') : name ?? t('discover.noFamily')}</p>
+          <p className="type-panel truncate">{artefact ? t('discover.maybeArtefact') : name ?? t('discover.noFamily')}</p>
           <p className="mt-0.5 text-[13px] text-ink-2">{t(`discover.title.${kindOf(c)}`, { n: c.size, sites: c.sites.length })} · {t('discover.chipNights', { n: c.nights })}</p>
         </div>
-        <span className="shrink-0 text-right" title={t('priority.title')}><b className="block text-xl font-semibold leading-6 tracking-[-0.03em]">{Math.round(c.priority.score)}</b><span className="text-xs text-ink-3">{t('feed.byPriority').toLowerCase()}</span></span>
+        <span className="shrink-0 text-right" title={t('priority.title')}><b className="type-figure-sm block">{Math.round(c.priority.score)}</b><span className="text-xs text-ink-3">{t('feed.byPriority').toLowerCase()}</span></span>
       </div>
     </Link>
   );
@@ -246,8 +246,8 @@ function Detail({ c }: { c: Cluster }) {
           <span><span className="tag block">{t('discover.recurrence')}</span><span className="font-medium">{t('discover.chipNights', { n: c.nights })}</span></span><Spark values={c.recurrence} />
         </div>
         <dl className="mt-4 grid grid-cols-2 gap-4 text-ink-2">
-          <div><dt className="tag">{t('discover.purity')}</dt><dd className="mt-0.5 text-lg font-semibold text-ink-1">{c.bio_purity.toFixed(2)}</dd></div>
-          <div><dt className="tag">{t('discover.artefactP')}</dt><dd className="mt-0.5 text-lg font-semibold text-ink-1">{c.artefact_p.toFixed(2)}</dd></div>
+          <div><dt className="tag">{t('discover.purity')}</dt><dd className="type-figure-sm mt-1 text-ink-1">{c.bio_purity.toFixed(2)}</dd></div>
+          <div><dt className="tag">{t('discover.artefactP')}</dt><dd className="type-figure-sm mt-1 text-ink-1">{c.artefact_p.toFixed(2)}</dd></div>
         </dl>
         <p className="tag mb-3 mt-5">{t('inbox.why')}</p>
         <ScoreBreakdown priority={c.priority} labels />

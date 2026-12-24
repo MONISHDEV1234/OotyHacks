@@ -3,7 +3,7 @@
 
 /* layered so that utility classes always win over these */
 @layer base {
-  html { background: var(--color-plane); color-scheme: dark; color: var(--color-ink-1); font-family: var(--font-sans); font-size: 16px; font-feature-settings: "ss01"; accent-color: var(--color-brand-700); scrollbar-color: var(--color-axis) transparent; }
+  html { background: var(--color-plane); color-scheme: dark; color: var(--color-ink-1); font-family: var(--font-sans); font-size: 16px; accent-color: var(--color-brand-700); scrollbar-color: var(--color-axis) transparent; }
   html[data-present="1"] { font-size: 18px; }
   body { margin: 0; font-size: .9375rem; line-height: 1.5; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   h1, h2, h3 { text-wrap: balance; }
@@ -16,6 +16,17 @@
 }
 
 @layer components {
+  /* the type scale: every heading and large figure uses one of these, so sizes are tuned in one place */
+  .type-hero, .type-page, .type-title, .type-panel, .type-figure, .type-figure-sm { font-family: var(--font-display); font-weight: 500; }
+  .type-hero { font-size: clamp(2.5rem, 4.3vw, 4.125rem); line-height: 1.04; letter-spacing: -.024em; }
+  .type-page { font-size: clamp(1.625rem, 2.2vw, 2.125rem); line-height: 1.16; letter-spacing: -.016em; }
+  .type-title { font-size: 1.375rem; line-height: 1.22; letter-spacing: -.01em; }
+  .type-panel { font-size: 1.1875rem; line-height: 1.32; letter-spacing: -.004em; }
+  .type-figure { font-size: clamp(1.75rem, 2.3vw, 2.125rem); line-height: 1; letter-spacing: -.02em; }
+  .type-figure-sm { font-size: 1.3125rem; line-height: 1.1; letter-spacing: -.01em; }
+  /* Latin species names stay in the text face, which has a true italic */
+  :is(.type-hero, .type-page, .type-title, .type-panel) i { font-family: var(--font-sans); font-weight: 400; letter-spacing: 0; }
+
   /* the page column: wide, with room to breathe at the sides */
   .wrap { width: 100%; max-width: 1560px; margin-inline: auto; padding-inline: clamp(1.25rem, 3.6vw, 3.5rem); }
   /* a row of chips: wraps on wide screens, slides sideways on a phone, bleeding to both screen edges */
@@ -34,7 +45,7 @@
     transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out, transform .16s var(--ease-out-soft); }
   .btn:hover:not(:disabled) { background: color-mix(in oklab, var(--color-ink-1) 14%, var(--color-surface-2)); border-color: color-mix(in oklab, var(--color-ink-1) 24%, transparent); }
   .btn:active:not(:disabled) { transform: scale(.97); transition-duration: .06s; }
-  .btn-lg { min-height: 2.875rem; padding: .5rem 1.35rem; font-size: 1rem; border-radius: 12px; }
+  .btn-lg { min-height: 2.625rem; padding: .45rem 1.2rem; border-radius: 11px; }
   .btn-icon { width: 2.25rem; padding: 0; }
   .btn-sm { min-height: 1.875rem; padding: .2rem .65rem; font-size: .875rem; border-radius: 8px; }
   .btn-sm.btn-icon { width: 1.875rem; padding: 0; }

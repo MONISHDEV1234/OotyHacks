@@ -105,7 +105,7 @@ export default function Analyze() {
                   {BARS.map((h, i) => <span key={i} className={`w-1.5 rounded-full transition-colors duration-300 ${drag ? 'bg-brand-700' : 'bg-axis group-hover:bg-brand-700'}`} style={{ height: `${h * 100}%`, transitionDelay: `${i * 18}ms` }} />)}
                 </span>
               )}
-              <span className={`font-semibold tracking-[-0.02em] ${files.length ? '' : 'text-[1.375rem]'}`}>{t(drag ? 'analyze.release' : files.length ? 'analyze.more' : 'analyze.drop')}</span>
+              <span className={files.length ? 'font-semibold' : 'type-title'}>{t(drag ? 'analyze.release' : files.length ? 'analyze.more' : 'analyze.drop')}</span>
               <span className="text-ink-2">{t('analyze.limits')}</span>
               {!files.length && <span className="btn mt-4" aria-hidden><Upload size={16} />{t('analyze.browse')}</span>}
               <input type="file" multiple accept=".wav,.ogg,.mp3,.flac,.jpg,.jpeg,.png" className="sr-only" aria-label={t('analyze.drop')} onChange={(e) => { void add([...(e.target.files ?? [])]); e.target.value = ''; }} />
@@ -188,7 +188,7 @@ function Result({ o, writing }: { o: Observation; writing: boolean }) {
         <div className="relative flex flex-wrap items-center gap-6">
           <Seal fusion={f} threshold={threshold} />
           <div className="min-w-0 flex-1 basis-56">
-            <h3 className="text-[2rem] font-semibold leading-tight tracking-[-0.035em]">{f.bucket === 'known' && top ? top.species.common : t(`headline.${f.bucket}`)}</h3>
+            <h3 className="type-page">{f.bucket === 'known' && top ? top.species.common : t(`headline.${f.bucket}`)}</h3>
             {f.bucket === 'known' && top && <p className="mt-1"><i className="mr-2 text-ink-2">{top.species.scientific}</i><Confidence p={top.p} set={f.prediction_set} names={Object.fromEntries(f.top.map((s) => [s.species.key, s.species.common]))} /></p>}
             {f.bucket === 'ambiguous' && f.top.length > 1 && <p className="mt-1">{t('obs.candidates', { a: f.top[0]!.species.common, b: f.top[1]!.species.common })}</p>}
             {writing

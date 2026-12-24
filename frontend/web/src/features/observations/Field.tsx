@@ -181,7 +181,7 @@ export function Field({ rows, sites }: { rows: ObservationSummary[]; sites: Site
           onClick={() => h && void nav(`/obs/${h.id}`, { viewTransition: true })} />
         {target?.groups.map((g, i) => {
           const cls = 'rise absolute border-t border-axis pt-3 text-left', at = { left: g.x, width: g.w, top: plotH + 6, ['--i' as string]: i + 4 };
-          const n = <span className="block text-[clamp(1.125rem,1.9vw,1.625rem)] font-semibold leading-none tracking-[-0.03em]">{count(g.n)}</span>;
+          const n = <span className="type-figure-sm block">{count(g.n)}</span>;
           if (mode !== 'bucket') return <p key={`${mode}-${g.key}`} className={`${cls} pointer-events-none`} style={at}><span className="mb-1.5 line-clamp-2 min-h-[2.4em] text-[13px] leading-[1.2] text-ink-2">{label(g.key)}</span>{n}</p>;
           const b = g.key as Bucket;
           return (
