@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
-import subprocess
-from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
 
+from ooty_data.core.runrecord import model_record
 from ooty_data.io import sha256_file, write_json, write_parquet
 from ooty_ghost import clean, evaluate, export, model, sites, trends
 from ooty_ghost.features import Design, Scaler, build
@@ -21,19 +18,9 @@ def load_tables(cfg: dict, root: Path) -> clean.Tables:
 
 def run_record(cfg: dict, root: Path) -> dict:
     """What produced these numbers: code version, settings and exact input files."""
-
-    def git(*a):
-        r = subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, check=False)
-        return r.stdout.strip() if r.returncode == 0 else None
-
-    return {
-        "at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "git_commit": git("rev-parse", "HEAD"),
-        "uncommitted_changes": bool(git("status", "--porcelain")),
-        "config_sha256": hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest(),
-        "input_sha256": {p.name: sha256_file(p) for p in sorted((root / cfg["input"]).glob("*.csv"))},
-        "seed": cfg["seed"],
-    }
+    return model_record(
+        cfg, root, input_sha256={p.name: sha256_file(p) for p in sorted((root / cfg["input"]).glob("*.csv"))}
+    )
 
 
 def _status(p: float, cfg: dict) -> str:

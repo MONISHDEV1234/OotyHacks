@@ -52,7 +52,7 @@ export class AnimalStage {
     const stoneM = new T.MeshStandardMaterial({ color: '#3a3f3b', flatShading: true, roughness: 0.95 });
     for (const [x, z, r] of [[-1.7, 1.1, 0.28], [1.9, -0.9, 0.2], [-1.2, -1.6, 0.35], [2.1, 1.2, 0.14]] as const) {
       const st = new T.Mesh(new T.IcosahedronGeometry(r, 0), stoneM);
-      st.position.set(x, r * 0.4, z); st.rotation.set(x, z, r); hologram(st, { color: INK.holo, order: 0, strength: 0.9 }); s.add(st);
+      st.position.set(x, r * 0.4, z); st.rotation.set(x, z, r); s.add(st); hologram(st, { color: INK.holo, order: 14, strength: 0.7, occlude: false });   // after the animal, so its body hides stones behind it
     }
     // grass, thinner near the centre so small animals stay visible
     const bladeG = new T.ConeGeometry(0.025, 1, 3); bladeG.translate(0, 0.5, 0);

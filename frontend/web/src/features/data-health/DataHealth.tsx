@@ -7,6 +7,8 @@ import { api } from '@/lib/api';
 import { count, pct } from '@/lib/format';
 import type { DataHealth as Data } from '@/lib/types';
 
+const share = (v: number) => Math.min(1, Math.max(0, v > 1 ? v / 100 : v));
+
 const STATUS = { good: CircleCheck, warning: Info, serious: TriangleAlert, critical: OctagonAlert };
 
 export default function DataHealth() {
@@ -67,12 +69,15 @@ function Report({ d }: { d: Data }) {
         </Card>
         {d.adaption_quality && (
           <Card i={3} tag={t('data.adaption')} title={d.adaption_quality.metric}>
-            {(['before', 'after'] as const).map((k, i) => (
-              <div key={k} className="mb-2">
-                <p className="flex justify-between text-xs"><span>{t(`data.${k}`)}</span><span className="font-mono">{pct(d.adaption_quality![k])}</span></p>
-                <span className="block h-4 rounded-full bg-hairline"><span className="grow-x block h-full rounded-full bg-brand-700" style={{ width: pct(d.adaption_quality![k]), ['--i' as string]: i * 6 }} /></span>
-              </div>
-            ))}
+            {(['before', 'after'] as const).map((k, i) => {
+              const v = share(d.adaption_quality![k]);
+              return (
+                <div key={k} className="mb-2">
+                  <p className="flex justify-between text-xs"><span>{t(`data.${k}`)}</span><span className="font-mono">{pct(v)}</span></p>
+                  <span className="block h-4 overflow-hidden rounded-full bg-hairline"><span className="grow-x block h-full rounded-full bg-brand-700" style={{ width: pct(v), ['--i' as string]: i * 6 }} /></span>
+                </div>
+              );
+            })}
           </Card>
         )}
       </div>

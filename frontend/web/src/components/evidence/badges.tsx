@@ -20,15 +20,15 @@ export function BucketBadge({ bucket, size = 'md', showLabel = true }: { bucket:
   );
 }
 
-export function Confidence({ p, band, set }: { p?: number; band?: Band; set?: string[] }) {
+export function Confidence({ p, band, set, names }: { p?: number; band?: Band; set?: string[]; names?: Record<string, string> }) {
   const { t } = useTranslation();
   if (p === undefined) return <span className="text-ink-2">n/a</span>;
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <span><b className="font-semibold">{pct(p)}</b> · {t(`band.${band ?? bandOf(p)}`)}</span>
-      {set && set.length > 0 && (
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-ink-2">
-          {'{'}{set.map((s) => <span key={s} className="rounded border border-hairline bg-plane px-1 text-ink-1">{s}</span>)}{'}'}
+      {set && set.length > 1 && (
+        <span className="inline-flex flex-wrap items-center gap-1 text-xs text-ink-2">
+          {t('band.set')}{set.map((s) => <span key={s} className="rounded border border-hairline bg-plane px-1.5 text-ink-1">{names?.[s] ?? s}</span>)}
         </span>
       )}
     </span>
@@ -129,7 +129,7 @@ export function PriorityPill({ score }: { score?: number }) {
   if (score === undefined) return null;
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface-1 px-2 py-0.5 font-mono text-xs" title={t('priority.title')}>
-      <span className="text-ink-2">P</span><b>{score}</b>
+      <span className="text-ink-2">P</span><b>{Math.round(score)}</b>
     </span>
   );
 }

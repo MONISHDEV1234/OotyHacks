@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.metadata
 import json
 import subprocess
@@ -24,6 +25,34 @@ def get_git_commit(repo_root: Path) -> str:
         return out.strip()
     except Exception:
         return "unknown"
+
+
+def git_state(repo_root: Path) -> dict[str, Any]:
+    """The full commit, and whether tracked files differ from it (untracked files don't count). None outside git."""
+
+    def git(*a: str) -> str | None:
+        try:
+            r = subprocess.run(["git", "-C", str(repo_root), *a], capture_output=True, text=True, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        return r.stdout.strip() if r.returncode == 0 else None
+
+    commit = git("rev-parse", "HEAD")
+    changed = git("status", "--porcelain", "--untracked-files=no") if commit else None
+    return {"git_commit": commit or None, "git_dirty": None if changed is None else bool(changed)}
+
+
+def model_record(cfg: dict[str, Any], repo_root: Path, **inputs: Any) -> dict[str, Any]:
+    """What produced a model's numbers: when, the code version, the settings, the seed and the input hashes.
+
+    One shape for the photo, sound and Ghost models; it is copied onto their cards on /api/metrics (`made_by`)."""
+    return {
+        "at": datetime.now(UTC).isoformat(timespec="seconds"),
+        **git_state(repo_root),
+        "config_sha256": hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest(),
+        **inputs,
+        "seed": cfg["seed"],
+    }
 
 
 def extractor_version(repo_root: Path) -> str:
