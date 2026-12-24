@@ -2,6 +2,9 @@
 # Python packages live in backend/; data/ stays at the repo root.
 PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 export PYTHONPATH := $(CURDIR)/backend
+# Read/write text as UTF-8 everywhere. Without this, Windows uses the legacy code page (cp1252)
+# and any non-ASCII in a report, log or JSON file raises UnicodeEncodeError.
+export PYTHONUTF8 := 1
 PYTEST = $(PY) -m pytest -c backend/pyproject.toml
 
 .PHONY: api api-fixtures demo demo-check test perf lint fmt health snapshot stub-export pipeline rehearse \
@@ -68,6 +71,10 @@ eval:           ## score each served model on its held-out set, then export → 
 	$(PY) -m ooty_models export
 
 # --- data extraction + ML (our side; packages under backend/, run from the repo root) ---
+#
+# Everything runs offline by default (OOTY_OFFLINE=1): the model loaders read models/ and never
+# download. The targets below genuinely need the internet, so they opt out with ONLINE.
+ONLINE = OOTY_OFFLINE=0
 
 doctor:
 	$(PY) -m ooty_data doctor
@@ -82,31 +89,31 @@ splits:
 	$(PY) -m ooty_data splits
 
 audio:
-	$(PY) -m ooty_data animalclap
-	$(PY) -m ooty_data gbif sounds
-	$(PY) -m ooty_data insectset
-	$(PY) -m ooty_data birdclef
+	$(ONLINE) $(PY) -m ooty_data animalclap
+	$(ONLINE) $(PY) -m ooty_data gbif sounds
+	$(ONLINE) $(PY) -m ooty_data insectset
+	$(ONLINE) $(PY) -m ooty_data birdclef
 
 noise:
-	$(PY) -m ooty_data esc50
+	$(ONLINE) $(PY) -m ooty_data esc50
 
 images:
-	$(PY) -m ooty_data wcs
-	$(PY) -m ooty_data lila
-	$(PY) -m ooty_data inat
+	$(ONLINE) $(PY) -m ooty_data wcs
+	$(ONLINE) $(PY) -m ooty_data lila
+	$(ONLINE) $(PY) -m ooty_data inat
 
 registry:
-	$(PY) -m ooty_data gbif fallback
+	$(ONLINE) $(PY) -m ooty_data gbif fallback
 
 priors:
-	$(PY) -m ooty_data iucn
-	$(PY) -m ooty_data dem
+	$(ONLINE) $(PY) -m ooty_data iucn
+	$(ONLINE) $(PY) -m ooty_data dem
 
 smartwilds:
-	$(PY) -m ooty_data smartwilds
+	$(ONLINE) $(PY) -m ooty_data smartwilds
 
-weights:
-	$(PY) -m ooty_data weights
+weights:          ## download model weights into models/ (needs the network, once)
+	$(ONLINE) $(PY) -m ooty_data weights
 
 adaption:
 	$(PY) -m ooty_data adaption prepare   # local only: nothing is sent, no credits are spent

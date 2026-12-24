@@ -1,0 +1,98 @@
+# Beyond the Canopy — direct dependencies
+#
+# This file lists only what the code imports directly, grouped by what it is for.
+# `requirements.lock` is the full pinned transitive set (236 packages) and is what
+# CI, Docker and the demo laptop install. Use this file to understand or change the
+# dependency set; use the lock to reproduce an environment.
+#
+#   reproduce an environment:   pip install -r requirements.lock
+#   change a dependency:        edit here, then regenerate the lock (see bottom)
+#
+# PYTHON 3.12 OR 3.13 ONLY.
+# bioacoustics-model-zoo requires >=3.11,<3.14. Because pip resolves all-or-nothing, a
+# single incompatible pin aborts the whole install, so on Python 3.14 nothing installs at
+# all. `pyproject.toml` declares requires-python = ">=3.12,<3.14" to match.
+#
+# GPU builds: torch/torchvision/torchaudio are CUDA 12.8 wheels from PyTorch's own index.
+# The lock carries `--extra-index-url https://download.pytorch.org/whl/cu128`. For a CPU-only
+# machine, install the plain CPU wheels instead of the +cu128 ones.
+#
+# Versions below match requirements.lock exactly. Keep them in step.
+
+# ---- core numeric stack -------------------------------------------------------------
+# Results are sensitive to these. The Ghost pipeline reproduces bit-exactly on these
+# versions; older ones shift tuned thresholds and therefore the discrete trend counts.
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.10.0
+pyarrow==26.0.1
+
+# ---- deep learning (frozen encoders; we only train small heads) ----------------------
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+torchaudio==2.11.0+cu128
+transformers==5.27.1
+timm==1.0.32
+open-clip-torch==4.3.0            # BioCLIP 2 image embeddings
+onnxruntime==1.32.0
+
+# ---- wildlife / bioacoustics models --------------------------------------------------
+bioacoustics-model-zoo==0.14.2    # Perch 2.0, BirdNET  -- this is the <3.14 constraint
+pytorchwildlife==1.3.0            # MegaDetector
+ultralytics==8.4.250              # detector backbone
+
+# ---- audio -----------------------------------------------------------------------------
+librosa==1.0.1
+soundfile==0.14.0
+# NOTE: decoding also needs the `ffmpeg` BINARY on PATH. It is not a pip package.
+#   Debian/Ubuntu: apt-get install ffmpeg   macOS: brew install ffmpeg
+#   Windows:       winget install Gyan.FFmpeg
+# Without it, 4 tests in backend/tests/audio/test_embed.py fail.
+
+# ---- images ----------------------------------------------------------------------------
+pillow==13.0.0
+opencv-python==5.1.0.95
+imagehash==5.0.3                  # perceptual-hash dedup in silver
+
+# ---- clustering / discovery --------------------------------------------------------
+umap-learn==0.6.1
+hdbscan==0.8.44
+cleanlab==2.9.0                   # label-noise filtering (T3)
+
+# ---- geo / ecology ---------------------------------------------------------------------
+shapely==2.2.0
+pyshp==3.2.0                      # RESOLVE ecoregion shapefiles
+
+# ---- API / serving ---------------------------------------------------------------------
+fastapi==0.168.3
+starlette==1.11.2
+pydantic==2.14.4                  # backend/api/schemas.py IS the data contract
+pydantic-settings==2.16.1
+uvicorn==0.58.0
+python-multipart==0.0.37          # upload endpoints
+jinja2==3.1.6                     # Discovery Dossier templates
+
+# ---- data extraction -------------------------------------------------------------------
+requests==2.34.2
+httpx==0.29.0
+duckdb==2.0.1
+pandera==0.37.1                   # silver-layer schema validation
+rapidfuzz==4.0.1                  # taxonomy name matching
+huggingface-hub==2.8.0
+kaggle==2.2.5
+python-dotenv==1.2.4
+pyyaml==6.0.5
+tqdm==4.70.2
+psutil==7.2.2                     # portable peak-RSS in ooty_ml/bench.py
+
+# ---- plotting ----------------------------------------------------------------------------
+matplotlib==3.11.2
+
+# ---- development only --------------------------------------------------------------------
+pytest==9.2.0
+ruff==0.17.8
+
+# Regenerate the lock after changing anything above:
+#   pip install -r requirements.txt && pip freeze > requirements.lock
+# then re-add the `--extra-index-url https://download.pytorch.org/whl/cu128` line at the top.
