@@ -39,6 +39,7 @@ good `#3fb950` · warning `#d29922` · serious `#f0883e` · critical `#f85149`, 
 - While the observation's audio plays, the body moves with the live loudness (Web Audio analyser on the shared player): vocal sacs inflate, cricket and katydid wings vibrate, cicada abdomens buzz, mammals lift the head and open the jaw, the elephant raises its trunk; rings leave the mouth in the bucket colour.
 - **Bucket rule, as decided by the team lead:** Known shows the species' body and name. Unfamiliar and Ambiguous show a grey see-through body of the closest group (taxonomy placement first, then the closest known species), captioned "Grey shape: the closest group (…), not an identification"; the headline stays the bucket label. Noise shows no body.
 - Used on the overview hero (pick a known call and listen), every evidence board, and Soundscapes (the body follows whichever detection is under the playhead).
+- A new animal is drawn from the ground up in under two seconds, as if by the projector below it. The forest runs at about 30 fps on the landing hero and half that where it is only a faint backdrop.
 - three.js loads in its own chunk only when a 3D view is on screen. Under reduced motion the stage is drawn once in its final pose and the forest is still.
 
 ## 2. Typography
@@ -47,7 +48,16 @@ good `#3fb950` · warning `#d29922` · serious `#f0883e` · critical `#f85149`, 
 - **Noto Sans Tamil** for Tamil. All bundled via `@fontsource`.
 
 ### 2.1 Motion
-Controls respond in 150–200ms, ease-out, no bounce. One signature interaction: on the overview every observation is one dot; switching "Group by" (bucket / night / site) moves each dot to its new place, and hovering a legend entry fades the others. The decision ring on the evidence board draws to its value. Pages fade-rise in; the active tab underline slides; the 3D stage is described in §1.5. Everything stops under `prefers-reduced-motion`.
+Controls respond in 150–200ms, ease-out, no bounce. One signature interaction: on the overview every observation is one dot; switching "Group by" (bucket / night / site) moves each dot to its new place, and hovering a legend entry fades the others. The decision ring on the evidence board draws to its value. Pages fade-rise in; the active tab underline slides; the 3D stage is described in §1.5.
+
+Motion shows something the system does, and plays once:
+- **Evidence being read** (`components/evidence/Scan.tsx`): a dark cover slides off a photo or spectrogram behind a bright line, then corner brackets close in on the detected animal. Used on the landing page's four example answers, on photo evidence, and in a loop on the chosen files while live analysis runs.
+- **Ghost Population:** each mark starts at the change as detected and slides to the corrected change; changing the region slides every mark and re-orders the rows.
+- **Re-ordering** (sites, inbox): items glide to their new place (`useFlip`).
+- Entrance motion waits until its panel is on screen (`useSeen` with `data-wait`), so nothing plays unseen below the fold.
+- New motion should move and fade only (`transform`, `opacity`): the 3D scene already takes most of the graphics card.
+
+Everything stops under `prefers-reduced-motion`.
 
 ## 3. Layout
 - 4px spacing grid. Content max width 1600px.
@@ -67,10 +77,11 @@ Controls respond in 150–200ms, ease-out, no bounce. One signature interaction:
 | `ScoreBreakdown` | `priority: PriorityBreakdown` | **Six small bars in one hue (brand-700), always in the same order**, plus the total. No categorical colours (avoids clashing with bucket colours) |
 | `PriorityPill` | `score` 0–100 | Total only, for headers and lists |
 | `EvidenceLink` | `kind`, `href`, `label` | Links a claim to its raw evidence (clip, frame, record) |
-| `MissingModality` | `modality`, `reason?` | "No image for this observation — fusion weight 0" |
+| `MissingModality` | `modality` | One quiet line below the evidence that exists: "No image for this observation. Its fusion weight is 0." |
 | `SpectrogramView` | `src`, `meta`, `regions`, `playhead`, `attributionSrc?`, `onSeek` | Region boxes are SVG over the image; coordinates from `04` § Media |
 | `AudioPlayer` | global (Zustand) | One player in the app; any clip plays through it |
-| `ImageWithBoxes` | `src`, `boxes`, `quality`, `heatmapSrc?` | Zoom/pan; box labels in primary ink on a surface chip |
+| `ImageWithBoxes` | `image`, `heatmap`, `highlight?` | Zoom/pan; corner brackets with a label that keeps its size; an attention map only when the model saved one |
+| `ReadPhoto`, `ReadSound`, `Brackets` | `image` / `audio`, `at` / `box` | Evidence filling a tile, read by a scan line; a playing sound runs past under the playhead |
 | `Skeleton`, `EmptyState`, `PanelError` | — | Every panel uses them |
 | `MockRibbon` | — | Fixed "MOCK DATA" ribbon whenever MSW is active |
 

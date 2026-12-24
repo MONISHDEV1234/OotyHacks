@@ -7,7 +7,7 @@ import { PRIORITY_PARTS, ScoreBreakdown } from '@/components/evidence/badges';
 import { PageTitle } from '@/components/ui/layout';
 import { EmptyState, Query } from '@/components/ui/states';
 import { api } from '@/lib/api';
-import { useApi } from '@/lib/hooks';
+import { useApi, useFlip } from '@/lib/hooks';
 import type { InboxItem, InboxStatus } from '@/lib/types';
 
 const STATUSES: InboxStatus[] = ['new', 'investigating', 'confirmed_known', 'candidate_new', 'artefact'];
@@ -37,6 +37,8 @@ function Table({ rows }: { rows: InboxItem[] }) {
   const [byScore, setByScore] = useState(false);
   const [error, setError] = useState('');
   const shown = byScore ? [...rows].sort((a, b) => b.priority.score - a.priority.score) : rows;
+
+  const body = useFlip<HTMLTableSectionElement>(shown.map((r) => r.id).join());
 
   const patch = (id: string, body: { status?: InboxStatus; note?: string }) => {
     const before = client.getQueryData<InboxItem[]>(['/inbox']);
@@ -70,10 +72,10 @@ function Table({ rows }: { rows: InboxItem[] }) {
       <div className="card overflow-x-auto">
         <table className="w-full text-left">
           <thead><tr className="tag border-b border-axis">{['rank', 'evidence', 'finding', 'score', 'status'].map((h) => <th key={h} className="px-3 py-2 font-normal">{t(`inbox.h.${h}`)}</th>)}</tr></thead>
-          <tbody>
+          <tbody ref={body}>
             {shown.map((r, i) => (
               <Fragment key={r.id}>
-                <tr data-story={i === 0 ? 'inbox-rank-1' : undefined} onClick={() => { setActive(i); setOpen(open === r.id ? null : r.id); }}
+                <tr data-flip={r.id} data-story={i === 0 ? 'inbox-rank-1' : undefined} onClick={() => { setActive(i); setOpen(open === r.id ? null : r.id); }}
                   className={`rise cursor-pointer border-b border-hairline ${i === active ? 'bg-plane ring-2 ring-inset ring-brand-700' : 'hover:bg-plane'}`} style={{ ['--i' as string]: Math.min(i, 12) }}>
                   <td className="px-3 py-2 font-mono text-2xl font-semibold text-axis">{String(r.rank).padStart(2, '0')}</td>
                   <td className="px-3 py-2">{r.thumb_url ? <img src={r.thumb_url} alt="" loading="lazy" className="h-10 w-24 rounded-control bg-media object-cover" /> : <span className="block h-10 w-24 rounded-control bg-hairline" />}</td>

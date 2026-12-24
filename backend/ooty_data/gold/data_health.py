@@ -1,8 +1,8 @@
-"""Data Health from what the pipeline actually did (backend/backendDocs/02 § 5, specs/data-health.md).
+"""Data Health from what the pipeline actually did (backend/backendDocs/02 § 5).
 
 Every number comes from a file: manifests, silver media/quarantine/name_xwalk, the silver report (dedup, context,
 GBIF table facts), the optional ML label-issue export, the optional Adaption report and A's optional
-machine-readable checks (data/review/checks.json). RULES § 1.8: nothing typed by hand.
+machine-readable checks (data/review/checks.json). Nothing typed by hand.
 
 Per source:
   files              manifest rows for audio/image files of that source (table sources: 0, with `rows`)

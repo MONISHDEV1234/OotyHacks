@@ -40,11 +40,11 @@ function Report({ d }: { d: Data }) {
           </ol>
         </Card>
       )}
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))]">
         {d.sources.map((s, i) => {
           const Icon = STATUS[s.status];
           return (
-            <article key={s.id} className="card rise p-3" style={{ ['--i' as string]: i }}>
+            <article key={s.id} className="card rise p-4" style={{ ['--i' as string]: i }}>
               <header className="flex items-start justify-between gap-2">
                 <h2 className="font-semibold leading-tight">{s.name}</h2>
                 <span className="flex shrink-0 items-center gap-1 text-xs"><Icon size={15} style={{ color: `var(--color-status-${s.status})` }} />{t(`data.status.${s.status}`)}</span>

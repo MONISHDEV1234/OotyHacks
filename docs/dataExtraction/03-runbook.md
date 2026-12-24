@@ -34,7 +34,7 @@ all of the above ─> checks ─> health (data_health.json) ─> E12 organiser d
 | E8 | `python -m ooty_data dem` | Elevation for unique coordinates | `data/bronze/dem/elevation.parquet` | A | 5–15 min |
 | E9 | `python -m ooty_data smartwilds` | Picks the 24 h overlap window, downloads only those files | `data/bronze/smartwilds/` | A | 10–15 min |
 | E10 | `python -m ooty_data weights` | Downloads and verifies model weights; records revisions | `models/` + `data/manifests/models.parquet` | B, C | 15–30 min |
-| E11 | `python -m ooty_data adaption prepare` → `estimate` → `adapt` → `collect` → `train` → `fetch` | Trains the offline writer (see `sources/D8`; two steps spend credits) | `data/bronze/adaption/` | D | background |
+| E11 | `python -m ooty_data adaption prepare` → `upload` → `estimate` → `start` → `collect` → `check` | Explanations in English and Tamil (see `sources/D8`) | `data/bronze/adaption/` | D | background |
 | — | `python -m ooty_data checks` | All acceptance checks (`06`) | `data/review/checks.md`, exit code ≠ 0 on FAIL | A | 5 min |
 | — | `python -m ooty_data health` | Builds the dashboard's data-health file | `data/gold/app/data_health.json` | A | 1 min |
 | E12 | `python -m ooty_data organiser-ingest --path <dir>` (pipeline intake: `organiser --stage …`) | Organiser-data intake (see `sources/O1`) | `data/bronze/organiser/<ts>/` | All | 2 h time box |

@@ -3,7 +3,7 @@ import * as T from 'three';
 import { readLevel } from '@/lib/player';
 import { INK } from '@/lib/buckets';
 import { build, fit, type Rig } from './animals';
-import { HOLO_TIME, hologram, holoMaterial } from './holo';
+import { HOLO_REVEAL, HOLO_TIME, hologram, holoMaterial } from './holo';
 import type { Subject } from './bodyplan';
 
 const RINGS = 14;
@@ -16,6 +16,7 @@ export class AnimalStage {
   private holder: T.Group | null = null;
   private rig: Rig | null = null;
   private born = 0;
+  private printer: T.LineLoop;
   private rings: { m: T.Mesh; age: number }[] = [];
   private ringMat: T.MeshBasicMaterial[] = [];
   private glow = new T.PointLight('#ffffff', 0, 4, 1.5);
@@ -71,6 +72,10 @@ export class AnimalStage {
       ring.renderOrder = 5; s.add(ring);
     }
 
+    // the ring that rides up the beam while a new animal is drawn
+    this.printer = new T.LineLoop(new T.BufferGeometry().setFromPoints(Array.from({ length: 96 }, (_, i) => new T.Vector3(Math.cos(i / 96 * 6.283) * 1.6, 0, Math.sin(i / 96 * 6.283) * 1.6))), holoMaterial({ color: INK.brand300, fill: 0.9, rim: 0, mode: 1 }));
+    this.printer.renderOrder = 31; this.printer.visible = false; s.add(this.printer);
+
     for (let i = 0; i < RINGS; i++) {
       const m = new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false });
       const ring = new T.Mesh(new T.TorusGeometry(1, 0.012, 6, 72), m);
@@ -99,7 +104,7 @@ export class AnimalStage {
     if (sub?.plan) {
       this.rig = build(sub.plan);
       // whitish hologram; Unfamiliar / Ambiguous stay a dimmer, bucket-tinted, glitchier group shape (not an ID)
-      hologram(this.rig.root, { color: sub.ghost ? new T.Color(INK.holo).lerp(new T.Color(sub.color), 0.35) : '#eef3f0', ghost: !!sub.ghost, order: 10 });
+      hologram(this.rig.root, { color: sub.ghost ? new T.Color(INK.holo).lerp(new T.Color(sub.color), 0.35) : '#eef3f0', ghost: !!sub.ghost, order: 10, reveal: true });
       this.holder = fit(this.rig);
       this.scene.add(this.holder);
     }
@@ -152,9 +157,11 @@ export class AnimalStage {
     this.cam.lookAt(this.target);
 
     if (this.holder && this.rig) {
-      const k = Math.min(1, (t - this.born) / 0.7), e = 1 - (1 - k) ** 3;
-      this.holder.scale.setScalar((this.holder.userData.s ??= this.holder.scale.x) * (0.6 + 0.4 * e));
-      this.holder.position.y = (1 - e) * -0.4;
+      // drawn from the ground up in under two seconds, as if by the projector below it
+      const k = Math.min(1, Math.max(0, (t - this.born) / 1.8)), y = (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2) * 2.7;
+      HOLO_REVEAL.value = k < 1 ? y : 99;
+      this.printer.visible = k > 0 && k < 1;
+      this.printer.position.y = y;
       this.rig.update(t, lv, hi);
     }
     // grass leans in the breeze and away from a loud call

@@ -47,7 +47,7 @@ log_level: INFO
 | `OOTY_WRITER` | The whole `writer` block as JSON, e.g. `{"model": "qwen3.5:2b"}` (missing keys take the defaults) |
 | `OOTY_WORKERS` | Pipeline CPU workers |
 | `OOTY_OFFLINE` | Default 1: the pipeline uses caches only, and the API stops the model libraries from going online |
-Secrets (GBIF, Kaggle, HF, Adaption) are read only from `.env` by the pipeline jobs that need them (`../../docs/dataExtraction/02-credentials-and-setup.md`). **The API needs no secrets.** AI agents never open `.env`; they read `.env.example`.
+Secrets (GBIF, Kaggle, HF, Adaption) are read only from `.env` by the pipeline jobs that need them (`../../docs/dataExtraction/02-credentials-and-setup.md`). **The API needs no secrets.**
 
 ## 2. Logging
 - JSON Lines to `data/logs/api.jsonl` (rotating, 10 MB × 5) and human-readable to the console.
@@ -67,7 +67,7 @@ Secrets (GBIF, Kaggle, HF, Adaption) are read only from `.env` by the pipeline j
 | XSS through notes or names | API returns JSON; the frontend renders text, never HTML. Dossier templates autoescape (Jinja2 `autoescape=True`) |
 | Resource exhaustion | Queue limit + 429, page limits, request body limit, job timeouts |
 | No authentication | Accepted for a local single-user demo and stated in the README. Writes are low-risk (inbox notes). If LAN mode is used, set `OOTY_WRITE_TOKEN` and require `X-Write-Token` on POST/PATCH/DELETE |
-| Dependency risk | Pinned `backend/requirements.lock`; no new dependency without the owner (RULES § 10.6) |
+| Dependency risk | Pinned `backend/requirements.lock`; no new dependency without the owner |
 
 ## 4. Privacy and data protection
 - Organiser data stays local (`data/bronze/organiser/`), is never uploaded to outside services by the backend, and is excluded from public screenshots unless the organisers allow it.

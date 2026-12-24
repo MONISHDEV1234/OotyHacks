@@ -1,0 +1,9 @@
+# The observations shown in the demo, picked by hand and checked against their true species (backend/backendDocs/07 § 4).
+hero_observations:
+  - obs_574743                   # known: Nilgiri tahr
+  - obs_743327                   # unfamiliar: a leopard, never taught; closest known is tiger
+  - obs_412734                   # unfamiliar sound: a chital call; closest known is muntjac
+  - obs_923174                   # ambiguous: a gaur half hidden by leaves; likely family Bovidae
+  - obs_363517                   # known sound: palm squirrel
+warm_on_start: true
+retrain_enabled: false           # no background retrain during the live demo

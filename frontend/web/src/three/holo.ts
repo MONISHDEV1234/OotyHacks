@@ -6,6 +6,9 @@ import * as T from 'three';
 
 /** One clock for every hologram material; the stage sets it each frame. */
 export const HOLO_TIME = { value: 0 };
+/** Height up to which the animal is already projected; the stage raises it when a new one appears. */
+export const HOLO_REVEAL = { value: 99 };
+const ALL = { value: 99 };
 
 const VERT = /* glsl */ `
   varying vec3 vN; varying vec3 vV; varying vec3 vW; varying float vSeed;
@@ -25,9 +28,11 @@ const VERT = /* glsl */ `
   }`;
 
 const FRAG = /* glsl */ `
-  uniform vec3 uColor; uniform float uTime, uFill, uRim, uAlpha, uMode, uGlitch, uFade;
+  uniform vec3 uColor; uniform float uTime, uFill, uRim, uAlpha, uMode, uGlitch, uFade, uReveal;
   varying vec3 vN; varying vec3 vV; varying vec3 vW; varying float vSeed;
   void main() {
+    if (vW.y > uReveal) discard;
+    float edge = uReveal > 90.0 ? 0.0 : exp(-(uReveal - vW.y) * 9.0);   // bright where it is being drawn right now
     float fres = 0.0;
     if (uMode < 0.5) {                                         // faces: glow where the surface turns away
       float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
@@ -45,17 +50,17 @@ const FRAG = /* glsl */ `
     float glitch = uGlitch * step(0.985, fract(sin(floor(uTime * 9.0) * 91.7 + floor(vW.y * 18.0)) * 437.5));
     float top = uFade > 0.0 ? 1.0 - smoothstep(0.0, uFade, vW.y)  // a beam fades as it rises
                             : 0.55 + 0.45 * smoothstep(-0.1, 1.4, vW.y);   // a body is a little brighter away from the projector
-    a = a * scan * flick * top * (1.0 + sweep * 1.6) * (1.0 - glitch);
+    a = a * scan * flick * top * (1.0 + sweep * 1.6 + edge * 5.0) * (1.0 - glitch);
     gl_FragColor = vec4(uColor * (1.0 + sweep * 0.5), a * uAlpha);
   }`;
 
-type Opts = { color: T.ColorRepresentation; fill?: number; rim?: number; alpha?: number; mode?: 0 | 1 | 2; glitch?: number; point?: number; fade?: number; depthTest?: boolean };
+type Opts = { color: T.ColorRepresentation; fill?: number; rim?: number; alpha?: number; mode?: 0 | 1 | 2; glitch?: number; point?: number; fade?: number; depthTest?: boolean; reveal?: boolean };
 
 export function holoMaterial(o: Opts) {
   return new T.ShaderMaterial({
     uniforms: {
       uColor: { value: new T.Color(o.color) }, uTime: HOLO_TIME, uFill: { value: o.fill ?? 0.05 }, uRim: { value: o.rim ?? 0.5 },
-      uAlpha: { value: o.alpha ?? 1 }, uMode: { value: o.mode ?? 0 }, uGlitch: { value: o.glitch ?? 0 }, uPt: { value: o.point ?? 2 }, uFade: { value: o.fade ?? 0 },
+      uAlpha: { value: o.alpha ?? 1 }, uMode: { value: o.mode ?? 0 }, uGlitch: { value: o.glitch ?? 0 }, uPt: { value: o.point ?? 2 }, uFade: { value: o.fade ?? 0 }, uReveal: o.reveal ? HOLO_REVEAL : ALL,
     },
     vertexShader: VERT, fragmentShader: FRAG,
     transparent: true, depthWrite: false, depthTest: o.depthTest ?? true, blending: T.AdditiveBlending, side: T.DoubleSide,
@@ -73,13 +78,14 @@ const occluder = () => new T.MeshBasicMaterial({ colorWrite: false, transparent:
  * so smooth parts glow at the rim instead of showing every triangle. Lines marked userData.stroke (stripes, veins,
  * toes) glow brighter. `occlude: false` lets what is behind a part show through it (stones on the island).
  */
-export function hologram(root: T.Object3D, o: { color: T.ColorRepresentation; ghost?: boolean; order?: number; strength?: number; occlude?: boolean }) {
+export function hologram(root: T.Object3D, o: { color: T.ColorRepresentation; ghost?: boolean; order?: number; strength?: number; occlude?: boolean; reveal?: boolean }) {
+  const reveal = o.reveal;
   const k = (o.strength ?? 1) * (o.ghost ? 0.6 : 1), base = o.order ?? 10, glitch = o.ghost ? 0.5 : 0.12;
-  const face = holoMaterial({ color: o.color, fill: 0.06 * k, rim: 0.75 * k, glitch });
-  const line = holoMaterial({ color: o.color, fill: 0.3 * k, rim: 0, mode: 1, glitch });
-  const stroke = holoMaterial({ color: o.color, fill: 0.62 * k, rim: 0, mode: 1, glitch });
-  const xray = holoMaterial({ color: o.color, fill: 0.045 * k, rim: 0, mode: 1, glitch, depthTest: false });   // the far side, faintly
-  const dots = holoMaterial({ color: o.color, fill: 0.75 * k, rim: 0, mode: 2, glitch, point: 2.2 });
+  const face = holoMaterial({ color: o.color, fill: 0.06 * k, rim: 0.75 * k, glitch, reveal });
+  const line = holoMaterial({ color: o.color, fill: 0.3 * k, rim: 0, mode: 1, glitch, reveal });
+  const stroke = holoMaterial({ color: o.color, fill: 0.62 * k, rim: 0, mode: 1, glitch, reveal });
+  const xray = holoMaterial({ color: o.color, fill: 0.045 * k, rim: 0, mode: 1, glitch, depthTest: false, reveal });   // the far side, faintly
+  const dots = holoMaterial({ color: o.color, fill: 0.75 * k, rim: 0, mode: 2, glitch, point: 2.2, reveal });
   const hide = o.occlude === false ? null : occluder();
   const meshes: T.Mesh[] = [], lines: T.LineSegments[] = [];
   root.traverse((x) => { if (x instanceof T.Mesh) meshes.push(x); else if (x instanceof T.LineSegments && x.userData.stroke) lines.push(x); });

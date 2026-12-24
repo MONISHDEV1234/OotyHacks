@@ -1,0 +1,152 @@
+{
+  "protocol": "5-fold by site, 2 repeats; held-out sites are never used in the fit",
+  "labelled_sites": 60,
+  "all_fits_converged": true,
+  "model": {
+    "presence": {
+      "accuracy": 0.9199999999999999,
+      "auc": 0.9766283713820818,
+      "log_loss": 0.1942825844202226,
+      "calibration_error": 0.018915655824007234
+    },
+    "accuracy_95ci": [
+      0.9079166666666666,
+      0.931875
+    ],
+    "loss_first_to_last": {
+      "real_losses": 101.0,
+      "flagged": 106.0,
+      "precision": 0.7453703703703703,
+      "recall": 0.7821782178217822,
+      "auc": 0.9575586817198753,
+      "average_precision": 0.8533430526713157
+    },
+    "accuracy_by_period": {
+      "W0": 0.9333333333333333,
+      "W1": 0.9266666666666666,
+      "W2": 0.925,
+      "W3": 0.895
+    },
+    "accuracy_by_region": {
+      "CENTRAL": 0.9175,
+      "NORTH": 0.9075,
+      "SOUTH": 0.935
+    }
+  },
+  "simple_rules": {
+    "ever_detected": {
+      "presence": {
+        "accuracy": 0.7420833333333333
+      },
+      "accuracy_95ci": [
+        0.7245833333333335,
+        0.7591666666666665
+      ],
+      "loss_first_to_last": {
+        "real_losses": 101.0,
+        "flagged": 121.0,
+        "precision": 0.3884297520661157,
+        "recall": 0.46534653465346537,
+        "auc": 0.6585249707335463,
+        "average_precision": 0.32494436727441195
+      },
+      "accuracy_by_period": {
+        "W0": 0.8066666666666666,
+        "W1": 0.7866666666666666,
+        "W2": 0.7183333333333334,
+        "W3": 0.6566666666666666
+      },
+      "accuracy_by_region": {
+        "CENTRAL": 0.7525,
+        "NORTH": 0.75,
+        "SOUTH": 0.72375
+      }
+    },
+    "best_detection_count": {
+      "presence": {
+        "accuracy": 0.8245833333333333
+      },
+      "accuracy_95ci": [
+        0.8033333333333333,
+        0.8424999999999999
+      ],
+      "loss_first_to_last": {
+        "real_losses": 101.0,
+        "flagged": 139.0,
+        "precision": 0.5179856115107914,
+        "recall": 0.7128712871287128,
+        "auc": 0.7893013750272823,
+        "average_precision": 0.438977631124043
+      },
+      "accuracy_by_period": {
+        "W0": 0.9083333333333333,
+        "W1": 0.8516666666666667,
+        "W2": 0.7816666666666666,
+        "W3": 0.7566666666666667
+      },
+      "accuracy_by_region": {
+        "CENTRAL": 0.8525,
+        "NORTH": 0.7875,
+        "SOUTH": 0.83375
+      }
+    }
+  },
+  "whole_region_held_out": {
+    "presence": {
+      "accuracy": 0.9175,
+      "auc": 0.9761464105375808,
+      "log_loss": 0.196335125110878,
+      "calibration_error": 0.014781323050275502
+    },
+    "accuracy_95ci": [
+      0.9062499999999999,
+      0.9287500000000001
+    ],
+    "loss_first_to_last": {
+      "real_losses": 101,
+      "flagged": 104,
+      "precision": 0.7307692307692307,
+      "recall": 0.7524752475247525,
+      "auc": 0.9525188991845076,
+      "average_precision": 0.8435122273037647
+    },
+    "accuracy_by_period": {
+      "W0": 0.9333333333333333,
+      "W1": 0.9283333333333333,
+      "W2": 0.92,
+      "W3": 0.8883333333333333
+    },
+    "accuracy_by_region": {
+      "CENTRAL": 0.9125,
+      "NORTH": 0.91,
+      "SOUTH": 0.93
+    }
+  },
+  "trends_on_labelled_sites": {
+    "trends": 30,
+    "interval": 0.9,
+    "truth_inside_interval": 0.9333333333333333,
+    "mean_error_corrected": 0.05329166666666667,
+    "mean_error_seen": 0.14666666666666664,
+    "clear_changes_called": 11,
+    "clear_changes_right_direction": 11,
+    "flagged_misleading": 15,
+    "flagged_misleading_error_seen": 0.2166666666666667,
+    "flagged_misleading_error_corrected": 0.05608333333333334
+  },
+  "record": {
+    "at": "2026-12-23T13:26:58+00:00",
+    "git_commit": "c1ca762a8a2952a28d3a1c3e62b5ef0681d80a77",
+    "uncommitted_changes": true,
+    "config_sha256": "9d8c135eae98b6d09e04acbee72a1b086cc9a29bcd9a3053c3b495b82c7f8f7d",
+    "input_sha256": {
+      "detector_outputs.csv": "7cded8799249d8c6f3e91d7465a6abc9f460c066aed07a138a3755788ed5571b",
+      "habitat_by_wave.csv": "99fccdd016e7fe5a5de703b2ad709f90e67bdda6a861b4efb64e1e825b48db32",
+      "reference_occupancy.csv": "93fcb9fc67d123f4667a9e9eb2506577b3841f2d72dbf3e8b5c46972290c69a9",
+      "sites.csv": "c497d83131fd2ae5bf79d35074fb2ff6ada4882632979d21d5dc4d6728f78b88",
+      "species.csv": "20cc16b07183065cd8cef8ed7df0b6967784555c6f6ff7e0dd1dc664dc01796a",
+      "surveys.csv": "bf04dc22fd0f18dd545d3288f7c13ece713a0204d5f86f5252f60b65d0ccb911"
+    },
+    "seed": 2026
+  }
+}

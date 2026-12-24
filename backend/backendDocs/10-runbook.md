@@ -6,7 +6,7 @@ cd ~/Projects/WORK/ooty
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements.lock    # pinned at H0
 export PYTHONPATH=$PWD/backend              # Python packages live in backend/ (make sets this itself)
-cp .env.example .env                        # fill keys yourself; agents never open .env
+cp .env.example .env                        # fill in your own keys
 python -m ooty_data doctor                  # checks Python, disk, GPU driver ≥ 570, CUDA 12.8 torch, keys present (not printed)
 ```
 
@@ -28,7 +28,7 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 | `make health` | A's `python -m ooty_data verify` (when built) + `python -m api.demo`: gold manifest, media folder size, models, heroes and their media, measured numbers, trained heads, Ghost results, snapshot freshness, Chromium (exit 1 on any ✘) |
 | `make demo-check` | Same checklist with `--models real`, without serving |
 | `make test` / `make perf` | `pytest -q -m "not perf"` / `pytest -q -m perf` |
-| `make snapshot` | `python -m api.export_snapshot` → `paths.snapshot` (`frontend/web/public/snapshot`) |
+| `make snapshot` | Offline copy in `frontend/web/dist-offline`: `pnpm run build:offline`, then `python -m api.export_snapshot` |
 | `make demo` | Build web, then `OOTY_DEMO=1 OOTY_MODELS=real uvicorn api.main:app --host 127.0.0.1 --port 8000 --workers 1` |
 | `make lint` | `ruff check . && ruff format --check .` |
 
@@ -61,14 +61,14 @@ Run every command from the **repo root**: `data/` lives there, the Python packag
 |---|---|---|
 | `/api/health` `models_ready: false` for > 2 min | Weights missing, driver/CUDA mismatch, VRAM full | Check `data/logs/api.jsonl`; `nvidia-smi`; restart with `OOTY_MODELS=stub` so the dashboard keeps working (GPU features show "unavailable") |
 | `ml_export: "rejected: …"` | ML export doesn't match the contract or splits | API keeps serving the previous gold; send the message to the ML owner; re-run `make pipeline` after their fix |
-| Analyze job `error: GPU ran out of memory` | Long clip or another GPU process | Close other GPU jobs (one at a time, RULES § 7.5); use a shorter clip |
+| Analyze job `error: GPU ran out of memory` | Long clip or another GPU process | Close other GPU jobs (one at a time); use a shorter clip |
 | `gpu_worker: "stuck"` | A model call hung | Restart the API (state is in SQLite; nothing is lost) |
 | Lists slow (> 500 ms warnings) | Cold DuckDB or unsorted Parquet | Hit the endpoint once to warm; check the gold builder sorted `observations.parquet` |
 | Media 404 | Gold rebuilt but media not rendered | `python -m ooty_data gold --only media` |
 | Organiser files in an unexpected layout | — | Extend `backend/config/organiser_map.yaml` (globs, CSV joins); never rename their files |
 | Wi-Fi down | — | Everything keeps working (§ 6); the header shows "Offline" |
-| Explanations say "template" | Ollama stopped or the model missing | `/api/health` → `writer.detail` says which; `ollama serve`, `ollama pull qwen3.5:4b` |
-| Laptop dies on stage | — | Second laptop: `frontend/web/dist` from USB with the snapshot, `python -m http.server -d dist` |
+| An upload's explanation says "template" | Ollama stopped or the model missing | `/api/health` → `writer.detail` says which; `ollama serve`, `ollama pull qwen3.5:4b` |
+| Laptop dies on stage | — | Second laptop: `frontend/web/dist-offline` from USB, `pnpm exec vite preview --outDir dist-offline` (07 § 3) |
 | SQLite "database is locked" | A second process opened it | Run only one API process; stop the other |
 
 ## 5. Who to call
@@ -78,10 +78,9 @@ Backend owner (BE) for anything in `backend/api/`, `backend/ooty_data/` silver/g
 **Once, online:**
 1. `ollama pull qwen3.5:4b` (and `qwen3.5:2b`, the smaller spare). Start Ollama with `OLLAMA_NO_CLOUD=1`.
 2. `corepack pnpm run build:api` in `frontend/web`. Plain `pnpm build` is the mock-data demo.
-3. `make explain`: writes the stored explanations and rebuilds gold.
-4. With the models warm, `nvidia-smi` stays under 7 GB (RULES § 7.5). If not, set `writer.model: qwen3.5:2b`.
+3. With the models warm, `nvidia-smi` stays under 7 GB (RULES § 7.5). If not, set `writer.model: qwen3.5:2b`.
 
-The writer Adaption trains replaces the stock model only if it does better: `docs/dataExtraction/sources/D8-adaption-corpora.md`.
+Stored observations show the Adaption texts; the local model writes for new uploads. A writer trained by Adaption replaces the stock model only if it does better: `docs/dataExtraction/sources/D8-adaption-corpora.md`.
 
 **Then:**
 1. `make offline-check`: the whole app with every outside connection from the API process refused. All ✔ needed.

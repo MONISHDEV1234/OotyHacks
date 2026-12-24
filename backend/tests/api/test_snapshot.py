@@ -40,14 +40,13 @@ def test_snapshot_export(rendered):
     for name in ("overview", "trends", "data-health", "metrics", "map", "clusters", "inbox", "pulse", "candidates"):
         assert (out / f"{name}.json").exists(), name
 
-    # paging: page 1 links to the s2 file, which exists and links to s3 (or ends)
-    p1 = json.loads((out / "observations__sort=priority.json").read_text())
-    assert p1["next_cursor"] == "s2"
-    p2 = json.loads((out / "observations__cursor=s2__sort=priority.json").read_text())
-    assert p2["items"][0]["id"] != p1["items"][0]["id"] and p2["next_cursor"] in ("s3", None)
-    p3 = out / "observations__cursor=s3__sort=priority.json"
-    if p3.exists():
-        assert json.loads(p3.read_text())["next_cursor"] is None
+    # one list with every observation, and the names the search needs for those with a detail file
+    listing = json.loads((out / "observations.json").read_text())
+    assert listing["next_cursor"] is None and listing["total"] == len({x["id"] for x in listing["items"]})
+    assert listing["total"] == c.get("/api/observations?limit=1").json()["total"]
+    row = next(x for x in listing["items"] if x["id"] == hero)
+    top = json.loads((out / f"observations/{hero}.json").read_text())["fusion"]["top"]
+    assert all(t["species"]["common"].lower() in row["species_text"] for t in top)
 
     # media rewritten to /snapshot/media/ and every referenced file copied
     detail = json.loads((out / f"observations/{hero}.json").read_text())

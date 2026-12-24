@@ -186,7 +186,7 @@ Check the repo paths against `media_manifest.csv` before the real pull (`--limit
 | BioLingual | HF `davidrrobinson/BioLingual` |
 
 ### E11 — Adaption corpora (sponsor track)
-Run `estimate=True` first; the free plan caps Invent at 5k rows per request. Corpora: explanation pairs, preference pairs, Adaptive Data on the raw GBIF registry, Tamil versions.
+Explanations in English and Tamil, written with Adaptive Data and checked against our facts. Steps, approval and cost limit: `dataExtraction/sources/D8-adaption-corpora.md`.
 
 ### E12 — Organiser data at 12:00
 Same manifest + profiler → §2 adapters → **§1 strategy B1, then B2**.

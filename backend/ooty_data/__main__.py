@@ -1,7 +1,7 @@
 """`python -m ooty_data <cmd>`: backend pipeline commands (silver/gold/organiser).
 
 The extractor commands (doctor, metadata, names, splits, the source downloaders, checks, health,
-ml-silver, organiser-ingest) from docs/dataExtraction/08 live in ooty_data.cli; any command not listed
+ml-silver, organiser-ingest) live in ooty_data.cli; any command not listed
 below goes there.
 Exit codes: 0 ok · 1 failed · 2 usage · 3 rejected input.
 """

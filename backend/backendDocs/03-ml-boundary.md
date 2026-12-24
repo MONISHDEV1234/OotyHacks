@@ -9,7 +9,7 @@
 - **The stub comes first.** `ooty_models_stub` implements this whole contract with fake but valid outputs, so backend and frontend never wait.
 
 ## 2. Files the ML side exports (`data/gold/ml/`)
-Written by `python -m ooty_models export` (TRAINING_STEPS T17). Atomic writes. Every file listed in `registry.json`.
+Written by `python -m ooty_models export`. Atomic writes. Every file listed in `registry.json`.
 
 | File | Grain | Required columns / content |
 |---|---|---|
@@ -28,7 +28,7 @@ Written by `python -m ooty_models export` (TRAINING_STEPS T17). Atomic writes. E
 | `references.parquet` | (obs, ref) | `obs_id, kind, ref_media_id, species_key, similarity` (3 per observation) |
 | `metrics.json` | — | Shape `Metrics` in `../../frontend/frontendDocs/04` (including `item_scores`) |
 | `label_issues.parquet` | media | `media_id, given, suggested, confidence` (cleanlab, optional — feeds Data Health) |
-| `explanations/` | — | Not ML: written by the local writer, `make explain` (`06` § 6), `<obs_id>.json` `{en, source, model, facts}`. The gold build shows a text only if its `facts` still equal the current result and it passes the check; otherwise the template |
+| `explanations/` | — | Not ML: written by D's Adaption job (`../../docs/dataExtraction/sources/D8`), `<obs_id>.json` `{facts_hash, en, ta?, source, synthetic}`; used only while `facts_hash` matches the observation |
 
 ### 2.1 `results.parquet` columns (one row per observation)
 | Column | Type | Meaning |
@@ -48,7 +48,7 @@ Written by `python -m ooty_models export` (TRAINING_STEPS T17). Atomic writes. E
 | taxonomy_json | JSON | `TaxonomyPlacement` (nullable) |
 | cluster_id | str | Nullable |
 | novelty_rank, cross_modal_support | float | Priority inputs from ML (0–1) |
-| noise_class | str (optional, **proposed: needs ML sign-off**, see `REQUESTS.md`) | Noise rows only: `rain` \| `wind` \| `chainsaw` \| `engine` \| `other`. `chainsaw`/`engine` become Ecosystem Pulse human-noise alerts. Absent ⇒ no alerts |
+| noise_class | str (optional, **proposed: needs ML sign-off**) | Noise rows only: `rain` \| `wind` \| `chainsaw` \| `engine` \| `other`. `chainsaw`/`engine` become Ecosystem Pulse human-noise alerts. Absent ⇒ no alerts |
 
 `clusters.parquet` may also carry an optional `modality` (`audio` \| `image`, same sign-off). Absent ⇒ the backend infers it from member presence (image if no member has audio, else the more common modality); used only by candidate taxa.
 
@@ -148,10 +148,10 @@ Errors: the ML side raises `ooty_models.ModelError(message)` for user-facing pro
 
 GPU: the ML side keeps peak VRAM < 7 GB, uses `torch.inference_mode()`, and frees per-call tensors. The backend guarantees **one call at a time**.
 
-## 4. The stub (`backend/ooty_models_stub/`, card `specs/ml-stub.md`)
+## 4. The stub (`backend/ooty_models_stub/`)
 - Implements every function in § 3 with **deterministic** outputs seeded from the input (path hash / obs_id), valid against the schemas.
 - `analyze` sleeps ~150 ms per stage so the UI's stage timeline is realistic; files whose name contains `rain` come back as `noise`, `unknown` as `unfamiliar`, `blurry` as `ambiguous/low_quality`.
-- `export` writes a full `data/gold/ml/` from the fixture generator (`../../frontend/frontendDocs/specs/fixtures.md`), so `ooty_data gold` and the API can run end to end before any model exists.
+- `export` writes a full `data/gold/ml/` from the fixture generator, so `ooty_data gold` and the API can run end to end before any model exists.
 - Switched by `OOTY_MODELS=stub|real` (default `stub` until the ML owner says the real package is ready).
 - **Rehearsal export** (`python -m ooty_models_stub rehearse --data data`, `backend/ooty_models_stub/rehearse.py`): writes `data/gold/ml/` in this contract's format for the **real silver media** A downloaded, so silver → gold → API → dashboard is rehearsed on real files before the models exist. It is not a model: buckets come from labels (trained species → Known, labelled but untrained → Unfamiliar, noise role → Noise, unlabelled → hard case), then pass through the stub's fusion rules. Observations pair audio with image sequences inside each silver event. `registry.json` says `rehearsal-stub (labels, not a model)`. Training media are left out unless `--include-train`. Its `metrics.json` is **computed** from the export against its labels (it measures the label-stub, so expect near-perfect scores; never quote them): no near/far split, so both AUROCs are the same; empty robustness and ablation lists.
 - In gold mode the stub also loads the gold export's `results.parquet`, `map.parquet` and silver audio SNR, so the Robustness Lab and the Discovery Loop work on rehearsal or organiser gold.

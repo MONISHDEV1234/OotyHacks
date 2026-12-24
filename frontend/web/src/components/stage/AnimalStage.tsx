@@ -43,16 +43,16 @@ export function AnimalStage({ subject, urls, className = '', children }: { subje
 }
 
 /** Caption that obeys the bucket rules: a species name only for Known. */
-export function StageCaption({ bucket, species, tax, subject }: { bucket: Bucket; species?: Species; tax?: TaxonomyPlacement; subject: Subject | null }) {
+export function StageCaption({ bucket, species, tax, subject, titled = true }: { bucket: Bucket; species?: Species; tax?: TaxonomyPlacement; subject: Subject | null; titled?: boolean }) {
   const { t } = useTranslation();
   const Icon = BUCKET[bucket].icon;
   const group = tax?.family ?? (subject?.plan ? t(`stage.plan.${subject.plan}`) : null);
   return (
     <div className="pointer-events-none">
       <p className="flex items-center gap-1.5 text-xs text-ink-2"><Icon size={13} color={BUCKET[bucket].light} aria-hidden />{t(BUCKET[bucket].labelKey)}</p>
-      {bucket === 'known' && species
+      {titled && (bucket === 'known' && species
         ? <><p className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{species.common}</p><p className="italic text-ink-2">{species.scientific}</p></>
-        : <p className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{t(`headline.${bucket}`)}</p>}
+        : <p className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{t(`headline.${bucket}`)}</p>)}
       {bucket !== 'known' && bucket !== 'noise' && group && <p className="mt-1 max-w-sm text-ink-2">{t('stage.ghostNote', { group })}</p>}
       {bucket === 'noise' && <p className="mt-1 max-w-sm text-ink-2">{t('stage.noiseNote')}</p>}
     </div>

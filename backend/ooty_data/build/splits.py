@@ -914,7 +914,7 @@ def _build_audio_plan(
                 }
             )
 
-    # 2. GBIF India sound occurrences (E2b — AGENTS fix 3!)
+    # 2. GBIF India sound occurrences (E2b)
     gbif_sound_meta = cfg.bronze_dir / "gbif_sound" / "meta" / "occurrences.parquet"
     if gbif_sound_meta.exists():
         gdf = pd.read_parquet(gbif_sound_meta)
@@ -1242,7 +1242,7 @@ def _build_image_plan(cfg: Config, *, seed: int) -> pd.DataFrame:
                 e = tu_wcs_by_sci[sci]
                 wcs_map[cl] = {**e, "role": "test_unknown", "kind": e.get("kind", "")}
 
-        # AGENTS fix 5: up to 300 non-Western-Ghats WCS frames for image outlier_exposure
+        # Up to 300 non-Western-Ghats WCS frames for image outlier_exposure
         # Strictly genus-disjoint from ALL known, val_unknown, and test_unknown genera
         oe_wcs_exclude_genera = set()
         for grp_k in ("known_wcs", "known_inat", "val_unknown", "test_unknown", "discovery_demo"):

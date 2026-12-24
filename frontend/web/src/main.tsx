@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, redirect, RouterProvider } from 'react-router';
+import NotFound from './app/NotFound';
 import Shell from './app/Shell';
 
 // Each page's code, loaded on first visit and warmed in the background once the first page is up.
@@ -48,6 +49,7 @@ const router = createBrowserRouter([
       { path: '/ghost', lazy: lazy(PAGES.ghost) },
       { path: '/data', lazy: lazy(PAGES.data) },
       { path: '/trust', lazy: lazy(PAGES.trust) },
+      { path: '*', element: <NotFound /> },
     ],
   },
 ]);

@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import os
 import subprocess
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
@@ -12,6 +13,9 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+# ONNX Runtime reports its use to its maker unless this is set before it loads. Nothing may leave this computer.
+os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
 
 WEATHER_AND_MACHINES = (
     "Rain Raindrop Wind Thunder Thunderstorm Water Stream Ocean Waves_and_surf Engine Idling Vehicle Car "
@@ -97,15 +101,18 @@ class Perch:
             raise ValueError(f"the network has no label for {want}")
         return got
 
-    def __call__(self, w: np.ndarray) -> dict[str, np.ndarray]:
-        out = []
+    def __call__(self, w: np.ndarray, labels: bool = False) -> dict[str, np.ndarray]:
+        """`labels`: also the logits of every species on the network's list (for family placement)."""
+        out, zs = [], []
         for i in range(0, len(w), self.e["batch"]):
             x, z = self.net.run(["embedding", "label"], {"inputs": level(w[i : i + self.e["batch"]], self.e["peak"])})
             own = np.stack([z[:, k].max(1) for k in self.known], 1)
             rest = np.stack([z[:, k].max(1) for k in (self.other, self.noise, self.voice)], 1)
             out.append((x / np.linalg.norm(x, axis=1, keepdims=True), own, rest))
+            zs.append(z)
         x, own, rest = (np.concatenate(v) for v in zip(*out, strict=True))
-        return {"x": x.astype(np.float16), "own": own.astype(np.float32), "rest": rest.astype(np.float32)}
+        got = {"x": x.astype(np.float16), "own": own.astype(np.float32), "rest": rest.astype(np.float32)}
+        return got | {"z": np.concatenate(zs).astype(np.float32)} if labels else got
 
 
 def esc50(cfg: dict, root: Path) -> pd.DataFrame:

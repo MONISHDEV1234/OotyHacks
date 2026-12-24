@@ -3,7 +3,7 @@
     observation → facts → model → check → shown, or the template text
 
 It never decides anything, never leaves this machine, and never fails a job: whatever goes wrong, the template text
-stays. `python -m api.writer try` prints samples and the pass rate; `fill` writes the texts of the stored observations.
+stays. `python -m api.writer try` prints samples and the pass rate.
 """
 
 from __future__ import annotations
@@ -186,8 +186,8 @@ def main(argv: list[str] | None = None) -> int:
     from api.settings import load_settings
 
     ap = argparse.ArgumentParser(prog="python -m api.writer")
-    ap.add_argument("do", choices=["try", "fill"])
-    ap.add_argument("--n", type=int, default=None, help="try: samples (12); fill: highest priorities (200)")
+    ap.add_argument("do", choices=["try"])
+    ap.add_argument("--n", type=int, default=None, help="how many samples (12)")
     ap.add_argument("--model", help="another local model")
     ap.add_argument("--trained", action="store_true", help="--model is the one Adaption trained")
     ap.add_argument("--rows", type=Path, help="try: held-out facts (heldout.jsonl), to compare two models")
@@ -196,9 +196,6 @@ def main(argv: list[str] | None = None) -> int:
     if a.model:
         s.writer.model = a.model
         s.writer.trained_with_adaption = a.trained
-    if a.do == "fill" and s.api_mode != "gold":
-        print("fill needs the gold data: OOTY_API_MODE=gold")
-        return 1
     s.fixtures.render_media = False
     st = make_store(s)
     w = Writer(s.writer, names_of(st.species_raw()))
@@ -209,18 +206,16 @@ def main(argv: list[str] | None = None) -> int:
     w.cfg.timeout_s = max(w.cfg.timeout_s, 120)  # nobody is waiting on stage here
     if a.rows:
         return _compare_rows(w, a.rows, a.n)
-    ids = _pick(st, s.path(s.demo_config), a.n or (200 if a.do == "fill" else 60))
-    if a.do == "try":  # the same number of each outcome
-        by: dict[str, list[str]] = {}
-        for o in ids:
-            by.setdefault(st.get_observation(o)["fusion"]["bucket"], []).append(o)
-        from api.store.base import ObsQuery
+    ids = _pick(st, s.path(s.demo_config), a.n or 60)
+    by: dict[str, list[str]] = {}
+    for o in ids:
+        by.setdefault(st.get_observation(o)["fusion"]["bucket"], []).append(o)
+    from api.store.base import ObsQuery
 
-        for b in ("known", "unfamiliar", "ambiguous", "noise"):
-            more, _, _ = st.list_observations(ObsQuery(bucket=[b], limit=50), 0.5)
-            by[b] = list(dict.fromkeys(by.get(b, []) + [o["id"] for o in more]))
-        ids = [o for b in by for o in by[b][: max(1, (a.n or 12) // 4)]]
-    out = s.path(s.paths.gold_ml) / "explanations"
+    for b in ("known", "unfamiliar", "ambiguous", "noise"):
+        more, _, _ = st.list_observations(ObsQuery(bucket=[b], limit=50), 0.5)
+        by[b] = list(dict.fromkeys(by.get(b, []) + [o["id"] for o in more]))
+    ids = [o for b in by for o in by[b][: max(1, (a.n or 12) // 4)]]
     good, t0 = 0, time.perf_counter()
     for o in ids:
         obs = st.get_observation(o)
@@ -228,17 +223,10 @@ def main(argv: list[str] | None = None) -> int:
         ex, note = w.explain(obs)
         passed = ex["source"] == w.source and not note.startswith("template")
         good += passed
-        if a.do == "try":
-            print(f"\n{o} · {obs['fusion']['bucket']} · {time.perf_counter() - t:.1f} s · {note}\n  {ex['en']}")
-            if w.rejected:
-                print(f"  rejected: {w.rejected[0]}\n            {w.rejected[1]}")
-        elif passed:
-            out.mkdir(parents=True, exist_ok=True)
-            body = {"en": ex["en"], "source": ex["source"], "model": s.writer.model, "facts": facts(obs)}
-            (out / f"{o}.json").write_text(json.dumps(body, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"\n{o} · {obs['fusion']['bucket']} · {time.perf_counter() - t:.1f} s · {note}\n  {ex['en']}")
+        if w.rejected:
+            print(f"  rejected: {w.rejected[0]}\n            {w.rejected[1]}")
     print(f"\n{good}/{len(ids)} passed the check in {time.perf_counter() - t0:.0f} s ({s.writer.model})")
-    if a.do == "fill":
-        print(f"{out}\nnow run: python -m ooty_data gold")
     return 0 if good else 1
 
 

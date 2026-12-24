@@ -1,344 +1,336 @@
-"""D8 — Adaption trains the field writer: once, online. Afterwards it runs in Ollama with no internet.
+"""D8 — explanations written with Adaption's Adaptive Data (docs/dataExtraction/sources/D8-adaption-corpora.md).
 
-    prepare → estimate → adapt (credits) → collect → train (credits) → status → fetch
+One run is one folder, data/bronze/adaption/<run>/. The steps, in order:
 
-- The rows are made up: facts drawn at random from the *known* species of our models, worded in our own sentences.
-  No organiser data, no observation, and none of the species kept unknown for the test is ever sent.
-- Every row passes the same check as the live texts, before it is sent and again after Adaption has reworded it.
-- `adapt` and `train` spend credits. Each needs its own go-ahead on the command line, given by a person.
+  prepare   local   choose the observations and write the file that would be sent
+  upload    sends   needs --approve; costs nothing
+  estimate  free    the exact price of this run, and nothing starts
+  start     spends  needs --approve and --max-credits; refuses if the estimate is higher
+  collect   free    download the texts and Adaption's own before/after quality score
+  check     local   keep only the texts whose every claim is in the facts; store them for the dashboard
+
+Nothing leaves this computer without --approve. `check` can be repeated at any time, for example after a new export.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import random
-import re
-import tarfile
-import time
+from collections import Counter, defaultdict
 from pathlib import Path
-
-import yaml
+from typing import Any
 
 from ooty_data.core.config import Config
-from ooty_data.explain import HELP, REASON, SYSTEM, check, single_prompt
-from ooty_data.sources.base import RunOptions, RunResult
+from ooty_data.core.log import utc_now_iso
+from ooty_data.gold import explain as X
+from ooty_data.io import read_json, read_parquet, write_json
 
-STAGES = ["prepare", "estimate", "adapt", "collect", "train", "status", "fetch"]
-BASE = "Qwen/Qwen3.5-4B"  # the same model as qwen3.5:4b in Ollama; Adaption asks for 1,000 rows or more
-ROWS, HELD_OUT, LEAST = 1500, 100, 1000
-ROOT = Path(__file__).resolve().parents[3]
-FAMILIES = "Rhacophoridae Dicroglossidae Ranidae Bufonidae Cervidae Sciuridae Viverridae Gryllidae Cicadidae".split()
-PLAIN_NAMES = {"muntiacus": "Muntjac"}
-MAP = {"prompt": "prompt", "completion": "completion"}
-
-
-def known_names() -> list[str]:
-    """The species our two models are trained on. The unknown ones stay sealed (RULES § 1.6)."""
-    keys: dict[str, None] = {}
-    for f in ("audio", "photo"):
-        keys |= dict.fromkeys(yaml.safe_load((ROOT / "backend" / "config" / f"{f}.yaml").read_text())["known"])
-    return [PLAIN_NAMES.get(k, k.replace("_", " ").capitalize()) for k in keys]
+SDK = "adaption==0.21.0"
+STAGES = ("prepare", "upload", "estimate", "start", "collect", "check")
+MAPPING = {"prompt": "prompt", "completion": "completion"}
+# Both would break our texts: near-duplicate removal deletes observations that look alike, and rewritten prompts can
+# lose a fact. Reasoning traces only add cost.
+RECIPES = {"prompt_rephrase": False, "deduplication": False, "reasoning_traces": False}
 
 
-# ---------------------------------------------------------------- made-up rows
-def made_up(rng: random.Random, names: list[str]) -> dict:
-    """Facts in the form of `explain.facts`, for an observation that never happened."""
-    from ooty_data.gold.assemble import band_for
+class AdaptionStop(RuntimeError):
+    """A step that must not go on: no approval, no key, too expensive or out of order."""
 
-    kind = rng.choice(["known", "unfamiliar", "ambiguous", "noise"])
-    if kind == "noise":
-        f = {"outcome": "noise or false trigger", "noise_chance": f"{rng.randint(61, 99)}%"}
-        if rng.random() < 0.6:
-            f["sounds_like"] = rng.choice([["rain"], ["wind"], ["rain", "wind"]])
-        return f
-    if kind == "known":
-        p = rng.randint(50, 99)
-        f = {"outcome": "known species", "species": rng.choice(names), "chance": f"{p}%"}
-        f["confidence"] = band_for(p / 100)
-    elif kind == "unfamiliar":
-        f = {
-            "outcome": "unfamiliar biological",
-            "meaning": "does not match any species the models were trained on",
-            "closest_known": rng.choice(names),
-            "similarity": f"{rng.randint(5, 61) / 100:.2f}",
-            "closest_known_is": "not a match",
-        }
-        if rng.random() < 0.6:
-            f |= {"likely_family": rng.choice(FAMILIES), "family_chance": f"{rng.randint(50, 95)}%"}
+
+# ------------------------------------------------------------------ files
+def _root(cfg: Config) -> Path:
+    return cfg.bronze_dir / "adaption"
+
+
+def _read_jsonl(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+
+
+def _write_jsonl(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+
+
+def _state(folder: Path) -> dict:
+    p = folder / "state.json"
+    if not p.exists():
+        raise AdaptionStop(f"Run '{folder.name}' does not exist yet: start with `adaption prepare --run {folder.name}`")
+    return read_json(p)
+
+
+def _save(folder: Path, state: dict, step: str, **values: Any) -> None:
+    state.update(values)
+    state.setdefault("history", []).append({"step": step, "at": utc_now_iso(), **values})
+    write_json(folder / "state.json", state)
+
+
+def _observations(cfg: Config) -> list[tuple[dict, dict]]:
+    """(observation, its facts) for everything on the dashboard."""
+    app = cfg.gold_dir / "app"
+    place = {s["id"]: s["name"] for s in read_parquet(app / "sites.parquet")}
+    obs = [r["obs_json"] for r in read_parquet(app / "observations.parquet")]
+    obs = [json.loads(o) if isinstance(o, str) else o for o in obs]
+    return [(o, X.facts(o, place.get(o["site_id"]))) for o in obs]
+
+
+def _texts(cfg: Config) -> dict[str, dict]:
+    return {t["facts_hash"]: t for t in _read_jsonl(_root(cfg) / "texts.jsonl")}
+
+
+# ------------------------------------------------------------------ local steps
+def _spread(items: list[dict], limit: int | None) -> list[dict]:
+    """Every kind of observation in turn, so that a small first batch also shows the rare and difficult ones."""
+    groups = defaultdict(list)
+    for it in sorted(items, key=lambda x: x["facts_hash"]):
+        f = it["facts"]
+        groups[(f["bucket"], f["evidence"], "place" in f, bool(f.get("warnings")))].append(it)
+    queues = [groups[k] for k in sorted(groups)]
+    random.Random(2026).shuffle(queues)
+    out = []
+    while any(queues):
+        out += [q.pop(0) for q in queues if q]
+    return out[:limit]
+
+
+def prepare(cfg: Config, folder: Path, lang: str, limit: int | None = None) -> dict:
+    if (folder / "state.json").exists() and _state(folder).get("dataset_id"):
+        raise AdaptionStop(f"Run '{folder.name}' was already uploaded; choose another --run name")
+    texts = _texts(cfg)
+    items = []
+    if lang == "en":
+        for obs, f in _observations(cfg):
+            # the text the dashboard shows today is the "before" of Adaption's quality score
+            before = obs["explanation"]["en"]
+            items.append({"facts_hash": X.facts_hash(f), "facts": f, "prompt": X.prompt_en(f), "completion": before})
+        items = [it for it in items if it["facts_hash"] not in texts]
     else:
-        f = {"outcome": "ambiguous", "reason": rng.choice(list(REASON.values()))}
-        if rng.random() < 0.8:
-            f["candidates"] = rng.sample(names, 2)
-        if rng.random() < 0.8:
-            f["would_help"] = rng.sample(list(HELP.values()), rng.randint(1, 2))
-    if rng.random() < 0.6:
-        t0, f0 = rng.uniform(0, 3), rng.uniform(0.3, 6)
-        t1, f1 = t0 + rng.uniform(0.5, 5), f0 + rng.uniform(0.3, 3)
-        f["sound_evidence"] = f"{t0:.1f} to {t1:.1f} seconds, {f0:.1f} to {f1:.1f} kHz"
-    if rng.random() < 0.5:
-        f["photo_evidence"] = "an animal is boxed in the photo"
-    if rng.random() < 0.4:
-        flags = ["range anomaly", "never recorded here"]
-        f["ecology_flags"] = rng.sample(flags, rng.randint(1, len(flags)))
-    return f
+        for h, t in texts.items():
+            if not t.get("ta"):
+                items.append(
+                    {"facts_hash": h, "facts": t["facts"], "en": t["en"], "prompt": X.prompt_ta(t["facts"], t["en"])}
+                )
+    unique = {it["prompt"]: it for it in reversed(items)}  # the same facts need only one text
+    chosen = _spread(list(unique.values()), limit)
+    if not chosen:
+        raise AdaptionStop("Nothing to write: every observation already has a checked text in this language")
+    send = [{k: it[k] for k in ("prompt", "completion") if k in it} for it in chosen]
+    _write_jsonl(folder / "input.jsonl", send)
+    _write_jsonl(folder / "facts.jsonl", [{k: v for k, v in it.items() if k != "completion"} for it in chosen])
+    state = {"run": folder.name, "lang": lang, "rows": len(send), "input_sha256": _sha(folder / "input.jsonl")}
+    _save(folder, state, "prepare")
+    return {"rows": len(send), "left": len(unique) - len(send), "file": str(folder / "input.jsonl")}
 
 
-def worded(f: dict, rng: random.Random) -> str:
-    """A true text for these facts, in one of several phrasings."""
-    say = rng.choice
-    both = " or ".join
-    if f["outcome"] == "known species":
-        s, p, c = f["species"], f["chance"], f["confidence"]
-        a = "an" if s[0].lower() in "aeiou" else "a"
-        out = [
-            say(
-                [
-                    f"This is {a} {s}, with a chance of {p} and {c} confidence.",
-                    f"The models identified {a} {s}: the chance is {p}, so confidence is {c}.",
-                    f"The best match is {a} {s}. The chance is {p}, which is {c} confidence.",
-                ]
-            )
-        ]
-    elif f["outcome"] == "unfamiliar biological":
-        ck, sim = f["closest_known"], f["similarity"]
-        out = [
-            say(
-                [
-                    "This is an unfamiliar animal. It does not match any species the models were trained on.",
-                    "An unfamiliar signal: it does not match any species the models were trained on.",
-                    "An unfamiliar animal is recorded here. It does not match any species the models were trained on.",
-                ]
-            ),
-            say(
-                [
-                    f"The closest known species is {ck}, with a similarity of {sim}, which is not a match.",
-                    f"{ck} is the closest known species, but at a similarity of {sim} it is not a match.",
-                ]
-            ),
-        ]
-        if "likely_family" in f:
-            out.append(f"The likely family is {f['likely_family']}, with a chance of {f['family_chance']}.")
-    elif f["outcome"] == "ambiguous":
-        out = [say([f"This one is ambiguous, because {f['reason']}.", f"This is ambiguous: {f['reason']}."])]
-        if "candidates" in f:
-            out.append(say([f"It could be {both(f['candidates'])}.", f"The candidates are {both(f['candidates'])}."]))
-        if "would_help" in f:
-            h = both(f["would_help"])
-            out.append(say([f"{h[0].upper()}{h[1:]} would help to decide.", f"To decide, {h} would help."]))
-    else:
-        p = f["noise_chance"]
-        out = [
-            say(
-                [
-                    f"This is noise or a false trigger, with a chance of {p}.",
-                    f"The chance that this is noise or a false trigger is {p}.",
-                ]
-            )
-        ]
-        if "sounds_like" in f:
-            out.append(f"It sounds like {' and '.join(f['sounds_like'])}.")
-    more = []
-    if "ecology_flags" in f:
-        more.append(f"Ecology flag to check: {' and '.join(f['ecology_flags'])}.")
-    if "sound_evidence" in f:
-        more.append(f"The sound is at {f['sound_evidence']}.")
-    if "photo_evidence" in f:
-        more.append("The animal is boxed in the photo.")
-    text = " ".join(out)
-    for m in more:
-        if len(re.findall(r"[.!?](?:\s|$)", text)) < 4:
-            text += f" {m}"
-    return text
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def rows(n: int, seed: int = 2026) -> list[dict]:
-    rng, names, seen, out = random.Random(seed), known_names(), set(), []  # noqa: S311
-    while len(out) < n:
-        f = made_up(rng, names)
-        key = json.dumps(f, sort_keys=True)
-        if key in seen:
-            continue
-        seen.add(key)
-        text = worded(f, rng)
-        if bad := check(text, f, names):
-            raise RuntimeError(f"our own sentence fails the check: {bad}: {text}")
-        out.append(
-            {
-                "prompt": single_prompt(f),
-                "completion": json.dumps({"text": text}, ensure_ascii=False),
-                "facts": f,
-                "synthetic": True,
-            }
-        )
+def _answers(folder: Path) -> dict[str, str]:
+    """Generated text by prompt. Our prompts are unique and are sent unchanged, so they are the key."""
+    out = {}
+    for r in _read_jsonl(folder / "output.jsonl"):
+        text = r.get("enhanced_completion")
+        for k in ("original_prompt", "enhanced_prompt", "prompt"):
+            if text and r.get(k):
+                out.setdefault(" ".join(str(r[k]).split()), str(text).strip())
     return out
 
 
-def usable(prompt: str, completion: str, names: list[str]) -> bool:
-    """A row that came back from Adaption: the facts untouched, and the new wording still true."""
-    try:
-        fact, end = json.JSONDecoder().raw_decode(prompt.split("Facts:\n", 1)[1])
-        return prompt == single_prompt(fact) and check(json.loads(completion)["text"], fact, names) == []
-    except (IndexError, KeyError, TypeError, ValueError):
-        return False
+def check(cfg: Config) -> dict:
+    known = [s["species_json"] for s in read_parquet(cfg.gold_dir / "app" / "species.parquet")]
+    known = [(json.loads(s) if isinstance(s, str) else s)["common"] for s in known]
+    folders = [p.parent for p in sorted(_root(cfg).glob("*/state.json")) if (p.parent / "output.jsonl").exists()]
+    runs = sorted(((_state(p), p) for p in folders), key=lambda x: (x[0]["lang"] != "en", x[1].name))
+    texts: dict[str, dict] = {}
+    refused, counts = [], Counter()
+    for state, folder in runs:
+        lang, answers = state["lang"], _answers(folder)
+        for row in _read_jsonl(folder / "facts.jsonl"):
+            h, f = row["facts_hash"], row["facts"]
+            text = answers.get(" ".join(row["prompt"].split()))
+            counts[f"{lang}_sent"] += 1
+            if not text:
+                counts[f"{lang}_no_answer"] += 1
+                continue
+            if lang == "en":
+                why = X.check_en(text, f, known)
+            elif texts.get(h, {}).get("en") != row["en"]:
+                why = ["the English text has changed since"]
+            else:
+                why = X.check_ta(text, row["en"], f)
+            if why:
+                counts[f"{lang}_refused"] += 1
+                refused.append({"run": folder.name, "lang": lang, "facts_hash": h, "text": text, "why": why})
+                continue
+            counts[f"{lang}_accepted"] += 1
+            if lang == "en":
+                texts[h] = {
+                    "facts_hash": h,
+                    "facts": f,
+                    "en": text,
+                    "synthetic": True,
+                    "dataset_en": state["dataset_id"],
+                }
+            else:
+                texts[h] |= {"ta": text, "dataset_ta": state["dataset_id"]}
+    root = _root(cfg)
+    _write_jsonl(root / "texts.jsonl", list(texts.values()))
+    _write_jsonl(root / "refused.jsonl", refused)
+
+    out = cfg.gold_dir / "ml" / "explanations"
+    out.mkdir(parents=True, exist_ok=True)
+    for p in out.glob("obs_*.json"):
+        p.unlink()
+    shown = Counter()
+    for obs, f in _observations(cfg):
+        t = texts.get(X.facts_hash(f))
+        shown["observations"] += 1
+        if t:
+            keep = {k: t[k] for k in ("facts_hash", "en", "ta", "synthetic", "dataset_en", "dataset_ta") if k in t}
+            write_json(out / f"{obs['id']}.json", {**keep, "source": "adaption"})
+            shown["with_text"] += 1
+            shown["with_tamil"] += "ta" in t
+    quality = _quality(runs)
+    report = {**(quality or {}), "checked_at": utc_now_iso(), "texts": dict(counts), "shown": dict(shown)}
+    write_json(root / "adaptive_report.json", report)
+    return report
 
 
-# ---------------------------------------------------------------- the service
-def _client():
+def _quality(runs: list[tuple[dict, Path]]) -> dict | None:
+    """Adaption's own score (0–10) of the largest English run, as 0–1 for the Data health page."""
+    scored = [s for s, _ in runs if s["lang"] == "en" and (s.get("quality") or {}).get("score_after") is not None]
+    scored = [s for s in scored if s["quality"].get("score_before") is not None]
+    if not scored:
+        return None
+    s = max(scored, key=lambda x: x["rows"])
+    q = s["quality"]
+    return {
+        "before": q["score_before"] / 10,
+        "after": q["score_after"] / 10,
+        "metric": f"Adaption quality score of {s['rows']} explanation texts",
+    }
+
+
+# ------------------------------------------------------------------ steps that use the network
+def _client(cfg: Config):
+    if not cfg.has_env("ADAPTION_API_KEY"):
+        raise AdaptionStop("ADAPTION_API_KEY is not set in .env")
     try:
         from adaption import Adaption
     except ImportError as e:
-        raise RuntimeError("the Adaption package is missing: pip install adaption") from e
-    return Adaption()  # reads ADAPTION_API_KEY itself
+        raise AdaptionStop(f"The Adaption package is missing: pip install {SDK}") from e
+    return Adaption(api_key=cfg.env("ADAPTION_API_KEY"))
 
 
-def _write(path: Path, items: list[dict]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in items), encoding="utf-8")
-
-
-def _adapt_request() -> dict:
+def _settings(state: dict) -> dict:
+    """The same settings for the estimate and the real run."""
+    lang = state["lang"]
     return {
-        "column_mapping": MAP,
-        # the prompt holds the facts, so it must come back unchanged
-        "recipe_specification": {
-            "recipes": {"prompt_rephrase": False, "deduplication": False, "reasoning_traces": False}
-        },
+        "column_mapping": MAPPING if lang == "en" else {"prompt": "prompt"},
+        "training_type": "instruction_dataset",
+        "recipe_specification": {"recipes": RECIPES},
         "brand_controls": {
             "length": "concise",
-            "blueprint": SYSTEM + '\nAnswer as JSON with one key, text: {"text": "..."}.',
+            "hallucination_mitigation": False,  # this is a web search: it would bring in facts we did not send
+            "blueprint": X.INSTRUCTIONS if lang == "en" else X.TAMIL_INSTRUCTIONS,
         },
-        "training_type": "instruction_dataset",
+    }
+
+
+def _need(state: dict, key: str, step: str) -> str:
+    if not state.get(key):
+        raise AdaptionStop(f"Run '{state['run']}': do the step '{step}' first")
+    return state[key]
+
+
+def upload(folder: Path, client, approve: bool) -> dict:
+    state = _state(folder)
+    if state.get("dataset_id"):
+        return {"dataset_id": state["dataset_id"], "note": "already uploaded"}
+    path = folder / "input.jsonl"
+    if not approve:
+        raise AdaptionStop(f"This sends {state['rows']} rows to Adaption. Read {path} first, then add --approve")
+    if _sha(path) != state["input_sha256"]:
+        raise AdaptionStop("input.jsonl has changed since `prepare`; run `prepare` again")
+    r = client.datasets.upload_file(path, name=f"shola-explanations-{folder.name}")
+    _save(folder, state, "upload", dataset_id=r.dataset_id)
+    return {"dataset_id": r.dataset_id, "rows": state["rows"]}
+
+
+def estimate(folder: Path, client) -> dict:
+    state = _state(folder)
+    r = client.datasets.adapt(_need(state, "dataset_id", "upload"), estimate=True, **_settings(state))
+    out = {"credits": r.estimated_credits_consumed, "minutes": r.estimated_minutes}
+    _save(folder, state, "estimate", estimate=out)
+    return out
+
+
+def start(folder: Path, client, approve: bool, max_credits: float | None) -> dict:
+    state = _state(folder)
+    dataset = _need(state, "dataset_id", "upload")
+    if state.get("run_id"):
+        return {"run_id": state["run_id"], "note": "already started"}
+    if not approve or max_credits is None:
+        raise AdaptionStop("This spends credits. Run `estimate`, then add --approve and --max-credits N")
+    cost = estimate(folder, client)["credits"]
+    if cost > max_credits:
+        raise AdaptionStop(
+            f"The estimate is {cost} credits, more than --max-credits {max_credits}. Nothing was started"
+        )
+    state = _state(folder)
+    # the key makes a repeated call after a lost connection return the first run instead of paying twice
+    job = {"idempotency_key": f"{folder.name}-{state['input_sha256'][:16]}"}
+    r = client.datasets.adapt(dataset, job_specification=job, **_settings(state))
+    _save(folder, state, "start", run_id=r.run_id, credits=r.estimated_credits_consumed)
+    return {"run_id": r.run_id, "credits": r.estimated_credits_consumed, "minutes": r.estimated_minutes}
+
+
+def collect(folder: Path, client) -> dict:
+    state = _state(folder)
+    _need(state, "run_id", "start")
+    dataset = state["dataset_id"]
+    s = client.datasets.get_status(dataset)
+    if s.status not in ("succeeded", "failed"):
+        return {"status": s.status, "percent": s.progress.percent if s.progress else None}
+    if not (folder / "output.jsonl").exists():
+        client.datasets.download(dataset, file_format="jsonl").write_to_file(folder / "output.jsonl")
+    ev = client.datasets.get_evaluation(dataset)
+    if ev.quality:
+        _save(folder, state, "collect", quality=ev.quality.model_dump(exclude_none=True))
+    error = s.error_data.message if s.error_data else None
+    return {
+        "status": s.status,
+        "rows": len(_read_jsonl(folder / "output.jsonl")),
+        "quality": state.get("quality") or f"evaluation {ev.status}",
+        **({"error": error} if error else {}),
     }
 
 
 def run_stage(
-    cfg: Config, stage: str, opts: RunOptions, max_credits: float | None = None, confirm_training: bool = False
-) -> RunResult:
-    res, folder = RunResult(), cfg.data_dir / "bronze" / "adaption"
-    note = folder / "state.json"
-    state = json.loads(note.read_text()) if note.exists() else {}
-
-    def keep(**new) -> None:
-        state.update(new, at=time.strftime("%Y-%m-%dT%H:%M:%S%z"))
-        folder.mkdir(parents=True, exist_ok=True)
-        note.write_text(json.dumps(state, indent=1))
-
-    def need(key: str, before: str) -> str:
-        if key not in state:
-            raise RuntimeError(f"run `{before}` first")
-        return state[key]
-
+    cfg: Config,
+    stage: str,
+    run: str = "en-1",
+    lang: str = "en",
+    limit: int | None = None,
+    approve: bool = False,
+    max_credits: float | None = None,
+) -> dict:
+    folder = _root(cfg) / run
     if stage == "prepare":
-        made = rows((opts.limit or ROWS) + HELD_OUT)
-        _write(folder / "heldout.jsonl", made[:HELD_OUT])  # never sent: they compare the models afterwards
-        _write(
-            folder / "rows.jsonl", [{k: r[k] for k in ("prompt", "completion", "synthetic")} for r in made[HELD_OUT:]]
-        )
-        print(f"{len(made) - HELD_OUT} made-up rows to send, {HELD_OUT} kept back → {folder}")
-        return res
-    if not cfg.has_env("ADAPTION_API_KEY"):
-        raise RuntimeError("ADAPTION_API_KEY not set in .env")
-    if stage == "adapt" and max_credits is None:
-        raise RuntimeError(
-            "adapt spends credits: run `estimate`, then `adapt --max-credits N` with the number you accept"
-        )
-    if stage == "train" and not confirm_training:
-        raise RuntimeError(
-            "train spends credits, and the API gives no quote for it: check the price in the Adaption dashboard, "
-            "then `train --confirm-training`"
-        )
-    c = _client()
-
-    if stage in ("estimate", "adapt"):
-        if "dataset_id" not in state:
-            if not (folder / "rows.jsonl").exists():
-                raise RuntimeError("run `prepare` first")
-            up = c.datasets.upload_file(folder / "rows.jsonl", name="vana-writer-rows")
-            keep(dataset_id=up.dataset_id)
-        if stage == "adapt" and "adapt_run" in state:
-            raise RuntimeError(f"already started ({state['adapt_run']}): run `collect`")
-        q = c.datasets.adapt(state["dataset_id"], estimate=True, **_adapt_request())
-        cost = q.estimated_credits_consumed
-        print(f"Adaption quotes {cost:g} credits and about {q.estimated_minutes:g} minutes. Nothing started.")
-        if stage == "estimate":
-            keep(quoted_credits=cost)
-            return res
-        if cost > max_credits:
-            raise RuntimeError(f"the quote ({cost:g}) is above --max-credits {max_credits:g}: nothing was started")
-        r = c.datasets.adapt(
-            state["dataset_id"],
-            job_specification={"idempotency_key": f"vana-{state['dataset_id']}"},
-            **_adapt_request(),
-        )
-        keep(adapt_run=r.run_id, quoted_credits=cost)
-        print(f"started {r.run_id}; next: `collect`")
-    elif stage == "collect":
-        need("adapt_run", "adapt")
-        s = c.datasets.get_status(state["dataset_id"])
-        if s.status != "succeeded":
-            print(f"not finished: {s.status} {s.progress.percent if s.progress else ''}")
-            return res
-        raw = c.datasets.download(state["dataset_id"], file_format="jsonl").read().decode("utf-8")
-        (folder / "adapted_raw.jsonl").write_text(raw, encoding="utf-8")
-        back = [json.loads(line) for line in raw.splitlines() if line.strip()]
-        names, good = known_names(), []
-        cols = [
-            (p, q)
-            for p, q in (("enhanced_prompt", "enhanced_completion"), ("prompt", "completion"))
-            if back and p in back[0] and q in back[0]
-        ]
-        if not cols:
-            raise RuntimeError(f"unexpected columns {sorted(back[0]) if back else 'none'}: see adapted_raw.jsonl")
-        p, q = cols[0]
-        good = [{"prompt": r[p], "completion": r[q], "synthetic": True} for r in back if usable(r[p], r[q], names)]
-        own = [json.loads(x) for x in (folder / "rows.jsonl").read_text(encoding="utf-8").splitlines()]
-        have = {r["prompt"] for r in good}
-        mixed = good + [r for r in own if r["prompt"] not in have]  # a rejected rewording falls back to our own
-        _write(folder / "train.jsonl", mixed)
-        keep(adapted_rows=len(back), adapted_passed=len(good), train_rows=len(mixed))
-        print(f"{len(good)}/{len(back)} of Adaption's rewordings passed the check; {len(mixed)} rows to train on")
-    elif stage == "train":
-        if "train_run" in state:
-            raise RuntimeError(f"already started ({state['train_run']}): run `status`")
-        f = next((x for x in (folder / "train.jsonl", folder / "rows.jsonl") if x.exists()), None)
-        if f is None:
-            raise RuntimeError("run `prepare` first")
-        n = len(f.read_text(encoding="utf-8").splitlines())
-        if n < LEAST:
-            raise RuntimeError(f"{n} rows; Adaption asks for {LEAST} or more")
-        models = {m.id for m in c.autoscientist.list_models().models}
-        if BASE not in models:
-            raise RuntimeError(f"{BASE} is not offered now: {sorted(models)}")
-        up = c.datasets.upload_file(f, name="vana-writer-train", processing_mode="raw", column_mapping=MAP)
-        c.datasets.wait_for_completion(up.dataset_id)
-        r = c.autoscientist.create(
-            dataset_id=up.dataset_id, model=BASE, column_mapping=MAP, idempotency_key=f"vana-{up.dataset_id}",
-            hyperparams={"training_type": "lora"},
-        )  # fmt: skip
-        keep(train_dataset=up.dataset_id, train_run=r.id, trained_on=f.name, base=r.model)
-        print(f"training {r.id} on {n} rows of {f.name}; next: `status`")
-    elif stage == "status":
-        r = c.autoscientist.get(need("train_run", "train"))
-        print(f"{r.status}: {r.iterations_completed:g}/{r.max_iterations:g} rounds, best win rate {r.best_win_rate}")
-    else:  # fetch
-        run = need("train_run", "train")
-        r = c.autoscientist.get(run)
-        if r.status != "succeeded":
-            raise RuntimeError(f"training is {r.status}")
-        f = folder / "vana-writer.tar"
-        with c.autoscientist.with_streaming_response.download(run) as got:
-            got.stream_to_file(f)
-        out = cfg.models_dir / "vana-writer"
-        with open_any(f) as t:
-            t.extractall(out, filter="data")
-        keep(fetched=str(out), best_win_rate=r.best_win_rate)
-        print(f"{out}: {sorted(p.name for p in out.rglob('*') if p.is_file())}")
-    return res
-
-
-def open_any(path: Path) -> tarfile.TarFile:
-    """The docs only say "a compressed tar archive", not which compression."""
-    try:
-        return tarfile.open(path)
-    except tarfile.ReadError as e:
-        raise RuntimeError(f"{path} is packed with a method Python cannot open: tar --zstd -xf {path}") from e
+        return prepare(cfg, folder, lang, limit)
+    if stage == "check":
+        return check(cfg)
+    if stage == "upload":
+        if not approve:  # say what would be sent before asking for the key
+            return upload(folder, None, False)
+        return upload(folder, _client(cfg), True)
+    if stage == "estimate":
+        return estimate(folder, _client(cfg))
+    if stage == "start":
+        return start(folder, _client(cfg), approve, max_credits)
+    if stage == "collect":
+        return collect(folder, _client(cfg))
+    raise ValueError(stage)

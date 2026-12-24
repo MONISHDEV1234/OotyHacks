@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image
 
 from ooty_data.gold.assemble import Bundle, assemble
+from ooty_data.gold.explain import load_explanations
 from ooty_data.gold.media import SPEC_META, MediaWriter, load_audio
 from ooty_data.gold.pulse import soundscape_indices
 from ooty_data.gold.validate import validate_export
@@ -138,7 +139,7 @@ def build_gold(
         return m
 
     boxes = read_parquet(ml / "boxes.parquet") if (ml / "boxes.parquet").exists() else []
-    person = {b["media_id"] for b in boxes if b["label"] == "person"}  # never rendered (RULES § 5.5)
+    person = {b["media_id"] for b in boxes if b["label"] == "person"}  # never rendered
     coverage_updated = apply_box_coverage(quality, media, boxes) if (ml / "boxes.parquet").exists() else 0
     to_render = sorted(used - person)
     with ThreadPoolExecutor(workers) as ex:
@@ -207,7 +208,7 @@ def build_gold(
         data_health=dh,
         nearby_records=nearby,
         iso_urls=iso,
-        explanations={f.stem: read_json(f) for f in sorted((ml / "explanations").glob("*.json"))},
+        explanations=load_explanations(ml / "explanations"),
     )
     out = assemble(bundle)
     counts = write_app(app, out, species, nearby)

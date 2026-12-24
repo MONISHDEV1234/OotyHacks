@@ -163,7 +163,7 @@ class TaxonomyPlacement(Model):
     family_p: Prob
     genus: str | None = None
     genus_p: Prob | None = None
-    source: Literal["animalclap", "biolingual", "bioclip2"]
+    source: Literal["animalclap", "biolingual", "bioclip2", "perch2"]
     traits: dict[str, Trait] | None = None
 
 
@@ -249,7 +249,7 @@ class ObservationSummary(Model):
 
     @field_validator("headline_species")
     @classmethod
-    def _no_forced_name(cls, v: Species | None, info):  # RULES § 1.1
+    def _no_forced_name(cls, v: Species | None, info):
         if v is not None and info.data.get("bucket") in ("unfamiliar", "ambiguous"):
             raise ValueError("headline_species must be null for unfamiliar and ambiguous items")
         return v
@@ -785,7 +785,7 @@ class ErrorBody(Model):
 
 
 def band_for(p: float | None) -> Band | None:
-    """High/Medium/Low band for a calibrated probability (RULES § 1.3)."""
+    """High/Medium/Low band for a calibrated probability."""
     if p is None or math.isnan(p):
         return None
     return "high" if p >= 0.8 else "medium" if p >= 0.5 else "low"

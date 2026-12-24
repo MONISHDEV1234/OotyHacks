@@ -1,4 +1,4 @@
-"""Discovery Dossier: template-only evidence report (backend/backendDocs/04 § 4, specs/dossier.md).
+"""Discovery Dossier: template-only evidence report (backend/backendDocs/04 § 4).
 
 Every value comes from stored, structured data. No text is generated here: the summary paragraph is the
 explanation already stored for the item (a language model's or the template's), labelled with its source."""
@@ -48,7 +48,7 @@ LABELS = {
         "quality": "Quality",
         "weight": "Fusion weight",
         "taxonomy": "Deepest confident placement",
-        "ecology": "Ecology check (flags only, never changes the bucket)",
+        "ecology": "Ecology check (flags; only a location far from every wild record changes an answer)",
         "plausibility": "Plausibility",
         "flags": "Flags",
         "none": "none",

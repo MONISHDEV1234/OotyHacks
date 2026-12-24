@@ -2,7 +2,7 @@ import type { EChartsCoreOption, EChartsType } from 'echarts/core';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { INK } from '@/lib/buckets';
-import { reducedMotion } from '@/lib/hooks';
+import { reducedMotion, useSeen } from '@/lib/hooks';
 
 export const axis = (o: Record<string, unknown> = {}) => ({
   axisLine: { lineStyle: { color: INK.axis } }, axisTick: { show: false }, axisLabel: { color: INK.ink2, fontSize: 11 },
@@ -17,6 +17,7 @@ export function Chart({ option, height = 240, label, table, onReady }: {
   const el = useRef<HTMLDivElement>(null);
   const chart = useRef<EChartsType | null>(null);
   const [asTable, setAsTable] = useState(false);
+  const [figure, seen] = useSeen<HTMLElement>(); // the lines draw when the chart is on screen, not before
   const { t } = useTranslation();
   const ready = useRef(onReady);
   ready.current = onReady;
@@ -27,7 +28,7 @@ export function Chart({ option, height = 240, label, table, onReady }: {
     tooltip: { backgroundColor: INK.surface, borderColor: INK.axis, textStyle: { color: INK.ink1 }, ...(latest.current.tooltip as object | undefined) } }, { notMerge: true });
 
   useEffect(() => {
-    if (asTable) return;
+    if (asTable || !seen) return;
     let gone = false;
     let ro: ResizeObserver | undefined;
     void import('./echarts').then(({ init }) => {
@@ -40,12 +41,12 @@ export function Chart({ option, height = 240, label, table, onReady }: {
       ro.observe(el.current);
     });
     return () => { gone = true; ro?.disconnect(); chart.current?.dispose(); chart.current = null; };
-  }, [asTable]);
+  }, [asTable, seen]);
 
   useEffect(() => { if (chart.current) apply(chart.current); }, [option]);
 
   return (
-    <figure className="m-0">
+    <figure ref={figure} className="m-0">
       {table && <div className="mb-1 text-right"><button className="tag underline" onClick={() => setAsTable((v) => !v)}>{asTable ? t('chart.chart') : t('chart.table')}</button></div>}
       {asTable && table ? <Table {...table} height={height} /> : <div ref={el} style={{ height }} role="img" aria-label={label} />}
     </figure>

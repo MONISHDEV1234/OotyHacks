@@ -13,7 +13,7 @@ from api.main import create_app
 from api.offline_check import no_internet, run
 from api.settings import WriterCfg
 from api.writer import Writer
-from ooty_data.explain import EXAMPLES, check, facts, names_of, stored
+from ooty_data.explain import EXAMPLES, check, facts, names_of
 from tests.conftest import make_settings, wait_job, wait_ready
 from tests.jobs.test_live import wav_bytes
 
@@ -191,16 +191,6 @@ def test_label_of_the_adaption_model(ollama, store):
     assert w.explain(one_of(store, "noise"))[0]["source"] == "adaption_local"
 
 
-def test_saved_text_must_fit_the_current_result(store):
-    obs, names = one_of(store, "known"), names_of(store.species_raw())
-    tmpl = obs["explanation"]
-    saved = {"en": honest(facts(obs)), "source": "local", "facts": facts(obs)}
-    assert stored(obs, saved, tmpl, names)["en"] == saved["en"]
-    assert stored(obs, {**saved, "facts": {**saved["facts"], "chance": "12%"}}, tmpl, names) == tmpl  # older result
-    assert stored(obs, {**saved, "en": saved["en"] + " Seen 7 times."}, tmpl, names) == tmpl
-    assert stored(obs, None, tmpl, names) == tmpl
-
-
 # ---------------------------------------------------------------- in the app
 def _upload(c):
     r = c.post("/api/analyze", files={"file": ("frog_call.wav", wav_bytes(), "audio/wav")})
@@ -218,37 +208,30 @@ def test_upload_is_explained_on_this_machine(tmp_path, ollama):
         assert "Written offline on this laptop" in c.get(f"/api/dossier/observation/{oid}").text
 
 
+def test_a_name_withdrawn_by_the_place_check_keeps_its_reason(tmp_path, ollama, monkeypatch):
+    from ooty_models_stub import ObservationResult, StubModels
+
+    run = StubModels.analyze
+
+    def far(self, path, meta):
+        for ev in run(self, path, meta):
+            if isinstance(ev, ObservationResult):
+                ev.row.update(bucket="ambiguous", reason="conflict", place_flag="range_anomaly", place_km=13970)
+            yield ev
+
+    monkeypatch.setattr(StubModels, "analyze", far)
+    with TestClient(create_app(make_settings(tmp_path, n_obs=20, writer=ollama.cfg.model_dump()))) as c:
+        wait_ready(c)
+        ex = _upload(c)[0]["explanation"]
+        assert ex["source"] == "template" and "13970 km" in ex["en"]
+
+
 def test_upload_works_when_the_writer_is_slow(tmp_path, ollama):
     ollama.delay = 3
     cfg = ollama.cfg.model_dump() | {"timeout_s": 1.2}
     with TestClient(create_app(make_settings(tmp_path, n_obs=20, writer=cfg))) as c:
         wait_ready(c)
         assert _upload(c)[0]["explanation"]["source"] == "template"
-
-
-def test_stored_text_reaches_the_page(tmp_path):
-    from ooty_data.gold.build import build_gold
-    from ooty_models_stub.export import export
-
-    root = tmp_path / "data"
-    export(root, seed=11, n_obs=24, n_background=40)
-    build_gold(root)
-    s = make_settings(tmp_path, api_mode="gold")
-    s.paths.gold_app, s.paths.media = root / "gold" / "app", root / "media"
-
-    def page(oid=None):
-        with TestClient(create_app(s)) as c:
-            oid = oid or c.get("/api/observations?bucket=noise&limit=1").json()["items"][0]["id"]
-            return c.get(f"/api/observations/{oid}").json()
-
-    obs = page()
-    assert obs["explanation"]["source"] == "template"
-    d = root / "gold" / "ml" / "explanations"
-    d.mkdir()
-    saved = {"en": honest(facts(obs)), "source": "local", "model": "m:1", "facts": facts(obs)}
-    (d / f"{obs['id']}.json").write_text(json.dumps(saved))
-    build_gold(root)
-    assert page(obs["id"])["explanation"] == {**obs["explanation"], "en": saved["en"], "source": "local"}
 
 
 # ---------------------------------------------------------------- the offline check

@@ -1,6 +1,6 @@
-"""T2 Encoder A/B (AGENTS fix 7) — Perch 2.0 vs AnimalCLAP vs BioLingual + best-2 concat.
+"""T2 Encoder A/B — Perch 2.0 vs AnimalCLAP vs BioLingual + best-2 concat.
 
-Respects AGENTS fix 6 (AnimalCLAP leakage): reports both overall val metrics and
+Allows for AnimalCLAP leakage: reports both overall val metrics and
 clean-val metrics restricted to recordings NOT in AnimalCLAP's training split
 (i.e. AnimalCLAP metadata split in {'validation', 'test'} or non-AnimalCLAP sources).
 """
@@ -67,7 +67,7 @@ def _eval_space(
     y_os = np.concatenate([np.ones(len(s_k)), np.zeros(len(s_u))])
     auroc = float(roc_auc_score(y_os, np.concatenate([s_k, s_u])))
 
-    # Clean (non-AnimalCLAP-train) subset per AGENTS fix 6
+    # Clean (non-AnimalCLAP-train) subset
     is_clean = ~((idx_df["source"] == "animalclap") & (idx_df["item_id"].astype(str).isin(leaky_ids)))
     va_k_clean = va_k & is_clean
     va_u_clean = va_u & is_clean
@@ -139,7 +139,7 @@ def run_t2_ab(cfg: MLConfig) -> dict[str, Any]:
     res = {
         "ab_table": table,
         "winner": winner,
-        "note": "AnimalCLAP evaluated with AGENTS fix 6 clean-val filter (excluding AnimalCLAP train split).",
+        "note": "AnimalCLAP evaluated with the clean-val filter (excluding AnimalCLAP train split).",
     }
     (cfg.val_reports_dir / "t2_encoder_ab.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
     return res

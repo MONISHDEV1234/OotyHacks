@@ -238,12 +238,5 @@ def check(text: str, fact: dict, species: list[str]) -> list[str]:
     return bad
 
 
-def stored(obs: dict, saved: dict | None, template: dict, species: list[str]) -> dict:
-    """A saved text, if it was written for exactly these facts and still passes the check; otherwise the template."""
-    if not saved or saved.get("facts") != (now := facts(obs)) or check(saved.get("en", ""), now, species):
-        return template
-    return {**template, "en": saved["en"], "source": saved["source"]}
-
-
 def names_of(species: list[dict]) -> list[str]:
     return [n for s in species for n in (s.get("common"), s.get("scientific")) if n]

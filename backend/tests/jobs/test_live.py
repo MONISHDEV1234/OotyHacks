@@ -69,6 +69,30 @@ def test_analyze_image_and_name_rules(client):
     assert client.get(f"/api/observations/{wait_job(client, rain)['result_ref']}").json()["fusion"]["bucket"] == "noise"
 
 
+def test_recording_and_photo_together(client):
+    files = [("file", ("trap.jpg", jpg_bytes(), "image/jpeg")), ("file", ("call.wav", wav_bytes(), "audio/wav"))]
+    job = client.post("/api/analyze", files=files).json()["job"]
+    events = sse_events(client, job)
+    assert [e["data"]["stage"] for e in events if e["data"]["status"] == "done"] == list(S.STAGES)
+    obs = client.get(f"/api/observations/{events[-1]['data']['observation_id']}").json()
+    S.Observation.model_validate(obs)
+    assert set(obs["fusion"]["weights"]) == {"audio", "image"}
+    assert client.get(obs["audio"]["spectrogram_url"]).status_code == 200
+    assert client.get(obs["image"]["url"]).status_code == 200
+    two = [("file", ("a.jpg", jpg_bytes(), "image/jpeg")), ("file", ("b.jpg", jpg_bytes(), "image/jpeg"))]
+    assert client.post("/api/analyze", files=two).status_code == 422
+    assert client.post("/api/analyze", files=[*two, files[1]]).status_code == 422
+
+
+def test_the_place_and_time_sent_are_used(client):
+    site = client.get("/api/overview").json()["sites"][0]["id"]
+    form = {"site_id": site, "recorded_at": "2026-03-05T06:10"}  # no zone, as a browser sends it: Indian time
+    files = {"file": ("frog_call.wav", wav_bytes(), "audio/wav")}
+    job = client.post("/api/analyze", files=files, data=form).json()["job"]
+    obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
+    assert (obs["site_id"], obs["recorded_at"]) == (site, "2026-03-05T06:10:00+05:30")
+
+
 def test_upload_rejections(client):
     assert client.post("/api/analyze", files={"file": ("x.wav", b"not audio at all", "audio/wav")}).status_code == 415
     assert client.post("/api/analyze", files={"file": ("x.exe", b"MZ\x90\x00" * 10, "audio/wav")}).status_code == 415
@@ -143,3 +167,82 @@ def test_robustness_drop_modality(client):
 def test_media_safety(client):
     for bad in ["../state.sqlite", "..%2fstate.sqlite", "%2e%2e/state.sqlite", ".hidden", "spec/../../state.sqlite"]:
         assert client.get(f"/media/{bad}").status_code == 404, bad
+
+
+def test_place_check_withdraws_name(client, monkeypatch):
+    """A name given far from every wild record (ooty_place): ambiguous, range_anomaly flag, said in plain words."""
+    from ooty_models_stub import ObservationResult, StubModels
+
+    seen, run = {}, StubModels.analyze
+
+    def far(self, path, meta):
+        seen.update(lat=meta.get("lat"), lon=meta.get("lon"))
+        for ev in run(self, path, meta):
+            if isinstance(ev, ObservationResult) and ev.row["bucket"] == "known":
+                top = ev.row["fused_top"]
+                ev.row.update(
+                    bucket="ambiguous",
+                    reason="conflict",
+                    place_flag="range_anomaly",
+                    place_km=13970,
+                    prediction_set=[t["species_key"] for t in top[:2]],
+                )
+            yield ev
+
+    monkeypatch.setattr(StubModels, "analyze", far)
+    files = {"file": ("frog_call.wav", wav_bytes(), "audio/wav")}
+    job = client.post("/api/analyze", files=files, data={"lat": "-15.8", "lon": "-47.9"}).json()["job"]
+    obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
+    S.Observation.model_validate(obs)
+    assert seen == {"lat": -15.8, "lon": -47.9}  # the uploader's location reaches the model
+    assert obs["fusion"]["bucket"] == "ambiguous" and "range_anomaly" in obs["ecology"]["flags"]
+    assert "does not fit the place" in obs["explanation"]["en"] and "13970 km" in obs["explanation"]["en"]
+    assert "flag only" not in obs["explanation"]["en"]  # here the check did change the answer
+
+
+def test_place_check_covers_a_pair(client, monkeypatch):
+    """Sound and photo sent together: the location check runs on the name they give together."""
+    from ooty_models_stub import StubModels
+
+    asked = []
+
+    def far(self, row, meta, kinds):
+        asked.append((row["bucket"], meta["lat"], meta["lon"], kinds))
+        row.update(
+            bucket="ambiguous",
+            reason="conflict",
+            place_flag="range_anomaly",
+            place_km=13970,
+            prediction_set=[t["species_key"] for t in row["fused_top"][:2]],
+        )
+
+    monkeypatch.setattr(StubModels, "place_check", far, raising=False)
+    files = [
+        ("file", ("frog_call.wav", wav_bytes(), "audio/wav")),
+        ("file", ("frog.jpg", jpg_bytes(), "image/jpeg")),
+    ]
+    job = client.post("/api/analyze", files=files, data={"lat": "-15.8", "lon": "-47.9"}).json()["job"]
+    obs = client.get(f"/api/observations/{wait_job(client, job)['result_ref']}").json()
+    S.Observation.model_validate(obs)
+    assert len(asked) == 1 and asked[0][1:] == (-15.8, -47.9, ("audio", "image"))
+    assert obs["fusion"]["bucket"] == "ambiguous" and "range_anomaly" in obs["ecology"]["flags"]
+
+
+def test_chosen_site_is_the_location_for_the_place_check(client, monkeypatch):
+    from ooty_models_stub import StubModels
+
+    seen, run = {}, StubModels.analyze
+
+    def spy(self, path, meta):
+        seen.update(lat=meta["lat"], lon=meta["lon"])
+        yield from run(self, path, meta)
+
+    monkeypatch.setattr(StubModels, "analyze", spy)
+    site = client.get("/api/overview").json()["sites"][0]
+    files = {"file": ("frog_call.wav", wav_bytes(), "audio/wav")}
+    job = client.post("/api/analyze", files=files, data={"site_id": site["id"], "lat": "", "lon": ""}).json()["job"]
+    wait_job(client, job)
+    assert seen == {"lat": site["lat"], "lon": site["lon"]}
+    job = client.post("/api/analyze", files=files, data={"site_id": "", "lat": "", "lon": ""}).json()["job"]
+    wait_job(client, job)
+    assert seen == {"lat": None, "lon": None}  # nothing given: no check

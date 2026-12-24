@@ -293,7 +293,7 @@ def fallback(cfg: Config, *, max_per_class: int = 30000, limit: int | None = Non
 
 
 def fetch_india_sound_metadata(cfg: Config, *, max_per_species: int = 100) -> Path:
-    """E2b (AGENTS fix 3): list Indian iNaturalist sound clips for candidate species BEFORE E1b splits."""
+    """E2b: list Indian iNaturalist sound clips for candidate species BEFORE E1b splits."""
     from ooty_data.build.names import gbif_match_cached
 
     log = JsonlLogger(cfg.logs_dir / "gbif_sound.jsonl", cfg.secret_values())

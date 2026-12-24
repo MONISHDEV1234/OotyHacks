@@ -55,11 +55,13 @@ function Board({ o, m }: { o: Obs; m: Metrics }) {
 
   return (
     <div>
-      <header className="rise mb-6 mt-4 flex flex-wrap items-center gap-4">
-        <div>
-          <h1 className="font-mono text-2xl font-semibold tracking-tight">{o.id}</h1>
+      <header className="rise mb-6 mt-2 flex flex-wrap items-center gap-x-5 gap-y-4 border-b border-hairline pb-5">
+        <div className="min-w-0">
+          <h1 className="text-[2rem] font-semibold leading-none tracking-[-0.03em]">
+            {f.bucket === 'known' && f.top[0] ? <>{f.top[0].species.common} <i className="text-xl font-normal tracking-normal text-ink-2">{f.top[0].species.scientific}</i></> : t(`headline.${f.bucket}`)}
+          </h1>
+          <p className="mt-2.5 text-ink-2"><span className="font-mono text-xs text-ink-1">{o.id}</span> · {siteName(o.site_id)} · {date(o.recorded_at)}, {time(o.recorded_at)} IST{o.site_id === 'site_upload' ? null : o.location_blur_m === undefined ? ` · ${metres(o.elevation_m)}` : ` · ${t('obs.blurred', { km: Math.round(o.location_blur_m / 1000) })}`}</p>
         </div>
-        <p className="font-mono text-xs text-ink-2">{siteName(o.site_id)}<br />{date(o.recorded_at)} · {time(o.recorded_at)} IST {o.site_id === 'site_upload' ? null : o.location_blur_m === undefined ? ` · ${metres(o.elevation_m)}` : <><br />{t('obs.blurred', { km: Math.round(o.location_blur_m / 1000) })}</>}</p>
         <span key={f.bucket} className="stamp inline-block"><BucketBadge bucket={f.bucket} size="lg" /></span>
         <PriorityPill score={o.priority?.score} />
         <div className="ml-auto flex flex-wrap gap-2">
@@ -73,27 +75,26 @@ function Board({ o, m }: { o: Obs; m: Metrics }) {
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
           <ErrorBoundary><Stage o={o} /></ErrorBoundary>
-          <ErrorBoundary>
-            <div id="audio-panel">
-              {o.audio
-                ? <Card tag={t('obs.tagAudio')} title={t('obs.audio')} story="spectrogram"><AudioPanel a={o.audio} id={o.id} highlight={region} onHighlight={setRegion} /></Card>
-                : <MissingModality modality="audio" />}
-            </div>
-          </ErrorBoundary>
-          <ErrorBoundary>
-            <div id="image-panel">
-              {o.image ? (
-                <Card i={1} tag={t('obs.tagImage')} title={t('obs.image')} aside={<button className={`btn ${heat ? 'btn-on' : ''}`} aria-pressed={heat} onClick={() => setHeat((v) => !v)}>{t('image.heat')}</button>}>
+          {o.audio && (
+            <ErrorBoundary>
+              <div id="audio-panel"><Card tag={t('obs.tagAudio')} title={t('obs.audio')} story="spectrogram"><AudioPanel a={o.audio} id={o.id} highlight={region} onHighlight={setRegion} /></Card></div>
+            </ErrorBoundary>
+          )}
+          {o.image && (
+            <ErrorBoundary>
+              <div id="image-panel">
+                <Card i={1} tag={t('obs.tagImage')} title={t('obs.image')} aside={o.image.heatmap_url && <button className={`btn ${heat ? 'btn-on' : ''}`} aria-pressed={heat} onClick={() => setHeat((v) => !v)}>{t('image.heat')}</button>}>
                   <div style={{ viewTransitionName: 'hero-media' }}><ImageWithBoxes image={o.image} heatmap={heat} highlight={box} /></div>
                   <p className="mt-2 flex flex-wrap gap-2 font-mono text-xs text-ink-2">
                     <span>blur {sim(o.image.quality_detail.blur)}</span><span>· {t('image.brightness')} {sim(o.image.quality_detail.brightness)}</span>
                     <span>· {o.image.quality_detail.ir ? 'IR' : 'RGB'}</span><span>· {t('image.occlusion')} {sim(o.image.quality_detail.occlusion)}</span>
                   </p>
                 </Card>
-              ) : <MissingModality modality="image" />}
-            </div>
-          </ErrorBoundary>
+              </div>
+            </ErrorBoundary>
+          )}
           {o.references.length > 0 && <References o={o} />}
+          {(['audio', 'image'] as const).filter((k) => !o[k]).map((k) => <MissingModality key={k} modality={k} />)}
         </div>
 
         <aside className="space-y-4 lg:col-span-4">
@@ -128,15 +129,14 @@ function Decision({ o, threshold }: { o: Obs; threshold: number }) {
   const top = f.top[0];
   return (
     <div className="space-y-2">
-      <div className="flex justify-center pb-1"><Seal fusion={f} id={o.id} threshold={threshold} /></div>
-      {f.bucket === 'known' && top ? (
-        <>
-          <h2 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">{top.species.common}</h2>
-          <i className="text-ink-2">{top.species.scientific}</i>
-          <p><Confidence p={top.p} set={f.prediction_set} names={Object.fromEntries(f.top.map((s) => [s.species.key, s.species.common]))} /></p>
-        </>
-      ) : <h2 className="text-[1.75rem] font-semibold leading-tight tracking-[-0.03em]">{t(`headline.${f.bucket}`)}</h2>}
-      <p>{t(`reason.${f.reason}`)}</p>
+      <div className="flex items-center gap-4 pb-1">
+        <Seal fusion={f} id={o.id} threshold={threshold} />
+        <div className="min-w-0 space-y-1.5">
+          <h2 className="text-xl font-semibold leading-tight tracking-[-0.02em]">{f.bucket === 'known' && top ? top.species.common : t(`headline.${f.bucket}`)}</h2>
+          {f.bucket === 'known' && top && <p><Confidence p={top.p} set={f.prediction_set} names={Object.fromEntries(f.top.map((s) => [s.species.key, s.species.common]))} /></p>}
+          <p className="text-ink-2">{t(`reason.${f.reason}`)}</p>
+        </div>
+      </div>
       {f.closest_known && <ClosestKnown species={f.closest_known.species} similarity={f.closest_known.similarity} threshold={threshold} />}
       {f.bucket === 'ambiguous' && f.top.length > 1 && <p>{t('obs.candidates', { a: f.top[0]!.species.common, b: f.top[1]!.species.common })}</p>}
       {f.would_resolve && <p className="text-ink-2">{t('obs.resolve')}: {f.would_resolve.map((r) => t(`resolve.${r}`)).join(' · ')}</p>}
@@ -178,7 +178,7 @@ function Ecology({ o }: { o: Obs }) {
           <div className="relative h-6">
             <div className="absolute inset-x-0 top-2.5 h-1 rounded bg-hairline" />
             <div className="grow-x absolute top-1.5 h-3 rounded bg-brand-700/35" style={{ left: x(lo), width: `calc(${x(hi)} - ${x(lo)})` }} />
-            <div className="absolute top-0 h-6 w-0.5 bg-media" style={{ left: x(e.elevation_m) }} />
+            <div className="absolute top-0 h-6 w-0.5 bg-ink-1" style={{ left: x(e.elevation_m) }} />
           </div>
           <p className="font-mono text-xs text-ink-2">{t('obs.elev', { here: metres(e.elevation_m), lo: metres(lo), hi: metres(hi) })}</p>
         </>
@@ -226,7 +226,7 @@ function Stage({ o }: { o: Obs }) {
   return (
     <section className="card overflow-hidden" data-story="stage">
       <AnimalStage subject={subject} urls={urls} className="h-[400px]">
-        <div className="absolute left-5 top-4"><StageCaption bucket={f.bucket} species={species} tax={o.taxonomy_placement} subject={subject} /></div>
+        <div className="absolute left-5 top-4"><StageCaption bucket={f.bucket} species={species} tax={o.taxonomy_placement} subject={subject} titled={false} /></div>
         <div className="absolute bottom-3 left-5 flex items-center gap-3">
           {a ? (
             <button className="btn btn-primary" onClick={() => void p.toggle(p.url && urls.includes(p.url) ? p.url : a.clip_url, o.id)}>

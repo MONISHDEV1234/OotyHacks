@@ -157,7 +157,7 @@ class StubModels:
         if kind == "low_quality":
             q = min(q, 0.1)
         elif kind == "noise":
-            q = max(q, 0.5)  # documented name rule (03 § 4): "rain" → noise, not low_quality (see REQUESTS.md)
+            q = max(q, 0.5)  # documented name rule (03 § 4): "rain" → noise, not low_quality
         true = r.choice(sp)["key"]
         if kind == "known":
             ev, nov, pn, en = (

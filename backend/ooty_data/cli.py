@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from ooty_data.build.checks import run_checks
@@ -17,6 +18,7 @@ from ooty_data.core.runrecord import write_run_record
 from ooty_data.doctor import run_doctor
 from ooty_data.sources import (
     adaption,
+    adaption_writer,
     animalclap,
     birdclef,
     dem,
@@ -96,9 +98,17 @@ def main(argv: list[str] | None = None) -> int:
 
     p_ad = sub.add_parser("adaption")
     p_ad.add_argument("stage", choices=adaption.STAGES)
-    p_ad.add_argument("--max-credits", type=float, help="adapt: the most you accept to spend")
-    p_ad.add_argument("--confirm-training", action="store_true", help="train: a person agreed to spend the credits")
-    _add_common_flags(p_ad)
+    p_ad.add_argument("--run", default="en-1", help="Name of this batch (one folder per batch)")
+    p_ad.add_argument("--lang", choices=["en", "ta"], default="en")
+    p_ad.add_argument("--limit", type=int, default=None, help="Rows in this batch (start small)")
+    p_ad.add_argument("--approve", action="store_true", help="A person agreed to send this batch or spend credits")
+    p_ad.add_argument("--max-credits", type=float, default=None, help="Refuse to start above this price")
+
+    p_aw = sub.add_parser("adaption-writer", help="train the offline writer (two steps spend credits)")
+    p_aw.add_argument("stage", choices=adaption_writer.STAGES)
+    p_aw.add_argument("--max-credits", type=float, help="adapt: the most you accept to spend")
+    p_aw.add_argument("--confirm-training", action="store_true", help="train: a person agreed to spend the credits")
+    _add_common_flags(p_aw)
 
     p_org = sub.add_parser("organiser-ingest")
     p_org.add_argument("--path", required=True)
@@ -192,8 +202,18 @@ def main(argv: list[str] | None = None) -> int:
             return r.exit_code()
 
     if args.cmd == "adaption":
-        r = adaption.run_stage(cfg, args.stage, _opts(args), args.max_credits, args.confirm_training)
-        return r.exit_code()
+        try:
+            out = adaption.run_stage(cfg, args.stage, args.run, args.lang, args.limit, args.approve, args.max_credits)
+        except adaption.AdaptionStop as e:
+            print(f"Stopped: {e}")
+            return 2
+        print(json.dumps(out, indent=1, ensure_ascii=False))
+        return 0
+
+    if args.cmd == "adaption-writer":
+        return adaption_writer.run_stage(
+            cfg, args.stage, _opts(args), args.max_credits, args.confirm_training
+        ).exit_code()
 
     if args.cmd == "organiser-ingest":
         out = organiser.ingest_organiser_folder(cfg, Path(args.path), copy=not args.no_copy)
