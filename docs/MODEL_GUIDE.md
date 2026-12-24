@@ -4,14 +4,14 @@ The complete model: a recording, a photo, or one of each goes in; an answer with
 
 ## 1. Run it with Docker
 
-You need Docker with Compose, about 15 GB of free disk and 8 GB of memory (est.). No Python, Node or graphics card.
+You need Docker with Compose, about 15 GB of free disk (est.) and 8 GB of memory (the app used 4.6 GB on the processor). No Python, Node or graphics card.
 
 ```bash
 git clone https://github.com/Poorna36/OotyHacks.git && cd OotyHacks
 docker compose up --build
 ```
 
-Open <http://localhost:8000> and go to **Live analysis**. The first start builds the image and downloads the models (about 2.4 GB, checksums verified), so it takes a while. Later starts reuse both.
+Open <http://localhost:8000> and go to **Live analysis** (<http://localhost:8000/analyze>). The first start builds the image and downloads the models (about 2.4 GB, checksums verified), so it takes a while. Later starts reuse both.
 
 | To | Run |
 |---|---|
@@ -114,6 +114,8 @@ The main held-out results are in the [README](../README.md#results) and come fro
 
 | What you see | What to do |
 |---|---|
+| "permission denied" for `docker.sock` | Your user may not use Docker yet. Linux: `sudo usermod -aG docker $USER`, then log out and in (this gives your user full control of the computer), or put `sudo` before the command |
+| The page does not open | Wait until the terminal shows "Uvicorn running". `docker compose ps -a` shows whether `models` ended with code 0 and `app` is up; `docker compose logs` says why not |
 | The `models` step stops with a download error | Run `docker compose up` again: it goes on where it stopped |
 | "port is already allocated" | Choose another port: `OOTY_PORT=9000 docker compose up` |
 | Live analysis says the models are not ready | They are still loading. `curl http://localhost:8000/api/health` shows `"models_ready": true` when done |

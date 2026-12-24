@@ -1,7 +1,7 @@
 """Discovery Dossier: template-only evidence report (backend/backendDocs/04 § 4).
 
 Every value comes from stored, structured data. No text is generated here: the summary paragraph is the
-explanation already stored for the item (Adaption or template), labelled with its source."""
+explanation already stored for the item (a language model's or the template's), labelled with its source."""
 
 from __future__ import annotations
 
@@ -57,6 +57,8 @@ LABELS = {
         "priority": "Priority breakdown",
         "summary": "Summary",
         "source_adaption": "Written with Adaption, checked against the data",
+        "source_adaption_local": "Written offline by our Adaption-trained model, checked against the data",
+        "source_local": "Written offline on this laptop, checked against the data",
         "source_template": "Template text from the data",
         "licences": "Licences of media shown",
         "size": "Members",

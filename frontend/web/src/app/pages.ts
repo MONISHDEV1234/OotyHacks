@@ -1,7 +1,8 @@
 import type { LucideIcon } from 'lucide-react';
 import { AudioLines, Ghost, HeartPulse, Inbox, LayoutGrid, MapPin, Mountain, Orbit, Rows3, ScanLine, ShieldCheck } from 'lucide-react';
 
-export interface PageLink { to: string; label: string; blurb: string; icon: LucideIcon }
+/** `also`: the address of single items that belong to this page, such as one recording. */
+export interface PageLink { to: string; label: string; blurb: string; icon: LucideIcon; also?: string }
 export interface PageGroup { label: string; pages: PageLink[] }
 
 /** Every page, grouped by what it is for. One list for the header and the landing page, so they never disagree. */
@@ -11,8 +12,8 @@ export const GROUPS: PageGroup[] = [
     pages: [
       { to: '/observations', label: 'nav.observations', blurb: 'home.blurb.observations', icon: LayoutGrid },
       { to: '/sites', label: 'nav.sites', blurb: 'home.blurb.sites', icon: MapPin },
-      { to: '/feed', label: 'nav.feed', blurb: 'home.blurb.feed', icon: Rows3 },
-      { to: '/soundscapes', label: 'nav.soundscapes', blurb: 'home.blurb.soundscapes', icon: AudioLines },
+      { to: '/feed', label: 'nav.feed', blurb: 'home.blurb.feed', icon: Rows3, also: '/obs/' },
+      { to: '/soundscapes', label: 'nav.soundscapes', blurb: 'home.blurb.soundscapes', icon: AudioLines, also: '/soundscape/' },
     ],
   },
   {
@@ -38,3 +39,6 @@ export const GROUPS: PageGroup[] = [
     ],
   },
 ];
+
+export const isAt = (p: PageLink, pathname: string) => pathname === p.to || pathname.startsWith(`${p.to}/`) || (!!p.also && pathname.startsWith(p.also));
+export const groupAt = (pathname: string) => GROUPS.find((g) => g.pages.some((p) => isAt(p, pathname)));

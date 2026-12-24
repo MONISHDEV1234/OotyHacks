@@ -28,8 +28,8 @@ export function FilePreview({ file, audio, reading, found, onRemove }: { file: F
   const bars = useMemo(() => wave?.map((v, i) => <rect key={i} x={i * 4} y={50 - Math.max(1.5, v * 46)} width={2.4} height={Math.max(3, v * 92)} rx={1.2} className="stamp" style={{ animationDelay: `${i * 4}ms`, transformBox: 'fill-box', transformOrigin: 'center' }} />), [wave]);
 
   return (
-    <li className="rise flex flex-col overflow-hidden rounded-control border border-hairline bg-media">
-      <div className="relative mx-auto w-full flex-1 overflow-hidden" style={audio ? { height: 150 } : { aspectRatio: ratio, maxWidth: `calc(20rem * ${ratio})` }}>
+    <li className="rise flex flex-col overflow-hidden rounded-[14px] bg-media ring-1 ring-hairline">
+      <div className="relative mx-auto w-full flex-1 overflow-hidden" style={audio ? { flex: '0 0 150px' } : { aspectRatio: ratio, maxWidth: `calc(20rem * ${ratio})` }}>
         {audio ? (
           <svg viewBox={`0 0 ${BARS * 4} 100`} preserveAspectRatio="none" className="absolute inset-x-4 inset-y-3 h-[calc(100%-1.5rem)] w-[calc(100%-2rem)]" role="img" aria-label={t('analyze.wave')}>
             <g fill="var(--color-axis)">{bars}</g>
@@ -43,10 +43,10 @@ export function FilePreview({ file, audio, reading, found, onRemove }: { file: F
         )}
         {reading && <span className={`scan scan-loop ${audio ? 'scan-x' : 'scan-y'}`} aria-hidden />}
       </div>
-      <div className="flex items-center gap-2 border-t border-hairline bg-surface-1 px-2.5 py-1.5">
-        {audio && <button type="button" className="btn !p-1.5" onClick={() => void toggle(url, file.name)} aria-label={playing ? t('player.pause') : t('player.play')}>{playing ? <Pause size={13} /> : <Play size={13} />}</button>}
-        <span className="flex-1 truncate font-mono text-xs">{file.name}</span>
-        {onRemove && <button type="button" className="press rounded-md p-1.5 text-ink-2 hover:bg-mist hover:text-ink-1" onClick={onRemove} aria-label={t('analyze.remove', { name: file.name })}><X size={14} /></button>}
+      <div className="flex items-center gap-3 bg-surface-2 p-2.5">
+        {audio && <button type="button" className="btn btn-sm btn-icon" onClick={() => void toggle(url, file.name)} aria-label={playing ? t('player.pause') : t('player.play')}>{playing ? <Pause size={15} /> : <Play size={15} />}</button>}
+        <span className="flex-1 truncate pl-1 text-sm">{file.name}</span>
+        {onRemove && <button type="button" className="btn btn-quiet btn-sm btn-icon" onClick={onRemove} aria-label={t('analyze.remove', { name: file.name })}><X size={16} /></button>}
       </div>
     </li>
   );

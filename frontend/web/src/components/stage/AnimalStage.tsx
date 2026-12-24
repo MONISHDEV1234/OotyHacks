@@ -36,7 +36,7 @@ export function AnimalStage({ subject, urls, className = '', children }: { subje
     <div className={`relative overflow-hidden ${className}`}>
       {failed ? <p className="grid h-full place-items-center text-ink-2">{t('stage.noWebgl')}</p>
         : <canvas ref={ref} className="absolute inset-0 size-full cursor-grab touch-none active:cursor-grabbing" role="img" aria-label={t('stage.aria')} />}
-      <p className="pointer-events-none absolute bottom-3 right-4 text-[11px] text-ink-2">{t('stage.hint')}</p>
+      <p className="pointer-events-none absolute bottom-6 right-6 text-xs text-ink-3">{t('stage.hint')}</p>
       {children}
     </div>
   );
@@ -49,10 +49,10 @@ export function StageCaption({ bucket, species, tax, subject, titled = true }: {
   const group = tax?.family ?? (subject?.plan ? t(`stage.plan.${subject.plan}`) : null);
   return (
     <div className="pointer-events-none">
-      <p className="flex items-center gap-1.5 text-xs text-ink-2"><Icon size={13} color={BUCKET[bucket].light} aria-hidden />{t(BUCKET[bucket].labelKey)}</p>
+      <p className="flex items-center gap-2 text-ink-2"><Icon size={16} color={BUCKET[bucket].light} aria-hidden />{t(BUCKET[bucket].labelKey)}</p>
       {titled && (bucket === 'known' && species
-        ? <><p className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{species.common}</p><p className="italic text-ink-2">{species.scientific}</p></>
-        : <p className="mt-1 text-2xl font-semibold tracking-[-0.02em]">{t(`headline.${bucket}`)}</p>)}
+        ? <><p className="type-page mt-1.5">{species.common}</p><p className="italic text-ink-2">{species.scientific}</p></>
+        : <p className="type-page mt-1.5">{t(`headline.${bucket}`)}</p>)}
       {bucket !== 'known' && bucket !== 'noise' && group && <p className="mt-1 max-w-sm text-ink-2">{t('stage.ghostNote', { group })}</p>}
       {bucket === 'noise' && <p className="mt-1 max-w-sm text-ink-2">{t('stage.noiseNote')}</p>}
     </div>

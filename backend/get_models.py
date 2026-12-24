@@ -156,7 +156,9 @@ def get(root: Path, lock: dict, replace_mine: bool = False) -> int:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 if n in now["own"]:
                     path.replace(path.with_name(path.name + ".mine"))
-                fresh.replace(path)
+                part = path.with_name(path.name + ".part")
+                shutil.copyfile(fresh, part)  # not a move: data/ and models/ can be on different disks (Docker volumes)
+                part.replace(path)
                 installed[n] = lock["trained"][n]["sha256"]
         write(root / INSTALLED, installed)
         print(f"our trained files: {len(ours)} installed ({b['tag']})")

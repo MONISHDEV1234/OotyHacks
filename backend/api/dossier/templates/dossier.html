@@ -85,7 +85,7 @@
 
 <h2>{{ L.summary }}</h2>
 <p>{{ summary_text }}</p>
-<p class="muted">{{ L.source_adaption if obs.explanation.source == "adaption" else L.source_template }}</p>
+<p class="muted">{{ L["source_" ~ obs.explanation.source] }}</p>
 {% endif %}
 
 {% if kind == "cluster" %}

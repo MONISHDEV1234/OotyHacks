@@ -11,7 +11,8 @@ DOCKERFILE = (ROOT / "Dockerfile").read_text(encoding="utf-8")
 
 
 def test_the_image_has_the_pages_that_call_the_api():
-    assert "pnpm run build:api" in DOCKERFILE and not re.search(r"^RUN pnpm build$", DOCKERFILE, re.M)
+    assert re.search(r"^RUN pnpm (run )?build:api$", DOCKERFILE, re.M)
+    assert not re.search(r"^RUN pnpm build$", DOCKERFILE, re.M)
 
 
 def test_processor_only_requirements(tmp_path):

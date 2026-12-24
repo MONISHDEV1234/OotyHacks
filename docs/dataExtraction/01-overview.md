@@ -16,7 +16,7 @@ Build a clean, reproducible **bronze layer** (raw files exactly as downloaded, e
 | D5 | iNaturalist via GBIF | Indian mammals, reptiles and amphibians missing from WCS (endemics, herps), known + unknown + demo | ~25 species × ≤ 120 photos | CC0 / CC-BY / CC-BY-NC per photo |
 | D6 | IUCN via GBIF | Threat weight in the priority score | One category per species | Use only; don't redistribute |
 | D7 | Elevation | Elevation for every coordinate (only 1,989 GBIF rows have one) | Unique coordinates at 0.001° | Free; attribute Copernicus |
-| D8 | Adaption | Explanation and preference text, data-quality report, Tamil | 1,000 + 500 rows | Ours; labelled synthetic |
+| D8 | Adaption | Trains the offline writer that words our results | 1,500 rows | Ours; labelled synthetic |
 | D9 | SmartWilds | Real synchronised audio + camera: fits λ, validates fusion and missing modalities | One 24 h window ≈ 0.45 GB | CC0 |
 | M1 | Model weights | Perch 2.0, BioCLIP 2, MegaDetector, AnimalCLAP, BioLingual (SINR as stretch prior) | ≈ 4 GB (est.) | Per model |
 | O1 | Organiser data | Becomes the primary data at 12:00 | ? | Organiser terms |

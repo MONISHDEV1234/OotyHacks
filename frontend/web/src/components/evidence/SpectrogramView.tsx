@@ -15,7 +15,7 @@ export function SpectrogramView({ src, meta, duration, regions, playhead, attrib
   const W = duration * meta.px_per_s, H = meta.height_px;
   return (
     <div className="flex gap-2">
-      <div className="relative w-9 shrink-0 font-mono text-[10px] text-ink-2" aria-hidden>
+      <div className="relative w-9 shrink-0 text-xs text-ink-3" aria-hidden>
         {TICKS.map((f) => <span key={f} className="absolute right-0 -translate-y-1/2" style={{ top: `${(freqToY(f, meta) / H) * 100}%` }}>{f / 1000}k</span>)}
       </div>
       <div className="min-w-0 flex-1">
@@ -36,8 +36,8 @@ export function SpectrogramView({ src, meta, duration, regions, playhead, attrib
             {playhead !== undefined && <line x1={playhead * meta.px_per_s} x2={playhead * meta.px_per_s} y1={0} y2={H} stroke="var(--color-light)" strokeWidth={2} vectorEffect="non-scaling-stroke" />}
           </svg>
         </div>
-        <div className="mt-1 flex justify-between font-mono text-[10px] text-ink-2">
-          {Array.from({ length: 6 }, (_, i) => <span key={i}>{((i * duration) / 5).toFixed(duration > 20 ? 0 : 1)}s</span>)}
+        <div className="mt-1.5 flex justify-between text-xs text-ink-3">
+          {Array.from({ length: 6 }, (_, i) => <span key={i}>{((i * duration) / 5).toFixed(duration > 20 ? 0 : 1)} s</span>)}
         </div>
       </div>
     </div>

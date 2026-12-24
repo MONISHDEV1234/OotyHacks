@@ -2,6 +2,7 @@
  "nav": {
   "main": "Main navigation",
   "menu": "Menu",
+  "section": "Pages in {{name}}",
   "observations": "Observations",
   "sites": "Sites",
   "feed": "Feed",
@@ -15,12 +16,12 @@
   "ghost": "Ghost Population"
  },
  "home": {
-  "scroll": "See example answers",
   "lede": "VANA names the animals it knows from sounds and photos. When it meets one it does not know, it says so.",
   "answers": {
    "title": "Four possible answers",
    "sub": "One result of each kind. Play the sound, or open any of them to see the evidence.",
    "try": "Try your own recording or photo",
+   "example": "Example photo",
    "known": "Named with {{p}} confidence. It matches a species the model was trained on.",
    "unfamiliar": "An animal, but none of the species it knows. The closest is {{name}}, and that is not a match.",
    "ambiguous": "It could be {{a}} or {{b}}. It asks for more evidence instead of guessing."
@@ -32,7 +33,14 @@
    "ghost": "of Ghost Population checks are right: is a species at a site or not?",
    "link": "See every test, weak ones too"
   },
+  "sorted": "Every recording, sorted into four answers",
   "explore": "Explore",
+  "about": {
+   "see": "Everything the microphones and cameras caught.",
+   "find": "Animals that match nothing we know, and where to look first.",
+   "read": "Where and when species turn up.",
+   "check": "How clean the data is, and how often the answers are right."
+  },
   "groups": {
    "see": "Recordings",
    "find": "Discovery",
@@ -52,6 +60,10 @@
    "data": "What was cleaned, removed, or still needs care.",
    "trust": "How the models handle species they never saw."
   }
+ },
+ "foot": {
+  "name": "Visual and Acoustic Nature Analysis",
+  "event": "Made for Ooty Hacks 2026"
  },
  "tutorial": {
   "open": "Tutorial",
@@ -87,9 +99,12 @@
  },
  "top": {
   "search": "Search species or ID",
+  "skip": "Skip to the content",
   "page": "Page",
   "common": "Most recorded species",
   "offline": "offline",
+  "local": "Offline",
+  "localHint": "No internet. Everything is running on this laptop.",
   "language": "Switch language"
  },
  "mock": {
@@ -146,10 +161,12 @@
   "aria": "Similarity {{sim}}, below the threshold {{threshold}}"
  },
  "conflict": {
-  "title": "Audio vs image",
+  "title": "Conflict between sound and photo",
   "agree": "Sources agree",
   "some": "Sources differ a little",
-  "strong": "Sources disagree"
+  "strong": "Sources disagree",
+  "low": "same animal",
+  "high": "different animals"
  },
  "priority": {
   "title": "Investigation priority out of 100",
@@ -173,8 +190,11 @@
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",
   "reset": "Reset view",
-  "brightness": "brightness",
-  "occlusion": "occlusion"
+  "sharp": "Sharpness",
+  "brightness": "Brightness",
+  "occlusion": "Hidden part",
+  "night": "Infrared, night",
+  "day": "Colour, day"
  },
  "state": {
   "error": "This panel could not load.",
@@ -188,10 +208,6 @@
   "chart": "Chart"
  },
  "intake": {
-  "waiting": "Organiser data: waiting",
-  "running": "Organiser data: ingesting",
-  "done": "Organiser data: ready",
-  "failed": "Organiser data: failed",
   "stage": {
    "waiting": "waiting",
    "running": "running",
@@ -216,40 +232,21 @@
   "close": "Close"
  },
  "overview": {
-  "eyebrow": "NILGIRIS · FIELD SIGNAL DESK",
-  "lede": "{{signals}} signals from {{obs}} observations, sorted before anyone is asked to listen.",
   "cta": "Review the unfamiliar",
-  "gateNoise": "NOISE GATE",
-  "gateOpen": "OPEN-SET GATE",
-  "sortAria": "Signals sorted into buckets: known {{known}}, unfamiliar {{unfamiliar}}, ambiguous {{ambiguous}}, noise {{noise}}",
-  "map": "Site map",
-  "mapNote": "Schematic ridges from site elevations — not a survey map · move the pointer to make a sound",
-  "tagSplit": "What",
-  "split": "Buckets by modality",
-  "tagPriority": "Look here first",
-  "top": "Look here first",
-  "tagTrend": "Pattern",
   "heat": "Species by elevation and month",
   "hours": "Activity by hour",
-  "line1": "Not every call",
-  "line2": "has a name yet.",
-  "sortTag": "Every signal, sorted",
-  "sortTitle": "Through two gates, into four buckets",
   "h1": "{{n}} observations from the Nilgiris.",
   "h2": "{{u}} are clearly biological, yet match no species we know.",
   "demo": "Guided demo",
-  "sites": "Recording sites",
-  "sitesNote": "Highest first · bar shows observations",
-  "title": "Discover unknowns",
-  "sitesMore": "{{n}} busiest of {{all}} sites"
+  "title": "Discover unknowns"
  },
  "observations": {
-  "sub": "The counts, and every observation as one dot. Group them by bucket, night or site."
+  "sub": "Everything recorded so far, at a glance."
  },
  "sites": {
   "sub": "Every recording site. Open one to see everything it heard or photographed.",
   "skyline": "The sites by height",
-  "skylineNote": "Each stem is as tall as the site is high. A bigger dot means more observations.",
+  "skylineNote": "Each peak is as tall as the site is high. A bigger dot means more observations.",
   "skylineAria": "{{n}} sites by height, from {{low}} to {{high}}",
   "sort": "Sort by",
   "by": {
@@ -260,26 +257,19 @@
   "share": "{{p}} unfamiliar",
   "seen": "{{n}} observations",
   "observations": "Observations",
-  "nights": "Nights",
-  "last": "Last recording",
+  "nightsN": "{{n}} nights",
+  "lastOn": "last on {{d}}",
   "open": "Open",
   "splitAria": "Observations by bucket: {{split}}",
   "empty": "No recording sites yet"
  },
  "kpi": {
-  "processed": "Processed",
-  "observations": "observations",
-  "unfamiliar": "Unfamiliar",
-  "signals": "signals",
-  "clusters": "New clusters",
-  "clustersHint": "recurring unknowns",
+  "clusters": "New groups of unknowns",
   "sites": "Recording sites",
-  "unfamiliarObs": "Unfamiliar observations"
+  "unfamiliarObs": "Unfamiliar"
  },
  "feed": {
-  "tag": "Triage",
   "sub": "Every observation, sorted into one of four buckets.",
-  "total": "{{n}} observations",
   "list": "List view",
   "grid": "Gallery view",
   "modality": "Modality",
@@ -288,8 +278,17 @@
   "anySite": "All sites",
   "conf": "Minimum confidence",
   "anyConf": "Any confidence",
-  "missing": "Missing…",
-  "conflict": "Conflict only",
+  "missing": "Missing evidence",
+  "anything": "Nothing in particular",
+  "more": "Filters",
+  "since": "Since {{d}}",
+  "clear": "Clear all",
+  "takeOff": "Take off the filter {{name}}",
+  "col": {
+   "what": "What was found, where and when",
+   "sure": "Confidence"
+  },
+  "conflict": "Sound and photo disagree",
   "sort": "Sort",
   "byTime": "Newest first",
   "byPriority": "Priority",
@@ -301,38 +300,39 @@
   "lastDays": "Last {{n}} days"
  },
  "obs": {
-  "tag": "Evidence board",
   "notFound": "Observation not found",
   "confirm": "Confirm",
   "noise": "Mark noise",
   "saved": "Saved for review",
-  "tagAudio": "Listen",
   "audio": "Audio evidence",
-  "tagImage": "Look",
   "image": "Photo evidence",
-  "tagRefs": "Compare",
-  "refs": "Nearest references",
-  "tagDecision": "Decision",
-  "tagEcology": "Ecology",
-  "tagTaxonomy": "Placement",
-  "tagExplain": "Why",
+  "refs": "Compare with known recordings",
+  "refsSub": "The closest reference recordings and photos the models know.",
+  "similar": "{{s}} similar",
+  "sources": "What each source says",
+  "tagEcology": "Place and season",
+  "plausible": "plausible at this place and height",
+  "tagTaxonomy": "Closest family",
+  "tagExplain": "Why this answer",
   "candidates": "Candidates: {{a}} or {{b}}",
-  "candidate": "Candidate {{n}}: {{name}}",
-  "resolve": "Would resolve with",
+  "resolve": "What would settle it:",
   "cooccur": "Two different animals may both be present.",
-  "cluster": "Part of cluster {{id}}",
-  "modTop": "Top matches",
-  "modNear": "Nearest known (not a match)",
-  "modCandidates": "Candidates",
-  "plausibility": "Plausibility here: {{p}}",
+  "cluster": "See the group it belongs to",
+  "modTop": "The best matches.",
+  "modNear": "Nearest known species. None of them is a match.",
+  "modCandidates": "Candidates only, not an identification.",
   "elev": "Here {{here}} · usual range {{lo}} to {{hi}}",
   "records": "Nearby records: {{n}}",
   "month": "month prior {{p}}",
   "flagOnly": "Ecology raises flags. It changes an answer only when an upload's location is far from every wild record of the species.",
   "family": "family",
   "genus": "genus",
-  "byAdaption": "Written with Adaption, checked against the data",
-  "byTemplate": "Built from a template over the evidence",
+  "by": {
+   "adaption": "Written with Adaption, checked against the data",
+   "adaption_local": "Written offline by our Adaption-trained model, checked against the data",
+   "local": "Written offline on this laptop, checked against the data",
+   "template": "Built from a template over the evidence"
+  },
   "blurred": "position only known to about {{km}} km",
   "noPlace": "Place unknown",
   "noPlaceHint": "An upload is not compared with elevation, season or earlier records."
@@ -341,6 +341,15 @@
   "longer_recording": "a longer recording",
   "clearer_photo": "a clearer photo",
   "second_modality": "a second modality"
+ },
+ "iucn": {
+  "CR": "Critically Endangered",
+  "EN": "Endangered",
+  "VU": "Vulnerable",
+  "NT": "Near Threatened",
+  "LC": "Least Concern",
+  "DD": "Data Deficient",
+  "NE": "Not Evaluated"
  },
  "flag": {
   "range_anomaly": "Outside the usual elevation range",
@@ -353,6 +362,7 @@
   "isolated": "Isolated",
   "loop": "Loop region",
   "attr": "Model attention",
+  "speed": "Speed",
   "rain": "Rain",
   "wind": "Wind"
  },
@@ -360,29 +370,32 @@
   "aria": "Fusion: audio weight {{a}}, image weight {{i}}, result {{b}}"
  },
  "whatif": {
-  "tag": "What if",
-  "title": "Remove or degrade evidence",
+  "title": "What if evidence were missing?",
+  "sub": "Switch a source off or lower its quality and watch the answer change.",
   "quality": "{{m}} quality",
   "reset": "Reset",
-  "changed": "the decision changed",
+  "changed": "The answer changed.",
   "note": "What-if (recomputed in your browser, uncalibrated)"
  },
  "discover": {
-  "tag": "Unknown discovery",
-  "sub": "Each dot is one signal. Islands far from every known species are candidates worth a visit.",
+  "sub": "Each dot is one signal, close to the ones it resembles. Orange groups resemble nothing we know: worth a visit.",
   "title": {
    "sounds": "{{n}} sounds from {{sites}} sites",
    "photos": "{{n}} photos from {{sites}} sites",
    "signals": "{{n}} signals from {{sites}} sites"
   },
-  "noFamily": "no family suggested",
-  "byBucket": "By bucket",
-  "byCluster": "Highlight cluster",
+  "noFamily": "Family not known",
+  "maybeArtefact": "Probably not an animal",
+  "groups": "{{n}} groups of unknowns",
+  "allGroups": "All groups",
+  "show": "Colour by",
+  "byBucket": "Every bucket",
+  "byCluster": "One group",
   "lasso": "Lasso",
-  "hours": "Hour",
+  "lassoHint": "Draw around dots to count them",
+  "hours": "Hours",
   "from": "From hour",
   "to": "To hour",
-  "points": "{{n}} signals",
   "aria": "Embedding map of signals",
   "other": "Other signals",
   "point": "Signal",
@@ -393,31 +406,30 @@
   "unlinked": "Background point with no linked observation.",
   "open": "Open evidence board",
   "none": "No new clusters yet — unfamiliar signals will gather here.",
-  "stats": "{{size}} signals · {{sites}} sites · {{nights}} nights",
-  "clusterTag": "Cluster",
   "placement": "Probably family {{family}}, genus {{genus}}",
+  "placementFamily": "Probably family {{family}}",
   "recurrence": "Recurrence by night",
   "purity": "biological purity",
   "artefactP": "artefact probability",
-  "listen": "Listen to the cluster",
-  "exemplars": "Exemplars",
-  "hourTag": "Hour of day",
-  "members": "Members",
-  "chipSize": "{{n}} signals",
-  "chipSites": "{{n}} sites",
+  "listen": "Listen to the group",
+  "exemplars": "Examples",
+  "hourTag": "When it was heard or seen",
+  "members": "Everything in this group",
   "chipNights": "{{n}} nights",
   "noPlacement": "Unfamiliar: no family suggested"
  },
  "inbox": {
-  "tag": "Scientist's queue",
-  "sub": "Ranked by why it deserves field time.",
-  "rerank": "Re-rank by score",
+  "sub": "What deserves a field visit first, and why. Click a row for the reasons.",
+  "rerank": "Sort by score",
+  "csv": "Download",
+  "all": "All",
+  "noneHere": "Nothing with this status",
+  "strongest": "Strongest reasons",
   "empty": "Nothing to investigate yet.",
   "why": "Why this rank",
   "note": "Field note",
   "keys": "j / k move · s change status · n note · Enter details",
   "kind": {
-   "observation": "Observation",
    "cluster": "Cluster"
   },
   "h": {
@@ -429,29 +441,32 @@
   }
  },
  "sound": {
-  "tag": "Long recordings",
-  "sub": "Four minutes of forest at a glance. Click a mark to hear it.",
+  "sub": "Minutes of forest at a glance, and who is calling when.",
+  "timeline": "Who calls when",
+  "how": "Click a mark, or anywhere on the picture, to hear it from there.",
+  "first": "Calls first, at {{at}}",
   "empty": "No soundscapes yet.",
   "minimap": "Jump within the recording"
  },
  "analyze": {
-  "tag": "Live",
-  "sub": "Drop a clip, a frame, or one of each from the same moment, and watch them pass through each stage.",
-  "input": "Input",
-  "drop": "Drop a recording, a camera-trap photo, or both",
+  "sub": "Drop in a sound, a photo, or one of each from the same moment. The answer comes back in seconds.",
+  "browse": "Choose files",
+  "where": "Where and when it was recorded (optional)",
+  "drop": "Drop a recording or a photo here",
   "release": "Drop it here",
   "more": "Add the other half, or replace a file",
   "wave": "Shape of the sound",
   "remove": "Remove {{name}}",
   "progress": "{{n}} of {{all}} · {{s}} s",
-  "limits": "Audio up to 60 s (wav, ogg, mp3, flac) · image up to 10 MB (jpg, png)",
+  "limits": "Sound up to 60 seconds, photo up to 10 MB",
   "time": "Recorded at",
   "noSite": "Place not known",
   "lat": "Latitude (if no site is chosen)",
   "lon": "Longitude (if no site is chosen)",
-  "placeHelp": "Optional. With a place, a name is withdrawn if no wild record of the species lies within 500 km.",
+  "placeHelp": "With a place, a name is withdrawn if no wild record of the species lies within 500 km.",
   "run": "Analyse",
   "running": "Analysing…",
+  "writing": "Writing the explanation…",
   "queued": "One job at a time — this one is queued until the current one ends.",
   "samples": "Or try a sample",
   "sample": {
@@ -459,10 +474,9 @@
    "night": "Blurry night photo",
    "rain": "Rain only"
   },
-  "pipeline": "Pipeline",
+  "pipeline": "What happens to it",
   "leansTo": "closest to {{name}} ({{p}})",
   "weight": "weight {{w}}",
-  "result": "Result",
   "errType": "{{name}} is not a supported file type.",
   "errSize": "Images must be 10 MB or smaller.",
   "errLength": "Audio must be 60 seconds or shorter."
@@ -486,7 +500,7 @@
   "pause": "Pause",
   "idle": "Waiting for a call…",
   "now": "Calling now",
-  "noAudio": "No audio for this observation; the model is idle.",
+  "noAudio": "Photo only, so there is no call to play.",
   "plan": {
    "frog": "frog",
    "toad": "toad",
@@ -501,6 +515,8 @@
    "boar": "wild pig",
    "elephant": "elephant",
    "tiger": "big cat",
+   "leopard": "big cat",
+   "cat": "cat",
    "civet": "civet",
    "canid": "wild dog",
    "macaque": "monkey",
@@ -515,28 +531,35 @@
   }
  },
  "trust": {
-  "tag": "Measured",
   "sub": "Species were hidden from training to see whether the system admits it does not know them.",
-  "thresholdTag": "Try it",
   "threshold": "Where should “unknown” begin?",
+  "thresholdSub": "Drag the line. Everything to its right counts as unfamiliar, and the results update at once.",
+  "beyond": "counts as unfamiliar",
+  "tauNovel": "Line at",
+  "tauNoise": "Noise line at",
+  "q": {
+   "stranger": "Does it notice a stranger?",
+   "named": "Does it name the right animal?",
+   "grouped": "Does it group unknowns sensibly?"
+  },
+  "reliabilitySub": "When it says 80%, is it right 80% of the time?",
+  "rocSub": "Strangers caught, against known animals flagged by mistake.",
+  "robustnessSub": "What rain and wind do to the results.",
+  "ablationsSub": "The same test with parts of the system left out.",
   "default": "default",
   "trulyKnown": "truly known",
   "trulyUnknown": "truly unknown",
   "recall": "Unknowns caught",
   "recomputed": "Test set, recomputed in your browser",
-  "reliability": "Reliability",
-  "roc": "ROC: unknown vs known",
-  "robustness": "Sound model with added noise",
+  "reliability": "Honest confidence",
+  "roc": "Strangers against known",
+  "robustness": "Holding up in noise",
   "ideal": "ideal",
   "accuracy": "accuracy",
   "confidence": "confidence",
   "fpr": "false positive rate",
   "knownF1": "Known F1",
-  "ablations": "Ablations",
-  "component": "Component",
-  "variant": "Variant",
-  "metric": "Metric",
-  "value": "Value",
+  "ablations": "What each part adds",
   "leakage": "“Unknown” means unknown to our trained heads, not necessarily to the pretrained encoders.",
   "set": {
    "known": "test-known",
@@ -545,13 +568,20 @@
    "mixed": "test-known + unknown",
    "unknowns": "test-unknown",
    "discovery": "discovery set"
-  },
-  "meaning": "What it means",
-  "measuredOn": "Measured on"
+  }
  },
  "data": {
   "tag": "Pipeline",
   "sub": "What was cleaned, what was thrown out, and what still needs care.",
+  "total": "Files and records",
+  "sources": "Sources",
+  "source": "Source",
+  "amount": "Amount",
+  "state": "State",
+  "perSource": "Source by source",
+  "perSourceSub": "Every problem found is counted here, never hidden.",
+  "flagsSub": "Names that did not match the reference list exactly.",
+  "adaptionSub": "Before and after cleaning with Adaption.",
   "intake": "Organiser data intake",
   "files": "files",
   "missing": "Missing",
@@ -577,15 +607,21 @@
  },
  "eco": {
   "tag": "Context",
-  "sub": "Elevation, season and weather around the detections.",
+  "sub": "Where, when and at what height species turn up.",
   "date": "Date",
   "anyDate": "All dates",
-  "elev": "Richness by elevation",
+  "elev": "Species by elevation",
+  "elevSub": "How many different species were found at each height.",
+  "heatSub": "The same count, split by month. Brighter means more species.",
+  "hoursSub": "When each kind of observation was made, by hour of the day.",
+  "iucnSub": "How threatened the known species found here are.",
+  "iucnNone": "No status recorded",
+  "noneHere": "Nothing was flagged for this choice.",
   "rain": "Rain vs detections",
   "wind": "Wind vs detections",
-  "iucn": "Known detections by IUCN status",
-  "anomalies": "Range anomalies",
-  "anomaliesHint": "Flagged, never hidden — some may be discoveries",
+  "iucn": "Conservation status",
+  "anomalies": "Found where they are not expected",
+  "anomaliesHint": "Outside the usual height or season. Flagged, never hidden: some may be discoveries.",
   "elevation": "Elevation",
   "bucket": "Bucket",
   "all": "Show all {{n}}",
@@ -594,6 +630,7 @@
  },
  "story": {
   "back": "Back",
+  "end": "End",
   "next": "Next",
   "s1": "Every night the Nilgiris fill recorders and cameras. The system sorts it first: known, unfamiliar, ambiguous or noise.",
   "s2": "These signals are clearly biological, but match no species we know. We refuse to force a label on them.",
@@ -654,9 +691,10 @@
  },
  "field": {
   "title": "Every observation",
+  "sub": "One dot is one observation. Point at a dot to read it, click to open it.",
   "by": "Group by",
   "bucket": "Bucket",
-  "night": "Night",
+  "night": "Time",
   "site": "Site",
   "aria": "{{n}} observations as dots, grouped and coloured by bucket",
   "other": "Other sites"
@@ -669,7 +707,19 @@
   "title": "Ghost Population",
   "sub": "A species stops being detected. Is it gone, or did the sensors only miss it? A model separates the two and plans the field visits that settle it.",
   "none": "No Ghost Population results yet",
-  "noneHint": "They appear here once the model has run on this archive.",
+  "noneHint": "They appear once the model has run on this archive. This is the question it answers.",
+  "idea": {
+   "aria": "An illustration: visits with and without a detection, and the chance that the species is still there falling slowly",
+   "first": "first visit",
+   "last": "last visit",
+   "seen": "A visit that found the species",
+   "seenSub": "The recorder heard it, or the camera caught it.",
+   "missed": "A visit that did not",
+   "missedSub": "It may be gone. It may also have been silent, or behind a tree.",
+   "chance": "The chance that it is still there",
+   "chanceSub": "It falls slowly, because every sensor misses animals that are present.",
+   "note": "An illustration, not data."
+  },
   "changes": "{{n}} times a species stopped being detected at a site",
   "change": {
    "probable_real_loss": "Probably a real loss",

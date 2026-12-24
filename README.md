@@ -87,6 +87,7 @@ pip install -r requirements.lock           # also needed for the real models (CU
 (cd frontend/web && corepack pnpm install && corepack pnpm run build:api)
 
 make models         # the trained models; again after every git pull
+make writer         # optional: a small language model in Ollama (https://ollama.com) that words the results of new uploads
 make api-real       # real models, made-up sample data on the other pages: enough to analyse your own files
 make demo           # with data and models: http://127.0.0.1:8000
 make api-fixtures   # without them: made-up sample data and a stand-in for the models
@@ -96,6 +97,8 @@ make test           # backend, data and model tests
 On the **Live analysis** page, drop a recording, a photo, or one of each from the same moment. The **Trust** page shows the test results, and **Ghost Population** the bonus challenge.
 
 ## Works offline
+
+New uploads are explained by a small language model on the same computer (Qwen 3.5 4B in Ollama). It only words what our models decided, and its text is checked against the facts; without it the page shows a plain template.
 
 Once it is installed and the data and weights are in place, nothing here needs the internet: not the live analysis of new recordings and photos, not the location check, not Ghost Population, not the dashboard. We checked this by running it with every connection to the outside blocked. The internet is used only beforehand, to download data and weights and to write the Adaption texts, which are then stored with the results.
 

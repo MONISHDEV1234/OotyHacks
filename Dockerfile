@@ -36,8 +36,8 @@ COPY frontend/web/package.json frontend/web/pnpm-lock.yaml ./
 RUN corepack install && pnpm install --frozen-lockfile
 
 COPY frontend/web/ ./
-# The pages that talk to the API of this image. (`pnpm build` makes the mock version, which never calls it.)
-RUN pnpm run build:api
+# build:api talks to this container's own API (plain `pnpm build` is the mock-data demo)
+RUN pnpm build:api
 
 
 # ---------------------------------------------------------------- 2. build the python env

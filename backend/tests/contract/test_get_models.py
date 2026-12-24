@@ -53,6 +53,20 @@ def test_a_clone_gets_everything(places):
     assert (clone / "models/net.onnx").stat().st_size == 7000
 
 
+def test_data_and_models_can_be_on_different_disks(places, monkeypatch):
+    """Two Docker volumes: a file cannot be moved from data/ to models/, only copied."""
+    _, clone = places
+    move = Path.replace
+
+    def across(self, target):
+        if self.relative_to(clone).parts[0] != Path(target).relative_to(clone).parts[0]:
+            raise OSError(18, "Invalid cross-device link")
+        return move(self, target)
+
+    monkeypatch.setattr(Path, "replace", across)
+    assert run("get", clone) == 0 and run("check", clone) == 0
+
+
 def test_a_new_version_replaces_the_old_one(places, capsys):
     maker, clone = places
     run("get", clone)

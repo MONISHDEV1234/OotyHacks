@@ -99,6 +99,19 @@ def changed_since(root: Path, commit: str, paths: tuple[str, ...]) -> list[str] 
     return r.stdout.split() if r.returncode == 0 else None
 
 
+def offline_checked(cache: Path, writer: str) -> tuple[str, str]:
+    """Did `make offline-check` pass with the real data, the real models and this writer?"""
+    f = cache / "offline_check.json"
+    if not f.exists():
+        return WARN, "never run: make offline-check"
+    r = json.loads(f.read_text(encoding="utf-8"))
+    if not r["ok"]:
+        return WARN, f"failed on {r['at']}: run make offline-check again"
+    if (r["mode"], r["models"], r["writer"]) != ("gold", "real", writer):
+        return WARN, f"passed, but with {r['mode']} data, {r['models']} models and {r['writer']}"
+    return OK, f"passed on {r['at']} at {(r['git_commit'] or '?')[:7]}"
+
+
 def measured_check(gold_ml: Path, root: Path) -> tuple[str, str]:
     """Were the numbers on the Trust page measured, by `make eval`, on the code that is about to be shown?"""
     f = gold_ml / "metrics.json"
@@ -319,6 +332,9 @@ class DemoPrep:
             self.add("measured numbers", WARN, "fixtures: the Trust page shows mock numbers")
         self.add("trained heads", *heads_check(s.root))
         self.add("ghost results", *ghost_check(s.path(s.paths.ghost)))
+        ready, why = app.state.writer.status(max_age_s=0)
+        self.add("offline writer", OK if ready else WARN, why if ready else f"{why}; explanations use the template")
+        self.add("offline check", *offline_checked(s.path(s.paths.cache), s.writer.model))
 
         chromium = shutil.which(s.chromium) or (s.chromium if Path(s.chromium).is_file() else None)
         self.add(

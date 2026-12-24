@@ -1,14 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowDownWideNarrow, Download } from 'lucide-react';
-import { Fragment, useEffect, useState } from 'react';
+import { ArrowDownWideNarrow, ArrowRight, ChevronDown, Download, StickyNote } from 'lucide-react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { PRIORITY_PARTS, ScoreBreakdown } from '@/components/evidence/badges';
 import { PageTitle } from '@/components/ui/layout';
-import { EmptyState, Query } from '@/components/ui/states';
+import { EmptyState, Query, Skeleton } from '@/components/ui/states';
 import { api } from '@/lib/api';
-import { useApi, useFlip } from '@/lib/hooks';
-import type { InboxItem, InboxStatus } from '@/lib/types';
+import { date, siteName, time } from '@/lib/format';
+import { useAllObservations, useApi, useFlip } from '@/lib/hooks';
+import type { InboxItem, InboxStatus, Overview } from '@/lib/types';
 
 const STATUSES: InboxStatus[] = ['new', 'investigating', 'confirmed_known', 'candidate_new', 'artefact'];
 
@@ -25,7 +26,9 @@ export default function Inbox() {
   const { t } = useTranslation();
   const q = useApi<InboxItem[]>('/inbox');
   return (
-    <Query q={q}>{(rows) => (rows.length ? <Table rows={rows} /> : <EmptyState title={t('inbox.empty')} />)}</Query>
+    <Query q={q} fallback={<><PageTitle title={t('nav.inbox')} sub={t('inbox.sub')} /><Skeleton className="h-[34rem]" /></>}>
+      {(rows) => (rows.length ? <Table rows={rows} /> : <><PageTitle title={t('nav.inbox')} sub={t('inbox.sub')} /><EmptyState title={t('inbox.empty')} /></>)}
+    </Query>
   );
 }
 
@@ -36,7 +39,11 @@ function Table({ rows }: { rows: InboxItem[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const [byScore, setByScore] = useState(false);
   const [error, setError] = useState('');
-  const shown = byScore ? [...rows].sort((a, b) => b.priority.score - a.priority.score) : rows;
+  const [tab, setTab] = useState<InboxStatus | 'all'>('all');
+  const kept = tab === 'all' ? rows : rows.filter((r) => r.status === tab);
+  const shown = byScore ? [...kept].sort((a, b) => b.priority.score - a.priority.score) : kept;
+  const all = useAllObservations().data, sites = useApi<Overview>('/overview').data?.sites;
+  const about = useMemo(() => new Map(all?.map((o) => [o.id, o])), [all]);
 
   const body = useFlip<HTMLTableSectionElement>(shown.map((r) => r.id).join());
 
@@ -60,56 +67,86 @@ function Table({ rows }: { rows: InboxItem[] }) {
     return () => window.removeEventListener('keydown', key);
   });
 
+  const where = (r: InboxItem) => {
+    const o = about.get(r.ref_id);
+    if (!o) return r.kind === 'cluster' ? `${t('inbox.kind.cluster')} ${r.ref_id}` : r.ref_id;
+    return `${sites?.find((s) => s.id === o.site_id)?.name ?? siteName(o.site_id)} · ${date(o.recorded_at)}, ${time(o.recorded_at)}`;
+  };
+  const top = (r: InboxItem) => [...PRIORITY_PARTS].sort((a, b) => r.priority[b] - r.priority[a]).slice(0, 2);
+
   return (
     <div>
-      <PageTitle tag={t('inbox.tag')} title={t('nav.inbox')} sub={t('inbox.sub')}>
-        <div className="flex gap-2">
-          <button className={`btn ${byScore ? 'btn-on' : ''}`} onClick={() => setByScore((v) => !v)}><ArrowDownWideNarrow size={14} />{t('inbox.rerank')}</button>
-          <button className="btn" onClick={() => csv(shown)}><Download size={14} />CSV</button>
+      <PageTitle title={t('nav.inbox')} sub={t('inbox.sub')}>
+        <div className="flex flex-wrap gap-2">
+          <button className={`btn ${byScore ? 'btn-on' : ''}`} aria-pressed={byScore} onClick={() => setByScore((v) => !v)}><ArrowDownWideNarrow size={16} aria-hidden />{t('inbox.rerank')}</button>
+          <button className="btn" onClick={() => csv(shown)}><Download size={16} aria-hidden />{t('inbox.csv')}</button>
         </div>
       </PageTitle>
-      {error && <p role="alert" className="mb-2 text-status-critical">{error}</p>}
-      <div className="card overflow-x-auto">
-        <table className="w-full text-left">
-          <thead><tr className="tag border-b border-axis">{['rank', 'evidence', 'finding', 'score', 'status'].map((h) => <th key={h} className="px-3 py-2 font-normal">{t(`inbox.h.${h}`)}</th>)}</tr></thead>
-          <tbody ref={body}>
-            {shown.map((r, i) => (
-              <Fragment key={r.id}>
-                <tr data-flip={r.id} data-story={i === 0 ? 'inbox-rank-1' : undefined} onClick={() => { setActive(i); setOpen(open === r.id ? null : r.id); }}
-                  className={`rise cursor-pointer border-b border-hairline ${i === active ? 'bg-plane ring-2 ring-inset ring-brand-700' : 'hover:bg-plane'}`} style={{ ['--i' as string]: Math.min(i, 12) }}>
-                  <td className="px-3 py-2 font-mono text-2xl font-semibold text-axis">{String(r.rank).padStart(2, '0')}</td>
-                  <td className="px-3 py-2">{r.thumb_url ? <img src={r.thumb_url} alt="" loading="lazy" className="h-10 w-24 rounded-control bg-media object-cover" /> : <span className="block h-10 w-24 rounded-control bg-hairline" />}</td>
-                  <td className="px-3 py-2"><span className="block font-medium">{r.title}</span><span className="block text-xs text-ink-2">{t(`inbox.kind.${r.kind}`)} · {r.why.startsWith(r.title) ? <span className="font-mono">{r.ref_id}</span> : r.why}</span></td>
-                  <td className="px-3 py-2"><span className="flex items-end gap-2"><ScoreBreakdown priority={r.priority} /><b className="font-mono text-lg">{Math.round(r.priority.score)}</b></span></td>
-                  <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
-                    <select className="field" value={r.status} onChange={(e) => patch(r.id, { status: e.target.value as InboxStatus })} aria-label={t('inbox.h.status')}>
-                      {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
-                    </select>
-                    {r.note && <p className="max-w-40 truncate text-xs text-ink-2">{r.note}</p>}
-                  </td>
-                </tr>
-                {open === r.id && (
-                  <tr className="border-b border-axis bg-plane">
-                    <td />
-                    <td colSpan={4} className="px-3 py-3">
-                      <div className="rise grid max-w-3xl gap-4 md:grid-cols-2">
-                        <div><p className="tag mb-2">{t('inbox.why')}</p><ScoreBreakdown priority={r.priority} labels /></div>
-                        <div className="space-y-2">
-                          <p>{r.why}</p>
-                          <input id="note" className="field w-full" placeholder={t('inbox.note')} defaultValue={r.note} aria-label={t('inbox.note')}
-                            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} onBlur={(e) => e.target.value !== (r.note ?? '') && patch(r.id, { note: e.target.value })} />
-                          <Link className="btn" to={r.kind === 'cluster' ? `/discover/${r.ref_id}` : `/obs/${r.ref_id}`} viewTransition>{t('discover.open')} →</Link>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
+      {error && <p role="alert" className="mb-3 text-status-critical">{error}</p>}
+      <div className="seg mb-4" role="group" aria-label={t('inbox.h.status')}>
+        {(['all', ...STATUSES] as const).map((k) => {
+          const n = k === 'all' ? rows.length : rows.filter((r) => r.status === k).length;
+          return <button key={k} aria-pressed={tab === k} disabled={!n && tab !== k} onClick={() => { setTab(k); setActive(0); }}>{t(k === 'all' ? 'inbox.all' : `status.${k}`)} <span className="text-ink-2 tabular-nums">{n}</span></button>;
+        })}
       </div>
-      <p className="tag mt-2">{t('inbox.keys')}</p>
+      {shown.length === 0 ? <EmptyState title={t('inbox.noneHere')} /> : (
+        <div className="card overflow-hidden">
+          <table className="grid-table">
+            <thead><tr><th>{t('inbox.h.rank')}</th><th>{t('inbox.h.finding')}</th><th className="max-xl:hidden">{t('inbox.strongest')}</th><th className="max-sm:hidden">{t('inbox.h.score')}</th><th className="max-md:hidden">{t('inbox.h.status')}</th><th className="w-14"><span className="sr-only">{t('sites.open')}</span></th></tr></thead>
+            <tbody ref={body}>
+              {shown.map((r, i) => {
+                const link = r.kind === 'cluster' ? `/discover/${r.ref_id}` : `/obs/${r.ref_id}`, on = open === r.id;
+                return (
+                  <Fragment key={r.id}>
+                    <tr data-flip={r.id} data-story={i === 0 ? 'inbox-rank-1' : undefined} onClick={() => { setActive(i); setOpen(on ? null : r.id); }}
+                      className={`rise cursor-pointer ${i === active || on ? 'bg-surface-2' : ''}`} style={{ ['--i' as string]: Math.min(i, 12) }}>
+                      <td className="type-figure-sm w-16">{r.rank}</td>
+                      <td>
+                        <span className="flex items-center gap-4">
+                          {r.thumb_url ? <img src={r.thumb_url} alt="" loading="lazy" className="h-14 w-24 shrink-0 rounded-[10px] bg-media object-cover max-sm:w-16" /> : <span className="h-14 w-24 shrink-0 rounded-[10px] bg-surface-3 max-sm:w-16" />}
+                          <span className="min-w-0"><span className="block font-medium">{r.title}</span><span className="block text-[13px] text-ink-2">{where(r)}</span>
+                            {r.note && <span className="mt-1 flex items-center gap-1.5 text-[13px] text-ink-2"><StickyNote size={13} aria-hidden />{r.note}</span>}</span>
+                        </span>
+                      </td>
+                      <td className="max-xl:hidden"><span className="flex gap-1.5">{top(r).map((k) => <span key={k} className="chip">{t(`priority.${k}`)}</span>)}</span></td>
+                      <td className="max-sm:hidden"><span className="flex items-center gap-3"><b className="type-figure-sm w-8">{Math.round(r.priority.score)}</b><ScoreBreakdown priority={r.priority} /></span></td>
+                      <td className="max-md:hidden" onClick={(e) => e.stopPropagation()}><Status r={r} patch={patch} /></td>
+                      <td><ChevronDown size={18} aria-hidden className={`text-ink-3 transition-transform duration-200 ${on ? 'rotate-180' : ''}`} /></td>
+                    </tr>
+                    {on && (
+                      <tr className="!bg-surface-2">
+                        <td className="!border-t-0" />
+                        <td colSpan={5} className="!border-t-0 !pt-1 !pb-6">
+                          <div className="rise grid max-w-4xl gap-x-12 gap-y-6 md:grid-cols-2">
+                            <div><p className="mb-3 font-medium">{t('inbox.why')}</p><ScoreBreakdown priority={r.priority} labels /></div>
+                            <div className="flex flex-col items-start gap-4">
+                              <p className="text-ink-2">{r.why}.</p>
+                              <label className="grid w-full gap-1.5"><span className="tag">{t('inbox.note')}</span>
+                                <input id="note" className="field w-full" defaultValue={r.note}
+                                  onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} onBlur={(e) => e.target.value !== (r.note ?? '') && patch(r.id, { note: e.target.value })} /></label>
+                              <div className="flex flex-wrap items-center gap-3"><Link className="btn btn-primary group" to={link} viewTransition>{t('discover.open')}<ArrowRight size={16} aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5" /></Link><span className="md:hidden"><Status r={r} patch={patch} /></span></div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="mt-4 text-[13px] text-ink-3 max-md:hidden">{t('inbox.keys')}</p>
     </div>
+  );
+}
+
+function Status({ r, patch }: { r: InboxItem; patch: (id: string, body: { status: InboxStatus }) => void }) {
+  const { t } = useTranslation();
+  return (
+    <select className="field w-44" value={r.status} onChange={(e) => patch(r.id, { status: e.target.value as InboxStatus })} aria-label={t('inbox.h.status')}>
+      {STATUSES.map((s) => <option key={s} value={s}>{t(`status.${s}`)}</option>)}
+    </select>
   );
 }

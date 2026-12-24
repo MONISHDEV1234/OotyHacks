@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useLayoutEffect, useRef, useState, type RefCallback, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefCallback, type RefObject } from 'react';
 import { api } from './api';
 import type { ObservationSummary, Page } from './types';
 
@@ -21,6 +21,18 @@ export function useAllObservations(enabled = true) {
     },
   });
 }
+
+const watchNetwork = (changed: () => void) => {
+  window.addEventListener('online', changed);
+  window.addEventListener('offline', changed);
+  return () => { window.removeEventListener('online', changed); window.removeEventListener('offline', changed); };
+};
+/** Does this laptop have a network? The app works either way: this only drives the "Offline" badge. */
+export const useOnline = () => useSyncExternalStore(watchNetwork, () => navigator.onLine);
+
+const watchScroll = (changed: () => void) => { window.addEventListener('scroll', changed, { passive: true }); return () => window.removeEventListener('scroll', changed); };
+/** Has the page moved more than `px` from its top? The header is see-through until then. */
+export const useScrolled = (px = 12) => useSyncExternalStore(watchScroll, () => window.scrollY > px);
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const EASE = 'cubic-bezier(.2,.7,.2,1)';

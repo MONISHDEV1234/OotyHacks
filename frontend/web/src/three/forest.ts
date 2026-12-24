@@ -1,8 +1,8 @@
-// The forest behind every page, as a hologram seen from far away and 45° above, slowly circling a big
-// forested hill: ~24,000 trees — lumpy shola crowns covering the slopes and the folds of the rolling land
-// around it, pointed plantation conifers in rows, a broad rounded dome like the Nilgiri hills. No lit or solid models: only glowing edges and see-through fresnel faces in whitish
-// gray, scan lines and a scanning band, over faint green grid lines that follow the land.
-// Trees are GPU-instanced (two shapes, one draw call per layer), animated at ~30 fps, or ~15 fps when faint.
+// The forest behind the landing page and every page title, as a hologram seen from far away and 45° above, slowly circling
+// a big forested hill: ~24,000 trees — lumpy shola crowns on the slopes and in the folds of the rolling land around it, pointed
+// plantation conifers in rows, a broad dome like the Nilgiri hills. No solid models: only glowing edges and see-through faces in
+// whitish gray. A low sun behind the hill lights one side of it, mist drifts in the valleys, and the land dissolves into haze.
+// Trees are GPU-instanced (two shapes, one draw call per layer), animated at ~30 fps, or ~15 fps behind a page title.
 import * as T from 'three';
 import { INK } from '@/lib/buckets';
 import { readLevel } from '@/lib/player';
@@ -10,16 +10,18 @@ import { Flocks } from './birds';
 
 const VERT = /* glsl */ `
   #ifdef INST
-  attribute vec3 iPos; attribute vec3 iScale; attribute float iRot; attribute float iTone;
+  attribute vec3 iPos; attribute vec3 iScale; attribute float iRot; attribute float iTone; attribute vec2 iSlope;
   #endif
-  varying vec3 vW; varying vec3 vN; varying float vTone;
+  uniform vec3 uSun;
+  varying vec3 vW; varying vec3 vN; varying float vTone; varying float vLit;
   void main() {
-    vec3 p = position, n = normal; vTone = 1.0;
+    vec3 p = position, n = normal; vTone = 1.0; vLit = 0.6;
     #ifdef INST
     float c = cos(iRot), s = sin(iRot);
     p *= iScale; p = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z) + iPos;
     n /= iScale; n = vec3(c * n.x + s * n.z, n.y, -s * n.x + c * n.z);
     vTone = iTone;
+    vLit = smoothstep(0.1, 0.78, dot(normalize(vec3(-iSlope.x, 0.72, -iSlope.y)), uSun));   // lit by the lie of the land it stands on
     #endif
     vec4 w = modelMatrix * vec4(p, 1.0);
     vW = w.xyz; vN = normalize(mat3(modelMatrix) * n + vec3(0.0, 1e-4, 0.0));
@@ -28,8 +30,8 @@ const VERT = /* glsl */ `
 
 // One fragment shader for every layer; RIM adds the fresnel glow on faces (lines have no normal to use).
 const FRAG = /* glsl */ `
-  uniform vec3 uColor; uniform float uTime, uI, uLv, uBase, uRim;
-  varying vec3 vW; varying vec3 vN; varying float vTone;
+  uniform vec3 uColor, uShade; uniform float uTime, uI, uLv, uBase, uRim;
+  varying vec3 vW; varying vec3 vN; varying float vTone; varying float vLit;
   void main() {
     vec3 v = normalize(cameraPosition - vW);
     #ifdef RIM
@@ -41,16 +43,60 @@ const FRAG = /* glsl */ `
     float sweepZ = 20.0 - mod(uTime * 9.0, 220.0);
     float band = exp(-pow((vW.z - sweepZ) * 0.3, 2.0)) * 0.35;
     float flick = 0.94 + 0.06 * sin(uTime * 19.0 + vW.x * 1.7 + vW.z * 0.9);
-    float fade = 1.0 - smoothstep(140.0, 290.0, length(cameraPosition - vW));
-    float a = (uBase + fr * uRim) * scan * flick * (1.0 + band * 1.6) * vTone + uLv * (uBase * 1.5 + fr * 0.15);
-    gl_FragColor = vec4(uColor, a * fade * uI);
+    float d = length(cameraPosition - vW);
+    float fade = (1.0 - smoothstep(175.0, 285.0, d)) * mix(0.6, 1.0, smoothstep(100.0, 160.0, d));   // haze far away, calm up close
+    float a = (uBase + fr * uRim) * scan * flick * (1.0 + band * 1.6) * vTone * mix(0.58, 1.4, vLit) + uLv * (uBase * 1.5 + fr * 0.15);
+    gl_FragColor = vec4(mix(uShade, uColor, vLit), a * fade * uI);
   }`;
+
+// Mist lying in the valleys: a level sheet that is thick where the land under it is low, broken up by drifting noise.
+const MIST_VERT = /* glsl */ `
+  attribute float aDepth; varying vec3 vW; varying float vDepth;
+  void main() { vW = position; vDepth = aDepth; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`;
+const MIST_FRAG = /* glsl */ `
+  uniform sampler2D uNoise; uniform vec3 uColor; uniform float uTime, uI;
+  varying vec3 vW; varying float vDepth;
+  void main() {
+    vec2 p = vW.xz * 0.0048;
+    float n = texture2D(uNoise, p + uTime * vec2(0.0016, 0.0009)).r * 0.62 + texture2D(uNoise, p * 2.6 - uTime * vec2(0.0024, -0.0013)).r * 0.38;
+    float d = length(cameraPosition - vW), edge = 1.0 - smoothstep(118.0, 162.0, length(vW.xz));
+    float a = smoothstep(0.36, 0.86, n) * smoothstep(0.0, 11.0, vDepth) * mix(0.35, 0.7, smoothstep(130.0, 230.0, d)) * edge;
+    gl_FragColor = vec4(uColor, a * uI);
+  }`;
+// The haze the far land fades into: brightest at the top of the picture, off-centre, gone by the middle.
+const SKY_FRAG = /* glsl */ `
+  uniform vec3 uColor; uniform float uI; varying vec2 vP;
+  void main() {
+    float h = smoothstep(-0.15, 1.05, vP.y), c = exp(-pow((vP.x - 0.35) * 0.95, 2.0));
+    gl_FragColor = vec4(uColor, h * h * (0.3 + 0.7 * c) * 0.6 * uI);
+  }`;
+
+/** Raw screen colour (these shaders write straight to the screen, so no colour-space conversion). */
+const raw = (hex: string) => new T.Color().setStyle(hex, T.LinearSRGBColorSpace);
+
+/** Soft tiling noise, made once: four octaves of smoothed random values. */
+function noiseTexture(size = 128) {
+  let seed = 5;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const out = new Float32Array(size * size);
+  for (let cells = 4, amp = 0.5; cells <= 32; cells *= 2, amp /= 2) {
+    const grid = Array.from({ length: cells * cells }, rnd), at = (x: number, y: number) => grid[(y % cells) * cells + (x % cells)]!;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const u = (x / size) * cells, v = (y / size) * cells, i = Math.floor(u), j = Math.floor(v), s = (k: number) => k * k * (3 - 2 * k), fx = s(u - i), fy = s(v - j);
+      out[y * size + x]! += amp * ((at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fy) + (at(i, j + 1) * (1 - fx) + at(i + 1, j + 1) * fx) * fy);
+    }
+  }
+  const tex = new T.DataTexture(new Uint8Array(out.map((v) => Math.min(255, (v / 0.9375) * 255))), size, size, T.RedFormat);
+  tex.wrapS = tex.wrapT = T.RepeatWrapping; tex.minFilter = tex.magFilter = T.LinearFilter; tex.needsUpdate = true;
+  return tex;
+}
 
 /** One big hill in the middle (the camera circles it) on gently rolling land. Smooth and deterministic. */
 const HILL = 34;
 const hill = (x: number, z: number) => HILL * Math.exp(-(x * x + z * z) / (2 * 44 ** 2)) * (1 + 0.12 * Math.sin(Math.atan2(z, x) * 3));
 const rolling = (x: number, z: number) => 3.6 * Math.sin(x * 0.032 + 0.6) * Math.cos(z * 0.028) + 2.4 * Math.sin(x * 0.07 + z * 0.05 + 1.3) + 1.2 * Math.cos(x * 0.15 - z * 0.12);
 function height(x: number, z: number) { return hill(x, z) + rolling(x, z); }
+const slope = (x: number, z: number) => [height(x + 1, z) - height(x - 1, z), height(x, z + 1) - height(x, z - 1)].map((d) => d / 2);
 
 type Shape = { pos: number[]; nrm: number[]; edges: number[] };
 /** Merge parts (each moved into place) into one tree shape, ground at y = 0. */
@@ -72,6 +118,10 @@ function shape(parts: [T.BufferGeometry, [number, number, number], [number, numb
   return out;
 }
 
+/** Height in pixels of the part shown behind a page title, and how strong it is there. */
+export const BAND = 420;
+const QUIET = 0.7;
+
 export class Forest {
   private r: T.WebGLRenderer;
   private scene = new T.Scene();
@@ -80,13 +130,15 @@ export class Forest {
   private raf = 0; private frame = 0; private clock = { t0: performance.now(), getElapsedTime: () => (performance.now() - this.clock.t0) / 1000 };
   private mx = 0; private my = 0; private px = 0; private py = 0;
   private want = 1; private shown = 1; private lv = 0;
+  private aside = 0; private quiet = false; private sun = new T.Vector3();   // aside: 0 = the hero view, 1 = moved up and right behind a page title
   private birds: Flocks;
 
-  constructor(private canvas: HTMLCanvasElement, private opts: { reduced: boolean; intensity?: number }) {
+  constructor(private canvas: HTMLCanvasElement, private opts: { reduced: boolean; quiet: boolean }) {
     this.r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
     this.r.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
     this.r.setClearColor(INK.plane);
-    this.want = this.shown = opts.intensity ?? 1;
+    this.quiet = opts.quiet; this.aside = opts.quiet ? 1 : 0;
+    this.want = this.shown = opts.quiet ? QUIET : 1;
 
     const ico = new T.IcosahedronGeometry(1, 0), cone = new T.ConeGeometry(1, 1, 6, 1);
     const shapes = {
@@ -102,7 +154,7 @@ export class Forest {
     const lists = { shola: [] as number[][], conifer: [] as number[][] };
     // tone: trees glow a little brighter the higher they stand, so the hill reads as a lit dome
     const plant = (kind: keyof typeof lists, x: number, z: number, s: number, tone = 1) =>
-      lists[kind].push([x, height(x, z), z, s * (0.85 + rnd() * 0.3), s * (0.8 + rnd() * 0.45), s * (0.85 + rnd() * 0.3), rnd() * 6.3, tone * (0.75 + rnd() * 0.5)]);
+      lists[kind].push([x, height(x, z), z, s * (0.85 + rnd() * 0.3), s * (0.8 + rnd() * 0.45), s * (0.85 + rnd() * 0.3), rnd() * 6.3, tone * (0.75 + rnd() * 0.5), ...slope(x, z)]);
 
     // shola–grassland mosaic: thick forest where the land folds down, thinner on the ridges
     // the hill's slopes are thick with forest, its top is open grass; around it, forest is thickest in the folds
@@ -128,13 +180,13 @@ export class Forest {
       for (let i = -w; i <= w; i++) for (let j = -d; j <= d; j++) if (rnd() > 0.12) plant('conifer', cx + (i * ca - j * sa) * 2.1, cz + (i * sa + j * ca) * 2.1, 1.15);
     }
 
-    const holo = new T.Color(INK.holo), green = new T.Color(INK.brand700);
+    const holo = new T.Color(INK.holo), green = new T.Color(INK.brand700), shade = new T.Color(INK.ink3), haze = raw(INK.ink3);
     const mat = (rim: boolean, inst: boolean, color: T.Color, base: number, rimK: number) => {
       const defines: Record<string, string> = {};
       if (rim) defines.RIM = '';
       if (inst) defines.INST = '';
       const s = new T.ShaderMaterial({
-        defines, uniforms: { uColor: { value: color }, uTime: { value: 0 }, uI: { value: this.shown }, uLv: { value: 0 }, uBase: { value: base }, uRim: { value: rimK } },
+        defines, uniforms: { uColor: { value: color }, uShade: { value: color === holo ? shade : color }, uSun: { value: this.sun }, uTime: { value: 0 }, uI: { value: this.shown }, uLv: { value: 0 }, uBase: { value: base }, uRim: { value: rimK } },
         vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
       });
       this.mats.push(s); return s;
@@ -144,7 +196,7 @@ export class Forest {
       g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
       g.setAttribute('normal', new T.Float32BufferAttribute(nrm ?? new Array<number>(pos.length).fill(0), 3));
       const col = (from: number, n: number) => new T.InstancedBufferAttribute(new Float32Array(list.flatMap((r) => r.slice(from, from + n))), n);
-      g.setAttribute('iPos', col(0, 3)); g.setAttribute('iScale', col(3, 3)); g.setAttribute('iRot', col(6, 1)); g.setAttribute('iTone', col(7, 1));
+      g.setAttribute('iPos', col(0, 3)); g.setAttribute('iScale', col(3, 3)); g.setAttribute('iRot', col(6, 1)); g.setAttribute('iTone', col(7, 1)); g.setAttribute('iSlope', col(8, 2));
       g.instanceCount = list.length;
       return g;
     };
@@ -166,6 +218,23 @@ export class Forest {
     const ground = new T.Mesh(land, new T.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }));
     ground.renderOrder = -1;
     this.scene.add(ground);
+
+    // haze behind everything, and two sheets of mist in the valleys
+    const flat = (fragmentShader: string, vertexShader: string, uniforms: Record<string, T.IUniform>, depthTest: boolean) => {
+      const m = new T.ShaderMaterial({ uniforms: { uColor: { value: haze }, uTime: { value: 0 }, uI: { value: this.shown }, ...uniforms }, vertexShader, fragmentShader, transparent: true, depthWrite: false, depthTest, side: T.DoubleSide });
+      this.mats.push(m); return m;
+    };
+    const sky = new T.Mesh(new T.PlaneGeometry(2, 2), flat(SKY_FRAG, 'varying vec2 vP; void main() { vP = position.xy; gl_Position = vec4(position.xy, 1.0, 1.0); }', {}, false));
+    sky.frustumCulled = false; sky.renderOrder = -2;
+    this.scene.add(sky);
+    const noise = noiseTexture();
+    for (const [y, order] of [[5.5, 3], [10, 4]] as const) {
+      const g = new T.PlaneGeometry(2 * X, 2 * X, 110, 110).rotateX(-Math.PI / 2).translate(0, y, 0), q = g.attributes.position as T.BufferAttribute;
+      g.setAttribute('aDepth', new T.Float32BufferAttribute(Array.from({ length: q.count }, (_, i) => Math.max(0, y - height(q.getX(i), q.getZ(i)))), 1));
+      const sheet = new T.Mesh(g, flat(MIST_FRAG, MIST_VERT, { uNoise: { value: noise } }, true));
+      sheet.renderOrder = order;
+      this.scene.add(sheet);
+    }
 
     // the land itself: faint green grid lines that follow the hills
     const grid: number[] = [], step = 6, seg = 3;
@@ -196,14 +265,13 @@ export class Forest {
 
     window.addEventListener('pointermove', this.pointer);
     window.addEventListener('resize', this.resize);
-    window.addEventListener('scroll', this.still, { passive: true });
     document.addEventListener('visibilitychange', this.kick);
     this.resize();
     this.kick();
   }
 
-  /** 1 = full hologram (the hero), lower = quieter behind content. Eases there over ~1 s. */
-  setIntensity(k: number) { this.want = k; this.still(); }
+  /** Quiet = behind a page title: fainter, with the hill moved up and to the right. It glides there over ~1 s. */
+  setQuiet(q: boolean) { this.quiet = q; this.want = q ? QUIET : 1; if (this.opts.reduced) this.aside = q ? 1 : 0; this.still(); }
 
   private pointer = (e: PointerEvent) => { this.mx = e.clientX / window.innerWidth - 0.5; this.my = e.clientY / window.innerHeight - 0.5; };
   private resize = () => {
@@ -214,8 +282,9 @@ export class Forest {
   };
   /** When not animating (reduced motion, hidden tab): redraw one settled frame after a change. */
   private still = () => { if (this.opts.reduced || !this.raf) { this.shown = this.target(); this.draw(4, 0); } };
-  // below the hero it fades to the quiet level of the other pages, so text stays readable over it
-  private target() { return this.want * (1 - (this.want > 0.5 ? 0.8 : 0.5) * Math.min(1, window.scrollY / 700)); }
+  private target() { return this.want; }
+  /** The forest scrolls away with the page: how much of it is still on screen, in pixels from the top of the picture. */
+  private below() { return (this.quiet ? BAND : window.innerHeight) - window.scrollY; }
   private kick = () => {
     if (!document.hidden && !this.opts.reduced && !this.raf) this.raf = requestAnimationFrame(this.loop);
     if (document.hidden) { cancelAnimationFrame(this.raf); this.raf = 0; }
@@ -223,9 +292,11 @@ export class Forest {
   };
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
-    // ~30 fps as the hero; half of that where it is only a faint backdrop, which leaves the graphics card to the page
-    if (this.frame++ % (this.shown < 0.35 ? 4 : 2)) return;
-    this.shown += (this.target() - this.shown) * 0.06;
+    // ~30 fps as the hero, half of that behind a title, and nothing at all once it has scrolled away
+    const settled = this.quiet && this.aside > 0.995;
+    if (this.frame++ % (settled ? 4 : 2) || this.below() <= 0) return;
+    this.shown += (this.target() - this.shown) * 0.08;
+    this.aside += ((this.quiet ? 1 : 0) - this.aside) * 0.08;
     this.lv += (readLevel().level - this.lv) * 0.3;
     const t = this.clock.getElapsedTime();
     this.birds.update(t, this.shown, this.cam.position);   // birds only fly while animating (none under reduced motion)
@@ -234,12 +305,20 @@ export class Forest {
 
   private draw(t: number, lv: number) {
     this.px += (this.mx - this.px) * 0.04; this.py += (this.my - this.py) * 0.04;
-    const scroll = Math.min(1, window.scrollY / 1600);
+    const W = window.innerWidth, H = window.innerHeight, k = this.aside;
     // far away and 45° above, circling the hill once every ~4 minutes; the pointer nudges the angle a little
-    const az = 0.9 + t * 0.026 + this.px * 0.25, R = 150 - scroll * 15, up = 0.785 - this.py * 0.06 - scroll * 0.1;
+    const az = 0.9 + t * 0.026 + this.px * 0.25, R = 150, up = 0.785 - this.py * 0.06 - k * 0.1;
     this.cam.position.set(Math.cos(az) * R * Math.cos(up), 14 + R * Math.sin(up), Math.sin(az) * R * Math.cos(up));
+    this.cam.setViewOffset(W, H, -W * (0.04 + k * 0.26), H * (0.03 + k * 0.12), W, H);
     this.cam.lookAt(0, 14, 0);
-    for (const mm of this.mats) { mm.uniforms.uTime!.value = t; mm.uniforms.uI!.value = this.shown; mm.uniforms.uLv!.value = lv; }
+    // the sun stands low behind the hill, to the right of the view, and travels with it
+    const s = az + 2.25;
+    this.sun.set(Math.cos(s) * 0.9, 0.43, Math.sin(s) * 0.9);
+    for (const mm of this.mats) { mm.uniforms.uTime!.value = t; mm.uniforms.uI!.value = this.shown; if (mm.uniforms.uLv) mm.uniforms.uLv.value = lv; }
+    // behind a title only the top band shows, so only that part is drawn
+    const band = this.quiet && k > 0.995;
+    this.r.setScissorTest(band);
+    if (band) this.r.setScissor(0, H - BAND, W, BAND);
     this.r.render(this.scene, this.cam);
   }
 
@@ -247,9 +326,9 @@ export class Forest {
     cancelAnimationFrame(this.raf);
     window.removeEventListener('pointermove', this.pointer);
     window.removeEventListener('resize', this.resize);
-    window.removeEventListener('scroll', this.still);
     document.removeEventListener('visibilitychange', this.kick);
     this.scene.traverse((x) => {
+      if (x instanceof T.Mesh && x.material instanceof T.ShaderMaterial) (x.material.uniforms.uNoise?.value as T.Texture | undefined)?.dispose();
       if (!(x instanceof T.Mesh || x instanceof T.LineSegments)) return;
       x.geometry.dispose(); (Array.isArray(x.material) ? x.material : [x.material]).forEach((mm: T.Material) => mm.dispose());
     });

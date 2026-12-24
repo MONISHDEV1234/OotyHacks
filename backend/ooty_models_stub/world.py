@@ -582,7 +582,8 @@ def generate(seed: int = 2026, n_obs: int = 600, n_background: int = 19_400) -> 
             near = hidden[true_key][4] if kind == "unfamiliar" else (fused_top[0]["species_key"] if fused_top else None)
             if near:
                 row["closest_known_key"] = near
-                row["closest_known_similarity"] = round(r.uniform(0.3, 0.58), 3)
+                # as in fusion.py: the less novel, the more similar, so it always stays under the threshold
+                row["closest_known_similarity"] = round((1 - fo.novelty) * r.uniform(0.92, 1.0), 3)
             if kind == "unfamiliar":
                 h = hidden[true_key]
                 row["taxonomy_json"] = {
@@ -754,11 +755,7 @@ def generate(seed: int = 2026, n_obs: int = 600, n_background: int = 19_400) -> 
         for j, key in enumerate(cands[:3]):
             ex = examples.get((key, m))
             if ex and ex != row["obs_id"]:
-                sim = (
-                    row["closest_known_similarity"]
-                    if j == 0 and row["closest_known_similarity"]
-                    else round(0.9 - 0.15 * j, 3)
-                )
+                sim = round((row["closest_known_similarity"] or 0.9) * (1 - 0.17 * j), 3)
                 references.append(
                     {"obs_id": row["obs_id"], "kind": m, "ref_obs_id": ex, "species_key": key, "similarity": sim}
                 )

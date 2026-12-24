@@ -65,6 +65,8 @@ def health(request: Request):
         "gpu_worker": j.worker_state(),
         "gpu": gpu,
     }
+    ready, why = app.state.writer.status()
+    body["writer"] = {"ready": ready, "model": app.state.settings.writer.model, "detail": why}
     return respond(request, body, model=S.Health, cache=False)
 
 

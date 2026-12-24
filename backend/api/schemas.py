@@ -187,7 +187,7 @@ class Explanation(Model):
     en: str
     ta: str | None = None
     evidence: list[EvidenceRef]
-    source: Literal["adaption", "template"]
+    source: Literal["adaption", "adaption_local", "local", "template"]
 
 
 class Reference(Model):
@@ -636,6 +636,12 @@ class JobAccepted(Model):
     probe_id: str | None = None
 
 
+class WriterStatus(Model):
+    ready: bool
+    model: str
+    detail: str
+
+
 class Health(Model):
     ok: bool
     mode: Literal["live", "snapshot"]
@@ -647,6 +653,7 @@ class Health(Model):
     queue_length: int
     gpu_worker: Literal["idle", "busy", "stuck", "stopped"]
     gpu: dict[str, int] | None = None
+    writer: WriterStatus | None = None
     contract_version: str = CONTRACT_VERSION
 
 
