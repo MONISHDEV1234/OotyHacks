@@ -77,7 +77,7 @@ class Encoder:
         import torch
 
         self.torch, self.device = torch, device()
-        ref = f"local-dir:{root / cfg['models'] / 'bioclip2'}"
+        ref = f"local-dir:{root / cfg['models'] / cfg.get('encoder', 'bioclip2')}"
         self.net, _, self.pre = open_clip.create_model_and_transforms(ref)
         self.net = self.net.to(self.device).eval()
         if self.device == "cuda":

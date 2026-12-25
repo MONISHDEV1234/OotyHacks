@@ -144,6 +144,7 @@ inat:                               # Nilgiri species: iNaturalist photos via GB
   count: {known: {train: 110, val: 30, final: 50}, also_on_traps: {train: 60, val: 20, final: 40}, val_unknown: {val: 35},
           test_unknown: {final: 40}}
 detector: {weights: MDV6-yolov9-e-1280.pt, image_size: 1280, floor: 0.05, train_floor: 0.20}
+encoder: bioclip25                  # folder in models/: BioCLIP 2.5 Huge (MIT), frozen
 crop_margins: [0.10, 0.40]         # a tight and a wider view of the animal, averaged. Not the whole photo: that shows the place
 names:                              # other animals the frozen network can recognise by name ("does another one fit better?")
   list: https://lila.science/public/lila-taxonomy-mapping_release.csv
@@ -159,7 +160,7 @@ rules:                              # every threshold is set on validation camer
   try_c: [3, 10, 30]
   try_blend: [0.0, 0.1, 0.2, 0.4]
   animals_kept: 0.97                # share of real animals the "no animal" rule must let through
-  right_when_named: 0.9575        # name a species only if about this share of names is right (chosen on val)
+  right_when_named: 0.9675        # name a species only if about this share of names is right (chosen on val)
 world_lookalikes:                   # deer, bison, cattle and goats from outside Asia: more "none of the above" (ooty_photo/world.py)
   match: https://api.gbif.org/v1/species/match
   per_species: 160

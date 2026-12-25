@@ -188,6 +188,36 @@ def plan(cfg: dict, root: Path) -> pd.DataFrame:
     return got
 
 
+def add(cfg: dict, root: Path) -> pd.DataFrame:
+    """Put the species under `added` on an existing plan. Nothing chosen before moves: a recordist keeps their side,
+    and one who also recorded a hidden species is kept out of training."""
+    path = root / cfg["work"] / "plan.parquet"
+    old, new = pd.read_parquet(path), []
+    old = old[~old.species.isin(cfg["added"])]
+    hidden = [
+        search(v[0], v[1:], cfg).assign(group=g, species=s)
+        for g in ("val_unknown", "test_unknown")
+        for s, v in cfg[g].items()
+    ]
+    for s, countries in cfg["added"].items():
+        key, *names = cfg["known"][s]
+        new.append(search(key, names, cfg).assign(group="known", species=s))
+        new[-1] = new[-1][new[-1].country.isin(countries)]
+    found = pd.concat([*new, *hidden], ignore_index=True).drop_duplicates("id")
+    side = split_recordists(found, cfg["split"], cfg["seed"]) | dict(zip(old.recordist, old.split, strict=True))
+    found = found[found.group == "known"]
+    found = found.assign(split=found.recordist.map(side), new=found.date >= cfg["new_since"], far=False)
+    old = old[~old.id.isin(found.id)]  # it was there as "some other bird"
+    rng = np.random.default_rng(cfg["seed"])
+    got = pd.concat([pick(r, cfg["count"]["known"], cfg, rng) for _, r in found.groupby("species")], ignore_index=True)
+    with ThreadPoolExecutor(cfg["workers"]) as ex:
+        got["bytes"] = list(ex.map(lambda u: size_of(u, cfg["user_agent"]), got.url))
+    got["skipped"] = np.where(got.bytes == 0, "gone", np.where(got.bytes > cfg["limits"]["file_mb"] * 1e6, "big", ""))
+    out = pd.concat([old, got], ignore_index=True)
+    out.to_parquet(path)
+    return out
+
+
 class Budget:
     """Counts bytes over all workers and refuses a file that would pass the limit."""
 

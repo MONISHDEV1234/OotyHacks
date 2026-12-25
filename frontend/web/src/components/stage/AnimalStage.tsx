@@ -46,7 +46,7 @@ export function AnimalStage({ subject, urls, className = '', children }: { subje
 export function StageCaption({ bucket, species, tax, subject, titled = true }: { bucket: Bucket; species?: Species; tax?: TaxonomyPlacement; subject: Subject | null; titled?: boolean }) {
   const { t } = useTranslation();
   const Icon = BUCKET[bucket].icon;
-  const group = tax?.family ?? (subject?.plan ? t(`stage.plan.${subject.plan}`) : null);
+  const group = tax?.common ?? tax?.name ?? tax?.family ?? (subject?.plan ? t(`stage.plan.${subject.plan}`) : null);
   return (
     <div className="pointer-events-none">
       <p className="flex items-center gap-2 text-ink-2"><Icon size={16} color={BUCKET[bucket].light} aria-hidden />{t(BUCKET[bucket].labelKey)}</p>

@@ -54,6 +54,10 @@ class Models:
 
         self.placer = Placer(self.root, "image")
         self.sound_placer = Placer(self.root, "audio")
+        from ooty_wide.names import PhotoNames, SoundNames
+
+        self.wide = PhotoNames.installed(self.root / "data/wide")
+        self.wide_sound = SoundNames.installed(self.root / "data/wide")
         self.place, self.place_rules = None, {}
         rules = self.root / "data/place/rules.json"
         if rules.exists():  # place check: built by `python -m ooty_place download` and `fit`
@@ -106,7 +110,9 @@ class Models:
         return {"ok": self._ready, "vram_mb": vram, "models": names if self._ready else {}}
 
     # ------------------------------------------------------------ one photo or recording
-    def _photo(self, path: Path, quality: float, size: tuple[int, int] | None = None) -> tuple[dict, np.ndarray]:
+    def _photo(
+        self, path: Path, quality: float, size: tuple[int, int] | None = None, at: tuple = (None, None)
+    ) -> tuple[dict, np.ndarray]:
         from ooty_models.opinion import answers, row
         from ooty_photo.embed import animal_features
 
@@ -121,9 +127,11 @@ class Models:
             self.photo.species(self.photo.raw(x, p)),
             self.photo.classes,
             "any_animal",
-            self.placer,
+            None if self.wide else self.placer,
             x,
         )[0]
+        if self.wide and a.bucket in ("unfamiliar", "ambiguous"):
+            a.family = self.wide(x[0], *at)
         person = f.p_person > 0.5 and f.p_person > f.p_animal
         if person:  # a person is never named, boxed or described
             raise ModelError("A person may be visible in this photo. It was not analysed.")
@@ -148,7 +156,9 @@ class Models:
         w, start = windows(y, e["rate"] * e["seconds"], e["most_windows"])
         return w, start / e["rate"], len(y) / e["rate"]
 
-    def _sound(self, w: np.ndarray, start: np.ndarray, length: float, quality: float) -> tuple[dict, np.ndarray]:
+    def _sound(
+        self, w: np.ndarray, start: np.ndarray, length: float, quality: float, at: tuple = (None, None)
+    ) -> tuple[dict, np.ndarray]:
         from ooty_audio.head import Bag
         from ooty_models.export import mean_window, region
         from ooty_models.opinion import answers, row
@@ -158,6 +168,8 @@ class Models:
         b = Bag(x, f["own"], f["rest"], np.zeros(len(x), int), 1)
         d, s = self.sound.decide(b), self.sound.species(b)
         a = answers(d, s, self.sound.classes, "alive", self.sound_placer, [f["z"]])[0]
+        if self.wide_sound and a.bucket in ("unfamiliar", "ambiguous"):
+            a.family = self.wide_sound(x, f["z"], *at)
         r = row(a, self.cuts["audio"], "audio", quality, self.th, self.lam)
         r["boxes"], r["regions"] = [], []
         if r["bucket"] == "noise":
@@ -185,9 +197,9 @@ class Models:
         yield StageEvent("noise_gate", "started")
         q = meta["quality"]
         if kind == "audio":
-            r, x = self._sound(*self._windows(p), q["q_audio"])
+            r, x = self._sound(*self._windows(p), q["q_audio"], (meta.get("lat"), meta.get("lon")))
         else:
-            r, x = self._photo(p, q["q_image"], (meta["width"], meta["height"]))
+            r, x = self._photo(p, q["q_image"], (meta["width"], meta["height"]), (meta.get("lat"), meta.get("lon")))
         yield StageEvent("noise_gate", "done", ms=0, detail=f"noise {r['p_noise']:.2f}")  # read from the same features
         yield StageEvent(
             "embeddings", "done", ms=took(), detail="Perch 2.0" if kind == "audio" else "MegaDetector v6, BioCLIP 2"

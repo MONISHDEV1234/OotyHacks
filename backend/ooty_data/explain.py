@@ -143,8 +143,10 @@ def facts(obs: dict) -> dict:
             out["similarity"] = f"{ck['similarity']:.2f}"
             out["closest_known_is"] = "not a match"
         tp = obs.get("taxonomy_placement")
-        if tp:
+        if tp and tp.get("family"):
             out |= {"likely_family": tp["family"], "family_chance": _pct(tp["family_p"])}
+        if tp and tp.get("name"):
+            out |= {f"looks_like_{tp['rank']}": tp.get("common") or tp["name"], "looks_like_chance": _pct(tp["name_p"])}
     elif f["bucket"] == "ambiguous":
         out["reason"] = REASON.get(f["reason"], f["reason"].replace("_", " "))
         keys = f.get("prediction_set") or []

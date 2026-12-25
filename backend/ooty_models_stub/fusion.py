@@ -139,11 +139,19 @@ def _resolve(present: list[str]) -> list[str]:
     return wr
 
 
+def voters(ops: dict[str, Opinion], empty: set[str]) -> dict[str, Opinion]:
+    """A file without an animal has no vote on which animal it is, unless every file is empty."""
+    return {m: o for m, o in ops.items() if m not in empty} or ops
+
+
 def join_rows(rows: list[dict], lam: float, th: Thresholds) -> dict:
     """The results rows of one recording and one photo of the same moment → one row, by the rules above.
 
     The probabilities are the fused ones. On simulated validation pairs they were lower than the share of right
-    names (0.88 against 0.99), so they err on the careful side."""
+    names (0.88 against 0.99), so they err on the careful side.
+
+    A file without an animal has no vote on which animal it is: on the same pairs that keeps 5 to 8 of 100 right names
+    which an empty photo or a silent recording used to take away."""
     ops, out = {}, {**rows[0], "media_ids": [m for r in rows for m in r["media_ids"]]}
     for k in ("place_flag", "place_km"):  # about one file's own name; the joined name gets its own check
         out.pop(k, None)
@@ -152,7 +160,11 @@ def join_rows(rows: list[dict], lam: float, th: Thresholds) -> dict:
             if o := r.get(f"{m}_opinion"):
                 ops[m] = Opinion(True, o["quality"], o["energy_norm"], dict(o["evidence"]), o["novelty"], o["p_noise"])
                 out[f"{m}_opinion"] = o
-    f = fuse(ops, lam, th)
+    empty = {m for r in rows for m in ORDER if r.get(f"{m}_opinion") and r.get("bucket") == "noise"}
+    f = fuse(voters(ops, empty), lam, th)
+    f.weights = {m: f.weights.get(m, 0.0) for m in ops}
+    hints = [r["taxonomy_json"] for r in rows if r.get("taxonomy_json")]
+    hint = max(hints, key=lambda h: h.get("name_p") or h.get("family_p") or 0.0, default=None)
     best = [k for k, _ in sorted(f.probs.items(), key=lambda kv: -kv[1]) if k != "_none"][:3]
     if f.bucket == "ambiguous" and f.reason == "conflict":  # the candidates are what each side says
         best = list(dict.fromkeys([o.top_key for o in ops.values() if o.top_key] + best))[:3]
@@ -161,6 +173,7 @@ def join_rows(rows: list[dict], lam: float, th: Thresholds) -> dict:
         **{f"{m}_opinion": {**out[f"{m}_opinion"], "weight": round(f.weights[m], 4)} for m in ops},
         "bucket": f.bucket,
         "reason": f.reason,
+        "taxonomy_json": hint if f.bucket in ("unfamiliar", "ambiguous") else None,
         "fused_top": [] if f.bucket == "noise" else [{"species_key": k, "p": round(f.probs[k], 4)} for k in best],
         "prediction_set": best[: {"known": 1, "ambiguous": 2}.get(f.bucket, 0)],
         "conflict": round(f.conflict, 4),

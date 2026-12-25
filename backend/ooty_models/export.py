@@ -28,6 +28,7 @@ from ooty_models_stub.world import IST, obs_id_for
 from ooty_photo import run as photo
 from ooty_photo.head import Head as PhotoHead
 from ooty_taxon.place import Placer
+from ooty_wide.names import PhotoNames
 
 EMB = {"audio": "audio_perch", "image": "image_bioclip"}
 FAR_PHOTOS = {"dhole", "striped_rabbit", "chevrotain"}  # their family is not among the photo model's species
@@ -72,11 +73,17 @@ def photos(root: Path) -> tuple[Side, pd.DataFrame]:
     t, tx = m[use].reset_index(drop=True), x[use]
     p = t.p_animal.to_numpy()
     d, shares = h.decide(tx, p), h.species(h.raw(tx, p))
+    wide = PhotoNames.installed(root / "data/wide")
+    said = answers(d, shares, h.classes, "any_animal", None if wide else Placer(root, "image"), tx)
+    if wide:
+        for a, v, r in zip(said, tx, t.itertuples(), strict=True):
+            if a.bucket in ("unfamiliar", "ambiguous"):
+                a.family = wide(v, getattr(r, "lat", None), getattr(r, "lon", None))
     side = Side(
         "image",
         t.id.to_numpy(str),
         t.species.fillna("").to_numpy(str),
-        answers(d, shares, h.classes, "any_animal", Placer(root, "image"), tx),
+        said,
         photo_cuts(h),
         tx,
         h.classes,

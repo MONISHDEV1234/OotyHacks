@@ -19,7 +19,9 @@ export function WhatIf({ o, m }: { o: Observation; m: Metrics }) {
   });
   const [state, setState] = useState(initial);
   const names = (['audio', 'image'] as const).filter((n) => o[n]);
-  const mods = names.map((n) => ({ ...o[n]!, present: state[n].on, quality: state[n].q }));
+  // a file without an animal (weight 0 from the server) has no vote while the other file is on
+  const voting = names.some((n) => state[n].on && o[n]!.weight > 0);
+  const mods = names.map((n) => ({ ...o[n]!, present: state[n].on && !(voting && o[n]!.weight === 0), quality: state[n].q }));
   const r = decide(mods, m.lambda, m.thresholds);
   const weights = Object.fromEntries(names.map((n, i) => [n, reliability(mods[i]!, m.lambda)]));
   const changed = r.bucket !== o.fusion.bucket;

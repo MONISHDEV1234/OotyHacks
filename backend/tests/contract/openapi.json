@@ -4146,15 +4146,51 @@
    "TaxonomyPlacement": {
     "additionalProperties": false,
     "properties": {
+     "animal_class": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Animal Class"
+     },
+     "common": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Common"
+     },
      "family": {
-      "title": "Family",
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Family"
      },
      "family_p": {
-      "maximum": 1.0,
-      "minimum": 0.0,
-      "title": "Family P",
-      "type": "number"
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Family P"
      },
      "genus": {
       "anyOf": [
@@ -4180,11 +4216,65 @@
       ],
       "title": "Genus P"
      },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "name_p": {
+      "anyOf": [
+       {
+        "maximum": 1.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name P"
+     },
+     "order": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order"
+     },
+     "rank": {
+      "anyOf": [
+       {
+        "enum": [
+         "species",
+         "genus",
+         "family",
+         "order",
+         "class"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank"
+     },
      "source": {
       "enum": [
        "animalclap",
        "biolingual",
        "bioclip2",
+       "bioclip2.5",
        "perch2"
       ],
       "title": "Source",
@@ -4206,8 +4296,6 @@
      }
     },
     "required": [
-     "family",
-     "family_p",
      "source"
     ],
     "title": "TaxonomyPlacement",

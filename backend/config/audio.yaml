@@ -4,7 +4,7 @@ seed: 2026
 data: data/bronze/inat_sounds
 noise: data/bronze/esc50
 work: data/audio
-user_agent: ooty-hacks-research/0.1
+user_agent: audio-metadata-client/1.0
 workers: 6
 limits: {file_mb: 6, total_gb: 3.0}   # bigger files are skipped; the download stops before the total is passed
 gbif:
@@ -42,6 +42,11 @@ known:
   black_cicada: [4574837, cryptotympana]
   minmin_cicada: [8015248, hyalessa maculaticollis]
   platypleura_cicada: [3265362, platypleura]
+  red_junglefowl: [9326020, gallus gallus]
+  great_argus: [5227762, argusianus argus]
+added:                                # joined later (`add`): everyone chosen before keeps their side
+  red_junglefowl: [SG, MY, TH, IN, ID, VN, LA, KH, MM, BD, NP, LK, PH, CN, BT, BN]   # native range: elsewhere they are chickens
+  great_argus: [MY, TH, ID, BN, MM, SG]
 val_unknown:                          # used to choose thresholds
   kurixalus_tree_frog: [2423830, kurixalus]
   buergeria_frog: [2423819, buergeria]
@@ -90,7 +95,7 @@ encoder:                              # Perch 2.0, frozen (Apache-2.0); see mode
 esc50:                                # Piczak 2015, CC BY-NC 3.0: research use, never re-hosted
   folds: {train: [1, 2, 3], val: [4], test: [5]}
   animals: [dog, rooster, pig, cow, frog, cat, hen, insects, sheep, crow, crickets, chirping_birds]
-  could_be_known: [frog, insects, crickets]       # no species given: never used as "some other animal" in training
+  could_be_known: [frog, insects, crickets, rooster, hen]       # no species given: never used as "some other animal" in training
 mix:                                  # real recordings with real noise added, so noise does not hide the animal
   windows: 2                          # per training recording
   snr_db: [0, 15]

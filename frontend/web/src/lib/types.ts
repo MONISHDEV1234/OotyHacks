@@ -37,8 +37,10 @@ export interface Ecology {
   nearby_records: number; flags: ('range_anomaly' | 'season_anomaly' | 'never_recorded_here')[];
 }
 export interface TaxonomyPlacement {
-  family: string; family_p: number; genus?: string; genus_p?: number;
-  source: 'animalclap' | 'biolingual' | 'bioclip2' | 'perch2'; traits?: Record<string, { value: string; p: number }>;
+  family?: string; family_p?: number; genus?: string; genus_p?: number;
+  rank?: 'species' | 'genus' | 'family' | 'order' | 'class'; name?: string; name_p?: number; common?: string;
+  order?: string; animal_class?: string;
+  source: 'animalclap' | 'biolingual' | 'bioclip2' | 'bioclip2.5' | 'perch2'; traits?: Record<string, { value: string; p: number }>;
 }
 export interface PriorityBreakdown {
   score: number; novelty: number; recurrence: number; ecological_anomaly: number;

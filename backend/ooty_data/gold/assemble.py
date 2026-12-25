@@ -356,11 +356,14 @@ def template_explanation(obs: dict, sp: dict, wrong_place: bool = False) -> dict
         parts.append(f"Known species: {t['species']['common']} ({t['p']:.0%}, {band_for(t['p'])} confidence). {w}.")
     elif f["bucket"] == "unfamiliar":
         parts.append("Unfamiliar biological signal: it does not match any species our models were trained on.")
-        if f.get("closest_known"):
+        tp = obs.get("taxonomy_placement")
+        if f.get("closest_known") and not (tp and tp.get("name")):  # a name from the wide list says more
             ck = f["closest_known"]
             parts.append(f"Closest known: {ck['species']['common']}, similarity {ck['similarity']:.2f}: not a match.")
-        tp = obs.get("taxonomy_placement")
-        if tp:
+        if tp and tp.get("name"):
+            also = f" ({tp['common']})" if tp.get("common") else ""
+            parts.append(f"Looks like the {tp['rank']} {tp['name']}{also}, p {tp['name_p']:.2f}: a hint, not a match.")
+        elif tp:
             parts.append(f"Likely family: {tp['family']} (p {tp['family_p']:.2f}).")
     elif f["bucket"] == "noise":
         a = obs.get("audio")

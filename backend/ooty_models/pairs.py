@@ -17,7 +17,7 @@ from ooty_data.io import write_json
 from ooty_models import export as E
 from ooty_models.archive import read
 from ooty_models.opinion import answers, row
-from ooty_models_stub.fusion import Opinion, Thresholds, fuse
+from ooty_models_stub.fusion import Opinion, Thresholds, fuse, voters
 
 PAIRS, REPEATS = 2000, 200
 SPLITS = {"val": ("val", "val", "val_unknown"), "test": ("final", "test", "test_unknown")}
@@ -91,7 +91,8 @@ def judge(sound: Items, photo: Items, pairs: np.ndarray, th: Thresholds, lam: fl
     out: dict[str, list[str]] = {"sound": [], "photo": [], "both": []}
     for i, j in pairs:
         truth = {sound.species[i], photo.species[j]} - {""}
-        f = fuse({"audio": sound.opinion(i), "image": photo.opinion(j)}, lam, th)
+        empty = {m for m, (b, _) in (("audio", sound.alone(i)), ("image", photo.alone(j))) if b == "noise"}
+        f = fuse(voters({"audio": sound.opinion(i), "image": photo.opinion(j)}, empty), lam, th)
         out["sound"].append(outcome(*sound.alone(i), truth))
         out["photo"].append(outcome(*photo.alone(j), truth))
         out["both"].append(outcome(f.bucket, max(f.probs, key=f.probs.get), truth))

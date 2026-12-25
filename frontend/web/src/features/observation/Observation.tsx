@@ -180,9 +180,10 @@ function Sources({ o, conflictFrom }: { o: Obs; conflictFrom: number }) {
 function Placement({ tax }: { tax: TaxonomyPlacement }) {
   const { t } = useTranslation();
   return (
-    <Card i={6} title={t('obs.tagTaxonomy')} sub={`${tax.family}${tax.genus ? `, ${tax.genus}?` : ''}`}>
+    <Card i={6} title={t('obs.tagTaxonomy')} sub={tax.name ? t('obs.looksLike', { name: tax.common ? `${tax.common} (${tax.name})` : tax.name, rank: t(`obs.rank.${tax.rank}`) }) : `${tax.family}${tax.genus ? `, ${tax.genus}?` : ''}`}>
       <div className="space-y-2">
-        <WeightBar label={t('obs.family')} value={tax.family_p} />
+        {tax.name_p !== undefined && tax.rank !== 'genus' && tax.rank !== 'family' && <WeightBar label={t(`obs.rank.${tax.rank}`)} value={tax.name_p} />}
+        {tax.family_p !== undefined && <WeightBar label={t('obs.family')} value={tax.family_p} />}
         {tax.genus_p !== undefined && <WeightBar label={t('obs.genus')} value={tax.genus_p} />}
       </div>
       {tax.traits && Object.keys(tax.traits).length > 0 && <p className="mt-4 flex flex-wrap gap-1.5">{Object.entries(tax.traits).map(([k, v]) => <span key={k} className="chip">{k}: {v.value} <span className="text-ink-2">{pct(v.p)}</span></span>)}</p>}

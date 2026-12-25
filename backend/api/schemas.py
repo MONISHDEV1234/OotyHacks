@@ -158,11 +158,18 @@ class Trait(Model):
 
 
 class TaxonomyPlacement(Model):
-    family: str
-    family_p: Prob
+    family: str | None = None
+    family_p: Prob | None = None
+    # the most exact name the evidence supports, for animals our own models were not trained on (ooty_wide)
+    rank: Literal["species", "genus", "family", "order", "class"] | None = None
+    name: str | None = None
+    name_p: Prob | None = None
+    common: str | None = None
+    order: str | None = None
+    animal_class: str | None = None
     genus: str | None = None
     genus_p: Prob | None = None
-    source: Literal["animalclap", "biolingual", "bioclip2", "perch2"]
+    source: Literal["animalclap", "biolingual", "bioclip2", "bioclip2.5", "perch2"]
     traits: dict[str, Trait] | None = None
 
 

@@ -56,6 +56,15 @@ class Check:
         return cls(a[0], a[1], a[2], float(a[3, 0]))
 
 
+def gate_signs(x: np.ndarray, p_animal: np.ndarray) -> np.ndarray:
+    return np.hstack([4 * x, logit(np.clip(p_animal, 0.01, 0.99))[:, None] / 4])
+
+
+def any_animal(gate: np.ndarray, x: np.ndarray, p_animal: np.ndarray) -> np.ndarray:
+    """Chance of an animal of any kind. `gate`: one weight per sign, then the bias."""
+    return expit(gate_signs(x, p_animal) @ gate[:-1] + gate[-1])
+
+
 @dataclass
 class Head:
     classes: list[str]
@@ -72,6 +81,8 @@ class Head:
     name_at: float = 0.5  # chance that the name is right, needed to give one
     animal_at: float = 0.5  # chance of an animal, needed to go on
     familiar_at: float = 0.5  # chance of a known species, needed for "ambiguous" instead of "unfamiliar"
+    # "is there an animal?" for animals of every kind (ooty_wide/gate.py); empty: the check above decides
+    gate: np.ndarray = field(default_factory=lambda: np.zeros(0))
 
     def raw(self, x: np.ndarray, p_animal: np.ndarray, visit: np.ndarray | None = None) -> dict[str, np.ndarray]:
         """Basic measurements per photo, or per visit: the average over its photos, clearer animals counting more."""
@@ -122,6 +133,8 @@ class Head:
         s = self.signs(self.raw(x, p_animal, visit))
         s["right"] = Check.unpack(self.is_right)(s[list(KNOWN_SIGNS)].to_numpy())
         s["any_animal"] = Check.unpack(self.is_animal)(s[list(ANIMAL_SIGNS)].to_numpy())
+        if len(self.gate) and visit is None:  # one photo at a time: the only way it was tested
+            s["any_animal"] = any_animal(self.gate, x, p_animal)
         s["familiarity"] = Check.unpack(self.is_familiar)(s[list(FAMILIAR_SIGNS)].to_numpy())
         bucket = np.where(s.familiarity >= self.familiar_at, "ambiguous", "unfamiliar")
         bucket = np.where(s.right >= self.name_at, "known", bucket)

@@ -1,4 +1,4 @@
-"""`python -m ooty_audio plan|download|field|embed|fit|fit-noise|ablate|evaluate` (from the repo root).
+"""`python -m ooty_audio plan|add|download|field|embed|fit|fit-noise|ablate|evaluate` (from the repo root).
 
 `plan` measures sizes and downloads no sound. `field` downloads raw forest recordings with notes on what was heard.
 `embed noise|field|clean|mixed|stress10|stress5|stress0` makes the features.
@@ -17,7 +17,8 @@ from pathlib import Path
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m ooty_audio", description=__doc__)
-    ap.add_argument("cmd", choices=["plan", "download", "field", "embed", "fit", "fit-noise", "ablate", "evaluate"])
+    steps = ["plan", "add", "download", "field", "embed", "fit", "fit-noise", "ablate", "evaluate"]
+    ap.add_argument("cmd", choices=steps)
     ap.add_argument("what", nargs="?", default="clean", help="for embed: which set")
     ap.add_argument("--config", type=Path, default=Path("backend/config/audio.yaml"))
     ap.add_argument("--root", type=Path, default=Path("."), help="repo root")
@@ -44,8 +45,8 @@ def main(argv=None) -> int:
 
         m = field.download(cfg, root)
         res = m.groupby(["split", "group"]).size().unstack(fill_value=0).to_dict("index")
-    elif a.cmd == "plan":
-        p = data.plan(cfg, root)
+    elif a.cmd in ("plan", "add"):
+        p = {"plan": data.plan, "add": data.add}[a.cmd](cfg, root)
         keep = p[p.skipped == ""]
         res = {"recordings": len(keep), "gigabytes": round(keep.bytes.sum() / 1e9, 2)}
         res["skipped"] = p[p.skipped != ""].skipped.value_counts().to_dict()
