@@ -36,7 +36,11 @@ To install the zip by hand, extract it in the repository's main folder. The Ghos
 
 ## Quick start
 
+**What the computer needs:** about 10 GB of free memory while starting (7 GB after that), 4.8 GB of disk for the models and up to 9 GB for the Python packages. A graphics card is optional: without one, a photo or a recording takes about 3 seconds on a 24-thread laptop. If a download breaks off, it goes on by itself; if it stops, run the same command again.
+
 ### With Docker
+
+In Docker Desktop, first set the memory limit to 10 GB or more (Settings, Resources).
 
 ```bash
 git clone -b feat/joint-retrain https://github.com/MONISHDEV1234/OotyHacks.git && cd OotyHacks
@@ -54,7 +58,7 @@ git clone -b feat/joint-retrain https://github.com/MONISHDEV1234/OotyHacks.git &
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements.lock      # dashboard and API
 pip install -r requirements.lock              # the models (CUDA 12.8)
-(cd frontend/web && corepack pnpm install && corepack pnpm run build:api)
+(cd frontend/web && npx --yes corepack pnpm install && npx --yes corepack pnpm run build:api)
 make models
 make api-real                                 # http://127.0.0.1:8000
 ```
@@ -220,7 +224,7 @@ ooty_ml/          research pipeline, with config/, reports/ and tests/
 |---|---|
 | `make test` | Backend, data and model tests |
 | `make lint` | Code style for all Python code |
-| `corepack pnpm verify` (in `frontend/web`) | Type check, lint, tests and build of the website |
+| `npx --yes corepack pnpm verify` (in `frontend/web`) | Type check, lint, tests and build of the website |
 | `make train` then `make eval` | Train the served models, then score them on the held-out data |
 | `make snapshot` | A copy of the dashboard that needs only a browser |
 

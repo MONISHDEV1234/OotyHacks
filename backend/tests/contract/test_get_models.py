@@ -108,6 +108,40 @@ def test_a_wrong_download_is_refused(places, capsys):
     assert not list((clone / "models").glob("net.onnx*"))
 
 
+def test_a_broken_connection_goes_on_by_itself(places, monkeypatch):
+    _, clone = places
+    net = clone.parent / "net.onnx"
+    whole, asked = net.read_bytes(), []
+
+    def broken(url, part, have, size, name):
+        asked.append(have)
+        with part.open("ab") as f:
+            f.write(whole[have : have + 3000])
+        raise ConnectionResetError("connection lost")
+
+    monkeypatch.setattr(g, "WAIT", 0)
+    monkeypatch.setattr(g, "fetch", broken)
+    want = g.read(clone / g.LOCK)["networks"]["models/net.onnx"]
+    g.download("https://example.org/net", clone / "models/net.onnx", want)
+    assert asked == [0, 3000, 6000] and (clone / "models/net.onnx").read_bytes() == whole
+
+
+def test_a_dead_server_is_given_up(places, monkeypatch):
+    _, clone = places
+    asked = []
+
+    def dead(*a):
+        asked.append(1)
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(g, "WAIT", 0)
+    monkeypatch.setattr(g, "fetch", dead)
+    want = g.read(clone / g.LOCK)["networks"]["models/net.onnx"]
+    with pytest.raises(g.Problem, match="goes on where it stopped"):
+        g.download("https://example.org/net", clone / "models/net.onnx", want)
+    assert len(asked) == g.TRIES
+
+
 def test_pack_stops_when_a_file_is_missing(places):
     maker, _ = places
     (maker / "data/taxon/taxa.json").unlink()

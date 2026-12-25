@@ -16,11 +16,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -31,6 +33,8 @@ LOCK = "backend/config/models.lock.json"
 INSTALLED = "data/models_installed.json"  # what this script put here: anything else is the person's own work
 BUNDLES = "data/model_bundles"
 AGENT = "ooty-hacks-research/0.1"
+TRIES, WAIT = 5, 5  # tries in a row that bring nothing before giving up; seconds between them
+BUSY = (429, 500, 502, 503, 504)  # answers of a server that may work again soon
 # Everything the live models read that we made or that has no fixed public address.
 TRAINED = (
     "data/photo/head.npz",
@@ -77,39 +81,56 @@ def write(path: Path, value: dict) -> None:
 
 
 def download(url: str, dest: Path, want: dict) -> None:
-    """Resumes a stopped download. The file only gets its real name once its checksum is right."""
+    """Resumes a stopped download, also when the connection breaks. The file only gets its real name once its
+    checksum is right."""
     part = dest.with_name(dest.name + ".part")
     dest.parent.mkdir(parents=True, exist_ok=True)
     have = part.stat().st_size if part.exists() else 0
     if have > want["bytes"]:
         part.unlink()
         have = 0
-    if have < want["bytes"]:
-        # the address comes from the lock file in git, and the checksum is verified below
-        ask = urllib.request.Request(url, headers={"User-Agent": AGENT})  # noqa: S310
-        if have:
-            ask.add_header("Range", f"bytes={have}-")
+    failed = 0
+    while have < want["bytes"]:
+        why = "the download stopped early"
         try:
-            with urllib.request.urlopen(ask, timeout=60) as r:  # noqa: S310
-                more = have > 0 and getattr(r, "status", None) == 206
-                done, shown = have if more else 0, -1
-                with part.open("ab" if more else "wb") as f:
-                    while block := r.read(1 << 20):
-                        f.write(block)
-                        done += len(block)
-                        if (now := 100 * done // max(want["bytes"], 1)) >= shown + 10:
-                            shown = now
-                            print(f"  {dest.name}: {now}% of {want['bytes'] / 1e6:.0f} MB", flush=True)
+            fetch(url, part, have, want["bytes"], dest.name)
         except urllib.error.HTTPError as e:
-            raise Problem(f"{url}: {e.code} {e.reason}") from e
-        except OSError as e:
-            raise Problem(f"{url}: {e}. Run the same command again: it goes on where it stopped.") from e
-    if part.stat().st_size < want["bytes"]:
-        raise Problem(f"{dest.name}: the download stopped early. Run the same command again to go on.")
+            if e.code not in BUSY:
+                raise Problem(f"{url}: {e.code} {e.reason}") from e
+            why = f"{e.code} {e.reason}"
+        except (OSError, http.client.HTTPException) as e:
+            why = str(e) or type(e).__name__
+        now = part.stat().st_size if part.exists() else 0
+        if now >= want["bytes"]:
+            break
+        failed = 0 if now > have else failed + 1  # only tries that brought nothing count
+        have = now
+        if failed >= TRIES:
+            raise Problem(f"{url}: {why}. Run the same command again: it goes on where it stopped.")
+        print(f"  {dest.name}: {why}, going on in {WAIT} s", flush=True)
+        time.sleep(WAIT)
     if not same(part, want):
         part.unlink()
         raise Problem(f"{dest.name}: the downloaded file is not the recorded version, so it was removed.")
     part.replace(dest)
+
+
+def fetch(url: str, part: Path, have: int, size: int, name: str) -> None:
+    """One connection: adds to `part` from byte `have` on, or starts again when the server cannot do that."""
+    # the address comes from the lock file in git, and the checksum is verified by the caller
+    ask = urllib.request.Request(url, headers={"User-Agent": AGENT})  # noqa: S310
+    if have:
+        ask.add_header("Range", f"bytes={have}-")
+    with urllib.request.urlopen(ask, timeout=60) as r:  # noqa: S310
+        more = have > 0 and getattr(r, "status", None) == 206
+        done, shown = have if more else 0, -1
+        with part.open("ab" if more else "wb") as f:
+            while block := r.read(1 << 20):
+                f.write(block)
+                done += len(block)
+                if (now := 100 * done // max(size, 1)) >= shown + 10:
+                    shown = now
+                    print(f"  {name}: {now}% of {size / 1e6:.0f} MB", flush=True)
 
 
 def outdated(root: Path) -> list[str]:
