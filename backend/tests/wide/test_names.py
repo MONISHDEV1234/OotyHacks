@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from ooty_photo.head import Head
-from ooty_wide.names import RANKS, PhotoNames, Tree, answer, in_india
+from ooty_wide.names import RANKS, PhotoNames, Tree, answer, checked, in_india, in_indian_records
 
 LINES = [  # species, genus, family, order, class
     ("naja naja", "naja", "elapidae", "", "squamata"),
@@ -87,3 +87,23 @@ def test_a_file_without_an_animal_has_no_vote():
     assert (both["bucket"], both["fused_top"][0]["species_key"]) == ("known", "sambar")
     assert both["weights"]["audio"] == 0.0 and both["audio_opinion"]["weight"] == 0.0
     assert join_rows([silence, one("image", "noise", p_noise=0.9)], 0.5, Thresholds())["bucket"] == "noise"
+
+
+def test_in_india_a_species_without_indian_records_loses():
+    count = np.array([0, 10, 1000])
+    assert np.allclose(in_indian_records(count, 0.1, 1.0, 0.0), np.log1p(count))
+    w = 0.1 * in_indian_records(count, 0.1, 3.0, 4.0)
+    assert w[0] == -4.0 and w[0] < 0 < w[1] < w[2]
+
+
+class Check:
+    """The model's own chance counts, and so does the share of the name's genus."""
+
+    mean, sd, weight, bias, cut = np.zeros(2), np.ones(2), np.array([1.0, 1.0]), np.array(0.0), np.array(0.3)
+
+
+def test_the_second_opinion_keeps_the_limit_where_it_was():
+    p = checked(Check, [np.full(50, 0.9)], [np.logspace(-6, 0, 50)], 0.8)
+    own = 1 / (1 + np.exp(-(np.log(9) + np.log(np.logspace(-6, 0, 50) + 1e-6))))
+    assert (np.diff(p) > 0).all() and p.min() >= 0 and p.max() <= 1
+    assert list(p >= 0.8) == list(own >= 0.3)

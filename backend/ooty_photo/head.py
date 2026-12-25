@@ -15,11 +15,14 @@ from __future__ import annotations
 import warnings
 from dataclasses import dataclass, field, fields
 from pathlib import Path
+from typing import ClassVar
 
 import numpy as np
 import pandas as pd
 from scipy.optimize import minimize_scalar
 from scipy.special import expit, log_softmax, logit, softmax
+
+from ooty_wide.names import SecondOpinion
 
 SAME_PHOTO = 0.985
 CLEAR = 4  # how much more the clearest photos of a visit count (chosen on val)
@@ -83,6 +86,7 @@ class Head:
     familiar_at: float = 0.5  # chance of a known species, needed for "ambiguous" instead of "unfamiliar"
     # "is there an animal?" for animals of every kind (ooty_wide/gate.py); empty: the check above decides
     gate: np.ndarray = field(default_factory=lambda: np.zeros(0))
+    second: ClassVar = None  # a second opinion on the name (ooty_wide), when its files are installed
 
     def raw(self, x: np.ndarray, p_animal: np.ndarray, visit: np.ndarray | None = None) -> dict[str, np.ndarray]:
         """Basic measurements per photo, or per visit: the average over its photos, clearer animals counting more."""
@@ -136,6 +140,9 @@ class Head:
         if len(self.gate) and visit is None:  # one photo at a time: the only way it was tested
             s["any_animal"] = any_animal(self.gate, x, p_animal)
         s["familiarity"] = Check.unpack(self.is_familiar)(s[list(FAMILIAR_SIGNS)].to_numpy())
+        if self.second is not None and visit is None:
+            names = np.array(self.classes)[s.closest]
+            s["right"] = self.second(x, names, s.right, s.familiarity, self.name_at)
         bucket = np.where(s.familiarity >= self.familiar_at, "ambiguous", "unfamiliar")
         bucket = np.where(s.right >= self.name_at, "known", bucket)
         s["bucket"] = np.where(s.any_animal < self.animal_at, "noise", bucket)
@@ -149,7 +156,9 @@ class Head:
     def load(cls, path: Path) -> Head:
         d = np.load(path)
         v = {k: (float(d[k]) if d[k].ndim == 0 else d[k]) for k in d.files}
-        return cls(**{**v, "classes": [str(c) for c in d["classes"]]})
+        h = cls(**{**v, "classes": [str(c) for c in d["classes"]]})
+        h.second = SecondOpinion.installed(Path(path).parent.parent / "wide")
+        return h
 
 
 def fit_linear(x: np.ndarray, y: np.ndarray, n: int, c: float, balanced: bool = True) -> tuple[np.ndarray, np.ndarray]:
