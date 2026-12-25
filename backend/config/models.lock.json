@@ -1,10 +1,10 @@
 {
  "bundle": {
-  "bytes": 4815887,
-  "file": "ooty-models-c48668222f.zip",
-  "sha256": "5317f7b7688ef50c96e2c5883b18cf00624ca686f7c1b804bd4cd0f837fcacf0",
-  "tag": "models-c48668222f",
-  "url": "https://github.com/Poorna36/OotyHacks/releases/download/models-c48668222f/ooty-models-c48668222f.zip"
+  "bytes": 169005641,
+  "file": "ooty-models-2eb57a6657.zip",
+  "sha256": "8751269b360c6acd1d384ffdd35c263e00431ff142af17c3822876d2c82a547a",
+  "tag": "models-2eb57a6657",
+  "url": "https://github.com/MONISHDEV1234/OotyHacks/releases/download/models-2eb57a6657/ooty-models-2eb57a6657.zip"
  },
  "networks": {
   "models/MDV6-yolov9-e-1280.pt": {
@@ -13,17 +13,17 @@
    "sha256": "15909cd77250fbdde454ed3c67618cc85c396373da514c67b34e434d7b5a59fa",
    "url": "https://zenodo.org/records/15398270/files/MDV6-yolov9-e-1280.pt?download=1"
   },
-  "models/bioclip2/open_clip_config.json": {
-   "bytes": 534,
+  "models/bioclip25/open_clip_config.json": {
+   "bytes": 560,
    "licence": "MIT",
-   "sha256": "1bf947e96e943fe50efd5c3e26c37f843a2fa3c358967719a68c8a6d17ce68c8",
-   "url": "https://huggingface.co/imageomics/bioclip-2/resolve/2957b322090f9cb17ae72c71981c7218a28d81e0/open_clip_config.json"
+   "sha256": "4c131846348300c77b5bee06690b0e94ee85ca9ce9a30a853b36084d00dcd25c",
+   "url": "https://huggingface.co/imageomics/bioclip-2.5-vith14/resolve/6e3d04e3d6522012c88181085c5ae666e14c45cd/open_clip_config.json"
   },
-  "models/bioclip2/open_clip_model.safetensors": {
-   "bytes": 1710517724,
+  "models/bioclip25/open_clip_model.safetensors": {
+   "bytes": 3944517804,
    "licence": "MIT",
-   "sha256": "b7b2bf6fbc95799e42630e394cf95803892ab447c1a8ab629dbc82fbeaf7dfef",
-   "url": "https://huggingface.co/imageomics/bioclip-2/resolve/2957b322090f9cb17ae72c71981c7218a28d81e0/open_clip_model.safetensors"
+   "sha256": "ac2e37c2f89ef8e6b889176a9a3f418970ad9db15a218bd29e3321e95c46ae97",
+   "url": "https://huggingface.co/imageomics/bioclip-2.5-vith14/resolve/6e3d04e3d6522012c88181085c5ae666e14c45cd/open_clip_model.safetensors"
   },
   "models/perch2/perch_v2.onnx": {
    "bytes": 409148616,
@@ -32,11 +32,11 @@
    "url": "https://huggingface.co/justinchuby/Perch-onnx/resolve/da88bf8c37c0b3068fc706fe509f633b9fbd28c1/perch_v2.onnx"
   }
  },
- "repo": "Poorna36/OotyHacks",
+ "repo": "MONISHDEV1234/OotyHacks",
  "trained": {
   "data/audio/head.npz": {
-   "bytes": 263280,
-   "sha256": "1cfa8e51b2d14a9ec2551c9fe89148015b41a4cf1f494ecca53cd6dcab8786ac"
+   "bytes": 288016,
+   "sha256": "e379c7a56fad360fbb584493f7f5bbf1cb58587223d17f6e42ea5e2fdbc68693"
   },
   "data/audio/noise_kind.npz": {
    "bytes": 62642,
@@ -47,8 +47,8 @@
    "sha256": "3561ce6c3f23a7349dff63518072092e8ee2c478f262237bcd0a1db6d6aa2005"
   },
   "data/photo/head.npz": {
-   "bytes": 2961508,
-   "sha256": "c509773d35af5b06956b2cd7b09650ed4719dcfd2b9774ced16ca2a5812630f6"
+   "bytes": 3955044,
+   "sha256": "f58c029f31b71dbac7a00b0151786f358f6889941c15e9ec685e838449e7b6f0"
   },
   "data/place/parts/audio__asian_bullfrog.mon.parquet": {
    "bytes": 3398,
@@ -105,6 +105,14 @@
   "data/place/parts/audio__golden_jackal.pts.parquet": {
    "bytes": 28800,
    "sha256": "177f8ba18c7535fca2342e80f4f5d61ee31c698767656e8c9ef3356f3dacb456"
+  },
+  "data/place/parts/audio__great_argus.mon.parquet": {
+   "bytes": 2920,
+   "sha256": "81f7b9f2ac031760f3c874d2c09ec6fbaba1cd509dc0e2f87ee1f32d81057363"
+  },
+  "data/place/parts/audio__great_argus.pts.parquet": {
+   "bytes": 16616,
+   "sha256": "079cee9d0efeb1b8adf43339572b33f0e265cf43144727447d5b0013d57306fd"
   },
   "data/place/parts/audio__green_tree_frog.mon.parquet": {
    "bytes": 3070,
@@ -169,6 +177,14 @@
   "data/place/parts/audio__platypleura_cicada.pts.parquet": {
    "bytes": 40446,
    "sha256": "ede624ebedee7ca39104c4d8efbb3804b6e7aa7ea834f99f7788104b1b0e5e90"
+  },
+  "data/place/parts/audio__red_junglefowl.mon.parquet": {
+   "bytes": 5022,
+   "sha256": "14eaff19203a9926e901b57d77dc5682f73ba6fbe6ff5810576ec6f5eab61291"
+  },
+  "data/place/parts/audio__red_junglefowl.pts.parquet": {
+   "bytes": 46090,
+   "sha256": "3cf994094a0b8565c07ae0b5ee8c66ae4d0619961887bb83b5e2b0942ec29e4f"
   },
   "data/place/parts/audio__sambar.mon.parquet": {
    "bytes": 3371,
@@ -425,6 +441,26 @@
   "data/taxon/taxa.json": {
    "bytes": 8597,
    "sha256": "aaa703fef6700cf1aa557aa0c1656a4bd5300dadd455851b09636e53615f6bc8"
+  },
+  "data/wide/photo_names.npz": {
+   "bytes": 283581430,
+   "sha256": "f6dc8f8f39b7e2b3bdabb2324e4789d20e57bdce552f8f789e84bfd7724c5f6f"
+  },
+  "data/wide/photo_rule.json": {
+   "bytes": 188,
+   "sha256": "9230ff138d0708de4317f9f73f9dc32d6163c36eae3416d06332a82391931392"
+  },
+  "data/wide/photo_second.npz": {
+   "bytes": 5648,
+   "sha256": "c0d8b581867303daab15177ea511e4b1e1f40c1d98a0d951465406569ed3f5cb"
+  },
+  "data/wide/sound_names.npz": {
+   "bytes": 12538554,
+   "sha256": "b9858320bd15141c1639d1b538aeb6c39181f78da408c8f9d9857ea025aa5ded"
+  },
+  "data/wide/sound_rule.json": {
+   "bytes": 281,
+   "sha256": "9d947cd43fd6ff4b10be359edbeda24e4d527c3f57aecc3d19dbc550449cf30e"
   },
   "models/perch2/labels.csv": {
    "bytes": 312716,

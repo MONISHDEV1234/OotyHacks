@@ -62,7 +62,7 @@ demo-check:     ## the demo checklist with real models, without serving
 
 # --- trained models: downloaded, never committed; backend/config/models.lock.json says which version ---
 
-models:         ## after cloning or pulling: download the models that belong to this code (about 2.4 GB the first time)
+models:         ## after cloning or pulling: download the models that belong to this code (about 4.8 GB the first time)
 	$(PY) backend/get_models.py
 
 writer:         ## the offline text writer: download its model into Ollama (3.3 GB, once), then try it

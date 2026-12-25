@@ -1,4 +1,4 @@
-"""Photo → animal crop (MegaDetector v6) → 768 numbers (BioCLIP 2). Both networks stay frozen."""
+"""Photo → animal crop (MegaDetector v6) → 1024 numbers (BioCLIP 2.5 Huge). Both networks stay frozen."""
 
 from __future__ import annotations
 

@@ -17,19 +17,19 @@ VANA identifies wildlife from sound recordings and camera-trap photos, and it ca
 
 ## Model weights
 
-The weights are too large for git. **[Download our trained models (4.8 MB)](https://github.com/Poorna36/OotyHacks/releases/download/models-c48668222f/ooty-models-c48668222f.zip)** from the [release page](https://github.com/Poorna36/OotyHacks/releases/tag/models-c48668222f), or get everything with one command:
+The weights are too large for git. **[Download our trained models (169 MB)](https://github.com/MONISHDEV1234/OotyHacks/releases/download/models-2eb57a6657/ooty-models-2eb57a6657.zip)** from the [release page](https://github.com/MONISHDEV1234/OotyHacks/releases/tag/models-2eb57a6657), or get everything with one command:
 
 ```bash
 make models          # or: python backend/get_models.py
 ```
 
-It downloads about 2.4 GB the first time, puts every file in its place and checks it against `backend/config/models.lock.json`. Run it again after each `git pull`: only changed files are downloaded.
+It downloads about 4.8 GB the first time, puts every file in its place and checks it against `backend/config/models.lock.json`. Run it again after each `git pull`: only changed files are downloaded.
 
 | Model | Job | Size | Licence | Link |
 |---|---|---|---|---|
-| VANA trained models | Name photos and sounds, kind of noise, location check, likely family | 4.8 MB | This repository | [Download](https://github.com/Poorna36/OotyHacks/releases/download/models-c48668222f/ooty-models-c48668222f.zip) |
+| VANA trained models | Name photos and sounds, kind of noise, location check, likely family, lists of species names | 169 MB | This repository | [Download](https://github.com/MONISHDEV1234/OotyHacks/releases/download/models-2eb57a6657/ooty-models-2eb57a6657.zip) |
 | MegaDetector v6 | Finds the animal in a photo | 234 MB | CC-BY-4.0 | [Download](https://zenodo.org/records/15398270/files/MDV6-yolov9-e-1280.pt?download=1) |
-| BioCLIP 2 | Describes the animal | 1.7 GB | MIT | [Download](https://huggingface.co/imageomics/bioclip-2/resolve/2957b322090f9cb17ae72c71981c7218a28d81e0/open_clip_model.safetensors) |
+| BioCLIP 2.5 Huge | Describes the animal | 3.9 GB | MIT | [Download](https://huggingface.co/imageomics/bioclip-2.5-vith14/resolve/6e3d04e3d6522012c88181085c5ae666e14c45cd/open_clip_model.safetensors) |
 | Perch 2 (ONNX) | Describes the sound | 409 MB | Apache-2.0 | [Download](https://huggingface.co/justinchuby/Perch-onnx/resolve/da88bf8c37c0b3068fc706fe509f633b9fbd28c1/perch_v2.onnx) |
 
 To install the zip by hand, extract it in the repository's main folder. The Ghost Population results are not included, because they are made from the organisers' data.
@@ -39,7 +39,7 @@ To install the zip by hand, extract it in the repository's main folder. The Ghos
 ### With Docker
 
 ```bash
-git clone https://github.com/Poorna36/OotyHacks.git && cd OotyHacks
+git clone -b feat/joint-retrain https://github.com/MONISHDEV1234/OotyHacks.git && cd OotyHacks
 docker compose up --build
 ```
 
@@ -50,6 +50,7 @@ Open <http://localhost:8000/analyze>. The first start downloads the models. For 
 You need Python 3.12, Node 24 or newer and `ffmpeg`.
 
 ```bash
+git clone -b feat/joint-retrain https://github.com/MONISHDEV1234/OotyHacks.git && cd OotyHacks
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r backend/requirements.lock      # dashboard and API
 pip install -r requirements.lock              # the models (CUDA 12.8)
@@ -69,7 +70,35 @@ Once installed, VANA **works without the internet**: `make offline-check` runs i
 
 ## Test results
 
-All results are on held-out data: no recordist and no camera in these tests was used in training. "Unknown" animals are species the models were never taught.
+### This version: any animal
+
+A trained species still gets its own name. Any other animal now gets the most exact name that is sure enough: species, genus, family, order or class (for example "a bird").
+
+| Held-out test | Previous version | This version |
+|---|---|---|
+| Untrained species in photos noticed as animals | 62.0% | **96.0%** |
+| Camera-trap photos of trained species named | 52.2% | **61.1%** |
+| Nilgiri photos of trained species named | 89.3% | **90.4%** |
+| Sounds of trained species named | 58.3% | **63.6%** |
+| Untrained species wrongly given a trained name, camera traps | **2.2%** | 3.6% |
+| Untrained species wrongly given a trained name, sounds | **8.3%** | 10.0% |
+
+Raw files sent through the app. A broad name such as "a bird" counts as right:
+
+| Raw files with an animal | Given a name | Right when named |
+|---|---|---|
+| Hill survey photos (100) | 87% | 91% |
+| India Biodiversity Portal photos, mammals (119) | 95% | 88% |
+| India Biodiversity Portal photos, birds, frogs, reptiles, insects (171) | 96% | 92% |
+| Indian bird recordings (76) | 83% | 94% |
+| Indian frog recordings (39) | 72% | 86% |
+| Forest recordings, one-minute pieces (69) | 84% | 100%, only broad names |
+
+About half of the photos, 22% of the bird recordings and 3% of the frog recordings got the exact species right. Of 62 photos without a visible animal (tracks, dung, empty roads), 27 were still called an animal. The published networks may have met some of these files in their own training.
+
+### Previous version
+
+**The tables from here to "Sound and photo together" were measured with the previous photo and sound models** and have not been repeated in full. All results are on held-out data: no recordist and no camera in these tests was used in training. "Unknown" animals are species the models were never taught.
 
 ### Species identification
 
@@ -138,10 +167,11 @@ The average error of a population trend falls from 0.147 as seen to 0.053 after 
 ```
 recording ─ Perch 2 ───────────────── sound model ─┐
                                                    ├─ fusion ─ answer ─ place and season check ─ explanation
-photo ─ MegaDetector ─ BioCLIP 2 ──── photo model ─┘              └─ unfamiliar finds ─ groups ─ ranked list
+photo ─ MegaDetector ─ BioCLIP 2.5 ── photo model ─┘              └─ unfamiliar finds ─ groups ─ ranked list
 ```
 
-- **Models.** Perch 2, MegaDetector and BioCLIP 2 are used as published. We trained small models on top of them.
+- **Models.** Perch 2, MegaDetector and BioCLIP 2.5 are used as published. We trained small models on top of them.
+- **Any animal.** What the trained models do not know is compared with about 85 000 species names (photos) or Perch's own list (sounds).
 - **Fusion** weighs the sound and the photo by how clear and how sure each one is, and measures how much they disagree.
 - **Location check.** A name is withdrawn when no wild record of the species lies within 500 km of the upload.
 - **Discovery.** Unfamiliar animals are grouped by likeness and ranked by novelty, recurrence, place and signal quality.
@@ -163,10 +193,10 @@ For a sound and a photo of the same moment, send both: `-F file=@call.wav -F fil
 | Sound | WAV, OGG, FLAC or MP3; 1 to 60 seconds; up to 25 MB |
 | Photo | JPEG or PNG; up to 10 MB |
 
-**Species it can name**
+**Species it was trained on** (other animals get a name from the wide lists)
 
 - **Photos (25):** sambar, wild boar, muntjac, Asian elephant, tiger, Asian palm civet, pig-tailed macaque, stump-tailed macaque, masked palm civet, crab-eating mongoose, ferret-badger, hog badger, silver pheasant, red junglefowl, great argus, sun bear, brush-tailed porcupine, red-cheeked squirrel, Malayan tapir, Asiatic golden cat, Nilgiri tahr, Nilgiri langur, gaur, bonnet macaque, Indian giant squirrel
-- **Sounds (20):** sambar, muntjac, wild boar, palm squirrel, golden jackal, Asian tree squirrel, Asian common toad, cricket frog, Asian bullfrog, whipping frog, green tree frog, Günther's frog, two-spotted cricket, field cricket, tree cricket, mole cricket, *Mecopoda* katydid, black cicada, min-min cicada, *Platypleura* cicada
+- **Sounds (22):** red junglefowl, great argus, sambar, muntjac, wild boar, palm squirrel, golden jackal, Asian tree squirrel, Asian common toad, cricket frog, Asian bullfrog, whipping frog, green tree frog, Günther's frog, two-spotted cricket, field cricket, tree cricket, mole cricket, *Mecopoda* katydid, black cicada, min-min cicada, *Platypleura* cicada
 
 ## Project structure
 
@@ -177,6 +207,7 @@ backend/          API, data pipeline and the served models
   ooty_photo/       photo model            ooty_audio/   sound model
   ooty_ghost/       Ghost Population       ooty_models/  live analysis, fusion, discovery
   ooty_place/       location check         ooty_taxon/   likely family
+  ooty_wide/        names for any animal
   config/           settings and the model lock file
   tests/            backend tests
 frontend/web/     React dashboard

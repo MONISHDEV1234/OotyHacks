@@ -553,7 +553,7 @@ def build(cfg: dict, root: Path) -> dict:
             "seed": cfg["seed"],
             "split_hash": split,
             "models": {
-                "photo": f"head {sha256_file(data / 'photo' / 'head.npz')[:12]} on MegaDetector v6 and BioCLIP 2",
+                "photo": f"head {sha256_file(data / 'photo' / 'head.npz')[:12]} on MegaDetector v6 and BioCLIP 2.5",
                 "audio": f"head {sha256_file(data / 'audio' / 'head.npz')[:12]} on Perch 2.0",
             },
             "thresholds": th.__dict__,

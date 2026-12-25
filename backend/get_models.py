@@ -43,6 +43,11 @@ TRAINED = (
     "data/taxon/photo_families.npz",
     "data/bronze/lila/meta/lila-taxonomy-mapping_release.csv",
     "models/perch2/labels.csv",
+    "data/wide/photo_names.npz",
+    "data/wide/photo_rule.json",
+    "data/wide/photo_second.npz",
+    "data/wide/sound_names.npz",
+    "data/wide/sound_rule.json",
 )
 
 

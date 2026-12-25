@@ -106,7 +106,7 @@ class Models:
             import torch
 
             vram = int(torch.cuda.memory_reserved() // 2**20)
-        names = {"photo": "MegaDetector v6 + BioCLIP 2 + our head", "audio": "Perch 2.0 + our head"}
+        names = {"photo": "MegaDetector v6 + BioCLIP 2.5 + our head", "audio": "Perch 2.0 + our head"}
         return {"ok": self._ready, "vram_mb": vram, "models": names if self._ready else {}}
 
     # ------------------------------------------------------------ one photo or recording
@@ -202,7 +202,7 @@ class Models:
             r, x = self._photo(p, q["q_image"], (meta["width"], meta["height"]), (meta.get("lat"), meta.get("lon")))
         yield StageEvent("noise_gate", "done", ms=0, detail=f"noise {r['p_noise']:.2f}")  # read from the same features
         yield StageEvent(
-            "embeddings", "done", ms=took(), detail="Perch 2.0" if kind == "audio" else "MegaDetector v6, BioCLIP 2"
+            "embeddings", "done", ms=took(), detail="Perch 2.0" if kind == "audio" else "MegaDetector v6, BioCLIP 2.5"
         )
         yield StageEvent("open_set", "done", ms=took(), detail=f"novelty {r['novelty']:.2f}")
         yield StageEvent("fusion", "done", ms=took(), detail="one kind of evidence")

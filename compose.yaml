@@ -13,7 +13,7 @@ x-app: &app
     - data:/app/data
 
 services:
-  # Downloads what is missing or has a newer version (about 2.4 GB the first time), checks it, and stops.
+  # Downloads what is missing or has a newer version (about 4.8 GB the first time), checks it, and stops.
   models:
     <<: *app
     command: [python, backend/get_models.py]
